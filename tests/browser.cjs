@@ -319,13 +319,14 @@ async function test() {
         await dialog.waitFor();
         await dialog.getByText('39.000.000 €',{exact:true}).first().waitFor();
         assert.equal(await dialog.locator('.player-detail .vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-        await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).waitFor();
+        await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP',{exact:true}).waitFor();
+        assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).count(),0);
         const searchLink=dialog.getByRole('link',{name:/Αναζήτηση στο eFootBase μέσω Google/});
         const searchUrl=new URL(await searchLink.getAttribute('href'));
         assert.equal(searchUrl.hostname,'www.google.com');
         assert.equal(searchUrl.searchParams.get('q'),'site:efootbase.com Kylian Mbappé');
         assert.equal(await searchLink.getAttribute('target'),'_blank');
-        assert.match(await dialog.locator('.v-efb').innerText(),/OVR πηγής 89, καταλόγου 85/);
+        assert.ok((await dialog.locator('.v-efb').innerText()).includes('δεν είναι διαθέσιμη'));
         await dialog.getByText('39 εκατ. €',{exact:true}).first().waitFor();
         await dialog.locator('.e5-face.is-photo img').evaluate(img=>img.decode());
         if(screenshots)await page.screenshot({path:screenshots+'/player-390.png'});
@@ -335,6 +336,7 @@ async function test() {
         await page.locator('#fq').fill('Son Heung-Min');
         await page.locator('[data-act=pinfo][data-id=s43063]').first().click();
         await dialog.getByText('MAX OVR 89',{exact:true}).waitFor();
+        assert.ok((await dialog.locator('.v-efb').innerText()).includes('Μη επαληθευμένη τιμή GP'));
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('[data-act=pinfo][data-id=s50374711]').count(),0);
         await page.locator('#fq').fill('Samu Costa');
@@ -425,6 +427,28 @@ async function test() {
         assert.deepEqual(errors,[]);await page.close();
       }
       Object.assign(fixture,initial);delete fixture.friendlies;delete fixture.manager_availability;
+    }
+    for(const width of [390,1440]){
+      const {page,errors,requests}=await setup(browser,'manager',width);
+      await page.evaluate(()=>{location.hash='market'});await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Kylian Mbappé');
+      await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
+      await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP').waitFor();
+      assert.ok((await dialog.locator('.v-efel').innerText()).includes('39.000.000'));
+      assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP').count(),0);
+      assert.equal(await dialog.locator('.vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+      if(screenshots)await dialog.locator('.vals').screenshot({path:screenshots+'/price-availability-'+width+'.png'});
+      await page.keyboard.press('Escape');
+      await page.evaluate(()=>{location.hash='rules'});await page.locator('#view[data-route=rules]').waitFor();
+      assert.ok((await page.locator('#view').innerText()).includes('δεν έχουν επαληθευτεί ως επίσημες τιμές GP'));
+      assert.equal((await page.locator('#view').innerText()).includes('85 →'),false);
+      await page.locator('[data-act=help][data-id=tiers]').click();
+      assert.ok((await dialog.innerText()).includes('Δεν αποτελούν επαληθευμένες επίσημες τιμές GP'));
+      await page.keyboard.press('Escape');
+      await page.evaluate(()=>{location.hash='home'});await page.locator('[data-act=gpinfo]').first().click();
+      await dialog.locator('.bud').waitFor();assert.equal((await dialog.innerText()).includes('Αξία στο eFootball'),false);
+      assert.ok((await dialog.innerText()).includes('Αξία ρόστερ στην EFEL'));
+      assert.equal(requests.some(url=>url.includes('standard-prices.json')),false);
+      assert.deepEqual(errors,[]);await page.close();
     }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
