@@ -529,6 +529,28 @@ async function test() {
       }
       fixture.roster=savedRoster;
     }
+    for(const width of [390,1440]){
+      const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='market'});
+      await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Mbappe');
+      await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
+      let star=dialog.locator('.star-detail');await star.waitFor();
+      assert.equal(await star.getAttribute('aria-pressed'),'false');assert.ok((await star.innerText()).includes('Παρακολούθηση παίκτη'));
+      await star.focus();const scrollBefore=await star.evaluate(el=>{const values=[];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight)values.push(p.scrollTop);return values});
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await star.evaluate(el=>{const values=[];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight)values.push(p.scrollTop);return values}),scrollBefore);
+      assert.equal(await star.getAttribute('aria-pressed'),'true');assert.ok((await star.innerText()).includes('Αφαίρεση από παρακολούθηση'));
+      assert.equal(await star.evaluate(el=>document.activeElement===el),true);
+      assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+      if(screenshots)await star.screenshot({path:screenshots+'/watchlist-'+width+'.png'});
+      await page.keyboard.press('Escape');await page.locator('[data-act=pinfo][data-id=s110718]').first().click();
+      star=dialog.locator('.star-detail');assert.equal(await star.getAttribute('aria-pressed'),'true');
+      await star.click();assert.equal(await star.getAttribute('aria-pressed'),'false');
+      assert.equal(await star.evaluate(el=>document.activeElement===el),true);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#view [data-act=star][data-id=s110718]').first().getAttribute('aria-pressed'),'false');
+      assert.equal(await page.evaluate(()=>window.qaRequests?.some(([name])=>name==='efel_make_offer_eur'||name==='efel_buy_free')||false),false);
+      assert.deepEqual(errors,[]);await page.close();
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});
