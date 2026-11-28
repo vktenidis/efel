@@ -117,6 +117,7 @@ async function test() {
         await page.waitForFunction(()=>!document.querySelector('.signin')&&document.querySelector('main').innerText.length>60);
         if(route==='calendar'||route==='matches'){
           const hub=page.locator('.match-hub');
+          await hub.waitFor();
           assert.equal(await hub.getByRole('heading',{name:'Αγώνες & ημερολόγιο'}).count(),1);
           assert.equal(await hub.locator('a[aria-current=page]').getAttribute('href'),'#'+route);
           assert.equal(await page.locator('#nav a[href="#calendar"]').getAttribute('aria-current'),'page');
@@ -451,7 +452,19 @@ async function test() {
         assert.equal(await page.locator('.tcard [data-act=release]').count(),0);
         const other=page.locator('.tcard').nth(1);await other.locator('details summary').click();
         await other.locator('[data-act=pinfo][data-id=s47287]').first().click();await dialog.locator('.player-detail').waitFor();
-        assert.equal(await dialog.locator('.player-contract').count(),0);await page.keyboard.press('Escape');
+        assert.equal(await dialog.locator('.player-contract').count(),0);
+        await dialog.locator('[data-act=cmp]').click();
+        await other.locator('[data-act=pinfo][data-id=s47287]').first().click();
+        assert.ok((await dialog.locator('[data-act=cmp]').innerText()).includes('Ακύρωση'));
+        await dialog.locator('[data-act=cmp]').click();
+        assert.ok((await dialog.locator('[data-act=cmp]').innerText()).includes('Σύγκριση'));
+        await dialog.locator('[data-act=cmp]').click();
+        await page.evaluate(()=>{location.hash='club'});await page.locator('.seg.club [data-id=contracts]').click();
+        await page.locator('.ct [data-act=pinfo][data-id=s110718]').first().click();
+        await dialog.locator('[data-act=cmp]').click();await dialog.locator('.cmp').waitFor();
+        assert.equal(await dialog.locator('.cmp tr').evaluateAll(rows=>rows.every(r=>{const c=r.querySelectorAll('td');return ![...c].some(x=>x.textContent.trim()==='—')||!r.querySelector('.hi')})),true);
+        assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        await page.keyboard.press('Escape');
 
         assert.deepEqual(errors,[]);await page.close();
       }
