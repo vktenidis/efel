@@ -453,6 +453,7 @@ async function test() {
     {
       const saved=structuredClone(fixture.matches);
       fixture.matches=Array.from({length:14},(_,i)=>({id:100+i,league_id:1,season_no:1,md:i+1,home:i%2?2:1,away:i%2?1:2,status:i<8?'final':'open',...(i<8?{hg:2,ag:1,updated_at:'2026-11-28T15:00:00Z'}:{})}));
+      fixture.matches[8].time_agreed='2030-03-15T20:30:00+02:00';
       for(const width of [360,390,1440]){
         const {page,errors}=await setup(browser,'manager',width);await page.locator('.office-schedule').waitFor();
         const panel=page.locator('.home4 .cal'),cards=panel.locator('.office-fixture');
@@ -464,6 +465,12 @@ async function test() {
         assert.equal(await cards.locator('.office-fixture-side').evaluateAll(sides=>sides.every(side=>side.querySelector('img,svg'))),true);
         assert.ok((await panel.innerText()).includes('Barcelona'));assert.ok((await panel.innerText()).includes('Real Madrid'));
         assert.ok((await panel.innerText()).includes('2–1'));assert.ok((await panel.innerText()).includes('Ενημέρωση σκορ'));
+        const agreed=panel.locator('.office-fixture[data-id="108"] time'),unscheduled=panel.locator('.office-fixture[data-id="109"] time');
+        const expectedClock=await page.evaluate(()=>new Date('2030-03-15T20:30:00+02:00').toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
+        assert.ok((await agreed.innerText()).includes(expectedClock));assert.equal(await agreed.getAttribute('title'),'Συμφωνημένη έναρξη');
+        assert.equal(await agreed.getAttribute('datetime'),'2030-03-15T18:30:00.000Z');
+        assert.equal((await unscheduled.innerText()).includes(':'),false);assert.equal(await unscheduled.getAttribute('title'),'Πρόγραμμα');
+        const finalDate=panel.locator('.office-fixture[data-id="107"] time');assert.equal((await finalDate.innerText()).includes(':'),false);
         assert.equal(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
         if(screenshots&&width!==360)await panel.screenshot({path:screenshots+'/office-schedule-'+width+'.png'});
