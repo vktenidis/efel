@@ -227,7 +227,8 @@ function resultDate(m){
 function resultTime(info){
   if(!info.date)return '<small>Χωρίς ημερομηνία</small>';
   const day=info.date.toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric'});
-  return `<time datetime="${info.date.toISOString()}" title="${info.label}">${day}<small>${info.label}</small></time>`;
+  const clock=info.label==='Συμφωνημένη έναρξη'?' · '+info.date.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+  return `<time datetime="${info.date.toISOString()}" title="${info.label}">${day}${clock}<small>${info.label}</small></time>`;
 }
 function clubResult(m,id,info){
   const diff=(m.hs-m.as)*(m.home===id?1:-1),scoreClass=diff>0?'W':diff<0?'L':'D';
