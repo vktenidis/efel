@@ -1162,3 +1162,44 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .player-contract{margin:14px 0;padding:14px;border:1px solid #547285;border-radius:10px;background:linear-gradient(135deg,#213d52,#102438)}
 .player-contract h3{margin:0 0 6px;color:#fff;font-size:17px}.player-contract p{margin:6px 0 10px;line-height:1.4}.player-contract-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.player-contract button{min-height:44px;white-space:normal}.player-contract button:focus-visible{outline:3px solid #ffdd85;outline-offset:2px}
 @media(max-width:480px){.player-contract-actions{display:grid;grid-template-columns:1fr}.player-contract-actions button{width:100%}}
+
+/* Selected calendar day */
+#mb .calendar-day-dialog { gap:14px; }
+#mb .calendar-day-dialog .bh { margin-bottom:0; }
+#mb .day-section { min-width:0; padding:14px; border:1px solid #344d68; border-radius:14px; background:linear-gradient(150deg,#1a3049,#101f33); }
+#mb .day-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+#mb .day-heading h3 { color:#f6f8ff; margin:2px 0 0; font-size:18px; }
+#mb .day-kicker { color:#a9bfd0; font-size:11px; font-weight:800; letter-spacing:.09em; }
+#mb .day-count { display:grid; place-items:center; min-width:30px; height:30px; padding:0 7px; border-radius:100px; background:#2a435c; color:#dbeef8; font-weight:800; }
+#mb .day-bookings,#mb .day-availability { display:grid; gap:8px; }
+#mb .day-booking,#mb .day-available { display:flex; align-items:center; gap:10px; min-width:0; padding:10px; border:1px solid #38516a; border-radius:11px; background:#0c1b2e; }
+#mb .day-booking > :first-child,#mb .day-available > :first-child { flex-shrink:0; }
+#mb .day-booking-main,#mb .day-available-main { display:grid; gap:3px; flex:1; min-width:0; }
+#mb .day-booking-main strong,#mb .day-available-main strong { color:#fff; overflow-wrap:anywhere; }
+#mb .day-booking-main span,#mb .day-available-main span { color:#bdcfe0; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+#mb .day-booking-end { display:grid; justify-items:end; gap:5px; }
+#mb .day-status { color:#ffdf8c; font-size:12px; font-weight:800; }
+#mb .day-status.confirmed { color:#a5edd1; }
+#mb .calendar-day-dialog :is(button,select,input,summary) { min-height:44px; }
+#mb .calendar-day-dialog :is(button,summary,input,select):focus-visible { outline:3px solid #ffda79; outline-offset:3px; }
+#mb .day-booking button,#mb .day-available button { padding:7px 10px; font-size:14px; }
+#mb .day-empty { color:#c0d0df; line-height:1.45; margin:0; }
+#mb .day-schedule { margin-top:10px; width:100%; }
+#mb .day-primary { width:100%; font-weight:800; }
+#mb .day-primary span { font-size:21px; vertical-align:middle; margin-right:4px; }
+#mb .day-disclosure { margin-top:10px; border:1px solid #49627c; border-radius:10px; background:#102239; }
+#mb .day-disclosure summary { display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; list-style:none; color:#e5f2fc; font-weight:700; line-height:1.3; }
+#mb .day-disclosure summary::-webkit-details-marker { display:none; }
+#mb .day-disclosure summary::after { content:'+'; margin-left:auto; color:#ffda79; font-size:23px; }
+#mb .day-disclosure[open] summary::after { content:'−'; }
+#mb .day-disclosure-content { display:grid; gap:10px; padding:2px 12px 12px; }
+#mb .day-disclosure-content label { color:#d6e3ed; font-weight:600; }
+#mb .calendar-day-dialog .help-trigger { min-width:44px; border-radius:100px; }
+@media(max-width:480px){
+ #mb .day-section { padding:12px; }
+ #mb .day-booking,#mb .day-available { gap:8px; padding:9px; flex-wrap:wrap; }
+ #mb .day-booking-main,#mb .day-available-main { flex:1 1 140px; }
+ #mb .day-booking-end { display:flex; align-items:center; justify-content:space-between; flex:1 0 100%; padding-left:46px; }
+ #mb .day-available > button { margin-left:auto; }
+}
+#mb .calendar-day-dialog .day-help { width:44px; min-width:44px; padding:0; font-size:20px; line-height:1; }

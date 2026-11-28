@@ -365,6 +365,7 @@ async function test() {
         await page.evaluate(()=>{location.hash='calendar'});
         await page.locator('[data-act=calNav][data-id="1"]').click();
         await page.locator('.cday:not(.out)').last().click();
+        await dialog.locator('.day-own-availability summary').click();
         await dialog.locator('[data-act=addAvailability]').click();
         await dialog.locator('[data-act=removeAvailability]').waitFor();
         await dialog.locator('[data-act=calendarFriendly]').click();
@@ -391,6 +392,39 @@ async function test() {
       assert.deepEqual(errors,[],JSON.stringify({width,errors}));
       await page.close();
       console.log('Passed 12 manager routes at',width);
+    }
+    {
+      const now=new Date(), chosen=new Date(now.getFullYear(),now.getMonth()+2,0,21,0), dateStr=new Date(chosen-chosen.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      const initial=structuredClone(fixture);
+      fixture.friendlies=[{id:91,home:1,away:2,proposed_by:2,status:'proposed',slots:[chosen.toISOString()]}];
+      fixture.manager_availability=[{id:81,manager_id:'10000000-0000-4000-8000-000000000002',club_id:2,starts_at:chosen.toISOString(),ends_at:new Date(+chosen+3600000).toISOString()}];
+      for(const width of [390,1440]){
+        const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='calendar'});
+        await page.locator('[data-act=calNav][data-id="1"]').click();
+        await page.locator('[data-act=calendarDay][data-id="'+dateStr+'"]').click();
+        const dialog=page.getByRole('dialog'),panel=dialog.locator('.calendar-day-dialog');await panel.waitFor();
+        await panel.locator('.day-available').waitFor();
+        assert.equal(await panel.locator('.day-booking').count(),1);
+        assert.ok((await panel.locator('.day-booking').innerText()).includes('Barcelona'));
+        assert.ok((await panel.locator('.day-booking').innerText()).includes('Πρόταση'));
+        assert.equal(await panel.locator('.day-booking img,.day-booking svg').count()>0,true);
+        assert.equal(await panel.locator('.day-available img,.day-available svg').count()>0,true);
+        assert.equal(await panel.locator('.day-disclosure[open]').count(),0);
+        assert.equal(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        if(screenshots)await panel.screenshot({path:screenshots+'/calendar-day-'+width+'.png'});
+        await panel.locator('.help-trigger').click();
+        assert.equal(await page.locator('.office-bubble:popover-open').count(),1);
+        await page.keyboard.press('Escape');assert.equal(await page.locator('.office-bubble:popover-open').count(),0);
+        await panel.locator('.day-disclosure summary').first().click();
+        await panel.locator('[data-act=calendarLeague]').click();await dialog.locator('#league-time').waitFor();
+        assert.ok((await dialog.locator('#league-time').inputValue()).startsWith(dateStr));
+        await page.keyboard.press('Escape');await page.locator('[data-act=calendarDay][data-id="'+dateStr+'"]').click();
+        await dialog.locator('.day-available [data-act=calendarFriendly]').click();
+        assert.equal(await dialog.locator('#fr_opp').inputValue(),'2');
+        assert.ok((await dialog.locator('#fr_t0').inputValue()).startsWith(dateStr));
+        assert.deepEqual(errors,[]);await page.close();
+      }
+      Object.assign(fixture,initial);delete fixture.friendlies;delete fixture.manager_availability;
     }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;

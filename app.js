@@ -1768,9 +1768,9 @@ function calendarBookings(day,mt){
   return entries.sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
 }
 let bubbleSequence=0;
-function helpBubble(label,body,trigger){
+function helpBubble(label,body,trigger,iconOnly=false){
   const id='office-help-'+(++bubbleSequence);
-  return `<button class="${trigger?'fan-trigger':'help-trigger'}" type="button" popovertarget="${id}" aria-label="${label}">${trigger||label+' ⓘ'}</button>
+  return `<button class="${trigger?'fan-trigger':'help-trigger'}${iconOnly?' day-help':''}" type="button" popovertarget="${id}" aria-label="${label}">${iconOnly?'ⓘ':trigger||label+' ⓘ'}</button>
     <aside id="${id}" class="office-bubble" popover="auto" aria-label="${label}"><header><b>${label}</b><button type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Κλείσιμο επεξήγησης">×</button></header>${body}</aside>`;
 }
 function friendlyProgress(mt){
@@ -1793,19 +1793,22 @@ async function calendarDay(day){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
   const mt=myTeam(), future=day>=localDay(Date.now()),md=S.matches.find(m=>isoD(mdDate(m.md))===day)?.md;
   const matches=mt?S.allMatches.filter(m=>m.status==='open'&&[m.home,m.away].includes(mt.id)):[];
-  const entries=calendarBookings(day,mt).map(({record,time,friendly,agreed})=>{
-    const opponent=record.home===mt.id?record.away:record.home;
-    return `<p><b>${fmtDT(time)}</b> · ${friendly?'Φιλικό':'Πρωτάθλημα'} · ${tname(opponent)} · ${agreed?'Συμφωνήθηκε':'Πρόταση'}
-      <button class="ghost" data-act="${friendly?'friendlyDetail':'mcard'}" data-id="${esc(record.id)}">Προβολή</button></p>`;
+  const bookings=calendarBookings(day,mt);
+  const entries=bookings.map(({record,time,friendly,agreed})=>{
+    const opponent=record.home===mt.id?record.away:record.home,club=team(opponent);
+    const clock=new Date(time).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+    return `<article class="day-booking">${crest(club,38)}<div class="day-booking-main"><strong>${tname(opponent)}</strong><span>${friendly?'Φιλικό':'Πρωτάθλημα'} · ${esc(clock)}</span></div><div class="day-booking-end"><span class="day-status ${agreed?'confirmed':''}">${agreed?'Συμφωνήθηκε':'Πρόταση'}</span><button class="ghost" data-act="${friendly?'friendlyDetail':'mcard'}" data-id="${esc(record.id)}">Προβολή</button></div></article>`;
   }).join('');
-  openM(`<div class="box planner"><div class="bh">${fmtD(new Date(day+'T12:00:00Z'))}</div>
-    ${entries}${md?`<button class="ghost" data-act="calday" data-id="${md}">Πρόγραμμα ${md}ης αγωνιστικής</button>`:''}
-    ${mt&&future?`<h3>Κανόνισε παιχνίδι</h3><button data-act="calendarFriendly" data-id="${day}">Νέο φιλικό</button>
-      ${matches.length?`<label>Εκκρεμής αγώνας<select id="calendar-match">${matches.map(m=>`<option value="${m.id}">${m.md}η · ${tname(m.home===mt.id?m.away:m.home)}</option>`).join('')}</select></label>
-      <button class="ghost" data-act="calendarLeague" data-id="${day}">Πρότεινε ώρα αγώνα</button>`:''}`:''}
-    <h3>Διαθεσιμότητες</h3><div id="availability-list" aria-live="polite">Φόρτωση…</div>
-    ${mt&&future?`<div class="availability-times"><label>Από<input type="time" id="available-from" value="20:00"></label><label>Έως<input type="time" id="available-to" value="22:00"></label></div>
-      <button class="ghost" data-act="addAvailability" data-id="${day}">Δήλωση διαθεσιμότητας</button>`:''}</div>`);
+  const availabilityHelp=helpBubble('Διαθεσιμότητες','<p>Δήλωσε πότε μπορείς να παίξεις. Οι άλλοι managers βλέπουν το διάστημα και μπορούν να σου στείλουν πρόσκληση για φιλικό.</p>',null,true);
+  openM(`<div class="box planner calendar-day-dialog"><div class="bh">${fmtD(new Date(day+'T12:00:00Z'))}</div>
+    <section class="day-section"><div class="day-heading"><div><span class="day-kicker">ΤΟ ΠΡΟΓΡΑΜΜΑ ΣΟΥ</span><h3>Αγώνες ημέρας</h3></div><span class="day-count">${bookings.length}</span></div>
+      <div class="day-bookings">${entries||'<p class="day-empty">Δεν έχεις αγώνες ή προτάσεις για αυτή την ημέρα.</p>'}</div>
+      ${md?`<button class="ghost day-schedule" data-act="calday" data-id="${md}">Πρόγραμμα ${md}ης αγωνιστικής</button>`:''}</section>
+    ${mt&&future?`<section class="day-section day-actions"><div class="day-heading"><div><span class="day-kicker">ΠΑΙΞΕ ΜΑΖΙ</span><h3>Κανόνισε παιχνίδι</h3></div></div>
+      <button class="day-primary" data-act="calendarFriendly" data-id="${day}"><span aria-hidden="true">＋</span> Νέο φιλικό</button>
+      ${matches.length?`<details class="day-disclosure"><summary>Πρότεινε ώρα για αγώνα πρωταθλήματος</summary><div class="day-disclosure-content"><label>Εκκρεμής αγώνας<select id="calendar-match">${matches.map(m=>`<option value="${m.id}">${m.md}η · ${tname(m.home===mt.id?m.away:m.home)}</option>`).join('')}</select></label><button class="ghost" data-act="calendarLeague" data-id="${day}">Επιλογή ώρας</button></div></details>`:''}</section>`:''}
+    <section class="day-section"><div class="day-heading"><div><span class="day-kicker">ΒΡΕΣ ΑΝΤΙΠΑΛΟ</span><h3>Διαθεσιμότητες</h3></div>${availabilityHelp}</div><div id="availability-list" aria-live="polite" class="day-availability">Φόρτωση…</div>
+    ${mt&&future?`<details class="day-disclosure day-own-availability"><summary>Δήλωσε πότε είσαι διαθέσιμος</summary><div class="day-disclosure-content"><div class="availability-times"><label>Από<input type="time" id="available-from" value="20:00"></label><label>Έως<input type="time" id="available-to" value="22:00"></label></div><button class="ghost" data-act="addAvailability" data-id="${day}">Δήλωση διαθεσιμότητας</button></div></details>`:''}</section></div>`);
   const list=$('#availability-list'),start=new Date(day+'T00:00:00'),end=new Date(start);
   end.setDate(end.getDate()+1);
   try{
@@ -1813,8 +1816,12 @@ async function calendarDay(day){
       .lt('starts_at',end.toISOString()).gt('ends_at',start.toISOString()).order('starts_at');
     if(error)throw error;
     if(!list.isConnected)return;
-    list.innerHTML=data.map(row=>`<p>${tname(String(row.club_id))} · ${fmtDT(row.starts_at)} – ${fmtDT(row.ends_at)}
-      ${row.manager_id===S.me?`<button class="ghost" data-act="removeAvailability" data-id="${row.id}|${day}">Αφαίρεση</button>`:mt&&future?`<button class="ghost" data-act="calendarFriendly" data-id="${day}|${row.club_id}|${esc(row.starts_at)}">Πρόσκληση</button>`:''}</p>`).join('')||'Καμία δηλωμένη διαθεσιμότητα.';
+    list.innerHTML=data.map(row=>{
+      const club=team(String(row.club_id)),own=row.manager_id===S.me;
+      const time=value=>new Date(value).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+      return `<article class="day-available">${crest(club,34)}<div class="day-available-main"><strong>${tname(String(row.club_id))}${own?' · Εσύ':''}</strong><span>${esc(fmtDT(row.starts_at))} – ${esc(localDay(row.starts_at)===localDay(row.ends_at)?time(row.ends_at):fmtDT(row.ends_at))}</span></div>
+      ${own?`<button class="ghost" data-act="removeAvailability" data-id="${row.id}|${day}">Αφαίρεση</button>`:mt&&future?`<button class="ghost" data-act="calendarFriendly" data-id="${day}|${row.club_id}|${esc(row.starts_at)}">Πρόσκληση</button>`:''}</article>`;
+    }).join('')||'<p class="day-empty">Κανένας διαθέσιμος ακόμη.</p>';
   }catch(error){list.textContent=error.message||'Η φόρτωση απέτυχε.'}
 }
 async function inbox(){
