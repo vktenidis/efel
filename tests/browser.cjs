@@ -558,6 +558,23 @@ async function test() {
       assert.equal(await page.evaluate(()=>window.qaRequests?.some(([name])=>name==='efel_make_offer_eur'||name==='efel_buy_free')||false),false);
       assert.deepEqual(errors,[]);await page.close();
     }
+    for(const width of [390,1440]){
+      const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='transfers'});
+      await page.locator('.scout-drawer').waitFor();
+      // An update can render before the browser dispatches the deferred details toggle event.
+      await page.evaluate(()=>{const d=document.querySelector('.scout-drawer');d.open=true;const sel=document.querySelector('#sav');sel.value='all';sel.dispatchEvent(new Event('change',{bubbles:true}))});
+      assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),true);
+      assert.equal(await page.locator('#sav').inputValue(),'all');await page.locator('#sq').fill('Kane');
+      await page.waitForFunction(()=>document.querySelector('#sq')?.value==='Kane');
+      await page.locator('.scout-drawer summary').click();assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);
+      await page.evaluate(()=>{location.hash='market'});await page.locator('.market-filters').waitFor();
+      await page.evaluate(()=>{const d=document.querySelector('.market-filters');d.open=true;const sel=document.querySelector('#fg');sel.value='DEF';sel.dispatchEvent(new Event('change',{bubbles:true}))});
+      assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);
+      assert.equal(await page.locator('#fg').inputValue(),'DEF');
+      await page.locator('.market-filters summary').click();assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(errors,[]);await page.close();
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});
