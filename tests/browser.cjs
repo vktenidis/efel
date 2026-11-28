@@ -494,6 +494,9 @@ async function test() {
     await mobileAdmin.evaluate(()=>{location.hash='admin'});
     await mobileAdmin.locator('#view[data-route=admin] #a_budget').waitFor();
     assert.equal(await mobileAdmin.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.equal(await mobileAdmin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
+    assert.ok((await mobileAdmin.locator('#view').innerText()).includes('επίσημες τιμές GP'));
+    if(screenshots)await mobileAdmin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-390.png'});
     assert.equal(await mobileAdmin.locator('#navAdmin').getAttribute('hidden'),null);
     assert.deepEqual(mobileAdminErrors,[]);
     await mobileAdmin.close();
@@ -501,9 +504,14 @@ async function test() {
     await admin.evaluate(()=>{location.hash='admin'});
     await admin.locator('#view[data-route=admin] .card').first().waitFor();
     await admin.locator('#navAdmin').waitFor({state:'visible'});
+    assert.equal(await admin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
+    if(screenshots)await admin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-1440.png'});
+    await admin.locator('#a_hg').fill('1200000');await admin.locator('[data-act=saveGate]').click();
+    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='home_gate'&&a.p_value===2000));
+    assert.equal(await admin.evaluate(()=>window.qaRequests.some(([n,a])=>n==='efel_reprice_admin'||(n==='efel_set_config'&&['efb_gp','efel_ratio'].includes(a.p_key)))),false);
     await admin.locator('#a_budget').fill('360000001');
     await admin.locator('[data-act=saveCfg]').click();
-    assert.equal(await admin.evaluate(()=>window.qaRequests.filter(([n])=>n==='efel_set_config').length),0);
+    assert.equal(await admin.evaluate(()=>window.qaRequests.filter(([n,a])=>n==='efel_set_config'&&a.p_key==='budget').length),0);
     await admin.locator('#a_budget').fill('360000600');
     await admin.locator('[data-act=saveCfg]').click();
     await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='budget'&&a.p_value===600001));

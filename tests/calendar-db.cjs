@@ -31,6 +31,18 @@ async function test(){
       await query("insert into clubs(id,name,league_id) values($1,'QA',1)",[index+1]);
       await query("insert into club_managers(club_id,user_id) values($1,$2)",[index+1,id]);
     }
+    // Existing catalogue prices and pricing settings survive both old admin controls.
+    await db.exec('update profiles set is_admin=true where id=$1'.replace('$1',"'"+ids[0]+"'"));
+    await as(1);
+    const settingsBefore=(await query("select key,value from config where key in ('efb_gp','efel_ratio') order by key")).rows;
+    for(const key of ['efb_gp','efel_ratio']) await assert.rejects(query('select efel_set_config($1,$2::jsonb)',[key,'123']),/αναμονή/);
+    await assert.rejects(query('select efel_reprice_admin()'),/αναμονή/);
+    assert.deepEqual((await query("select key,value from config where key in ('efb_gp','efel_ratio') order by key")).rows,settingsBefore);
+    await query("select efel_set_config('home_gate','123'::jsonb)");
+    assert.equal((await query("select value from config where key='home_gate'")).rows[0].value,123);
+    await as(2);await assert.rejects(query("select efel_set_config('home_gate','456'::jsonb)"),/Μόνο/);
+    await db.exec('reset role; set role anon');await assert.rejects(query('select efel_reprice_admin()'),/permission denied/);
+    await db.exec('reset role');
     // Settle a negotiated euro price using real league functions in a disposable database.
     await db.exec(`update clubs set budget=1000000;
       insert into players(id,name,pos,ovr) values(70001,'QA forward','CF',70),(70002,'QA keeper','GK',69);
@@ -41,6 +53,10 @@ async function test(){
       insert into bid_rounds(no,season_no) values(1,1);
       update config set value='"season"' where key='phase';
       update config set value='true' where key='window_open';`);
+    await as(1);const pricesBefore=(await query('select id,price from players order by id')).rows;
+    await assert.rejects(query('select efel_reprice_admin()'),/αναμονή/);
+    assert.deepEqual((await query('select id,price from players order by id')).rows,pricesBefore);
+    await db.exec('reset role');
     await db.exec('set role anon');
     await assert.rejects(query('select efel_save_squad($1,$2::jsonb,$3::jsonb)', ['4-4-2',JSON.stringify([1,2,3,4,5,6,7,8,9,10,11]),JSON.stringify([12,13])]),/permission denied/);
     await assert.rejects(query('select efel_save_lineup($1,$2::jsonb)', ['4-4-2',JSON.stringify([])]),/permission denied/);
