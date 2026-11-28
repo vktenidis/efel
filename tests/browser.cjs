@@ -450,6 +450,34 @@ async function test() {
       assert.equal(requests.some(url=>url.includes('standard-prices.json')),false);
       assert.deepEqual(errors,[]);await page.close();
     }
+    {
+      const saved=structuredClone(fixture.matches);
+      fixture.matches=Array.from({length:14},(_,i)=>({id:100+i,league_id:1,season_no:1,md:i+1,home:i%2?2:1,away:i%2?1:2,status:i<8?'final':'open',...(i<8?{hg:2,ag:1,updated_at:'2026-11-28T15:00:00Z'}:{})}));
+      for(const width of [360,390,1440]){
+        const {page,errors}=await setup(browser,'manager',width);await page.locator('.office-schedule').waitFor();
+        const panel=page.locator('.home4 .cal'),cards=panel.locator('.office-fixture');
+        assert.equal(await panel.locator('.office-fixture-group').count(),2);
+        assert.equal(await panel.locator('.office-fixture-group').nth(0).locator('.office-fixture').count(),3);
+        assert.equal(await panel.locator('.office-fixture-group').nth(1).locator('.office-fixture').count(),2);
+        assert.equal(await panel.locator('.office-fixture-more').getAttribute('open'),null);
+        assert.equal(await cards.count(),14);assert.equal(await cards.locator('.office-fixture-side').count(),28);
+        assert.equal(await cards.locator('.office-fixture-side').evaluateAll(sides=>sides.every(side=>side.querySelector('img,svg'))),true);
+        assert.ok((await panel.innerText()).includes('Barcelona'));assert.ok((await panel.innerText()).includes('Real Madrid'));
+        assert.ok((await panel.innerText()).includes('2–1'));assert.ok((await panel.innerText()).includes('Ενημέρωση σκορ'));
+        assert.equal(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+        if(screenshots&&width!==360)await panel.screenshot({path:screenshots+'/office-schedule-'+width+'.png'});
+        await panel.locator('.office-fixture-more summary').click();
+        assert.equal(await panel.locator('.office-fixture-more .office-fixture:visible').count(),9);
+        await panel.locator('.office-fixture-more .office-fixture').first().click();
+        await page.getByRole('dialog').locator('.match-detail').waitFor();await page.keyboard.press('Escape');
+        assert.deepEqual(errors,[]);await page.close();
+      }
+      fixture.matches=[];
+      const {page:empty,errors:emptyErrors}=await setup(browser,'manager',390);
+      await empty.locator('.office-fixture-empty').waitFor();assert.deepEqual(emptyErrors,[]);await empty.close();
+      fixture.matches=saved;
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});

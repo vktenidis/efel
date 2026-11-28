@@ -1203,3 +1203,33 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
  #mb .day-available > button { margin-left:auto; }
 }
 #mb .calendar-day-dialog .day-help { width:44px; min-width:44px; padding:0; font-size:20px; line-height:1; }
+
+/* Office schedule: readable match cards on every screen. */
+.office-schedule { display:grid; gap:16px; }
+.office-fixture-group h3 { margin:0 0 8px; color:#d5e7f4; font-size:15px; }
+.office-fixture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.office-fixture { display:grid; gap:10px; width:100%; min-width:0; padding:12px; border:1px solid #3e5871; border-radius:11px; color:#ecf5fb; text-align:left; font:inherit; background:linear-gradient(140deg,#203a52,#102238); box-shadow:inset 0 1px #ffffff1a; white-space:normal; }
+.office-fixture.next { border-color:#b89448; background:linear-gradient(140deg,#304457,#13283b); }
+.office-fixture:hover { border-color:#e3c478; background:#29455d; }
+.office-fixture:focus-visible,.office-fixture-more summary:focus-visible { outline:3px solid #ffda79; outline-offset:2px; }
+.office-fixture-top,.office-fixture-date { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.office-fixture-top { color:#c6d9e5; font-size:13px; font-weight:700; }
+.office-fixture-status { color:#ffe09a; font-size:12px; text-align:right; }
+.office-fixture-status.finished { color:#a4e2c9; }
+.office-fixture-teams { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
+.office-fixture-side { display:flex; align-items:center; gap:7px; min-width:0; font-size:14px; line-height:1.2; }
+.office-fixture-side > :first-child { flex-shrink:0; }
+.office-fixture-side b { overflow-wrap:anywhere; }
+.office-fixture-side.away { flex-direction:row-reverse; text-align:right; }
+.office-fixture-score { color:#fff; white-space:nowrap; font-size:19px; font-variant-numeric:tabular-nums; }
+.office-fixture-date { padding-top:8px; border-top:1px solid #496176; color:#bcd0de; font-size:13px; }
+.office-fixture-date time { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; min-width:0; }
+.office-fixture-date small { color:#a9bfce; font-size:12px; }
+.office-fixture-date > span { color:#ffdc8b; font-size:22px; line-height:1; }
+.office-fixture-more { border:1px solid #415a70; border-radius:10px; background:#14283c; }
+.office-fixture-more summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:10px 12px; color:#e7f3fa; cursor:pointer; font-weight:700; list-style:none; }
+.office-fixture-more summary::-webkit-details-marker { display:none; }
+.office-fixture-more summary span { display:grid; place-items:center; min-width:28px; height:28px; border-radius:50%; background:#2b465d; color:#ffe09a; }
+.office-fixture-more[open] .office-fixture-grid { padding:0 10px 10px; }
+.office-fixture-empty { color:#c2d3e0; margin:0; }
+@media(max-width:650px) { .office-fixture-grid { grid-template-columns:minmax(0,1fr); } .office-fixture { padding:11px; } }

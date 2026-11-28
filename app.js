@@ -1214,10 +1214,19 @@ function vHome(){
   const n=st.length,tb=st.map((s,i)=>`<tr class="${i===0?'z1':i>=n-1&&n>3?'zl':'zm'} ${s.id===mt.id?'me':''}"><td class="ps">${i<3&&s.p>0?`<img src="m${i+1}.jpg" alt="${i+1}">`:i+1}</td><td>${crest(team(s.id),20)}</td><td class="n">${tlink(s.id)}</td><td class="num muted">${s.p}</td><td class="num pts">${s.pts}</td></tr>`).join('');
   const rec=S.all.flatMap(t=>(t.roster||[]).map(r=>({t,r}))).sort((a,b)=>b.r.paid-a.r.paid).slice(0,3);
   const my=S.allMatches.filter(m=>m.home===mt.id||m.away===mt.id).sort((a,b)=>a.md-b.md),nx=my.find(m=>m.status!=='final');
-  const cal=`<div class="calrow office-fixtures">${my.map(m=>{
+  const recent=my.filter(m=>m.status==='final').slice(-2).reverse(),upcoming=my.filter(m=>m.status!=='final').slice(0,3);
+  const highlighted=new Set([...recent,...upcoming].map(m=>m.id)),remaining=my.filter(m=>!highlighted.has(m.id));
+  const matchCard=m=>{
     const final=m.status==='final',info=final?resultDate(m):{date:m.tagreed?new Date(m.tagreed):mdDate(m.md),label:m.tagreed?'Συμφωνημένη έναρξη':'Πρόγραμμα'};
-    return `<button class="cd ${nx&&m.id===nx.id?'on':''}" data-act="mcard" data-id="${m.id}" aria-label="${tname(m.home)} – ${tname(m.away)} · ${final?m.hs+'–'+m.as:info.label}">
-      ${resultTime(info)}<span class="fixture-pair">${crest(team(m.home),22)}<b>${final?m.hs+'–'+m.as:'vs'}</b>${crest(team(m.away),22)}</span></button>`}).join('')}</div>`;
+    const status=final?'Τελικό':m.status==='reported'?'Προς επιβεβαίωση':m.status==='disputed'?'Σε διαφωνία':m.tagreed?'Συμφωνήθηκε':'Εκκρεμεί';
+    return `<button class="office-fixture ${nx&&m.id===nx.id?'next':''}" data-act="mcard" data-id="${esc(m.id)}">
+      <span class="office-fixture-top"><span>${esc(m.md)}η αγωνιστική</span><span class="office-fixture-status ${final?'finished':''}">${status}</span></span>
+      <span class="office-fixture-teams"><span class="office-fixture-side">${crest(team(m.home),30)}<b>${tname(m.home)}</b></span><strong class="office-fixture-score">${final?esc(m.hs)+'–'+esc(m.as):'vs'}</strong><span class="office-fixture-side away">${crest(team(m.away),30)}<b>${tname(m.away)}</b></span></span>
+      <span class="office-fixture-date">${resultTime(info)}<span aria-hidden="true">›</span></span></button>`;
+  };
+  const group=(title,rows)=>rows.length?`<div class="office-fixture-group"><h3>${title}</h3><div class="office-fixture-grid">${rows.map(matchCard).join('')}</div></div>`:'';
+  const cal=my.length?`<div class="office-schedule">${group('Επόμενοι αγώνες',upcoming)}${group('Πρόσφατα αποτελέσματα',recent)}${remaining.length?`<details class="office-fixture-more"><summary>Προβολή υπόλοιπων αγώνων <span>${remaining.length}</span></summary><div class="office-fixture-grid">${remaining.map(matchCard).join('')}</div></details>`:''}</div>`:'<p class="office-fixture-empty">Δεν υπάρχει ακόμη πρόγραμμα αγώνων.</p>';
+
   const ros=mt.roster||[],c={GK:0,DEF:0,MID:0,FWD:0};for(const r of ros)c[grp(pl(r.pid).pos)]++;
   return `<div class="home4">${sumCard(mt)}${roundResults()}
    <div class="pair">${formCard(mt)}${nextStepCard(mt)}</div>
