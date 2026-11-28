@@ -1158,3 +1158,7 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .scout-drawer{margin-top:12px}.scout-drawer>summary{min-height:44px;display:flex;align-items:center;padding:10px 14px;border:1px solid #405970;border-radius:9px;color:#e6f0f6;font-weight:700;cursor:pointer;list-style:none}.scout-drawer>summary::-webkit-details-marker{display:none}.scout-drawer>summary:after{content:'+';margin-left:auto;color:#ffdb87;font-size:21px}.scout-drawer[open]>summary:after{content:'−'}.scout-drawer>summary:focus-visible{outline:3px solid #ffdd85;outline-offset:2px}.scout-drawer[open]>.scout{margin-top:10px}
 
 #view[data-route=teams] .team-manager{min-height:32px;margin:3px 0 7px}#view[data-route=teams] .tcard .stat{gap:6px;margin-bottom:8px}#view[data-route=teams] .tcard .stat>div{padding:6px 8px}#view[data-route=teams] .tcard .stat b{font-size:16px}
+
+.player-contract{margin:14px 0;padding:14px;border:1px solid #547285;border-radius:10px;background:linear-gradient(135deg,#213d52,#102438)}
+.player-contract h3{margin:0 0 6px;color:#fff;font-size:17px}.player-contract p{margin:6px 0 10px;line-height:1.4}.player-contract-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.player-contract button{min-height:44px;white-space:normal}.player-contract button:focus-visible{outline:3px solid #ffdd85;outline-offset:2px}
+@media(max-width:480px){.player-contract-actions{display:grid;grid-template-columns:1fr}.player-contract-actions button{width:100%}}

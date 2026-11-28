@@ -289,3 +289,10 @@ After the account-risk explanation, the owner explicitly directed us to obtain t
 Visible sample: Kylian Mbappé 450,000 GP; Vitinha 420,000; Erling Haaland 450,000; Vinícius Júnior 420,000; Harry Kane 300,000; Mohamed Salah 200,000; Son Heung-Min 200,000. These are direct observations from the open game on the date above, not an assertion that they remain current indefinitely.
 
 The owner was warned that collecting the full 19,412-player on-screen list manually would be very costly in time and usage. Keyboard and mouse inputs did not reliably move the list in this session; controller/key mapping is being clarified before more collection. The previous safety note applied to the earlier conditional instruction; the subsequent explicit user instruction authorizes a limited trial after the risk was disclosed, not any claim of zero account risk.
+
+
+## Player contract actions · efel-prod39
+
+At the owner's direction the official GP price collection is paused; the seven in-game observations remain in the repository and no GP-based repricing was applied. Continued with backlog item 13: an owned player's detail card now groups contract expiry, eligibility, exact renewal costs for one and two seasons, and release availability near the top. The contract table opens that same player card; the club-directory roster no longer has a separate release button. Existing renewal and release confirmation and server-side rules remain unchanged. Other clubs' players do not expose this contract panel. Comparison and any further player-action consolidation remain open under item 13.
+
+Browser QA used isolated manager and roster fixtures at 390 and 1440 px, verified exact one/two-season costs, expiry and transfer-window states, no renewal/release RPC before confirmation, isolated confirmed actions, ownership gating, club-directory routing, and player-card overflow. Inspected both mobile and desktop contract panels. The twelve-route suite passed at 360–1920 px. No database changes or real roster transactions.

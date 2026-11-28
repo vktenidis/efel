@@ -421,6 +421,53 @@ async function test() {
     await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_make_offer_eur'&&args.p_player===47287&&args.p_eur===36000000));
     assert.deepEqual(transferErrors,[]);
     await transfer.close();
+    {
+      const previousConfig=structuredClone(fixture.config),previousRoster=structuredClone(fixture.roster);
+      fixture.config=fixture.config.map(row=>row.key==='phase'?{...row,value:'season'}:row.key==='window_open'?{...row,value:true}:row);
+      fixture.roster=fixture.roster.map(row=>row.player_id===110718?{...row,contract_until:1}:row);
+      for(const width of [390,1440]){
+        const {page,errors}=await setup(browser,'manager',width);
+        await page.evaluate(()=>{location.hash='club'});await page.locator('.seg.club [data-id=contracts]').click();
+        const table=page.locator('.ct');assert.equal(await table.locator('[data-act=renew]').count(),0);
+        await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
+        const dialog=page.getByRole('dialog'),panel=dialog.locator('.player-contract');await panel.waitFor();
+        assert.equal(await panel.locator('[data-act=renew]').count(),2);
+        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('12.000.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('23.400.000'));
+        assert.equal(await panel.locator('[data-act=release]').count(),1);
+        assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        if(screenshots)await panel.screenshot({path:screenshots+'/player-contract-'+width+'.png'});
+        await panel.locator('[data-act=renew]').first().click();await dialog.locator('.transaction-confirm').waitFor();
+        assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_renew')||false),false);
+        assert.ok((await dialog.innerText()).includes('12.000.000'));
+        await dialog.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_renew'&&a.p_player===110718&&a.p_seasons===1));
+        await page.keyboard.press('Escape');
+        await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
+        await dialog.locator('.player-contract [data-act=release]').click();await dialog.locator('.transaction-confirm').waitFor();
+        assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_release')||false),false);
+        await dialog.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_release'&&a.p_player===110718));
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>{location.hash='teams'});await page.locator('.tcard details').first().locator('summary').click();
+        assert.equal(await page.locator('.tcard [data-act=release]').count(),0);
+        const other=page.locator('.tcard').nth(1);await other.locator('details summary').click();
+        await other.locator('[data-act=pinfo][data-id=s47287]').first().click();await dialog.locator('.player-detail').waitFor();
+        assert.equal(await dialog.locator('.player-contract').count(),0);await page.keyboard.press('Escape');
+
+        assert.deepEqual(errors,[]);await page.close();
+      }
+      fixture.config=previousConfig.map(row=>row.key==='window_open'?{...row,value:false}:row);fixture.roster=previousRoster;
+      {
+        const {page,errors}=await setup(browser,'manager',390);await page.evaluate(()=>{location.hash='club'});
+        await page.locator('.seg.club [data-id=contracts]').click();await page.locator('.ct [data-act=pinfo][data-id=s110718]').first().click();
+        const panel=page.getByRole('dialog').locator('.player-contract');await panel.waitFor();
+        assert.equal(await panel.locator('[data-act=renew]').count(),0);assert.equal(await panel.locator('[data-act=release]').count(),0);
+        assert.ok((await panel.innerText()).includes('Η ανανέωση ανοίγει στην τελευταία σεζόν'));
+        assert.ok((await panel.innerText()).includes('Η αποδέσμευση είναι διαθέσιμη όταν ανοίξει'));
+        assert.deepEqual(errors,[]);await page.close();
+      }
+
+    }
+    fixture.config.find(row=>row.key==='window_open').value=true;
     const savedMatches=fixture.matches;
     fixture.matches=[];
     const {page:emptyPage,errors:emptyErrors}=await setup(browser,'manager',390);
