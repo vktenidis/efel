@@ -46,6 +46,13 @@ async function test(){
     await assert.rejects(query('select efel_save_lineup($1,$2::jsonb)', ['4-4-2',JSON.stringify([])]),/permission denied/);
     await assert.rejects(query('select efel_save_bench($1::jsonb)', [JSON.stringify([])]),/permission denied/);
     await as(1);
+    await db.exec("reset role; update roster set activation='pending' where player_id=14; set role authenticated");
+    for(const terms of [null,false]) {
+      await assert.rejects(query('select efel_confirm_activation(14,$1)',[terms]),/επιβεβαιώσεις/);
+      assert.equal((await query('select activation from roster where player_id=14')).rows[0].activation,'pending');
+    }
+    await query('select efel_confirm_activation(14,true)');
+    assert.equal((await query('select activation from roster where player_id=14')).rows[0].activation,'active');
     const xi=[1,2,3,4,5,6,7,8,9,10,11], bench=[12,13];
     await query('select efel_save_squad($1,$2::jsonb,$3::jsonb)', ['4-4-2',JSON.stringify(xi),JSON.stringify(bench)]);
     const before=(await query('select lineup from clubs where id=1')).rows[0].lineup;
@@ -72,6 +79,14 @@ async function test(){
     await as(2);
     await query("select efel_counter_offer_eur($1,39000600,null,'QA')",[offer]);
     await as(1);
+    await db.exec('reset role');
+    const rejectOffer=(await query("insert into offers(from_club,to_club,player_id,gp) values(2,1,70002,1000) returning id")).rows[0].id;
+    await as(1);await query('select efel_respond_offer($1,false,false)',[rejectOffer]);
+    assert.equal((await query('select status from offers where id=$1',[rejectOffer])).rows[0].status,'rejected');
+    for(const [accept,terms] of [[null,true],[true,null],[true,false]]) {
+      await assert.rejects(query('select efel_respond_offer($1,$2,$3)',[offer,accept,terms]));
+      assert.equal((await query('select status from offers where id=$1',[offer])).rows[0].status,'open');
+    }
     await query('select efel_respond_offer($1,true,true)',[offer]);
     await db.exec('reset role');
     assert.equal(Number((await query('select budget from clubs where id=1')).rows[0].budget),1000000-65001);
