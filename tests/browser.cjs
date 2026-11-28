@@ -501,6 +501,34 @@ async function test() {
       assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>['efel_renew','efel_release','efel_place_bid_eur'].includes(n))||false),false);
       assert.deepEqual(errors,[]);await page.close();
     }
+    {
+      const savedRoster=structuredClone(fixture.roster);
+      for(const width of [390,1440]){
+        fixture.roster=savedRoster.map(r=>({...r,activation:'pending'}));
+        const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='rules'});
+        const activationRule=page.locator('.rules section').filter({hasText:'Ενεργοποίηση κάρτας'});
+        await activationRule.waitFor();assert.ok((await activationRule.innerText()).includes('δεν προστίθεται αυτόματα αντικαταστάτης'));
+        assert.equal((await activationRule.innerText()).includes('έως OVR'),false);
+        await page.evaluate(()=>{location.hash='club'});await page.locator('.seg.club [data-id=contracts]').click();
+        await page.locator('.ct [data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
+        await dialog.locator('[data-act=actConfirm]').click();
+        assert.ok((await dialog.innerText()).includes('άλλον ενεργό παίκτη από το ρόστερ σου'));
+        assert.ok((await dialog.innerText()).includes('Δεν προστίθεται αυτόματα αντικαταστάτης'));
+        assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        if(screenshots)await dialog.screenshot({path:screenshots+'/activation-guidance-'+width+'.png'});
+        await dialog.locator('[data-act=actUnable]').click();
+        await page.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_declare_unable'&&args.p_player===110718));
+        assert.equal(await page.evaluate(()=>window.qaRequests.some(([name])=>name==='efel_confirm_activation')),false);
+        assert.deepEqual(errors,[]);await page.close();
+        fixture.roster=savedRoster.map(r=>({...r,activation:'unable'}));
+        const state=await setup(browser,'manager',width);await state.page.evaluate(()=>{location.hash='club'});
+        await state.page.locator('.seg.club [data-id=contracts]').click();
+        await state.page.locator('.ct [data-act=pinfo][data-id=s110718]').first().click();
+        const player=state.page.getByRole('dialog');await player.getByText('Κάρτα μη διαθέσιμη · δεν μπορεί να παίξει').waitFor();
+        assert.equal((await player.innerText()).includes('έως OVR'),false);assert.deepEqual(state.errors,[]);await state.page.close();
+      }
+      fixture.roster=savedRoster;
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});
