@@ -478,6 +478,29 @@ async function test() {
       await empty.locator('.office-fixture-empty').waitFor();assert.deepEqual(emptyErrors,[]);await empty.close();
       fixture.matches=saved;
     }
+    for(const width of [390,1440]){
+      const {page,errors}=await setup(browser,'manager',width);
+      await page.evaluate(()=>{location.hash='market'});
+      await page.getByRole('button',{name:'Κρυφές προσφορές',exact:true}).click();
+      let tip=page.locator('.office-bubble:popover-open');await tip.getByText(/παραμένει κρυφή/).waitFor();
+      assert.equal(await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),true);
+      if(screenshots)await page.screenshot({path:screenshots+'/help-market-'+width+'.png'});
+      await page.keyboard.press('Escape');assert.equal(await page.locator('.office-bubble:popover-open').count(),0);
+      await page.evaluate(()=>{location.hash='home'});await page.locator('[data-act=gpinfo]').first().click();
+      const dialog=page.getByRole('dialog');await dialog.locator('.bud').waitFor();
+      await dialog.getByRole('button',{name:'Δεσμεύσεις και απόθεμα',exact:true}).click();tip=dialog.locator('.office-bubble:popover-open');
+      await tip.getByText(/κάθε κενή θέση/).waitFor();await page.keyboard.press('Escape');
+      assert.equal(await dialog.isVisible(),true);assert.equal(await dialog.locator('.office-bubble:popover-open').count(),0);
+      await page.keyboard.press('Escape');await page.evaluate(()=>{location.hash='club'});
+      await page.locator('.seg.club [data-id=contracts]').click();await page.locator('.ct [data-act=pinfo][data-id=s110718]').first().click();
+      await dialog.getByRole('button',{name:'Βοήθεια συμβολαίου',exact:true}).click();tip=dialog.locator('.office-bubble:popover-open');
+      await tip.getByText(/τελευταία σεζόν/).waitFor();
+      assert.equal(await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),true);
+      if(screenshots)await page.screenshot({path:screenshots+'/help-contract-'+width+'.png'});
+      await tip.getByRole('button',{name:'Κλείσιμο επεξήγησης'}).click();assert.equal(await dialog.isVisible(),true);
+      assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>['efel_renew','efel_release','efel_place_bid_eur'].includes(n))||false),false);
+      assert.deepEqual(errors,[]);await page.close();
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});

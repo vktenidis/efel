@@ -1233,3 +1233,12 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .office-fixture-more[open] .office-fixture-grid { padding:0 10px 10px; }
 .office-fixture-empty { color:#c2d3e0; margin:0; }
 @media(max-width:650px) { .office-fixture-grid { grid-template-columns:minmax(0,1fr); } .office-fixture { padding:11px; } }
+
+/* Compact contextual help controls */
+.context-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.context-heading :is(h2,h3,h4) { min-width:0; margin:0; }
+.context-heading.market-help-heading { margin-bottom:10px; }
+.help-trigger.icon-help { display:inline-grid; place-items:center; flex:0 0 44px; width:44px; min-height:44px; padding:0; border-radius:50%; font-size:20px; line-height:1; }
+.help-trigger.icon-help:focus-visible { outline:3px solid #ffda79; outline-offset:2px; }
+.player-contract .context-heading { margin-bottom:6px; }
+.bud .context-heading { margin:12px 0 5px; }

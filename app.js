@@ -170,7 +170,7 @@ function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),
   else if(mt&&cfg().phase!=='season'&&cfg().biddingOpen&&!o)act=`<span class="small muted">Κάνε κρυφή προσφορά από τη λίστα της Αγοράς.</span>`;
   const mine=!!(mt&&o&&o.id===mt.id&&r);
   const renewalCost=n=>Math.ceil(p.price*(cfg().renewPct||30)/100*n/1000)*1000;
-  const contractPanel=mine?`<section class="player-contract" aria-label="Διαχείριση συμβολαίου"><h3>Συμβόλαιο</h3><p>${r.cu!=null?`Έως το τέλος της σεζόν <b>${esc(r.cu)}</b>${contractEnds(r)?' · λήγει φέτος':''}`:'Η λήξη δεν είναι διαθέσιμη.'}</p>
+  const contractPanel=mine?`<section class="player-contract" aria-label="Διαχείριση συμβολαίου"><div class="context-heading"><h3>Συμβόλαιο</h3>${helpBubble('Βοήθεια συμβολαίου','<p>Η ανανέωση ανοίγει στην τελευταία σεζόν του συμβολαίου. Διάλεξε διάρκεια και δες το ακριβές κόστος πριν επιβεβαιώσεις.</p><p>Η αποδέσμευση γίνεται όταν είναι ανοιχτή η μεταγραφική και ελέγχεται αν το ρόστερ διατηρεί τις απαιτούμενες θέσεις.</p>',null,true)}</div><p>${r.cu!=null?`Έως το τέλος της σεζόν <b>${esc(r.cu)}</b>${contractEnds(r)?' · λήγει φέτος':''}`:'Η λήξη δεν είναι διαθέσιμη.'}</p>
     ${contractEnds(r)?`<div class="player-contract-actions"><button data-act="renew" data-id="${esc(pid)}|1">Ανανέωση 1 σεζόν · ${exactMoney(renewalCost(1))}</button><button class="ghost" data-act="renew" data-id="${esc(pid)}|2">Ανανέωση 2 σεζόν · ${exactMoney(renewalCost(2))}</button></div>`:'<p class="small muted">Η ανανέωση ανοίγει στην τελευταία σεζόν του συμβολαίου.</p>'}
     ${cfg().windowOpen?`<button class="ghost" data-act="release" data-id="${esc(pid)}">Αποδέσμευση παίκτη</button>`:`<p class="small muted">Η αποδέσμευση είναι διαθέσιμη όταν ανοίξει η μεταγραφική (${windowText()}).</p>`}</section>`:'';
   return `<div class="box player-detail"><div class="bh">Στοιχεία παίκτη</div>${pcardHTML(pid)}${p.maxRating?`<p class="small">Βασικό OVR ${p.ovr} · <b>MAX OVR ${p.maxRating}</b>${p.ratingSource?` · <a href="${esc(p.ratingSource)}" target="_blank" rel="noopener">PESDB ↗</a>`:''}</p>`:''}${p.img?`<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary>${cardImg(p,180,'original-card')}</details>`:''}${mediaCredits(MEDIA.players?.[p.id])}${valueBox(p)}${contractPanel}
@@ -610,7 +610,7 @@ function vMarket(){
       }
     if(mt&&!draft&&o&&!mine)a+=`<button class="ghost" data-act="offer" data-id="${p.id}">Πρόταση</button>`;
     return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
-  return `<section class="card"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button></h2>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
+  return `<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button></h2>${draft?helpBubble('Κρυφές προσφορές','<p>Η προσφορά σου παραμένει κρυφή όσο ο γύρος είναι ανοιχτός. Στο κλείσιμο κερδίζει η υψηλότερη έγκυρη προσφορά, με τους κανόνες ισοβαθμίας της λίγκας.</p><p>Τα χρήματα χρεώνονται μόνο αν αποκτήσεις τον παίκτη. Οι προσφορές και το απαραίτητο απόθεμα επηρεάζουν το διαθέσιμο budget.</p>',null,true):''}</div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
   <div class="filters">
    <input type="search" id="fq" placeholder="Αναζήτηση παίκτη" value="${esc(f.q)}" aria-label="Αναζήτηση">
    <div class="fchips">${[['','Όλες οι κατηγορίες'],...TIERS.map(t=>[t[0],t[1]])].map(([k,l])=>`<button class="fchip ${f.tier===k?'on':''} ${k?'t-'+k:''}" data-act="ftier" data-id="${k}">${l}</button>`).join('')}</div>
@@ -1531,7 +1531,7 @@ function budgetHTML(){const mt=myTeam();if(!mt)return '';const f=S.fin||{},c=cfg
    ${line('Κόστος απόκτησης',exactMoney(paid),val>=paid?`υπεραξία +${exactMoney(val-paid)}`:`κάτω από το κόστος −${exactMoney(paid-val)}`)}
    ${top?line('Πιο ακριβός παίκτης',esc(top.name),exactMoney(top.price)):''}
    ${line('Θέσεις',`${ros.length}/${MAXR}`,`κανονικό ρόστερ ${SQT} · ${Math.max(0,MAXR-ros.length)} κενές`)}
-   <h4>Δεσμεύσεις</h4>
+   <div class="context-heading"><h4>Δεσμεύσεις</h4>${helpBubble('Δεσμεύσεις και απόθεμα','<p>Οι δικές σου κρυφές προσφορές και οι εξερχόμενες προτάσεις δεσμεύουν χρήματα όσο εκκρεμούν ή είναι προσυμφωνημένες.</p><p>Το απόθεμα κρατά '+exactMoney(MINP)+' για κάθε κενή θέση ως τους '+(cfg().reserveTo||SQT)+' παίκτες, ώστε να μπορείς να συμπληρώσεις το ρόστερ.</p>',null,true)}</div>
    ${line('Σε προτάσεις και προσφορές',exactMoney((f.in_offers||0)+(f.in_bids||0)))}
    ${line('Απόθεμα ρόστερ',exactMoney(f.reserve||0),`${exactMoney(MINP)} για κάθε κενή θέση ως τους ${cfg().reserveTo||SQT}`)}
    ${line('Ανανεώσεις που έρχονται',exactMoney(renew),ends.length?`${ends.length} συμβόλαια λήγουν`:'κανένα συμβόλαιο δεν λήγει')}
@@ -1766,7 +1766,7 @@ function calendarBookings(day,mt){
 let bubbleSequence=0;
 function helpBubble(label,body,trigger,iconOnly=false){
   const id='office-help-'+(++bubbleSequence);
-  return `<button class="${trigger?'fan-trigger':'help-trigger'}${iconOnly?' day-help':''}" type="button" popovertarget="${id}" aria-label="${label}">${iconOnly?'ⓘ':trigger||label+' ⓘ'}</button>
+  return `<button class="${trigger?'fan-trigger':'help-trigger'}${iconOnly?' day-help icon-help':''}" type="button" popovertarget="${id}" aria-label="${label}">${iconOnly?'ⓘ':trigger||label+' ⓘ'}</button>
     <aside id="${id}" class="office-bubble" popover="auto" aria-label="${label}"><header><b>${label}</b><button type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Κλείσιμο επεξήγησης">×</button></header>${body}</aside>`;
 }
 function friendlyProgress(mt){
