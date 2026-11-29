@@ -634,6 +634,10 @@ async function test() {
       await page.locator('.scout-drawer summary').click();assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);
       const scoutSummary=page.locator('.scout-drawer summary .market-filter-summary');
       await scoutSummary.getByText('«Kane»',{exact:true}).waitFor();
+      await scoutSummary.getByText('Όλοι',{exact:true}).waitFor();
+      await page.locator('.scout-drawer summary').click();
+      await page.locator('.scout-result-count').getByText(/^\d+ παίκτ/).waitFor();
+      await page.locator('.scout-drawer summary').click();
       if(screenshots)await page.screenshot({path:`${screenshots}/active-scout-filters-${width}.png`});
       await page.locator('.scout-drawer summary').click();
       await page.locator('#sav').selectOption('human');
@@ -641,6 +645,8 @@ async function test() {
       const emptyScout=page.locator('.scout-drawer .market-empty');
       await emptyScout.getByText('Δεν βρέθηκαν παίκτες').waitFor();
       await scoutSummary.getByText('«zz-no-player-qa»',{exact:true}).waitFor();
+      await scoutSummary.getByText('Σε managers',{exact:true}).waitFor();
+      assert.equal(await page.locator('.scout-result-count').count(),0);
       if(screenshots){
         await emptyScout.scrollIntoViewIfNeeded();
         await page.screenshot({path:`${screenshots}/empty-scout-${width}.png`});

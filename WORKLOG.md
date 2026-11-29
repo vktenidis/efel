@@ -537,3 +537,9 @@ Checked a synthetic scouting search at 390 and 1440 px: the drawer retains its o
 Added a reset action beside empty scouting results. It clears the query and constraints, selects all availability, and returns focus to search. An empty watchlist retains its star guidance. Existing filtering and proposal behavior are preserved.
 
 The full Chromium Playwright suite passed across seven widths with all existing assertions enabled. Focused synthetic checks at 390 and 1440 px also confirmed reset from a restricted availability filter, result recovery and keyboard focus. Inspected empty-state screenshots at both widths. No league data or schema changes. Published efel-prod62 to the GitHub Pages source. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Scouting availability and result counts · efel-prod63 · 29 November 2026 (Athens)
+
+Show the selected availability in the scouting summary and the filtered player count plus the current range when paginated. The featured target is drawn from the visible page, so saved players outside its results do not inflate the list. No price, transaction or schema changes.
+
+The full Chromium Playwright suite passed with isolated fixtures at seven widths. Focused checks and screenshots at 390 and 1440 px verified availability, collapse, result count, no-results and reset. Published efel-prod63 to the GitHub Pages source. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
