@@ -1,0 +1,32 @@
+name: Collect eFootballDB GP references
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/collect-efootballdb.yml', 'tools/collect-efootballdb.py']
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.head_ref == 'data/efootballdb-gp-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe public data
+        run: |
+          mkdir -p docs/catalogue/efootballdb
+          python - <<'PY'
+          import urllib.request,re,json
+          u='https://efootballdb.com/players'
+          with urllib.request.urlopen(u,timeout=40) as r: t=r.read().decode()
+          open('docs/catalogue/efootballdb/probe.html','w').write(t)
+          print('LENGTH',len(t))
+          print('SCRIPTS',re.findall(r'<script[^>]+src="([^"]+)',t))
+          print('START',t[:1000])
+          print('PRICE CONTEXT',[(m.start(),t[max(0,m.start()-150):m.start()+250]) for m in list(re.finditer('280000|280,000|129369|__NEXT_DATA__|__NUXT__',t))[:12]])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: efootballdb-gp
+          path: docs/catalogue/efootballdb/
