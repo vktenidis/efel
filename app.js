@@ -487,7 +487,12 @@ function render(force){
   $('#navAdmin').hidden=!S.owner;
   const mt=myTeam(),ln='eFootball Evolution League';renderHeader();
   document.documentElement.style.setProperty('--accent',mt&&/^#[0-9a-f]{6}$/i.test(mt.color||'')?mt.color:'#f6b81c');
-  {const n=mt?S.offers.filter(o=>o.status==='open'&&o.turn===mt.id).length:0,a=document.querySelector('#nav a[href="#market"]');if(a){if(n)a.dataset.badge=n;else delete a.dataset.badge}}
+  const incomingOfferCount=mt?S.offers.filter(o=>o.status==='open'&&o.turn===mt.id).length:0;
+  const marketLink=document.querySelector('#nav a[href="#market"]');
+  if(marketLink){
+    if(incomingOfferCount)marketLink.dataset.badge=incomingOfferCount;
+    else delete marketLink.dataset.badge;
+  }
   const tk=S.news.filter(n=>n.scope!=='world').slice(0,8).map(n=>{const d=document.createElement('div');d.innerHTML=newsLine(n).h;return d.textContent}).join('   ●   ');
   const live=S.allMatches.filter(isLive).map(m=>`🔴 ΠΑΙΖΕΤΑΙ ΤΩΡΑ: ${team(m.home)?.name} - ${team(m.away)?.name}`),wE=(()=>{const w=inWindow(isoD(new Date()));return cfg().windowOpen&&w&&w.to===isoD(new Date())?['⏰ DEADLINE DAY: σήμερα κλείνει η μεταγραφική']:[]})();
   $('#tick').textContent=[...wE,...live,tk].filter(Boolean).join('   ●   ')||ln;
@@ -498,10 +503,25 @@ function render(force){
   if(r==='admin'&&!S.owner){$('#view').innerHTML='<section class="card empty">Η διαχείριση είναι διαθέσιμη στους διοργανωτές.</section>';return}
   if(!S.all.length){$('#view').innerHTML=S.owner?`<div class="card"><h2>Ας στήσουμε τον κόσμο της EFEL</h2><p class="muted">Δημιουργεί 3 λίγκες (1 ανθρώπινη, 2 αυτόματες), 24 συλλόγους, ρόστερ για τους αυτόματους και πρόγραμμα. Θέλει πρώτα να έχει φορτωθεί ο κατάλογος παικτών.</p><button data-act="setupWorld">Δημιουργία κόσμου</button></div>`:'<div class="card empty">Η λίγκα δεν έχει στηθεί ακόμα.</div>';return}
   const pages={club:vClub,paper:vPaper,more:vMore,rules:vRules,calendar:vCalendar,squad:()=>{S.clubTab='xi';return vClub()},home:vHome,table:vTable,matches:vMatches,market:vMarket,teams:vTeams,transfers:vTransfers,admin:vAdmin};
-  const hub=['calendar','matches'].includes(r)?`<section class="match-hub"><h1>Αγώνες &amp; ημερολόγιο</h1><nav aria-label="Προβολή αγώνων"><a href="#calendar" ${r==='calendar'?'aria-current="page"':''}>Ημερολόγιο</a><a href="#matches" ${r==='matches'?'aria-current="page"':''}>Αγώνες &amp; φιλικά</a></nav></section>`:'';
-  const incoming=mt?S.offers.filter(o=>o.status==='open'&&o.turn===mt.id).length:0;
-  const marketHub=['market','transfers'].includes(r)?`<section class="match-hub market-hub"><h1>Αγορά &amp; μεταγραφές</h1><nav aria-label="Προβολή αγοράς"><a href="#market" ${r==='market'?'aria-current="page"':''}>Κατάλογος παικτών</a><a href="#transfers" ${r==='transfers'?'aria-current="page"':''}>Προτάσεις &amp; μεταγραφές${incoming?` <b class="hub-count">${incoming}</b>`:''}</a></nav></section>`:'';
-  $('#view').innerHTML=hub+marketHub+(Object.hasOwn(pages,r)?pages[r]:vHome)();
+  const hub = r==='calendar'||r==='matches'
+    ? sectionNav(r,'match-hub','Αγώνες',[
+      ['calendar','cal','Ημερολόγιο'],['matches','pitch','Αγώνες & φιλικά']
+    ])
+    : r==='market'||r==='transfers'
+      ? sectionNav(r,'market-hub','Αγορά',[
+        ['market','search','Παίκτες'],['transfers','swap','Μεταγραφές',incomingOfferCount]
+      ])
+      : '';
+  $('#view').innerHTML=hub+(Object.hasOwn(pages,r)?pages[r]:vHome)();
+}
+
+function sectionNav(current,kind,title,items){
+  const links=items.map(([route,icon,label,count])=>{
+    const badge=count?`<b class="hub-count" aria-hidden="true">${count}</b>`:'';
+    const name=count?` aria-label="${esc(label)} · ${count} ${count===1?'πρόταση':'προτάσεις'} για απάντηση"`:'';
+    return `<a href="#${route}"${current===route?' aria-current="page"':''}${name}>${ico(icon,'hub-icon')}<span>${esc(label)}</span>${badge}</a>`;
+  }).join('');
+  return `<section class="section-hub ${kind}"><h1>${title}</h1><nav aria-label="Προβολή ενότητας · ${title}">${links}</nav></section>`;
 }
 
 function tableHTML(full){

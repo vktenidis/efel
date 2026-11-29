@@ -463,3 +463,11 @@ Renamed the main groups and clarified where to find the lineup, results, friendl
 Playwright with synthetic league data passed the twelve-route navigation checks at 360, 390, 430, 768, 1024, 1440 and 1920 px. The checks covered calendar navigation, profile, installation and opening account settings by keyboard. Inspected menu screenshots at 390 and 1440 px and corrected the avatar alignment. The complete suite stopped at a watchlist keyboard-focus assertion in Chromium 131; the same assertion failed in a separate run on prod51. No live transactions or database changes.
 
 Published the app and service-worker version to the GitHub Pages source. Remaining usability work can target specific actions where managers still get stuck. Season pacing remains a repository prototype and the official Standard GP and academy scope are unchanged.
+
+## Shared market and match submenus · efel-prod53 · 29 November 2026 (Athens)
+
+Unified the Market and Matches switchers with compact two-option navigation, familiar EFEL icons, short Greek labels, and a gold active state. The four existing routes and their main-navigation selection remain intact. The incoming offer count remains visible in Transfers and is included in the accessible link name. Phone layouts expand both options across the bar, and desktop layouts put the heading and switcher on the same line. No extra decorative image assets or database changes.
+
+Playwright with synthetic manager data passed the twelve-route checks at 360, 390, 430, 768, 1024, 1440 and 1920 px. Covered both directions between views, keyboard activation, active-page semantics, decorative icons hidden from assistive technology, 44 px targets and no horizontal overflow. Visually inspected the mobile and desktop switchers. The broader run stopped at the known watchlist keyboard-focus assertion already reproduced on prod51 and recorded in prod52. No live league action was run.
+
+Published app and service-worker version efel-prod53 to the GitHub Pages source. The Club workspace tabs are the next candidate for this visual pattern. The watchlist focus assertion remains open for a separate focused investigation. Season pacing remains a prototype, Standard GP collection paused, and the academy an idea.

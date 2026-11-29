@@ -119,24 +119,28 @@ async function test() {
         if(route==='calendar'||route==='matches'){
           const hub=page.locator('.match-hub');
           await hub.waitFor();
-          assert.equal(await hub.getByRole('heading',{name:'Αγώνες & ημερολόγιο'}).count(),1);
+          assert.equal(await hub.getByRole('heading',{name:'Αγώνες',exact:true}).count(),1);
           assert.equal(await hub.locator('a[aria-current=page]').getAttribute('href'),'#'+route);
+          assert.equal(await hub.locator('a .hub-icon[aria-hidden=true]').count(),2);
+          assert.equal(await hub.locator('nav').evaluate(nav=>[...nav.querySelectorAll('a')].every(a=>a.offsetHeight>=44)),true);
           assert.equal(await page.locator('#nav a[href="#calendar"]').getAttribute('aria-current'),'page');
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-          if(screenshots&&width===390)await hub.screenshot({path:screenshots+'/match-hub-'+route+'.png'});
+          if(screenshots&&[390,1440].includes(width))await hub.screenshot({path:screenshots+'/match-hub-'+route+'-'+width+'.png'});
           if(route==='calendar'&&width===390){
-            await hub.locator('a[href="#matches"]').click();await page.locator('#view[data-route=matches]').waitFor();
+            await hub.getByRole('link',{name:'Αγώνες & φιλικά'}).press('Enter');await page.locator('#view[data-route=matches]').waitFor();
             assert.equal(await page.locator('.match-hub a[aria-current=page]').getAttribute('href'),'#matches');
             await page.locator('.match-hub a[href="#calendar"]').click();await page.locator('#view[data-route=calendar]').waitFor();
           }
         }
         if(route==='market'||route==='transfers'){
           const hub=page.locator('.market-hub');
-          assert.equal(await hub.getByRole('heading',{name:'Αγορά & μεταγραφές'}).count(),1);
+          assert.equal(await hub.getByRole('heading',{name:'Αγορά',exact:true}).count(),1);
           assert.equal(await hub.locator('a[aria-current=page]').getAttribute('href'),'#'+route);
+          assert.equal(await hub.locator('a .hub-icon[aria-hidden=true]').count(),2);
+          assert.equal(await hub.locator('nav').evaluate(nav=>[...nav.querySelectorAll('a')].every(a=>a.offsetHeight>=44)),true);
           assert.equal(await page.locator('#nav a[href="#market"]').getAttribute('aria-current'),'page');
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-          if(screenshots&&width===390)await hub.screenshot({path:screenshots+'/market-hub-'+route+'.png'});
+          if(screenshots&&[390,1440].includes(width))await hub.screenshot({path:screenshots+'/market-hub-'+route+'-'+width+'.png'});
           if(route==='market'&&width===390){
             await hub.locator('a[href="#transfers"]').click();await page.locator('#view[data-route=transfers]').waitFor();
             assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);

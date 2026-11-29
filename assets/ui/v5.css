@@ -1157,12 +1157,68 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 
 .club4 :is(.pdot,.slot)[data-drag-pid]{touch-action:none;cursor:grab;user-select:none}.club4 :is(.pdot,.slot)[data-drag-pid]:active{cursor:grabbing}
 
-/* Shared navigation for calendar, fixtures and friendlies. */
-.match-hub{margin:0 0 14px;padding:16px;border:1px solid #405970;border-radius:12px;background:linear-gradient(125deg,#1b344b,#101f32)}
-.match-hub h1{margin:0 0 12px;color:#f3f7fb;font:800 20px/1.2 "Fira Sans",system-ui,sans-serif}
-.match-hub nav{display:flex;gap:8px;flex-wrap:wrap}.match-hub nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #587589;border-radius:9px;color:#d7e7f0;text-decoration:none;font:700 14px "Fira Sans",system-ui,sans-serif}.match-hub nav a[aria-current=page]{background:#f5ce72;color:#172739;border-color:#ffdd90}.match-hub nav a:focus-visible{outline:3px solid #ffdd85;outline-offset:2px}
-
-.market-hub .hub-count{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 5px;border-radius:999px;background:#b44a32;color:#fff;font-size:12px}
+/* Primary destinations with two related views. */
+.section-hub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #405970;
+  border-radius: 12px;
+  background: linear-gradient(125deg,#1b344b,#101f32);
+}
+.section-hub h1 { margin: 0; color: #f3f7fb; font: 800 18px/1.2 "Fira Sans",system-ui,sans-serif; }
+.section-hub nav {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #0b1929;
+}
+.section-hub nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #d7e7f0;
+  background: transparent;
+  transform: none;
+  box-shadow: none;
+  text-decoration: none;
+  font: 700 14px/1.15 "Fira Sans",system-ui,sans-serif;
+}
+.section-hub nav a > * { transform: none; }
+.section-hub nav a:hover { border-color: #6c879b; }
+.section-hub nav a[aria-current=page] { background: #f5ce72; color: #172739; border-color: #ffdd90; }
+.section-hub nav a:focus-visible { outline: 2px solid #ffdd85; outline-offset: 1px; }
+.section-hub .hub-icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; }
+.section-hub .hub-icon svg { width: 100%; height: 100%; fill: currentColor; }
+.section-hub .hub-icon svg[fill=none] { fill: none; }
+.section-hub .hub-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #973e2c;
+  color: #fff;
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .section-hub { display: grid; gap: 8px; padding: 10px; }
+  .section-hub h1 { padding-inline: 4px; }
+  .section-hub nav { width: 100%; }
+  .section-hub nav a { padding-inline: 5px; }
+}
 .team-directory-intro{margin:0 0 14px;padding:16px;border:1px solid #405970;border-radius:12px;background:linear-gradient(125deg,#1b344b,#101f32)}
 .team-directory-intro h1{margin:0 0 5px;color:#f3f7fb;font:800 20px/1.2 "Fira Sans",system-ui,sans-serif}.team-directory-intro p{margin:0;color:#b9cedd;font-size:14px}
 #view[data-route=teams] .team-manager{display:flex;align-items:center;gap:7px;min-height:42px;margin:5px 0 10px;color:#c4d4e0;font-size:13px;flex-wrap:wrap}
