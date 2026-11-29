@@ -1395,6 +1395,9 @@ function vTransfers(){
   const rows=scoutRows(f),offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/30)-1)*30),shown=rows.slice(offset,offset+30),tt=offset?null:topTarget(rows),advOn=!!(f.g||f.omin||f.omax||f.pmax||f.afford),isTop=tt&&shortSet().has(tt.id);
   const top=tt?`<section class="toptg"><div class="tt-face" style="--tc:${esc(ownerOf(tt.id)?.color||'#1b3a6b')}">${faceImg(tt,96)}</div><div class="tt-b"><span class="ribbon">${ico('star')} ${isTop?'Κορυφαίος στόχος':'Κορυφαίος στη λίστα'}</span><button class="lnk tt-n" data-act="pinfo" data-id="${esc(tt.id)}">${esc(tt.name)}</button><div class="s-m"><span class="posb ${grp(tt.pos)}">${esc(tt.pos)}</span><span class="ovrb"><small>${tt.maxRating?'MAX':'OVR'}</small><b>${tt.maxRating??tt.ovr}</b></span>${ownTag(tt)}</div></div>
      <div class="tt-v"><div><small>EFEL</small>${leagueMoney(tt.price)}</div></div><div class="tt-a">${scoutAct(tt)}</div></section>`:'';
+  const emptyScout=`<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b>
+    <span>${f.av==='short'&&!shortSet().size?'Πάτα το ☆ σε έναν παίκτη για να τον προσθέσεις στους στόχους σου.':'Δοκίμασε άλλη αναζήτηση ή καθάρισε τα φίλτρα.'}</span>
+    ${S.cat.length?`<button class="ghost" data-act="sreset" data-id="all">Καθαρισμός φίλτρων</button>`:''}</div>`;
   const chip=(k,l)=>`<button class="sch ${f.av===k?'on':''}" data-act="sav" data-id="${k}">${l}</button>`;
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
   const tabs=[
@@ -1412,7 +1415,7 @@ function vTransfers(){
     <div class="schips">${chip('all','Όλοι')}${chip('free','Ελεύθεροι')}${chip('human','Σε managers')}<button class="sch ${f.av==='short'?'on':''}" data-act="sav" data-id="short">${ico('star')} Στόχοι μου</button></div>
     <div class="ssel"><label>Διαθεσιμότητα${sel('sav',[['free','Μόνο ελεύθεροι'],['all','Όλοι'],['human','Σε managers'],['auto','Σε αυτόματους'],['mine','Οι δικοί μου'],['short','★ Στόχοι μου']],f.av)}</label><label>Ταξινόμηση${sel('ssort',[['ovr','OVR ↓'],['pdesc','Αξία ↓'],['pasc','Αξία ↑'],['value','Αξία για τα λεφτά'],['name','Όνομα']],f.sort)}</label><label>Θέση${sel('spos',[['','Όλες οι θέσεις'],...POSL.map(x=>[x,x])],f.pos)}</label></div></section>
    ${top}
-   <div class="slist">${shown.length?shown.filter(p=>!tt||p.id!==tt.id).map(scoutRow).join(''):`<p class="tempty">${f.av==='short'?'Η λίστα στόχων σου είναι άδεια. Πάτα το ☆ σε έναν παίκτη για να τον προσθέσεις.':'Κανένας παίκτης με αυτά τα φίλτρα.'}</p>`}</div>
+   <div class="slist">${shown.length?shown.filter(p=>!tt||p.id!==tt.id).map(scoutRow).join(''):emptyScout}</div>
    ${pager(rows.length,offset,30,'spage')}</details>
    <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
 
@@ -1453,7 +1456,7 @@ Object.assign(A,{
   scout(){S.scoutOpen=true;const d=document.querySelector('.scout-drawer');if(d)d.open=true;const s=$('#scout');if(s){s.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#sq')?.focus({preventScroll:true}),350)}},
   sadv(){S.sf.adv=!S.sf.adv;render(true)},
   sav(k){S.sf.av=k;S.sf.offset=0;render(true)},
-  sreset(){S.sf={...S.sf,q:'',g:'',omin:'',omax:'',pmax:'',afford:false,pos:'',offset:0};render(true)},
+  sreset(scope){const av=scope==='all'?'all':S.sf.av;S.sf={...S.sf,av,q:'',g:'',omin:'',omax:'',pmax:'',afford:false,pos:'',offset:0};render(true);if(scope==='all')$('#sq')?.focus()},
   spage(i){pageResults(S.sf,i,'#sq')},
   logout2(){closeM();A.logout()}
 });

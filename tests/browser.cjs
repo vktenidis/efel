@@ -635,6 +635,21 @@ async function test() {
       const scoutSummary=page.locator('.scout-drawer summary .market-filter-summary');
       await scoutSummary.getByText('«Kane»',{exact:true}).waitFor();
       if(screenshots)await page.screenshot({path:`${screenshots}/active-scout-filters-${width}.png`});
+      await page.locator('.scout-drawer summary').click();
+      await page.locator('#sav').selectOption('human');
+      await page.locator('#sq').fill('zz-no-player-qa');
+      const emptyScout=page.locator('.scout-drawer .market-empty');
+      await emptyScout.getByText('Δεν βρέθηκαν παίκτες').waitFor();
+      await scoutSummary.getByText('«zz-no-player-qa»',{exact:true}).waitFor();
+      if(screenshots){
+        await emptyScout.scrollIntoViewIfNeeded();
+        await page.screenshot({path:`${screenshots}/empty-scout-${width}.png`});
+      }
+      await emptyScout.getByRole('button',{name:'Καθαρισμός φίλτρων'}).press('Enter');
+      assert.equal(await page.locator('#sq').inputValue(),'');
+      assert.equal(await page.locator('#sav').inputValue(),'all');
+      assert.equal(await page.locator('#sq').evaluate(el=>el===document.activeElement),true);
+      assert.equal(await emptyScout.count(),0);
       await page.evaluate(()=>{location.hash='market'});await page.locator('.market-filters').waitFor();
       await page.evaluate(()=>{const d=document.querySelector('.market-filters');d.open=true;const sel=document.querySelector('#fg');sel.value='DEF';sel.dispatchEvent(new Event('change',{bubbles:true}))});
       assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);

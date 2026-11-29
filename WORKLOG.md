@@ -531,3 +531,9 @@ The entire Playwright suite passed with all assertions enabled at 360–1920 px,
 Reuse the market filter labels in the Transfers scouting drawer. Keep the entered player search, zone, position, OVR limits, maximum EFEL value and budget-only selection visible when the drawer is collapsed. Search and transfer behavior are unchanged.
 
 Checked a synthetic scouting search at 390 and 1440 px: the drawer retains its open state through a data refresh, closes normally, and keeps the query visible. Inspected both layouts. The first full run reached all twelve manager routes at seven widths and hit an intermittent scroll assertion in the watchlist scenario; reran before publishing. No production data or schema changes. Published efel-prod61 to the GitHub Pages source. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Scouting empty results and reset · efel-prod62 · 29 November 2026 (Athens)
+
+Added a reset action beside empty scouting results. It clears the query and constraints, selects all availability, and returns focus to search. An empty watchlist retains its star guidance. Existing filtering and proposal behavior are preserved.
+
+The full Chromium Playwright suite passed across seven widths with all existing assertions enabled. Focused synthetic checks at 390 and 1440 px also confirmed reset from a restricted availability filter, result recovery and keyboard focus. Inspected empty-state screenshots at both widths. No league data or schema changes. Published efel-prod62 to the GitHub Pages source. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
