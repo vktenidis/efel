@@ -1221,6 +1221,25 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .section-hub nav a:hover { border-color: #6c879b; }
 .section-hub nav a[aria-current=page] { background: #f5ce72; color: #172739; border-color: #ffdd90; }
 .section-hub nav a:focus-visible { outline: 2px solid #ffdd85; outline-offset: 1px; }
+/* Match views are separate primary destinations, with the same gold as EFEL. */
+.match-hub nav { gap: 8px; padding: 0; background: transparent; }
+.match-hub nav a {
+  min-height: 48px;
+  padding: 7px 15px;
+  border: 1px solid #826d3e;
+  border-radius: 8px;
+  background: linear-gradient(145deg,#273d50,#14283a);
+  color: #f0f5f8;
+  box-shadow: inset 0 1px #ffffff16,0 3px 8px #07111c55;
+}
+.match-hub nav a:hover { border-color: #f6b81c; background: #30465a; }
+.match-hub nav a[aria-current=page] {
+  border-color: #ffcf4c;
+  background: linear-gradient(180deg,#ffd34b,#f6b81c);
+  color: #17232e;
+  box-shadow: inset 0 1px #fff3b077,0 3px 10px #080f1b66;
+}
+.match-hub nav a:focus-visible { outline: 2px solid #ffcf4c; outline-offset: 2px; }
 .section-hub .hub-icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; }
 .section-hub .hub-icon svg { width: 100%; height: 100%; fill: currentColor; }
 .section-hub .hub-icon svg[fill=none] { fill: none; }
