@@ -621,3 +621,7 @@ Ran the existing complete Playwright suite in GitHub Actions run 46263428124 aga
 Matchday cells belonging to an adjacent month no longer fade all fixture content. The date number remains muted to distinguish it from the current month; the fixture remains readable. This changes CSS only and does not alter calendar dates, fixture data or actions.
 
 Visually checked the synthetic December 1 fixture shown in November at desktop width and a 390 px embedded mobile viewport; opening the day showed the expected matchday schedule action in both. No league data, transactions or schema changed. The update is committed to the Pages source; check live deployment separately. Official Standard GP collection remains paused, academy remains an idea, and season pacing remains a prototype.
+
+## Prod73 deployment and browser verification · 29 November 2026 (Athens)
+
+GitHub Pages run 46264468593 completed successfully for prod73 commit 2fed5c810debd8576f3af62dd736726325faa79b. The existing full Playwright browser suite passed in GitHub Actions run 46266374938 on a temporary branch, using isolated synthetic fixtures across seven viewport widths. Draft PR #46 was closed without merging; the QA workflow remains on the temporary branch. No production league transactions or database changes. Official Standard GP collection remains paused, academy remains an idea and season pacing remains a prototype.
