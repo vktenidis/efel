@@ -694,12 +694,13 @@ function offerBox(){
 
 function vTeams(){
   if(!S.teams.length)return leagueBar()+'<section class="card empty">Δεν έχουν δημιουργηθεί ομάδες ακόμα.</section>';
-  const mt=myTeam();
-  return leagueBar()+`<section class="team-directory-intro"><h1>Ομάδες</h1></section><div class="teams">${[...S.teams].sort((a,b)=>a.order-b.order).map(t=>{const ros=t.roster||[];
+  const mt=myTeam(),table=standings();
+  return leagueBar()+`<section class="team-directory-intro"><h1>Ομάδες</h1></section><div class="teams">${[...S.teams].sort((a,b)=>a.order-b.order).map(t=>{const ros=t.roster||[],rank=table.findIndex(row=>row.id===t.id),record=table[rank];
     const by={GK:[],DEF:[],MID:[],FWD:[]};for(const r of ros)by[grp(pl(r.pid).pos)].push(r);
     const mgr=t.is_auto?'<span class="tag">Αυτόματος σύλλογος</span>':t.manager?mgrLine(t.manager):'<span class="tag t">Ψάχνει manager</span>';
     return `<section class="card tcard" style="--c:${esc(t.color)}"><h2><span>${crest(t,56)} ${esc(t.name)}</span><button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="tinfo" data-id="${t.id}">Προφίλ →</button></h2><div class="team-manager">${t.is_auto?'':t.manager?'<span>Προπονητής</span>':''}${mgr}</div>
-    <div class="stat"><div><span class="small muted">Budget</span><b>${exactMoney(t.budget)}</b></div><div><span class="small muted">Ρόστερ</span><b>${ros.length}/${MAXR}</b></div></div>
+    <div class="team-record"><div><b>${rank>=0?rank+1:'—'}</b><span>Θέση</span></div><div><b>${record?.pts??'—'}</b><span>Βαθμοί</span></div><div><b>${ros.length}/${MAXR}</b><span>Παίκτες</span></div></div>
+    <div class="team-budget"><span>Budget</span><b>${exactMoney(t.budget)}</b></div>
     ${!t.is_auto&&!t.manager&&S.me&&!mt?`<button data-act="claim" data-id="${t.id}">Ανάλαβε αυτή την ομάδα</button>`:''}
     ${ros.length?`<details><summary>Δες ρόστερ <span>${ros.length} ${ros.length===1?'παίκτης':'παίκτες'}</span></summary>${mt&&mt.id===t.id?`<p class="small muted" style="margin:6px 0">Πάτα έναν παίκτη για συμβόλαιο, ανανέωση ή αποδέσμευση. ${cfg().windowOpen?'Η μεταγραφική είναι ανοιχτή.':'Αποδεσμεύσεις γίνονται μόνο με ανοιχτή μεταγραφική ('+windowText()+').'}</p>`:''}<div class="ros">${Object.keys(by).map(g=>by[g].length?`<div class="small muted" style="border:0">${GNAME[g]}</div>`+by[g].sort((a,b)=>pl(b.pid).ovr-pl(a.pid).ovr).map(r=>`<div><span><span class="pos ${g}">${esc(pl(r.pid).pos)}</span> ${plink(r.pid)} <span class="muted">${pl(r.pid).ovr}</span> ${mt&&mt.id===t.id?actChip(r)+contractChip(r):''}</span><span class="row" style="gap:6px"><span class="muted num">${exactMoney(r.paid)}</span></span></div>`).join(''):'').join('')}</div></details>`:''}
     </section>`}).join('')}</div>`;

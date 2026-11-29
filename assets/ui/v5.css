@@ -1403,3 +1403,13 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #view[data-route=teams] .team-manager { padding:4px 2px 8px; color:#d5e5ef; }
 #view[data-route=teams] .tcard .stat > div { padding:12px; border:0; background:#102337; }
 #view[data-route=teams] .tcard details>summary { margin-top:12px; background:#172d43; }
+
+#view[data-route=teams] .team-directory-intro { border:0; border-left:4px solid #f5ce72; border-radius:4px 12px 12px 4px; padding:14px 18px; background:linear-gradient(100deg,#213b53,#0e1e31); }
+#view[data-route=teams] .tcard { background:linear-gradient(155deg,#20374e,#0d1b2b); }
+#view[data-route=teams] .team-record { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; border-radius:10px; overflow:hidden; background:#31495b; }
+#view[data-route=teams] .team-record > div { display:grid; gap:4px; padding:12px 8px; text-align:center; background:#102438; }
+#view[data-route=teams] .team-record b { font:700 20px/1.1 "Fira Sans",sans-serif; color:#fff; }
+#view[data-route=teams] .team-record span,#view[data-route=teams] .team-budget span { color:#bad0dd; font-size:12px; }
+#view[data-route=teams] .team-budget { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding:12px 3px 2px; color:#edf5fb; }
+#view[data-route=teams] .tcard details .ros { margin-top:8px; }
+#view[data-route=teams] .tcard details .ros > div { gap:8px; padding:8px; border-radius:7px; }

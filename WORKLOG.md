@@ -557,3 +557,7 @@ Redesigned the team cards with larger crests, clearer club-colour headers, a Pro
 ## Team directory desktop and roster verification · 29 November 2026 (Athens)
 
 Visually inspected efel-prod65 with an expanded synthetic roster at 390 and 1440 px. The team cards and expanded player list fit without horizontal document overflow at both widths; the desktop profile is arranged in three columns. Checked roster expansion with isolated fixture data. No application release, league transaction or database change. The team roster remains a dense text list and is a candidate for a focused visual refinement. Official GP collection remains paused and academy remains an idea.
+
+## Team directory league context · efel-prod66 · 29 November 2026 (Athens)
+
+Reworked each club card around manager, league position, points and roster size, with budget and profile/roster actions still accessible. Position and points use the existing standings calculation. Updated the directory header and expanded-roster spacing. Full Playwright suite passed across seven widths with synthetic fixtures. Inspected expanded-roster layouts at 390 and 1440 px. No schema or league data changes. Official GP collection remains paused and academy remains an idea.
