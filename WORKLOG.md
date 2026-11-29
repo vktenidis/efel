@@ -579,3 +579,7 @@ Owner direction for the matches navigation and visual consistency:
 4. Check appearance and behavior on phone and desktop, including direct links and both navigation directions. Use isolated fixtures for actions.
 
 The current main commit 4aae78e already implements the first matches-focused pass as efel-prod69. The public site served prod69 at review time. Visually inspected the calendar and matches switchers at 390 and 1440 px; ran the full Playwright suite successfully with isolated fixtures across 360–1920 px, including direct links and switching. No production transaction or database change in this verification. Remaining: review calendar day states and other major page controls for consistent gold hierarchy in a separate focused pass, and adjust the match buttons if the owner wants another visual direction. Official Standard GP collection remains paused and the academy remains an idea.
+
+## Unified selected controls · efel-prod70 · 29 November 2026 (Athens)
+
+Aligned the active matchday, market navigation and club tabs with the vivid EFEL gold used in the match switcher. Today's calendar date uses the same gold as a restrained outline. The existing schedule-card accent and all navigation behavior remain intact. Full Playwright suite passed at 360–1920 px with synthetic fixtures; inspected mobile club tabs and desktop match navigation. No live transaction or schema change. Official Standard GP collection remains paused; academy remains an idea.

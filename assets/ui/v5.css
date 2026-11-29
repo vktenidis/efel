@@ -411,7 +411,7 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   font: 700 14px/1.15 "Fira Sans",system-ui,sans-serif;
 }
 .seg.club button:hover { border-color: #6c879b; }
-.seg.club button.on { color: #172739; border-color: #ffdd90; background: #f5ce72; }
+.seg.club button.on { color: #172739; border-color: #ffcf4c; background: linear-gradient(180deg,#ffd34b,#f6b81c); }
 .seg.club button:focus-visible,.club4 button:focus-visible,.club4 a:focus-visible {
   outline: 2px solid #ffdd85;
   outline-offset: 1px;
@@ -551,8 +551,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   background: linear-gradient(155deg,#2b4e60,#142a3e);
 }
 #view[data-route="calendar"] .cday.today {
-  border: 2px solid #ffd474;
-  box-shadow: inset 0 1px #fff4ca44,0 0 0 2px #e8b75230;
+  border: 2px solid #f6b81c;
+  box-shadow: inset 0 1px #fff4ca44,0 0 0 2px #f6b81c30;
 }
 #view[data-route="calendar"] .cday.out { opacity:.58; }
 #view[data-route="calendar"] .cal-availability { color:#a4f0df; }
@@ -572,8 +572,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 }
 #view[data-route="matches"] .mds button.on {
   color: #172437;
-  border-color: #ffe093;
-  background: linear-gradient(150deg,#ffe6a5,#e6b34d);
+  border-color: #ffcf4c;
+  background: linear-gradient(180deg,#ffd34b,#f6b81c);
 }
 #view[data-route="matches"] .match {
   margin: 7px 0;
@@ -1219,7 +1219,7 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 }
 .section-hub nav a > * { transform: none; }
 .section-hub nav a:hover { border-color: #6c879b; }
-.section-hub nav a[aria-current=page] { background: #f5ce72; color: #172739; border-color: #ffdd90; }
+.section-hub nav a[aria-current=page] { background: linear-gradient(180deg,#ffd34b,#f6b81c); color: #172739; border-color: #ffcf4c; }
 .section-hub nav a:focus-visible { outline: 2px solid #ffdd85; outline-offset: 1px; }
 /* Match views are separate primary destinations, with the same gold as EFEL. */
 .match-hub nav { gap: 8px; padding: 0; background: transparent; }
