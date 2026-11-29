@@ -629,3 +629,9 @@ GitHub Pages run 46264468593 completed successfully for prod73 commit 2fed5c810d
 ## Calendar transfer symbol · efel-prod74 · 29 November 2026 (Athens)
 
 Replaced the transfer-window text in calendar cells with a compact gold ⇄ symbol and added a legend. The day button announces the transfer period to assistive technology. Calendar dates, actions and league data remain unchanged. JavaScript syntax checked; browser and deployment verification are pending.
+
+## Standard GP prices and 1 GP = €1,000 · efel-prod75 · 29 November 2026 (Claude)
+
+Owner decision (29/11): base price of every card = its Standard GP price in game, 1 GP = €1,000 (450,000 GP = €450m), league floor €5m. Prices come from the efootballdb.com/players list collected on 29/11 (558 pages). Player IDs match the EFEL catalogue for 19,201 of 19,254 cards; positions match for all 19,201. The OVR differs because efootballdb shows level-1 OVR and EFEL a higher level (Mbappé 77 vs 85): same cards, different rating level, not a mismatch. All 7 in-game observations match exactly (Mbappé 450k, Haaland 450k, Vitinha 420k, Vinícius 420k, Kane 300k, Salah 200k, Son 200k). 3,054 cards at 0 GP and the 53 unmatched cards take the 5,000 floor.
+
+Migration 20261129190000_gp_prices_euro_1000: new column players.gp, price = greatest(gp, 5000), efel_units_from_eur at €1,000 per unit, efel_ratio 1, approved economy amounts (budget 500,000 for the reset, win 18,000, draw 6,000, home gate 3,000, prizes 120k…25k, friendlies 4,000 + 2,000, 3 paid per week, 1 per pair). Tested on a local PostgreSQL built from the repo SQL. app.js: EUR_PER_UNIT 1000, player card shows league price and the game price in GP, texts updated. Existing balances are not converted (the test season is reset before launch). Next: catalogue below OVR 70 hidden, Scouting, NPC limits, league reset. UI polish requests are tracked in CLAUDE_HANDOFF.md.

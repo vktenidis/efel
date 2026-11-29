@@ -4,7 +4,7 @@ const GROUP={GK:'GK',CB:'DEF',LB:'DEF',RB:'DEF',DMF:'MID',CMF:'MID',AMF:'MID',LM
 const GNAME={GK:'Τερματοφύλακες',DEF:'Αμυντικοί',MID:'Μέσοι',FWD:'Επιθετικοί'};
 const QUOTA={GK:4,DEF:10,MID:10,FWD:8},MINP=5000;let MAXR=30;
 const CLUBS=[['Real Madrid','RMA','#d6a72a'],['Barcelona','BAR','#a50044'],['Manchester City','MCI','#6cabdd'],['Bayern München','BAY','#0066b2'],['Liverpool','LIV','#c8102e'],['Arsenal','ARS','#ef0107'],['Paris Saint-Germain','PSG','#004170'],['Inter','INT','#111111'],['Juventus','JUV','#333333'],['Chelsea','CHE','#034694']];
-const ECON={budget:600000,winBonus:10000,drawBonus:3000,prizes:[100000,70000,50000,35000,25000,20000,15000,10000]};
+const ECON={budget:500000,winBonus:18000,drawBonus:6000,prizes:[120000,90000,70000,55000,45000,35000,30000,25000]};
 function priceByRank(r,T){T=T||8;const tiers=[[2*T,130000,90000],[7*T,70000,40000],[17*T,35000,15000],[27*T,12000,6000]];let lo=0;
   for(const [hi,a,b] of tiers){if(r<hi){const f=(r-lo)/Math.max(1,hi-lo-1);return Math.round((a-(a-b)*f)/1000)*1000}lo=hi}return MINP}
 const tierOf=p=>p>=90000?['Αστέρας','#c99a12']:p>=40000?['Κορυφαίος','#123c86']:p>=15000?['Βασικός','#1f9d55']:['Ρόστερ','#8a96a8'];
@@ -20,17 +20,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function httpsURL(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:null}catch{return null}}
 const euroNumber=new Intl.NumberFormat('el-GR',{maximumFractionDigits:2});
 // Keep historical balances stable when the admin changes the card pricing ratio.
-const EUR_PER_UNIT=600;
+const EUR_PER_UNIT=1000;
 const euros=units=>Number(units)*EUR_PER_UNIT;
 const exactMoney=units=>euroNumber.format(euros(units))+' €';
 const validEuros=value=>Number.isSafeInteger(value)&&value>=0&&value<=2147483647*EUR_PER_UNIT&&value%EUR_PER_UNIT===0;
 function euroInput(id,units,minUnits=0){
-  return `<input id="${esc(id)}" class="euro-input" type="number" inputmode="numeric" min="${euros(minUnits)}" max="${euros(2147483647)}" step="${EUR_PER_UNIT}" value="${euros(units)}" required aria-label="Ποσό σε ευρώ" title="Ποσό σε ευρώ, ανά 600 €">`;
+  return `<input id="${esc(id)}" class="euro-input" type="number" inputmode="numeric" min="${euros(minUnits)}" max="${euros(2147483647)}" step="${EUR_PER_UNIT}" value="${euros(units)}" required aria-label="Ποσό σε ευρώ" title="Ποσό σε ευρώ, ανά 1.000 €">`;
 }
 function readEuros(id){
   const input=document.getElementById(id),value=input.valueAsNumber;
   if(!validEuros(value)||value<Number(input.min)){
-    input.setCustomValidity(value<Number(input.min)?'Ελάχιστο ποσό '+euroNumber.format(Number(input.min))+' €.':'Πληκτρολόγησε ποσό σε ευρώ, σε βήματα των 600 €.');
+    input.setCustomValidity(value<Number(input.min)?'Ελάχιστο ποσό '+euroNumber.format(Number(input.min))+' €.':'Πληκτρολόγησε ποσό σε ευρώ, σε βήματα των 1.000 €.');
     input.reportValidity();return null;
   }
   return value;
@@ -456,7 +456,7 @@ function vAdmin(){
 
   <section class="card"><h2>Σύλλογοι ανθρώπινης λίγκας</h2>${human.map(t=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><input type="color" id="tc_${t.id}" value="${esc(t.color)}" style="width:54px;padding:4px" aria-label="Χρώμα"><input id="tn_${t.id}" value="${esc(t.name)}" aria-label="Όνομα"><input id="ta_${t.id}" value="${esc(t.abbr||'')}" maxlength="4" style="width:70px" aria-label="Συντομογραφία"><span class="small muted">${t.manager?esc(S.names[t.manager]||'Manager'):'ψάχνει manager'}</span><button class="ghost" data-act="saveTeam" data-id="${t.id}">Αποθήκευση</button>${t.manager?`<button class="ghost" data-act="freeTeam" data-id="${t.id}" data-confirm="1">Αφαίρεση manager</button>`:''}</div>`).join('')}</section>
 
-  <section class="card"><h2>Αξίες παικτών και έσοδα έδρας</h2><p class="small muted">Η επανατιμολόγηση έχει τεθεί σε αναμονή μέχρι να επαληθευτούν οι επίσημες τιμές GP για τις συγκεκριμένες Standard κάρτες. Οι υπάρχουσες τιμές EFEL παραμένουν ως έχουν.</p><div class="row"><label class="small">Έσοδα έδρας ανά αγώνα (€)<br>${euroInput('a_hg',c.homeGate||0)}</label></div><button style="margin-top:10px" data-act="saveGate">Αποθήκευση εσόδων έδρας</button></section>
+  <section class="card"><h2>Αξίες παικτών και έσοδα έδρας</h2><p class="small muted">Οι τιμές είναι οι τιμές των Standard καρτών σε GP (efootballdb, 29/11/2026), με 1 GP = 1.000 € και κατώτατη τιμή 5 εκατ. €.</p><div class="row"><label class="small">Έσοδα έδρας ανά αγώνα (€)<br>${euroInput('a_hg',c.homeGate||0)}</label></div><button style="margin-top:10px" data-act="saveGate">Αποθήκευση εσόδων έδρας</button></section>
   <section class="card"><h2>Ανακοίνωση</h2><textarea id="a_note" placeholder="Γράψε μια ανακοίνωση για το πρωτοσέλιδο" style="min-height:80px"></textarea><button style="margin-top:8px" data-act="note">Δημοσίευση</button></section>`+auditHTML();
 }
 function standings(lg){lg=lg||S.lg;const T={};for(const t of S.all.filter(t=>t.league_id===lg))T[t.id]={id:t.id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};
@@ -470,7 +470,7 @@ function vRules(){const c=cfg(),B=c.budget||ECON.budget,T=S.all.length||24,pz=c.
   ${sec('1. Ομάδες και μάνατζερ',`<ul><li>8 ομάδες στην ανθρώπινη λίγκα, μία ανά μάνατζερ. Κάθε μάνατζερ αναλαμβάνει την ομάδα του από τη σελίδα Ομάδες.</li><li>Όλοι ξεκινούν με <b>${exactMoney(B)}</b> budget λίγκας και άδειο ρόστερ.</li><li>Κάθε παίκτης ανήκει σε <b>μία μόνο ομάδα</b>. Για να τον πάρεις από άλλον, του κάνεις πρόταση.</li></ul>`)}
   ${sec('2. Ρόστερ',`<ul><li>Κανονικό ρόστερ <b>${SQT} παίκτες</b> και έως <b>${MAXR}</b> (${MAXR-SQT} επιπλέον θέσεις για ευελιξία). Στην ομάδα: 11 βασικοί, 12 αναπληρωματικοί και ρεζέρβες. Όρια ανά θέση: ${Object.keys(QUOTA).map(g=>`${GNAME[g]} ${QUOTA[g]}`).join(' · ')}.</li><li><b>Δεσμευμένο υπόλοιπο:</b> δεν μπορείς να ξοδέψεις τόσα που να μη σου μένουν ${exactMoney(MINP)} για κάθε κενή θέση ως τους ${cfg().reserveTo||SQT} παίκτες. Οι θέσεις από ${(cfg().reserveTo||SQT)+1} ως ${MAXR} δεν δεσμεύουν χρήματα.</li>${cfg().minZone?`<li><b>Ελάχιστο ρόστερ:</b> ο σύλλογος κρατά πάντα τουλάχιστον ${Object.keys(cfg().minZone).map(g=>`${cfg().minZone[g]} ${GNAME[g]?.toLowerCase()}`).join(', ')}. Πώληση, ανταλλαγή ή αποδέσμευση που σε αφήνει κάτω από αυτά δεν γίνεται, ούτε ως προσυμφωνία.</li>`:''}<li>Στους αγώνες χρησιμοποιείς <b>μόνο</b> παίκτες του ρόστερ σου, και πρέπει να τους έχεις αγοράσει και στο eFootball.</li></ul>`)}
   ${sec('3. Χτίσιμο ομάδων: κρυφές προσφορές',`<ul><li>Το χτίσιμο γίνεται σε γύρους. Σε κάθε γύρο κάνεις έως <b>${c.bidsPerRound||8} κρυφές προσφορές</b> και κανείς δεν βλέπει τι έδωσες.</li><li>Η ελάχιστη προσφορά είναι η βασική τιμή του παίκτη.</li><li>Στο κλείσιμο του γύρου ο παίκτης πάει σε <b>όποιον έδωσε τα περισσότερα</b>. Σε ισοπαλία τον παίρνει όποιος έχει ξοδέψει λιγότερα σε παίκτες ως εκείνη την κατακύρωση. Αν έχουν ξοδέψει και τα ίδια, ο παίκτης <b>απορρίπτει τις προτάσεις</b> και μένει ελεύθερος.</li><li>Οι παίκτες κατακυρώνονται με σειρά από τη μεγαλύτερη προσφορά προς τη μικρότερη. Μετά το κλείσιμο βλέπεις για κάθε προσφορά σου γιατί κέρδισες ή έχασες.</li><li>Τα χρήματα χρεώνονται μόνο αν κερδίσεις τον παίκτη.</li></ul>`)}
-  ${sec('4. Αξία παικτών',`<ul><li>Η <b>τιμή EFEL</b> είναι η τρέχουσα βασική τιμή στη λίγκα, σε ευρώ. Οι προσφορές μπορεί να διαφέρουν από αυτή.</li><li>Οι σημερινές τιμές EFEL προέρχονται από την παλαιότερη κλίμακα της λίγκας και δεν έχουν επαληθευτεί ως επίσημες τιμές GP.</li><li>Η επίσημη τιμή GP της συγκεκριμένης Standard κάρτας δεν εμφανίζεται μέχρι να επαληθευτεί η ταυτότητα και η πηγή της. <button class="lnk" data-act="help" data-id="tiers">Περισσότερα</button></li></ul>`)}
+  ${sec('4. Αξία παικτών',`<ul><li>Η <b>τιμή EFEL</b> είναι η τρέχουσα βασική τιμή στη λίγκα, σε ευρώ. Οι προσφορές μπορεί να διαφέρουν από αυτή.</li><li>Η βασική τιμή κάθε κάρτας είναι η τιμή της Standard κάρτας σε GP στο παιχνίδι, με 1 GP = 1.000 € (π.χ. 450.000 GP = 450 εκατ. €). Καμία κάρτα δεν κοστίζει λιγότερο από 5 εκατ. €.</li><li>Όταν αποκτάς παίκτη, αγοράζεις την ίδια κάρτα στο eFootball με τα δικά σου GP. Όσα κι αν δώσεις στη λίγκα, στο παιχνίδι πληρώνεις πάντα την ίδια τιμή GP. <button class="lnk" data-act="help" data-id="tiers">Περισσότερα</button></li></ul>`)}
   ${sec('5. Αγώνες',`<ul><li><b>Διπλός γύρος</b>, μία αγωνιστική κάθε ${c.mdEvery||3} μέρες (δες το Ημερολόγιο).</li><li>Ο αγώνας παίζεται στο eFootball. Ο ένας δηλώνει το σκορ στην εφαρμογή και ο αντίπαλος το <b>επιβεβαιώνει</b>. Αν διαφωνεί, πατά «Λάθος» και το σκορ δηλώνεται ξανά.</li><li>Κρατάτε screenshot του τελικού σκορ για τυχόν διαφωνία (το ανεβάζετε με «📷 Screenshot» δίπλα στη δήλωση σκορ). Τελική απόφαση έχει η διοργάνωση.</li><li><b>Φιλικά:</b> κανονίζονται από τη σελίδα Αγώνες με όποιον manager θέλετε. Με επιβεβαιωμένο σκορ παίρνετε και οι δύο ${exactMoney(c.frFee??1500)} και ο νικητής +${exactMoney(c.frWin??500)} (έως ${c.frWeek??8} πληρωμένα φιλικά ανά σύλλογο και ${c.frPair??3} ανά ζευγάρι κάθε 7 μέρες). Δεν μετρούν στη βαθμολογία.</li><li>Βαθμοί: νίκη 3, ισοπαλία 1. Ισοβαθμία: διαφορά τερμάτων, μετά γκολ υπέρ.</li><li><b>Προθεσμία:</b> το σκορ δηλώνεται ως ${c.reportDays||4} μέρες μετά την ημερομηνία της αγωνιστικής. Μετά ο αγώνας εμφανίζεται «Εκπρόθεσμος» και αποφασίζει η διοργάνωση.</li><li><b>Σύλλογος χωρίς manager:</b> αν ο ένας σύλλογος δεν έχει manager ${c.forfeitDays||3} μέρες μετά την ημερομηνία, ${c.forfeitMode==='walkover'?'ο αγώνας κατακυρώνεται 3-0 υπέρ του συλλόγου που έχει':'ο αγώνας προσομοιώνεται από τη δύναμη των δύο ρόστερ'} (αν ο σύλλογος με manager έχει ήδη δηλώσει σκορ, μετράει αυτό).</li></ul>`)}
   ${sec('6. Έπαθλα',`<ul><li>Νίκη <b>+${exactMoney(c.winBonus??ECON.winBonus)}</b>, ισοπαλία <b>+${exactMoney(c.drawBonus??ECON.drawBonus)}</b>, αμέσως μόλις επιβεβαιωθεί το σκορ.</li><li><b>Έσοδα έδρας:</b> ο γηπεδούχος παίρνει επιπλέον <b>+${exactMoney(c.homeGate||0)}</b> από εισιτήρια σε κάθε αγώνα, ό,τι κι αν γίνει.</li><li>Τελική θέση: ${pz.map((v,i)=>`${i+1}η ${exactMoney(v)}`).join(' · ')}.</li></ul>`)}
   ${sec('7. Μεταγραφές',`<ul><li>Όσο η μεταγραφική περίοδος είναι ανοιχτή, αγοράζεις ελεύθερους στη βασική τους τιμή.</li><li>Για παίκτη άλλης ομάδας στέλνεις <b>πρόταση</b> με χρήματα, ανταλλαγή ή και τα δύο. Ο κάτοχος τη δέχεται ή την απορρίπτει.</li><li><b>Αποδέσμευση:</b> παίρνεις πίσω το 50% από όσα πλήρωσες.</li></ul>`)}
@@ -682,7 +682,7 @@ function vMarket(){
    <div class="row" style="justify-content:space-between">${mt?`<label class="small"><input type="checkbox" id="faff" ${f.afford?'checked':''}> Μόνο όσοι χωράνε στο διαθέσιμο budget μου (${exactMoney(free)})</label>`:'<span></span>'}
     <span class="row" style="gap:6px"><button class="ghost sm ${f.view==='list'?'on':''}" aria-pressed="${f.view==='list'}" data-act="fview" data-id="list">Λίστα</button><button class="ghost sm ${f.view==='cards'?'on':''}" aria-pressed="${f.view==='cards'}" data-act="fview" data-id="cards">Κάρτες</button><button class="ghost sm" data-act="freset">Καθαρισμός</button></span></div>
   </div>
-  ${S.cat.length?`<p class="small muted">${rows.length.toLocaleString('el-GR')} παίκτες${rows.length>shown.length?` · βλέπεις ${offset+1}–${offset+shown.length}`:''}. Οι προσφορές καταχωρίζονται σε ευρώ, ανά 600 €.</p>${!rows.length?'<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b><span>Δοκίμασε διαφορετική αναζήτηση ή καθάρισε τα φίλτρα.</span><button class="ghost" data-act="freset">Καθαρισμός φίλτρων</button></div>':f.view==='cards'?`<div class="cgrid">${shown.map(p=>`<div class="cwrap"><button class="cbtn" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${efelCard(p.id,150)}</button>${starBtn(p.id)}</div>`).join('')}</div>`:`<table class="mk"><thead><tr><th>Θέση</th><th>Παίκτης</th><th class="num">OVR</th><th class="num">Αξία EFEL</th><th>Ομάδα</th><th></th></tr></thead><tbody>${rowsH}</tbody></table>`}${pager(rows.length,offset,60,'fpage')}`:'<p class="empty">Ο κατάλογος είναι άδειος.</p>'}</section>`;
+  ${S.cat.length?`<p class="small muted">${rows.length.toLocaleString('el-GR')} παίκτες${rows.length>shown.length?` · βλέπεις ${offset+1}–${offset+shown.length}`:''}. Οι προσφορές καταχωρίζονται σε ευρώ, ανά 1.000 €. 1 GP = 1.000 €.</p>${!rows.length?'<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b><span>Δοκίμασε διαφορετική αναζήτηση ή καθάρισε τα φίλτρα.</span><button class="ghost" data-act="freset">Καθαρισμός φίλτρων</button></div>':f.view==='cards'?`<div class="cgrid">${shown.map(p=>`<div class="cwrap"><button class="cbtn" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${efelCard(p.id,150)}</button>${starBtn(p.id)}</div>`).join('')}</div>`:`<table class="mk"><thead><tr><th>Θέση</th><th>Παίκτης</th><th class="num">OVR</th><th class="num">Αξία EFEL</th><th>Ομάδα</th><th></th></tr></thead><tbody>${rowsH}</tbody></table>`}${pager(rows.length,offset,60,'fpage')}`:'<p class="empty">Ο κατάλογος είναι άδειος.</p>'}</section>`;
 }
 function offerBox(){
   const p=pl(S.offerFor),o=ownerOf(p.id),mt=myTeam();if(!o||!mt)return '';
@@ -828,7 +828,7 @@ const A={
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},
   trTab(k){S.trTab=k;render(true);$(`#transfer-view-${k}`)?.focus({preventScroll:true})},trWorld(k){S.trWorld=k;render(true)},
   help(k){const H={offers:['Πώς λειτουργούν οι προτάσεις','<ul><li>Στέλνεις πρόταση με χρήματα, παίκτη σε ανταλλαγή ή και τα δύο.</li><li>Ο άλλος σύλλογος δέχεται, απορρίπτει ή κάνει <b>αντιπρόταση</b>. Τη σειρά τη βλέπεις στο «Σε περιμένουν» / «Σε αναμονή».</li><li>Με ανοιχτή μεταγραφική η συμφωνία ολοκληρώνεται αμέσως. Με κλειστή γίνεται <b>προσυμφωνία</b> και ολοκληρώνεται μόνη της με το άνοιγμα.</li><li>Οι αυτόματοι σύλλογοι απαντούν μέσα σε 15 λεπτά: ζητούν περίπου 15% πάνω από την αξία, και ως αγοραστές ανεβαίνουν έως 30%.</li></ul>'],
-    tiers:['Αξία παίκτη','<p>Η τιμή EFEL είναι η τρέχουσα βασική αξία της λίγκας σε ευρώ. Οι προσφορές μπορεί να είναι διαφορετικές.</p><p>Οι υπάρχουσες τιμές προέρχονται από την παλαιότερη κλίμακα της λίγκας. Δεν αποτελούν επαληθευμένες επίσημες τιμές GP για την κάρτα στο eFootball.</p>'],
+    tiers:['Αξία παίκτη','<p>Η τιμή EFEL είναι η τρέχουσα βασική αξία της λίγκας σε ευρώ. Οι προσφορές μπορεί να είναι διαφορετικές.</p><p>Η βασική τιμή είναι η τιμή της Standard κάρτας σε GP, με 1 GP = 1.000 €. Οι προσφορές ξεκινούν από αυτή και μπορεί να είναι υψηλότερες. Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>'],
     reserve:['Απόθεμα ρόστερ','<p>Η λίγκα κρατά '+exactMoney(MINP)+' για κάθε κενή θέση ως τους '+(cfg().reserveTo||SQT)+' παίκτες, ώστε κανείς να μη μείνει χωρίς να μπορεί να κλείσει ρόστερ. Όσο γεμίζεις το ρόστερ, το απόθεμα μικραίνει.</p>'],
     activation:['Ενεργοποίηση κάρτας','<p>Μετά από κάθε απόκτηση δηλώνεις μέσα σε '+(cfg().activationHours||72)+' ώρες ότι έχεις την κάρτα στο eFootball. Μέχρι να ενεργοποιηθεί δεν μπορεί να παίξει· διάλεξε άλλον ενεργό παίκτη από το ρόστερ σου. Δεν προστίθεται αυτόματα αντικαταστάτης.</p>']}[k];if(!H)return;
     openM(`<div class="box help-detail"><div class="bh">${H[0]}</div>${H[1]}<div class="row" style="justify-content:flex-end"><button data-act="closeM">Κατάλαβα</button></div></div>`)},
@@ -854,7 +854,7 @@ const A={
     const amounts=['a_budget','a_wb','a_db'].map(readEuros);
     if(amounts.includes(null))return;
     const prizes=$('#a_pz').value.trim().split(/[,\s]+/).filter(Boolean).map(Number);
-    if(!prizes.every(validEuros))return toast('Κάθε έπαθλο πρέπει να είναι πολλαπλάσιο των 600 €.');
+    if(!prizes.every(validEuros))return toast('Κάθε έπαθλο πρέπει να είναι πολλαπλάσιο των 1.000 €.');
     const set=(k,v)=>rpc('efel_set_config',{p_key:k,p_value:v});await w(async()=>{
       await set('budget',amounts[0]/EUR_PER_UNIT);await set('win_bonus',amounts[1]/EUR_PER_UNIT);await set('draw_bonus',amounts[2]/EUR_PER_UNIT);
       await set('prizes',prizes.map(v=>v/EUR_PER_UNIT));await set('bids_per_round',+$('#a_bpr').value);
@@ -888,7 +888,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='ov'){closeM();retu
   }
 });
 document.addEventListener('input',e=>{if(e.target.matches('.euro-input'))e.target.setCustomValidity('');if(['ogp','cgp'].includes(e.target.id)){
-  const preview=e.target.parentElement.querySelector('output');if(preview)preview.textContent=e.target.value===''?'':validEuros(e.target.valueAsNumber)?euroLabel(e.target.valueAsNumber/EUR_PER_UNIT):'Βήμα ποσού 600 €';
+  const preview=e.target.parentElement.querySelector('output');if(preview)preview.textContent=e.target.value===''?'':validEuros(e.target.valueAsNumber)?euroLabel(e.target.valueAsNumber/EUR_PER_UNIT):'Βήμα ποσού 1.000 €';
   return}if(e.target.id==='rq'){const q=e.target.value.trim().toLowerCase();for(const c of document.querySelectorAll('.rules section.card')){const hit=!q||c.textContent.toLowerCase().includes(q);c.hidden=!hit;for(const li of c.querySelectorAll('li'))li.classList.toggle('hit',!!q&&li.textContent.toLowerCase().includes(q))}return}if(e.target.id==='fq'){S.mf.q=e.target.value;S.mf.offset=0;clearTimeout(S._q);S._q=setTimeout(()=>{render();const i=$('#fq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.target.checked;if(e.target.id==='avf'){const f=e.target.files[0];if(!f)return;if(f.size>2e6)return toast('Η φωτογραφία πρέπει να είναι έως 2MB');const P=S.prof?.[S.me]||{},path=`${S.me}/avatar-${Date.now()}.${f.type.split('/')[1]||'jpg'}`;toast('Ανέβασμα…');
     sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type}).then(({error})=>{if(error)return toast('Δεν ανέβηκε: '+error.message);const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;closeM();
@@ -1055,7 +1055,7 @@ function paperTeaser(){const hl=S.leagues.find(l=>l.kind==='human')?.id,ms=S.all
 /* ================= v3: αξίες, Η ομάδα μου, γραφείο, manager ================= */
 const bar=(v,max,cls)=>`<div class="pbar ${cls||''}"><i style="width:${max?Math.max(2,Math.min(100,v/max*100)):0}%"></i></div>`;
 function valueBox(p){
-  return `<div class="vals"><div class="v-efel"><span>Τιμή EFEL</span><b>${exactMoney(p.price)}</b></div><div class="v-efb"><span>Standard στο eFootball</span><b>Μη επαληθευμένη τιμή GP</b><small>Η επίσημη τιμή για αυτή την κάρτα δεν είναι διαθέσιμη.</small></div></div>`;
+  return `<div class="vals"><div class="v-efel"><span>Στη λίγκα (βασική τιμή)</span><b>${exactMoney(p.price)}</b></div><div class="v-efb"><span>Στο παιχνίδι (Standard)</span><b>${p.price>MINP?Number(p.price).toLocaleString('el-GR')+' GP':'έως 5.000 GP'}</b><small>Στη λίγκα μπορείς να δώσεις περισσότερα για να κερδίσεις τον παίκτη. Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</small></div></div>`;
 }
 function seasonStats(id){const lg=team(id)?.league_id,all=S.allMatches.filter(m=>m.league_id===lg&&(m.home===id||m.away===id)),fin=all.filter(m=>m.status==='final').sort((a,b)=>a.md-b.md);
   const st=standings(lg),pos=st.findIndex(s=>s.id===id)+1,s=st[pos-1]||{};return {all,fin,st,pos,s,total:all.length,played:fin.length}}
@@ -1134,7 +1134,7 @@ function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst">
     const tx=[];for(const n of S.news){if(n.type==='transfer'){if(n.to===mt.id)tx.push({t:`Αγορά ${esc(pl(n.pid).name)} από ${tname(n.from)}`,v:-n.gp,ts:n.ts});if(n.from===mt.id)tx.push({t:`Πώληση ${esc(pl(n.pid).name)} στην ${tname(n.to)}`,v:n.gp,ts:n.ts})}
       if(n.type==='buy'&&n.tid===mt.id)tx.push({t:`Αγορά ${esc(pl(n.pid).name)} (ελεύθερος)`,v:-n.price,ts:n.ts});if(n.type==='release'&&n.tid===mt.id)tx.push({t:`Αποδέσμευση ${esc(pl(n.pid).name)}`,v:n.refund,ts:n.ts});if(n.type==='renew'&&n.tid===mt.id)tx.push({t:`Ανανέωση ${esc(pl(n.pid).name)}`,v:-n.cost,ts:n.ts});
       if(n.type==='round')for(const i of n.items)if(i[0]===mt.id)tx.push({t:`Γύρος ${n.round}: ${esc(pl(i[1]).name)}`,v:-i[2],ts:n.ts})}
-    const all=[...inc,...tx].sort((a,b)=>b.ts-a.ts).slice(0,30),bud=cfg().budget||600000;
+    const all=[...inc,...tx].sort((a,b)=>b.ts-a.ts).slice(0,30),bud=cfg().budget||500000;
     body=`<div class="kv"><div>Budget τώρα<b>${exactMoney(mt.budget)}</b></div><div>Ελεύθερα για κινήσεις<b>${exactMoney(f.free??mt.budget)}</b></div><div>Δεσμευμένα σε προτάσεις<b>${exactMoney(f.in_offers||0)}</b></div><div>Απόθεμα ρόστερ <button class="qm" data-act="help" data-id="reserve">?</button><b>${exactMoney(f.reserve||0)}</b></div><div>Έσοδα σεζόν<b>${exactMoney(mt.earned||0)}</b></div><div>Ξοδεμένα σε παίκτες<b>${exactMoney(paid)}</b></div></div>
      <div class="small muted" style="margin:4px 0">Budget από την αρχική χρηματοδότηση (${exactMoney(bud)})</div>${bar(mt.budget,bud)}
      <div class="kv" style="margin-top:10px"><div>Αξία ρόστερ στην EFEL<b>${exactMoney(val)}</b></div></div>
@@ -1379,7 +1379,7 @@ function vTransfers(){
   const banner=`<section class="market-status">${ico(open?'unlock':'lock')}<div><b>${open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική'}</b>
     ${wn?`<small>${open?'Κλείνει':'Ανοίγει'} ${esc(wdate)}</small>`:''}
     ${open?'':'<small>Οι συμφωνίες καταχωρούνται ως προσυμφωνίες.</small>'}</div>
-    ${helpBubble('Κανόνες μεταγραφών',`<p>Μπορείς να στείλεις πρόταση σε σύλλογο όλη τη σεζόν. Με ανοιχτή μεταγραφική, οι συμφωνίες ολοκληρώνονται άμεσα και οι ελεύθεροι αγοράζονται στη βασική τιμή.</p><p>Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. Η τιμή EFEL είναι η αξία στη λίγκα. Η επίσημη τιμή GP της συγκεκριμένης κάρτας δεν έχει επαληθευτεί.</p>`,null,true)}</section>`;
+    ${helpBubble('Κανόνες μεταγραφών',`<p>Μπορείς να στείλεις πρόταση σε σύλλογο όλη τη σεζόν. Με ανοιχτή μεταγραφική, οι συμφωνίες ολοκληρώνονται άμεσα και οι ελεύθεροι αγοράζονται στη βασική τιμή.</p><p>Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. Η τιμή EFEL ξεκινά από την τιμή της κάρτας σε GP (1 GP = 1.000 €). Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>`,null,true)}</section>`;
   const actsFor=o=>{if(!mt||o.status!=='open')return '';const b=o.from===mt.id;
     if(o.turn===mt.id)return `<button data-act="accept" data-id="${o.id}">${open?'Αποδοχή':'Αποδοχή (προσυμφωνία)'}</button>${o.round<maxR?`<button class="ghost" data-act="counter" data-id="${o.id}">↔ Αντιπρόταση</button>`:''}<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση':'Απόρριψη'}</button>`;
     return `<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση πρότασης':'Ακύρωση'}</button>`};
@@ -1645,7 +1645,7 @@ function budgetHTML(){const mt=myTeam();if(!mt)return '';const f=S.fin||{},c=cfg
   const line=(l,v,s)=>`<div class="bl-row"><span>${l}${s?`<small>${s}</small>`:''}</span><b>${v}</b></div>`;
   return `<div class="box bud"><div class="bh">Budget και αξία συλλόγου<small>${esc(mt.name)}</small></div>
    <div class="bud-hero"><div><span>Ελεύθερα</span>${leagueMoney(f.free??mt.budget)}</div><div><span>Συνολική αξία συλλόγου</span>${leagueMoney((+mt.budget)+val)}<small>budget + αξία ρόστερ</small></div></div>
-   <p class="exchange-note">Οι συναλλαγές της λίγκας καταχωρίζονται σε ευρώ. Οι προσφορές αλλάζουν ανά 600 €.</p>
+   <p class="exchange-note">Οι συναλλαγές της λίγκας καταχωρίζονται σε ευρώ. Οι προσφορές αλλάζουν ανά 1.000 €. Η βασική τιμή κάθε κάρτας είναι η τιμή της σε GP επί 1.000 €.</p>
    <h4>Αναμενόμενα έσοδα υπόλοιπης σεζόν</h4>
    <div class="bud-range"><b>${exactMoney(minT)}</b><i></i><b>${exactMoney(maxT)}</b></div><p class="small muted" style="text-align:center;margin:2px 0 8px">ελάχιστο (καμία νίκη, τελευταία θέση) · μέγιστο (όλες νίκες, 1η θέση)</p>
    ${line('Έσοδα έδρας',exactMoney(gate),`${remH} αγώνες στην έδρα × ${exactMoney(c.homeGate||0)}`)}
