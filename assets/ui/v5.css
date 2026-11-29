@@ -356,6 +356,21 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   .menu-directory .morebtn { transition: none; }
 }
 .menu-directory button.morebtn { font-family: inherit; font-size: inherit; }
+.menu-directory .morebtn { min-height: 74px; }
+.menu-directory .morebtn > .av { grid-column: 1; }
+.menu-directory .menu-settings { margin-top: 1.2rem; border-top: 1px solid #41566a; }
+.menu-directory .menu-settings summary {
+  display: list-item;
+  padding: 14px 2px;
+  cursor: pointer;
+  color: #dceaf4;
+  font-weight: 700;
+}
+.menu-directory .menu-settings summary:focus-visible { outline: 3px solid #ffdc86; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .menu-directory .moregrid { grid-template-columns: minmax(0, 1fr); }
+  .menu-directory .morebtn { min-height: 58px; }
+}
 
 /* Club workspace */
 .club4 .clubhead {

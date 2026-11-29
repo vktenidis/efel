@@ -261,6 +261,10 @@ async function test() {
           assert.equal(await menu.locator('a[href="#market"]').count(),1);
           assert.equal(await menu.locator('a[href="#transfers"]').count(),0);
           assert.equal(await menu.locator('a[href="#admin"]').count(),0);
+          const settings=menu.locator('.menu-settings');
+          assert.equal(await settings.locator('[data-act=logout]').isVisible(),false);
+          await settings.locator('summary').press('Enter');
+          assert.equal(await settings.locator('[data-act=logout]').isVisible(),true);
           if(width===390){
             await menu.locator('[data-act=installInfo]').click();
             await page.getByRole('dialog').getByText('Εγκατάσταση EFEL').waitFor();
@@ -274,6 +278,7 @@ async function test() {
             await menu.locator('[data-act=installInfo]').click();await page.getByRole('dialog').getByRole('button',{name:'Εγκατάσταση',exact:true}).click();
             assert.equal(await page.evaluate(()=>window.installCalled),true);
           }
+          if(await settings.evaluate(el=>el.open))await settings.locator('summary').press('Enter');
           await menu.locator('[data-act=inbox]').waitFor();
           await menu.locator('[data-act=mgr]').click();
           await page.getByRole('dialog').locator('.mgrcard').waitFor();

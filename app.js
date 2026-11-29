@@ -533,17 +533,18 @@ function vMore(){
   function group(title,items){
     return `<section class="menu-group"><h3>${title}</h3><div class="moregrid">${items.join('')}</div></section>`;
   }
-  return `<section class="card menu-directory"><h2>Μενού</h2>${group('Σύλλογος',[
-    link('home','Προϋπολογισμός και στόχοι'),link('club','Ρόστερ και συμβόλαια'),
+  return `<section class="card menu-directory"><h2>Μενού</h2>${group('Η ομάδα και οι μεταγραφές',[
+    link('home','Πρόοδος και στόχοι'),link('club','Ρόστερ, ενδεκάδα και συμβόλαια'),
     link('market','Παίκτες, δημοπρασίες και προτάσεις'),
     myTeam()?'<button class="morebtn" data-act="gpinfo">'+IC.coins+'<span>Οικονομικά</span><small>Έσοδα και δεσμεύσεις</small></button>':''])}
-    ${group('Διοργάνωση',[link('calendar','Αγώνες, φιλικά και διαθεσιμότητα'),link('table','Κατάταξη πρωταθλημάτων'),link('teams','Σύλλογοι και προπονητές'),link('paper','Ειδήσεις της λίγκας'),link('rules','Κανόνες διοργάνωσης')])}
+    ${group('Αγώνες και λίγκα',[link('calendar','Πρόγραμμα, σκορ και φιλικά'),link('table','Κατάταξη πρωταθλημάτων'),link('teams','Σύλλογοι και προπονητές'),link('paper','Ειδήσεις της λίγκας'),link('rules','Κανόνες διοργάνωσης')])}
     ${group('Λογαριασμός',[
       '<button class="morebtn" data-act="inbox">'+IC.mail+'<span>Μηνύματα</span><small>Συνομιλίες προπονητών</small></button>',
-      `<button class="morebtn" data-act="mgr" data-id="${esc(S.me)}">${avatar(S.me,24)}<span>Καρτέλα προπονητή</span></button>`,
+      `<button class="morebtn" data-act="mgr" data-id="${esc(S.me)}">${avatar(S.me,24)}<span>Καρτέλα προπονητή</span></button>`,link('admin','Εργαλεία διαχειριστή')])}
+    <details class="menu-settings"><summary>Ρυθμίσεις λογαριασμού</summary><div class="moregrid">${[
       `<button class="morebtn" data-act="profile">${IC.user}<span>Επεξεργασία προφίλ</span></button>`,
       '<button class="morebtn" data-act="installInfo">'+IC.chev+'<span>Εγκατάσταση EFEL</span><small>Προσθήκη στην αρχική οθόνη</small></button>',
-      link('admin','Εργαλεία διαχειριστή'),'<button class="morebtn" data-act="logout">'+IC.chev+'<span>Αποσύνδεση</span></button>'])}</section>`;
+      '<button class="morebtn" data-act="logout">'+IC.chev+'<span>Αποσύνδεση</span></button>'].join('')}</div></details></section>`;
 }
 function vTable(){return leagueBar()+`<section class="card"><h2>Βαθμολογία</h2><div class="small muted" style="margin-bottom:10px">Νίκη 3, ισοπαλία 1. Ισοβαθμία: διαφορά τερμάτων, μετά γκολ υπέρ. Μετράνε μόνο επιβεβαιωμένα αποτελέσματα.${isAutoLg()?' Οι αγώνες αυτής της λίγκας προσομοιώνονται και δεν αναμειγνύονται με την ανθρώπινη.':''}</div>${tableHTML(true)}</section>`+archiveHTML()}
 
