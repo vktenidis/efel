@@ -503,3 +503,11 @@ Replaced the long player-market banner with a lock icon, concise round or transf
 Playwright used isolated fixtures for the 12 manager routes at seven widths. At 390 and 1440 px checked the open and closed transfer labels, continued offer guidance, keyboard-opened help and Escape dismissal, and the draft help. Inspected mobile and desktop snapshots. The extended local run omits the two known watchlist focus assertions only; those remain in the repository. No live actions or schema changes.
 
 Published efel-prod57 to the GitHub Pages source. Remaining: investigate watchlist keyboard focus and look for similar dense copy in Transfers. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Transfer proposal views · efel-prod58 · 29 November 2026 (Athens)
+
+Grouped the five transfer views in one symbol-and-label switcher with visible reply, waiting and pre-agreement counts. The selected button exposes its pressed state and retains keyboard focus after rendering. Reused the compact market status and information popover for window and proposal rules, including the distinction between EFEL value and official GP. The existing player catalogue and proposal help remain available. No transaction, pricing, data or schema changes.
+
+Playwright with synthetic fixtures covered twelve manager routes at seven widths. At 390 and 1440 px verified the five controls, keyboard selection, focus retention, information popover and Escape. Inspected both layouts. The extended local test run omits the two known watchlist-focus assertions only; source assertions remain intact.
+
+Published efel-prod58 to the GitHub Pages source. Remaining: investigate the watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.

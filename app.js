@@ -819,7 +819,7 @@ const A={
   stp(v){const [id,d]=v.split('|'),i=$('#'+id);if(!i)return;i.value=Math.max(0,Math.min(30,(+i.value||0)+(+d)))},
   star(pid){const s=shortSet();if(s.has(pid))s.delete(pid);else s.add(pid);LS.set('short_'+S.me,[...s]);const on=s.has(pid);toast(on?'★ Στη λίστα παρακολούθησης':'Βγήκε από τη λίστα');const button=$('#mb .player-detail [data-act=star]');if(button&&button.dataset.id===pid)updateStarButton(button,on);render(true)},
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},
-  trTab(k){S.trTab=k;render(true)},trWorld(k){S.trWorld=k;render(true)},
+  trTab(k){S.trTab=k;render(true);$(`#transfer-view-${k}`)?.focus({preventScroll:true})},trWorld(k){S.trWorld=k;render(true)},
   help(k){const H={offers:['Πώς λειτουργούν οι προτάσεις','<ul><li>Στέλνεις πρόταση με χρήματα, παίκτη σε ανταλλαγή ή και τα δύο.</li><li>Ο άλλος σύλλογος δέχεται, απορρίπτει ή κάνει <b>αντιπρόταση</b>. Τη σειρά τη βλέπεις στο «Σε περιμένουν» / «Σε αναμονή».</li><li>Με ανοιχτή μεταγραφική η συμφωνία ολοκληρώνεται αμέσως. Με κλειστή γίνεται <b>προσυμφωνία</b> και ολοκληρώνεται μόνη της με το άνοιγμα.</li><li>Οι αυτόματοι σύλλογοι απαντούν μέσα σε 15 λεπτά: ζητούν περίπου 15% πάνω από την αξία, και ως αγοραστές ανεβαίνουν έως 30%.</li></ul>'],
     tiers:['Αξία παίκτη','<p>Η τιμή EFEL είναι η τρέχουσα βασική αξία της λίγκας σε ευρώ. Οι προσφορές μπορεί να είναι διαφορετικές.</p><p>Οι υπάρχουσες τιμές προέρχονται από την παλαιότερη κλίμακα της λίγκας. Δεν αποτελούν επαληθευμένες επίσημες τιμές GP για την κάρτα στο eFootball.</p>'],
     reserve:['Απόθεμα ρόστερ','<p>Η λίγκα κρατά '+exactMoney(MINP)+' για κάθε κενή θέση ως τους '+(cfg().reserveTo||SQT)+' παίκτες, ώστε κανείς να μη μείνει χωρίς να μπορεί να κλείσει ρόστερ. Όσο γεμίζεις το ρόστερ, το απόθεμα μικραίνει.</p>'],
@@ -1361,8 +1361,10 @@ function vTransfers(){
   const Wm=worldMoves(),wf=S.trWorld||'all',Wv=Wm.filter(x=>wf==='all'||(wf==='human'?!team(x.to)?.is_auto:team(x.to)?.is_auto)).slice(0,40);
   const ws=(S.windows||[]).filter(w=>w.to>=isoD(new Date())),wn=open?(inWindow(isoD(new Date()))||ws[0]):ws[0];
   const wdate=wn?new Date((open?wn.to:wn.from)+'T12:00:00Z').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):'—';
-  const banner=`<section class="wban ${open?'on':''}"><div class="wb-i">${ico(open?'unlock':'lock')}</div><div class="wb-t"><b>Μεταγραφική ${open?'ανοιχτή':'κλειστή'}</b><span>${open?'Κάθε συμφωνία ολοκληρώνεται αμέσως. Οι ελεύθεροι αγοράζονται στη βασική τιμή.':'Οι προτάσεις συνεχίζονται όλη τη σεζόν: όποια συμφωνία κλείσεις γίνεται προσυμφωνία.'}</span></div>
-    <div class="wb-d">${ico('cal')}<span>${open?'Κλείνει':'Ανοίγει'}:<b>${wdate}</b></span></div></section>`;
+  const banner=`<section class="market-status">${ico(open?'unlock':'lock')}<div><b>${open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική'}</b>
+    ${wn?`<small>${open?'Κλείνει':'Ανοίγει'} ${esc(wdate)}</small>`:''}
+    ${open?'':'<small>Οι συμφωνίες καταχωρούνται ως προσυμφωνίες.</small>'}</div>
+    ${helpBubble('Κανόνες μεταγραφών',`<p>Μπορείς να στείλεις πρόταση σε σύλλογο όλη τη σεζόν. Με ανοιχτή μεταγραφική, οι συμφωνίες ολοκληρώνονται άμεσα και οι ελεύθεροι αγοράζονται στη βασική τιμή.</p><p>Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. Η τιμή EFEL είναι η αξία στη λίγκα. Η επίσημη τιμή GP της συγκεκριμένης κάρτας δεν έχει επαληθευτεί.</p>`,null,true)}</section>`;
   const actsFor=o=>{if(!mt||o.status!=='open')return '';const b=o.from===mt.id;
     if(o.turn===mt.id)return `<button data-act="accept" data-id="${o.id}">${open?'Αποδοχή':'Αποδοχή (προσυμφωνία)'}</button>${o.round<maxR?`<button class="ghost" data-act="counter" data-id="${o.id}">↔ Αντιπρόταση</button>`:''}<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση':'Απόρριψη'}</button>`;
     return `<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση πρότασης':'Ακύρωση'}</button>`};
@@ -1375,10 +1377,13 @@ function vTransfers(){
      <div class="tt-v"><div><small>EFEL</small>${leagueMoney(tt.price)}</div></div><div class="tt-a">${scoutAct(tt)}</div></section>`:'';
   const chip=(k,l)=>`<button class="sch ${f.av===k?'on':''}" data-act="sav" data-id="${k}">${l}</button>`;
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
-  const tabs=[['turn','Σε περιμένουν',L.turn.length],['wait','Σε αναμονή',L.wait.length],['agreed','Προσυμφωνίες',L.agreed.length]];
+  const tabs=[
+    ['turn','mail','Για απάντηση',L.turn.length],['wait','cal','Σε αναμονή',L.wait.length],
+    ['agreed','document','Προσυμφωνίες',L.agreed.length],['mine','clip','Ιστορικό'],
+    ['world','news','Κινήσεις λίγκας']
+  ];
   return `<div class="trf4"><h1 class="ptitle">${ico('swap','gold')}<span>Μεταγραφές</span></h1>${!mt?'<p class="note small">Ανάλαβε σύλλογο από τις <a href="#teams">Ομάδες</a> για να στέλνεις και να δέχεσαι προτάσεις.</p>':''}${banner}
-   <div class="seg" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${tab===k?'on':''}" data-act="trTab" data-id="${k}">${l}<b>${n}</b></button>`).join('')}</div>
-   <div class="seg2"><button class="${tab==='mine'?'on':''}" data-act="trTab" data-id="mine">Ιστορικό μου${L.mine.length?` (${L.mine.length})`:''}</button><button class="${tab==='world'?'on':''}" data-act="trTab" data-id="world">Όλος ο κόσμος</button></div>
+   <div class="seg transfer-views" role="group" aria-label="Προβολές μεταγραφών">${tabs.map(([k,icon,label,count])=>`<button type="button" id="transfer-view-${k}" aria-pressed="${tab===k}" class="${tab===k?'on':''}" data-act="trTab" data-id="${k}">${ico(icon,'transfer-view-icon')}<span>${label}</span>${count==null?'':`<b>${count}</b>`}</button>`).join('')}</div>
    <div class="tbody">${body}</div>
    <button class="pbtn big" data-act="scout">+ Νέα πρόταση</button>
    <details class="scout-drawer" ${S.scoutOpen?'open':''}><summary>Αναζήτηση παικτών</summary><section class="pnl scout" id="scout"><div class="ph">${ico('target','gold')}<b>Στόχοι αγοράς / Σκάουτινγκ</b></div>
@@ -1389,7 +1394,7 @@ function vTransfers(){
    ${top}
    <div class="slist">${shown.length?shown.filter(p=>!tt||p.id!==tt.id).map(scoutRow).join(''):`<p class="tempty">${f.av==='short'?'Η λίστα στόχων σου είναι άδεια. Πάτα το ☆ σε έναν παίκτη για να τον προσθέσεις.':'Κανένας παίκτης με αυτά τα φίλτρα.'}</p>`}</div>
    ${pager(rows.length,offset,30,'spage')}</details>
-   <p class="small muted">Η τιμή EFEL είναι η τρέχουσα βασική αξία του παίκτη στη λίγκα. Η επίσημη τιμή GP της συγκεκριμένης κάρτας δεν έχει επαληθευτεί. Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. <button class="lnk" data-act="help" data-id="offers">Πώς λειτουργεί;</button> · <a href="#market">Πλήρης αγορά ›</a></p></div>`}
+   <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
 
 /* ---- Η ομάδα μου ---- */
 function squadPitch(mt){if(!S.lu||S.lu.t!==mt.id){S.lu={...getLU(mt),t:mt.id,dirty:0};S.sel=null}

@@ -167,6 +167,21 @@ async function test() {
             await page.locator('.market-hub a[href="#market"]').click();await page.locator('#view[data-route=market]').waitFor();
           }
         }
+        if(route==='transfers'&&[390,1440].includes(width)){
+          const views=page.getByRole('group',{name:'Προβολές μεταγραφών'});
+          assert.equal(await views.getByRole('button').count(),5);
+          await views.getByRole('button',{name:'Ιστορικό'}).press('Enter');
+          const history=views.getByRole('button',{name:'Ιστορικό'});
+          assert.equal(await history.getAttribute('aria-pressed'),'true');
+          assert.equal(await history.evaluate(el=>el===document.activeElement),true);
+          await views.getByRole('button',{name:/Για απάντηση/}).click();
+          const status=page.locator('.market-status');
+          await status.getByRole('button',{name:'Κανόνες μεταγραφών'}).press('Enter');
+          await status.locator('.office-bubble:popover-open').getByText(/Η επίσημη τιμή GP/).waitFor();
+          await page.keyboard.press('Escape');
+          assert.equal(await status.locator('.office-bubble:popover-open').count(),0);
+          if(screenshots)await views.screenshot({path:`${screenshots}/transfer-views-${width}.png`});
+        }
         if(route==='squad'){
           if([390,1440].includes(width)){
             const guide=page.locator('.lineup-guide');
