@@ -1,7 +1,7 @@
 name: EFEL watchlist browser QA
 on:
-  push:
-    branches: [fix/watchlist-keyboard-focus]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
