@@ -718,9 +718,9 @@ async function test() {
       fixture.config=fixture.config.map(r=>r.key==='phase'?{...r,value:'season'}:r.key==='window_open'?{...r,value:true}:r);
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'12.000.000 €',after:'12.000.000 €'},
-          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'12.000.000 €',after:'9.000.000 €'},
-          {fin:{free:20000},before:'12.000.000 €',after:'—'},
+          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'20.000.000 €',after:'20.000.000 €'},
+          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'20.000.000 €',after:'15.000.000 €'},
+          {fin:{free:20000},before:'20.000.000 €',after:'—'},
           {fin:{},before:'—',after:'—'}
         ]){
           fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
@@ -780,7 +780,7 @@ async function test() {
         const row=table.locator('[data-id=s110718]');
         assert.equal(await row.count(),1);
         assert.match(await row.innerText(),/Σεζόν 1 · φέτος/);
-        assert.match(await row.innerText(),/12.000.000/);
+        assert.match(await row.innerText(),/20.000.000/);
         await page.getByRole('button',{name:'Κανόνες συμβολαίων'}).press('Enter');
         await page.locator('.office-bubble:popover-open').getByText(/Χωρίς ανανέωση/).waitFor();
         await page.keyboard.press('Escape');
@@ -789,14 +789,14 @@ async function test() {
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
         const dialog=page.getByRole('dialog'),panel=dialog.locator('.player-contract');await panel.waitFor();
         assert.equal(await panel.locator('[data-act=renew]').count(),2);
-        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('12.000.000'));
-        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('23.400.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('20.000.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('39.000.000'));
         assert.equal(await panel.locator('[data-act=release]').count(),1);
         assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
         if(screenshots)await panel.screenshot({path:screenshots+'/player-contract-'+width+'.png'});
         await panel.locator('[data-act=renew]').first().click();await dialog.locator('.transaction-confirm').waitFor();
         assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_renew')||false),false);
-        assert.ok((await dialog.innerText()).includes('12.000.000'));
+        assert.ok((await dialog.innerText()).includes('20.000.000'));
         await dialog.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_renew'&&a.p_player===110718&&a.p_seasons===1));
         await page.keyboard.press('Escape');
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
