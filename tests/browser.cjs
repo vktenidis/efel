@@ -697,6 +697,15 @@ async function test() {
         const {page,errors}=await setup(browser,'manager',width);
         await page.evaluate(()=>{location.hash='club'});await page.locator('.seg.club [data-id=contracts]').click();
         const table=page.locator('.ct');assert.equal(await table.locator('[data-act=renew]').count(),0);
+        const row=table.locator('[data-id=s110718]');
+        assert.equal(await row.count(),1);
+        assert.match(await row.innerText(),/Σεζόν 1 · φέτος/);
+        assert.match(await row.innerText(),/12.000.000/);
+        await page.getByRole('button',{name:'Κανόνες συμβολαίων'}).press('Enter');
+        await page.locator('.office-bubble:popover-open').getByText(/Χωρίς ανανέωση/).waitFor();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.office-bubble:popover-open').count(),0);
+        if(screenshots)await table.screenshot({path:screenshots+'/contract-list-'+width+'.png'});
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
         const dialog=page.getByRole('dialog'),panel=dialog.locator('.player-contract');await panel.waitFor();
         assert.equal(await panel.locator('[data-act=renew]').count(),2);

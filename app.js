@@ -1091,9 +1091,22 @@ function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst">
        <div class="pr-n">${plink(r.pid)}<div class="small"><span class="pos ${g}">${esc(p.pos)}</span> <b>${p.ovr}</b> ${actChip(r)}${contractChip(r)} <span class="muted">συμβόλαιο ως σεζόν ${r.cu??'—'}</span></div></div>
        <div class="pr-v"><span title="Αξία στην EFEL">EFEL <b>${euroLabel(p.price)}</b></span><span class="muted" title="Τι πλήρωσες">πλήρ. ${euroLabel(r.paid||0)}</span></div>
        </div>`}).join('')}</div>`:'<p class="small muted">Κανένας παίκτης σε αυτή τη ζώνη.</p>'}</div>`).join('')+`<div class="row" style="margin-top:10px"><a href="#squad"><button>Ενδεκάδα</button></a><a href="#market"><button class="ghost">Αγορά</button></a></div>`}
-  else if(tab==='contracts'){const L=ros.slice().sort((a,b)=>(a.cu??99)-(b.cu??99)||pl(b.pid).ovr-pl(a.pid).ovr),sn=cfg().seasonNo||1;
-    body=`<p class="small muted">Νέα απόκτηση = συμβόλαιο ${cfg().contractSeasons||2} σεζόν. Στην τελευταία σεζόν ανανεώνεις με ${cfg().renewPct||30}% της αξίας EFEL ανά σεζόν. Αν δεν ανανεώσεις, στο τέλος της σεζόν ο παίκτης γίνεται ελεύθερος.</p>
-     <table class="ct"><thead><tr><th>Παίκτης</th><th>Λήξη</th><th class="num">Κόστος ανανέωσης</th><th></th></tr></thead><tbody>${L.map(r=>{const p=pl(r.pid),end=contractEnds(r),c1=Math.ceil(p.price*(cfg().renewPct||30)/100/1000)*1000;return `<tr class="${end?'end':''}"><td>${faceImg(p,26)} ${plink(r.pid)} <span class="muted small">${p.ovr}</span></td><td>${r.cu??'—'}${end?' <span class="tag n">λήγει</span>':r.cu!=null?` <span class="small muted">σε ${r.cu-sn+1} σεζόν</span>`:''}</td><td class="num">${exactMoney(c1)}/σεζόν</td><td><button class="ghost sm" data-act="pinfo" data-id="${esc(r.pid)}" aria-label="Συμβόλαιο ${esc(p.name)}">Καρτέλα</button></td></tr>`}).join('')}</tbody></table>`}
+  else if(tab==='contracts'){
+    const seasons=cfg().contractSeasons||2,rate=cfg().renewPct||30;
+    const contracts=ros.slice().sort((a,b)=>(a.cu??99)-(b.cu??99)||pl(b.pid).ovr-pl(a.pid).ovr);
+    const help=helpBubble('Κανόνες συμβολαίων',`<p>Κάθε νέα απόκτηση έχει συμβόλαιο ${seasons} σεζόν. Στην τελευταία σεζόν μπορείς να ανανεώσεις με ${rate}% της αξίας EFEL ανά σεζόν. Χωρίς ανανέωση ο παίκτης μένει ελεύθερος στο τέλος της σεζόν.</p>`,null,true);
+    body=`<div class="context-heading contract-list-heading"><h3>Συμβόλαια παικτών</h3>${help}</div>
+      ${contracts.length?`<ul class="ct contract-list">${contracts.map(r=>{
+        const player=pl(r.pid),expiring=contractEnds(r);
+        const cost=Math.ceil(player.price*rate/100/1000)*1000;
+        return `<li><button class="contract-row ${expiring?'expires':''}" data-act="pinfo" data-id="${esc(r.pid)}">
+          <span class="contract-identity">${faceImg(player,32)}<strong>${esc(player.name)}</strong></span>
+          <span class="contract-term"><small>Λήξη</small><b>${r.cu==null?'—':'Σεζόν '+esc(r.cu)}${expiring?' · φέτος':''}</b></span>
+          <span class="contract-price"><small>Ανανέωση / σεζόν</small><b>${exactMoney(cost)}</b></span>
+          ${ico('chev','contract-next')}
+        </button></li>`;
+      }).join('')}</ul>`:'<p class="small muted">Δεν υπάρχουν συμβόλαια παικτών.</p>'}`;
+  }
   else if(tab==='finance'){const inc=S.news.filter(n=>n.type==='result'&&n.pay&&n.pay[mt.id]).map(n=>({t:`${n.md}η · ${tname(n.home)} ${n.hs}-${n.as} ${tname(n.away)}`,v:+n.pay[mt.id],ts:n.ts}));
     const tx=[];for(const n of S.news){if(n.type==='transfer'){if(n.to===mt.id)tx.push({t:`Αγορά ${esc(pl(n.pid).name)} από ${tname(n.from)}`,v:-n.gp,ts:n.ts});if(n.from===mt.id)tx.push({t:`Πώληση ${esc(pl(n.pid).name)} στην ${tname(n.to)}`,v:n.gp,ts:n.ts})}
       if(n.type==='buy'&&n.tid===mt.id)tx.push({t:`Αγορά ${esc(pl(n.pid).name)} (ελεύθερος)`,v:-n.price,ts:n.ts});if(n.type==='release'&&n.tid===mt.id)tx.push({t:`Αποδέσμευση ${esc(pl(n.pid).name)}`,v:n.refund,ts:n.ts});if(n.type==='renew'&&n.tid===mt.id)tx.push({t:`Ανανέωση ${esc(pl(n.pid).name)}`,v:-n.cost,ts:n.ts});

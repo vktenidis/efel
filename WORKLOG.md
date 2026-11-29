@@ -487,3 +487,11 @@ Replaced the persistent lineup instructions paragraph with a one-line cue and th
 Playwright used synthetic fixtures to cover 12 manager routes at 360–1920 px and verified the information popover, Escape dismissal and the single transfer shortcut at 390 and 1440 px. Inspected phone and desktop layouts. The extended local run omits only the two known watchlist keyboard-focus assertions, which remain in the repository; existing isolated lineup and transaction flows are included. No live actions or schema changes.
 
 Published efel-prod55 to the GitHub Pages source. Remaining usability work includes shorter contextual copy in the market and contracts. The watchlist focus issue remains open. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Contract overview cards · efel-prod56 · 29 November 2026 (Athens)
+
+Replaced the contract table and its duplicate player actions with one clickable card per player. It presents the portrait and name, expiration season, and existing per-season renewal price. Contracts expiring this season are marked in gold. The existing contract rules moved to an optional information popover. The player card remains the entry point to renewal and release confirmation. No contract or pricing rule changed.
+
+Playwright passed the 12 manager routes at seven widths. At 390 and 1440 px verified the expiring label, exact renewal amount, help keyboard and Escape behavior, single player action, and the isolated renewal and release confirmation flows. Inspected both card layouts. The local extended run skipped only the two known watchlist focus assertions, which remain in source. No live league actions or schema changes.
+
+Published efel-prod56 to the GitHub Pages source. Remaining usability candidates include contextual market copy and the separate watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
