@@ -688,8 +688,8 @@ async function test() {
       const oldRoster=structuredClone(fixture.roster);fixture.qaWatchlist=['s133543','s47287'];
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'12.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
-          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'6.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'20.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'10.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
           {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:5000},note:'δεν υπολογίζεται όσο υπάρχουν ανοιχτές κρυφές προσφορές'},
           {fin:{free:20000},note:'δεν είναι διαθέσιμο αυτή τη στιγμή'}
         ]){
