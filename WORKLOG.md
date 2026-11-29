@@ -512,8 +512,10 @@ Playwright with synthetic fixtures covered twelve manager routes at seven widths
 
 Published efel-prod58 to the GitHub Pages source. Remaining: investigate the watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
 
-## Watchlist keyboard focus fix · 29 November 2026 (Athens)
+## Watchlist keyboard focus · efel-prod59 · 29 November 2026 (Athens)
 
-The shared action dispatcher temporarily disables buttons. This can move keyboard focus to the body even though the player-detail watchlist button stays mounted and updates in place. Restore focus with preventScroll after re-enabling the same connected detail button, only when it previously had focus and focus fell back to the document body. Leave focus on any other control that received it.
+Restore focus to the connected watchlist button after its in-place update if the action dispatcher temporarily moved focus to the page body. Focus is restored without scrolling, and focus intentionally moved elsewhere is preserved.
 
-Passed six mocked JavaScript dispatcher cases: focus restoration, initially unfocused, detached, intentionally moved, unrelated action and failure. The existing Playwright add/remove focus assertions remain intact. Browser execution was unavailable in this session, so mobile/desktop regression checks and deployment are pending. Published this candidate branch only; production remains efel-prod58.
+The complete Chromium Playwright suite ran successfully in GitHub Actions with the existing watchlist assertions enabled. It verified adding and removing players at 390 and 1440 px, preserving focus and scroll, and the twelve manager routes across seven widths. Tests used isolated fixtures. No database or league-data changes. Published efel-prod59 to the GitHub Pages source; the temporary CI workflow exists only on the QA branch.
+
+Remaining: further responsive usability work as concrete friction is identified. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
