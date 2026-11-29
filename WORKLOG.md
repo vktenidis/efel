@@ -569,3 +569,13 @@ Expanded club rosters now show player portraits, position groups with counts, an
 ## Team identity and availability · efel-prod68 · 29 November 2026 (Athens)
 
 The manager's own club is marked with a gold outline and a text label, and vacant-manager status has improved legibility. No role, claim or club data changed. The complete Playwright suite passed across seven widths with synthetic fixtures; mobile appearance was inspected at 390 px. Desktop behavior and overflow were tested, but desktop visual inspection remains pending. Official GP collection remains paused and academy remains an idea.
+
+## Owner design tasks and prod69 verification · 29 November 2026 (Athens)
+
+Owner direction for the matches navigation and visual consistency:
+1. Rename the primary Calendar navigation destination to Αγώνες, keeping existing direct links functional.
+2. Present Ημερολόγιο and Αγώνες & Φιλικά as clearly separate primary buttons, with an unmistakable active state.
+3. Use the stronger EFEL yellow in the match navigation, with treatment that fits the subtle gold framing in the office schedule. Keep the visual language coherent across pages.
+4. Check appearance and behavior on phone and desktop, including direct links and both navigation directions. Use isolated fixtures for actions.
+
+The current main commit 4aae78e already implements the first matches-focused pass as efel-prod69. The public site served prod69 at review time. Visually inspected the calendar and matches switchers at 390 and 1440 px; ran the full Playwright suite successfully with isolated fixtures across 360–1920 px, including direct links and switching. No production transaction or database change in this verification. Remaining: review calendar day states and other major page controls for consistent gold hierarchy in a separate focused pass, and adjust the match buttons if the owner wants another visual direction. Official Standard GP collection remains paused and the academy remains an idea.
