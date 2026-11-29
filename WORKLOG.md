@@ -625,3 +625,7 @@ Visually checked the synthetic December 1 fixture shown in November at desktop w
 ## Prod73 deployment and browser verification · 29 November 2026 (Athens)
 
 GitHub Pages run 46264468593 completed successfully for prod73 commit 2fed5c810debd8576f3af62dd736726325faa79b. The existing full Playwright browser suite passed in GitHub Actions run 46266374938 on a temporary branch, using isolated synthetic fixtures across seven viewport widths. Draft PR #46 was closed without merging; the QA workflow remains on the temporary branch. No production league transactions or database changes. Official Standard GP collection remains paused, academy remains an idea and season pacing remains a prototype.
+
+## Calendar transfer symbol · efel-prod74 · 29 November 2026 (Athens)
+
+Replaced the transfer-window text in calendar cells with a compact gold ⇄ symbol and added a legend. The day button announces the transfer period to assistive technology. Calendar dates, actions and league data remain unchanged. JavaScript syntax checked; browser and deployment verification are pending.
