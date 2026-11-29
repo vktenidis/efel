@@ -1476,11 +1476,15 @@ squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync
   const n=(mt.roster||[]).length,empty=Math.max(0,MAXR-n);
   return `<div class="row" style="margin-bottom:10px"><label class="small">Σχηματισμός <select id="fsel" aria-label="Σχηματισμός">${Object.keys(FORM).map(f=>`<option ${f===L.f?'selected':''}>${f}</option>`).join('')}</select></label><button class="ghost" data-act="autoLU">Αυτόματη</button><button data-act="saveLU" ${L.dirty&&!L.saving?'':'disabled'}>Αποθήκευση τώρα</button><span class="small muted">Μ.Ο. OVR ${xiAvg({...mt,lineup:{f:L.f,xi:L.xi}})}</span></div>
    <p class="note small" role="status">${L.saveError?'Δεν αποθηκεύτηκε: '+esc(L.saveError)+' · Πάτα Αποθήκευση τώρα για νέα προσπάθεια.':L.saving?'Αποθήκευση…':L.dirty?'Οι αλλαγές θα αποθηκευτούν αυτόματα.':'Δεν υπάρχουν εκκρεμείς αλλαγές.'}</p>
-   <p class="small muted">Σύρε παίκτη από το γήπεδο ή το ⋮⋮ από τη λίστα, ή πάτα μια βούλα στο γήπεδο και μετά έναν παίκτη της λίστας για να μπει στη θέση της. Μέσα στη λίστα, πάτα δύο παίκτες για να αλλάξουν θέση (π.χ. ρεζέρβα με αναπληρωματικό). Κόκκινο περίγραμμα: παίκτης εκτός θέσης.</p>
+   <div class="lineup-guide"><span>Σύρε ή πάτα για αλλαγή θέσης</span>${helpBubble('Αλλαγή θέσης',`
+     <ul><li>Σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
+     <li>Πάτα θέση και παίκτη ή δύο παίκτες στη λίστα.</li>
+     <li>Κόκκινο περίγραμμα σημαίνει παίκτης εκτός θέσης.</li></ul>`,null,true)}</div>
    <div class="sqh"><b>Βασικοί</b><span>${xi.length}/11</span></div><div class="sql">${xi.map(({p,i})=>squadRow(mt,p,i+1,'x')).join('')}</div>
    <div class="sqh"><b>Αναπληρωματικοί</b><span>${bench.length}/12</span></div><div class="sql">${bench.length?bench.map((p,k)=>squadRow(mt,p,12+k,'b')).join(''):'<p class="small muted">Κανένας.</p>'}</div>
    <div class="sqh"><b>Ρεζέρβες</b><span>${res.length}</span></div><div class="sql">${res.length?res.map(p=>squadRow(mt,p,'R','r')).join(''):'<p class="small muted">Καμία ρεζέρβα.</p>'}</div>
-   <div class="sqh"><b>Κενές θέσεις</b><span>${empty} από ${MAXR}</span></div><div class="sql">${Array.from({length:empty},()=>`<a class="sqr empty" href="#transfers"><span class="sqn">+</span><span class="sqm">Κενή θέση · βρες παίκτη</span>${ico('chev','chv')}</a>`).join('')}</div>
+   ${empty?`<div class="sqh"><b>Κενές θέσεις</b><span>${empty}/${MAXR}</span></div>
+   <a class="sqr empty" href="#transfers"><span class="sqn">+</span><span class="sqm">Βρες παίκτη</span>${ico('chev','chv')}</a>`:''}
    <div class="sqfoot">${pesLegend()}<p class="small muted">Κανονικό ρόστερ ${SQT} παίκτες, όριο ${MAXR}: οι ${MAXR-SQT} επιπλέον θέσεις είναι για ευελιξία και δεν δεσμεύουν χρήματα.</p></div>`};
 Object.assign(A,{
   pstyle(k){LS.set('pitch_'+S.me,k);render(true)},

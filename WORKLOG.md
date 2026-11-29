@@ -479,3 +479,11 @@ Moved the seven Club tabs above their content and aligned their icons, short lab
 Playwright with synthetic fixtures passed all twelve manager routes at 360, 390, 430, 768, 1024, 1440 and 1920 px, including all seven tabs, keyboard focus and wrapping, panel labels and pitch visibility. Visually inspected club navigation and lineup at 390 and 1440 px. The normal suite stopped at the existing watchlist focus assertion. A separate local run omitted only the two watchlist focus assertions and passed the remainder, including touch and mouse lineup dragging, autosave and isolated transaction flows. Repository assertions remain intact. No production league data or schema changed.
 
 Published efel-prod54 to the GitHub Pages source. Remaining: investigate the watchlist keyboard-focus issue in its own change and simplify dense explanatory copy where it obstructs an action. Season pacing remains a prototype, Standard GP collection paused, and the academy an idea.
+
+## Lineup guidance and empty slots · efel-prod55 · 29 November 2026 (Athens)
+
+Replaced the persistent lineup instructions paragraph with a one-line cue and the shared information popover. It explains dragging and tap-based swapping, plus the out-of-position border. Replaced repeated empty-slot transfer links with a single Find player action and kept the slot count. No lineup, market or league-data rules changed.
+
+Playwright used synthetic fixtures to cover 12 manager routes at 360–1920 px and verified the information popover, Escape dismissal and the single transfer shortcut at 390 and 1440 px. Inspected phone and desktop layouts. The extended local run omits only the two known watchlist keyboard-focus assertions, which remain in the repository; existing isolated lineup and transaction flows are included. No live actions or schema changes.
+
+Published efel-prod55 to the GitHub Pages source. Remaining usability work includes shorter contextual copy in the market and contracts. The watchlist focus issue remains open. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.

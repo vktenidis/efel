@@ -149,6 +149,16 @@ async function test() {
           }
         }
         if(route==='squad'){
+          if([390,1440].includes(width)){
+            const guide=page.locator('.lineup-guide');
+            await guide.getByRole('button',{name:'Αλλαγή θέσης'}).press('Enter');
+            await guide.locator('.office-bubble:popover-open').getByText(/Κόκκινο περίγραμμα/).waitFor();
+            await page.keyboard.press('Escape');
+            assert.equal(await guide.locator('.office-bubble:popover-open').count(),0);
+            assert.equal(await page.getByRole('link',{name:/Βρες παίκτη/}).count(),1);
+            assert.equal(await page.getByRole('link',{name:/Βρες παίκτη/}).getAttribute('href'),'#transfers');
+            if(screenshots)await guide.screenshot({path:screenshots+'/lineup-guide-'+width+'.png'});
+          }
           await page.locator('#fsel').selectOption('4-3-3');
           assert.equal(await page.locator('#fsel').inputValue(),'4-3-3');
           await page.locator('[data-act=autoLU]').click();
