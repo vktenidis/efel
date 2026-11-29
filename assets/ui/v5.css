@@ -1389,3 +1389,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   .transfer-views button { flex-wrap: wrap; gap: 3px; font-size: 12px; }
   .transfer-views button > span:not(.transfer-view-icon) { order: 1; flex-basis: 100%; }
 }
+
+@media (max-width: 540px) {
+  .scout .schips { flex-wrap: wrap; overflow: visible; }
+  .scout .sch { min-height: 44px; }
+}

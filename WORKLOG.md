@@ -543,3 +543,9 @@ The full Chromium Playwright suite passed across seven widths with all existing 
 Show the selected availability in the scouting summary and the filtered player count plus the current range when paginated. The featured target is drawn from the visible page, so saved players outside its results do not inflate the list. No price, transaction or schema changes.
 
 The full Chromium Playwright suite passed with isolated fixtures at seven widths. Focused checks and screenshots at 390 and 1440 px verified availability, collapse, result count, no-results and reset. Published efel-prod63 to the GitHub Pages source. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Scouting availability controls on phones · efel-prod64 · 29 November 2026 (Athens)
+
+Availability choices wrap onto additional rows on narrow screens, so all choices remain visible and have 44 px touch targets. Their filtering behavior is unchanged. Browser verification uses synthetic fixtures; no league data or schema changes. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+The full Chromium Playwright suite passed at 360–1920 px using isolated fixtures, including transfer search and proposal flows. Published efel-prod64 to GitHub Pages source.
