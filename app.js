@@ -1386,6 +1386,12 @@ function vTransfers(){
   let body;
   if(tab==='world')body=`<div class="fchips" style="margin:0 0 10px">${[['all','Όλες'],['human','Managers'],['auto','Αυτόματοι']].map(([k,l])=>`<button class="fchip ${wf===k?'on':''}" data-act="trWorld" data-id="${k}">${l}</button>`).join('')}</div>${Wv.length?`<div class="ttiles">${Wv.map(tTile).join('')}</div>`:'<p class="empty">Καμία κίνηση ακόμα.</p>'}`;
   else{const arr=L[tab]||[];body=arr.length?`<div class="deals">${arr.map(o=>dealCard(o,actsFor(o))).join('')}</div>`:`<p class="tempty">${empty[tab]}</p>`}
+  const scoutFilters=[
+    f.q.trim()&&`«${f.q.trim()}»`,f.g&&GNAME[f.g],f.pos,
+    f.omin!==''&&`OVR ≥ ${f.omin}`,f.omax!==''&&`OVR ≤ ${f.omax}`,
+    f.pmax!==''&&`Αξία ≤ ${Number(f.pmax).toLocaleString('el-GR')} εκατ. €`,
+    f.afford&&'Εντός budget'
+  ].filter(Boolean);
   const rows=scoutRows(f),offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/30)-1)*30),shown=rows.slice(offset,offset+30),tt=offset?null:topTarget(rows),advOn=!!(f.g||f.omin||f.omax||f.pmax||f.afford),isTop=tt&&shortSet().has(tt.id);
   const top=tt?`<section class="toptg"><div class="tt-face" style="--tc:${esc(ownerOf(tt.id)?.color||'#1b3a6b')}">${faceImg(tt,96)}</div><div class="tt-b"><span class="ribbon">${ico('star')} ${isTop?'Κορυφαίος στόχος':'Κορυφαίος στη λίστα'}</span><button class="lnk tt-n" data-act="pinfo" data-id="${esc(tt.id)}">${esc(tt.name)}</button><div class="s-m"><span class="posb ${grp(tt.pos)}">${esc(tt.pos)}</span><span class="ovrb"><small>${tt.maxRating?'MAX':'OVR'}</small><b>${tt.maxRating??tt.ovr}</b></span>${ownTag(tt)}</div></div>
      <div class="tt-v"><div><small>EFEL</small>${leagueMoney(tt.price)}</div></div><div class="tt-a">${scoutAct(tt)}</div></section>`:'';
@@ -1400,7 +1406,7 @@ function vTransfers(){
    <div class="seg transfer-views" role="group" aria-label="Προβολές μεταγραφών">${tabs.map(([k,icon,label,count])=>`<button type="button" id="transfer-view-${k}" aria-pressed="${tab===k}" class="${tab===k?'on':''}" data-act="trTab" data-id="${k}">${ico(icon,'transfer-view-icon')}<span>${label}</span>${count==null?'':`<b>${count}</b>`}</button>`).join('')}</div>
    <div class="tbody">${body}</div>
    <button class="pbtn big" data-act="scout">+ Νέα πρόταση</button>
-   <details class="scout-drawer" ${S.scoutOpen?'open':''}><summary>Αναζήτηση παικτών</summary><section class="pnl scout" id="scout"><div class="ph">${ico('target','gold')}<b>Στόχοι αγοράς / Σκάουτινγκ</b></div>
+   <details class="scout-drawer" ${S.scoutOpen?'open':''}><summary>Αναζήτηση παικτών${scoutFilters.length?`<span class="market-filter-summary">${scoutFilters.map(filter=>`<span>${esc(filter)}</span>`).join('')}</span>`:''}</summary><section class="pnl scout" id="scout"><div class="ph">${ico('target','gold')}<b>Στόχοι αγοράς / Σκάουτινγκ</b></div>
     <div class="sfind"><label class="sq">${ico('search')}<input type="search" id="sq" placeholder="Αναζήτηση παίκτη (όνομα, θέση…)" value="${esc(f.q)}" aria-label="Αναζήτηση παίκτη"></label><button class="sbtn ${advOn?'dot':''} ${f.adv?'on':''}" data-act="sadv">${ico('filter')}<span>Φίλτρα</span></button></div>
     ${f.adv?`<div class="sadv"><label>Ζώνη${sel('sg',[['','Όλες'],...Object.keys(GNAME).map(g=>[g,GNAME[g]])],f.g)}</label><label>OVR από<input id="somin" type="number" min="40" max="99" value="${esc(f.omin)}"></label><label>OVR έως<input id="somax" type="number" min="40" max="99" value="${esc(f.omax)}"></label><label>Αξία EFEL έως (εκατ. €)<input id="spmax" type="number" min="0" step="0.1" value="${esc(f.pmax)}"></label>${mt?`<label class="chk"><input type="checkbox" id="saff" ${f.afford?'checked':''}> Χωράνε στο διαθέσιμο budget μου</label>`:''}<button class="sbtn sm" data-act="sreset">Καθαρισμός</button></div>`:''}
     <div class="schips">${chip('all','Όλοι')}${chip('free','Ελεύθεροι')}${chip('human','Σε managers')}<button class="sch ${f.av==='short'?'on':''}" data-act="sav" data-id="short">${ico('star')} Στόχοι μου</button></div>

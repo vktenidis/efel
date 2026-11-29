@@ -632,6 +632,9 @@ async function test() {
       assert.equal(await page.locator('#sav').inputValue(),'all');await page.locator('#sq').fill('Kane');
       await page.waitForFunction(()=>document.querySelector('#sq')?.value==='Kane');
       await page.locator('.scout-drawer summary').click();assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);
+      const scoutSummary=page.locator('.scout-drawer summary .market-filter-summary');
+      await scoutSummary.getByText('«Kane»',{exact:true}).waitFor();
+      if(screenshots)await page.screenshot({path:`${screenshots}/active-scout-filters-${width}.png`});
       await page.evaluate(()=>{location.hash='market'});await page.locator('.market-filters').waitFor();
       await page.evaluate(()=>{const d=document.querySelector('.market-filters');d.open=true;const sel=document.querySelector('#fg');sel.value='DEF';sel.dispatchEvent(new Event('change',{bubbles:true}))});
       assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);

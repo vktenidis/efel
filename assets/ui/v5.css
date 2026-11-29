@@ -474,6 +474,7 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 }
 .market-filter-summary { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .market-filter-summary > span {
+  min-width: 0; overflow-wrap: anywhere;
   border: 1px solid #648296; border-radius: 999px; padding: 3px 8px;
   background: #0e1d2f; color: #eaf4ff; font-size: .8125rem;
 }
