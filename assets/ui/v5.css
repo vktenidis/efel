@@ -1452,3 +1452,9 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   border-color:#ffcf4c; background:linear-gradient(180deg,#ffd34b,#f6b81c); color:#17232e;
 }
 .lgbar button:focus-visible { outline:2px solid #ffcf4c; outline-offset:2px; }
+
+
+/* Transfer view selection follows the shared EFEL gold hierarchy. */
+.transfer-views button { border:1px solid #405970; background:#14283a; }
+.transfer-views button.on { border-color:#ffcf4c; background:linear-gradient(180deg,#ffd34b,#f6b81c); color:#17232e; }
+.transfer-views button:focus-visible { outline:2px solid #ffcf4c; outline-offset:2px; }
