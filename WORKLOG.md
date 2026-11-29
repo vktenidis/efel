@@ -553,3 +553,7 @@ The full Chromium Playwright suite passed at 360–1920 px using isolated fixtur
 ## Club directory visual redesign · efel-prod65 · 29 November 2026 (Athens)
 
 Redesigned the team cards with larger crests, clearer club-colour headers, a Profile action and simpler budget and roster surfaces. Existing club profiles, manager and roster actions remain. The full Playwright suite passed on synthetic fixtures at 360–1920 px. The 390 px directory was visually inspected; desktop was tested for behavior and overflow but not visually inspected in this pass. No league data or schema changes. The unrelated scouting accessibility change was deferred. Season pacing remains a prototype, official GP collection paused, academy an idea.
+
+## Team directory desktop and roster verification · 29 November 2026 (Athens)
+
+Visually inspected efel-prod65 with an expanded synthetic roster at 390 and 1440 px. The team cards and expanded player list fit without horizontal document overflow at both widths; the desktop profile is arranged in three columns. Checked roster expansion with isolated fixture data. No application release, league transaction or database change. The team roster remains a dense text list and is a candidate for a focused visual refinement. Official GP collection remains paused and academy remains an idea.
