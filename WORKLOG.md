@@ -611,3 +611,7 @@ Inspected the result in a desktop browser and in a 390 px embedded mobile viewpo
 ## Published prod72 verification · 29 November 2026 (Athens)
 
 GitHub Pages workflow run 46262391919 completed successfully for commit 6b22d1f4f650c180ce44991dd35a8247ff7fad51. The public signed-out site loaded and its app and stylesheet URLs identified efel-prod72. The original match-navigation owner list was addressed in prod69–71 and the transfer-view color adjustment in prod72; the prior worklog records the isolated mobile and desktop checks. This check did not run the full browser test suite or use live league transactions. No application change or database change in this verification. Official Standard GP collection remains paused, academy remains an idea, and season pacing remains a prototype.
+
+## Prod72 full browser verification · 29 November 2026 (Athens)
+
+Ran the existing complete Playwright suite in GitHub Actions run 46263428124 against prod72 on temporary QA branch qa/prod72-browser, using isolated synthetic fixtures. Chromium installation and the full browser job completed successfully; the suite covers twelve manager routes at seven widths and its existing isolated transaction scenarios. Draft PR #45 was closed without merging; the workflow remains only on the QA branch. No application release, production league transaction or schema change. Official Standard GP collection remains paused, academy remains an idea and season pacing remains a prototype.
