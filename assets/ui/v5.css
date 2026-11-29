@@ -1394,3 +1394,12 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   .scout .schips { flex-wrap: wrap; overflow: visible; }
   .scout .sch { min-height: 44px; }
 }
+
+#view[data-route=teams] .teams { grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px; align-items:start; }
+#view[data-route=teams] .tcard { padding:14px; border:1px solid #3f5a71; border-radius:16px; background:linear-gradient(155deg,#1b3147,#0d1c2d); box-shadow:0 9px 22px #02091260; }
+#view[data-route=teams] .tcard > h2:first-child { margin:-14px -14px 12px; padding:20px 16px; min-height:100px; display:flex; align-items:center; gap:10px; border:0; background:linear-gradient(115deg,color-mix(in srgb,var(--c) 48%,#14263b),#12263b 82%); }
+#view[data-route=teams] .tcard > h2:first-child > span { display:flex; align-items:center; gap:12px; min-width:0; overflow-wrap:anywhere; color:#fff; font-size:19px; }
+#view[data-route=teams] .tcard > h2:first-child button { flex-shrink:0; margin-left:auto; border:1px solid #91acbb; border-radius:9px; background:#0d2034; color:#fff; }
+#view[data-route=teams] .team-manager { padding:4px 2px 8px; color:#d5e5ef; }
+#view[data-route=teams] .tcard .stat > div { padding:12px; border:0; background:#102337; }
+#view[data-route=teams] .tcard details>summary { margin-top:12px; background:#172d43; }
