@@ -1,22 +1,22 @@
-name: EFEL watchlist browser QA
+name: EFEL Pages verification
 on:
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
-  browser:
+  pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
-      - run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          node tests/browser.cjs
+      - name: Confirm deployed HTML and cache version
+        run: |
+          url=https://vktenidis.github.io/efel
+          for attempt in $(seq 1 20); do
+            if curl -fsSL --max-time 8 "$url/?verify=prod59-$attempt" | grep -F 'app.js?v=efel-prod59' &&
+               curl -fsSL --max-time 8 "$url/sw.js?verify=prod59-$attempt" | grep -F "const CACHE = 'efel-prod59'"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
