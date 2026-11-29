@@ -852,10 +852,23 @@ const starText=on=>on?'Αφαίρεση από παρακολούθηση':'Πα
 const starBtn=(pid,detail=false)=>{const on=shortSet().has(pid),label=starText(on);return `<button type="button" class="star ${detail?'star-detail':''} ${on?'on':''}" data-act="star" data-id="${esc(pid)}" title="${label}" aria-label="${label}" aria-pressed="${on}">${on?'★':'☆'}${detail?' '+label:''}</button>`};
 function updateStarButton(button,on){const label=starText(on);button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',label);button.title=label;button.textContent=(on?'★':'☆')+(button.classList.contains('star-detail')?' '+label:'')}
 
-function shortPanel(){const ids=[...shortSet()];if(!ids.length)return '';const mt=myTeam(),f=S.fin||{},free=f.free??mt?.budget??0;
-  const ps=ids.map(pl),freeP=ps.filter(p=>!ownerOf(p.id)),cost=freeP.reduce((a,p)=>a+p.price,0),slots=Math.max(0,MAXR-(mt?.roster||[]).length-freeP.length);
+function shortPanel(){const ids=[...shortSet()];if(!ids.length)return '';const mt=myTeam(),f=S.fin;
+  const ps=ids.map(pl),freeP=ps.filter(p=>!ownerOf(p.id)),cost=freeP.reduce((a,p)=>a+p.price,0);
+  const rosterCount=mt?(mt.roster||[]).length:0,availableSlots=Math.max(0,MAXR-rosterCount),fits=freeP.length<=availableSlots;
+  const valid=x=>x!==null&&x!==undefined&&Number.isFinite(Number(x));
+  const hasFinance=f&&[f.free,f.reserve,f.reserve_to,f.roster,f.in_bids].every(valid);
+  let estimate='';
+  if(mt&&freeP.length&&!fits)estimate=`<span class="short-warning">Δεν χωρούν όλοι: διαθέσιμες θέσεις ${availableSlots}.</span>`;
+  else if(mt&&freeP.length&&hasFinance&&Number(f.in_bids)>0)estimate='<span>Το διαθέσιμο μετά τις αγορές δεν υπολογίζεται όσο υπάρχουν ανοιχτές κρυφές προσφορές.</span>';
+  else if(mt&&freeP.length&&hasFinance){
+    const reserve=Math.max(0,Number(f.reserve)),reservedSlots=Math.max(0,Number(f.reserve_to)-Number(f.roster));
+    const released=reservedSlots?Math.min(reserve,freeP.length*(reserve/reservedSlots)):0;
+    const after=Number(f.free)-cost+released;
+    estimate=`<span>Ενδεικτικά διαθέσιμα μετά: <b class="${after<0?'neg':''}">${exactMoney(after)}</b>.</span>`;
+  }else if(mt&&freeP.length)estimate='<span>Το διαθέσιμο μετά τις αγορές δεν είναι διαθέσιμο αυτή τη στιγμή.</span>';
   return `<div class="panel short"><b>★ Λίστα παρακολούθησης (${ids.length})</b><div class="shortl">${ps.map(p=>{const o=ownerOf(p.id);return `<span class="schip">${cardImg(p,18,'thumb')}${plink(p.id)} <span class="muted">${p.ovr} · ${exactMoney(p.price)}${o?' · '+esc(o.abbr||o.name):''}</span><button class="x" data-act="star" data-id="${esc(p.id)}" aria-label="Αφαίρεση">×</button></span>`}).join('')}</div>
-   ${mt?`<div class="small" style="margin-top:6px"><b>Σχεδιαστής budget:</b> αν πάρεις όλους τους ελεύθερους της λίστας (${freeP.length}) πληρώνεις <b>${exactMoney(cost)}</b> και σου μένουν <b class="${free-cost<0?'neg':''}">${exactMoney(free-cost)}</b> ελεύθερα, με ${slots} θέσεις ακόμα ως τους ${MAXR}.${free-cost-slots*MINP<0?' <span class="tag n">Δεν βγαίνει: χρειάζεσαι '+exactMoney(slots*MINP)+' για να κλείσεις το ρόστερ</span>':''}</div>`:''}</div>`}
+   ${mt?`<div class="short-plan small"><b>Σχεδιασμός λίστας</b><span>Ελεύθεροι παίκτες: ${freeP.length} · σύνολο βασικών τιμών: <b>${exactMoney(cost)}</b>.</span><span>Διαθέσιμες θέσεις στο ρόστερ: ${availableSlots} από ${MAXR}.</span>${estimate}<span class="muted">Οι τελικές τιμές και οι περιορισμοί θέσης ελέγχονται κατά την απόκτηση.</span></div>`:''}</div>`}
+
 function compareHTML(a,b){const P=[pl(a),pl(b)],D=P.map(p=>DET[p.name+'|'+p.ovr]),O=P.map(p=>ownerOf(p.id)),R=P.map((p,i)=>O[i]&&(O[i].roster||[]).find(r=>r.pid===p.id));
   const row=(lab,va,vb,num)=>{const hi=num&&va!=null&&vb!=null&&Number.isFinite(Number(va))&&Number.isFinite(Number(vb))&&Number(va)!==Number(vb)?(Number(va)>Number(vb)?0:1):-1;return `<tr><td class="${hi===0?'hi':''}"><b>${va??'—'}</b></td><td>${lab}</td><td class="${hi===1?'hi':''}"><b>${vb??'—'}</b></td></tr>`};
   const keys=[...new Set([...(D[0]?.st||[]).map(x=>x[0]),...(D[1]?.st||[]).map(x=>x[0])])],st=(d,k)=>(d?.st||[]).find(x=>x[0]===k)?.[1];

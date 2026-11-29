@@ -49,7 +49,7 @@ const client = (data, role) => {
         if(name==='efel_save_squad'&&window.qaDelaySave)await new Promise(r=>setTimeout(r,window.qaDelaySave));
         if(name==='efel_save_squad'&&window.qaFailSave)return {data:null,error:{message:'QA αποτυχία'}};
         if(name==='efel_save_squad'){const c=data.clubs.find(c=>c.id===1);c.lineup={f:args.p_f,xi:args.p_xi,bench:args.p_bench}}
-        return {data:name==='efel_finance'?{free:600000}:name==='efel_window_dates'?[]:null,error:null};
+        return {data:name==='efel_finance'?(data.qaFinance??{free:600000}):name==='efel_window_dates'?[]:null,error:null};
       },
       channel() { return {on(){return this},subscribe(){return this}} },
       removeChannel() {},
@@ -71,6 +71,7 @@ async function setup(browser, role, width) {
     }
     (0,eval)(fn)(data,role);
     localStorage.setItem('onb_qa-user','1');
+    if(data.qaWatchlist)localStorage.setItem('efel_short_qa-user',JSON.stringify(data.qaWatchlist));
   },{fn:client.toString(),fixture,role});
   await page.route('https://cdn.jsdelivr.net/**', route=>route.fulfill({body:'',contentType:'application/javascript'}));
   await page.route('https://raw.githubusercontent.com/**', route=>{
@@ -574,6 +575,35 @@ async function test() {
       await page.locator('.market-filters summary').click();assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),false);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);await page.close();
+    }
+    {
+      const oldRoster=structuredClone(fixture.roster);fixture.qaWatchlist=['s133543','s47287'];
+      for(const width of [390,1440]){
+        for(const scenario of [
+          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'12.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'6.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:5000},note:'δεν υπολογίζεται όσο υπάρχουν ανοιχτές κρυφές προσφορές'},
+          {fin:{free:20000},note:'δεν είναι διαθέσιμο αυτή τη στιγμή'}
+        ]){
+          fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
+          await page.evaluate(()=>{location.hash='market'});const plan=page.locator('.short-plan');await plan.waitFor();
+          assert.ok((await plan.innerText()).includes(scenario.note));
+          if(scenario.expected)assert.ok((await plan.innerText()).includes(scenario.expected));
+          if(!scenario.expected)assert.equal((await plan.innerText()).includes('Ενδεικτικά διαθέσιμα μετά'),false);
+          assert.equal((await plan.innerText()).includes('Δεν βγαίνει'),false);
+          assert.equal(await plan.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+          if(screenshots&&scenario.fin.reserve===85000&&scenario.fin.in_bids===0)await plan.screenshot({path:screenshots+'/watchlist-plan-'+width+'.png'});
+          assert.deepEqual(errors,[]);await page.close();
+        }
+      }
+      const cat=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../standard.json'),'utf8'));
+      const ids=cat.map(p=>Number(p[0].slice(1))).filter(id=>![133543,47287].includes(id)).slice(0,29);
+      fixture.roster=ids.map(player_id=>({player_id,club_id:1,paid:5000,activation:'active',contract_until:2}));
+      fixture.qaFinance={free:20000,reserve:0,reserve_to:18,roster:29,in_bids:0};
+      const full=await setup(browser,'manager',390);await full.page.evaluate(()=>{location.hash='market'});
+      const plan=full.page.locator('.short-plan');await plan.waitFor();assert.ok((await plan.innerText()).includes('Δεν χωρούν όλοι: διαθέσιμες θέσεις 1'));
+      assert.equal((await plan.innerText()).includes('Ενδεικτικά διαθέσιμα μετά'),false);assert.deepEqual(full.errors,[]);await full.page.close();
+      fixture.roster=oldRoster;delete fixture.qaFinance;delete fixture.qaWatchlist;
     }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
