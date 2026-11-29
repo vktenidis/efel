@@ -1458,3 +1458,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .transfer-views button { border:1px solid #405970; background:#14283a; }
 .transfer-views button.on { border-color:#ffcf4c; background:linear-gradient(180deg,#ffd34b,#f6b81c); color:#17232e; }
 .transfer-views button:focus-visible { outline:2px solid #ffcf4c; outline-offset:2px; }
+
+
+/* Keep fixtures legible when their date belongs to the adjacent month. */
+#view[data-route="calendar"] .cday.out.md { opacity:1; }
+#view[data-route="calendar"] .cday.out.md .d { color:#91a8b9; }

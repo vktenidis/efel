@@ -615,3 +615,9 @@ GitHub Pages workflow run 46262391919 completed successfully for commit 6b22d1f4
 ## Prod72 full browser verification · 29 November 2026 (Athens)
 
 Ran the existing complete Playwright suite in GitHub Actions run 46263428124 against prod72 on temporary QA branch qa/prod72-browser, using isolated synthetic fixtures. Chromium installation and the full browser job completed successfully; the suite covers twelve manager routes at seven widths and its existing isolated transaction scenarios. Draft PR #45 was closed without merging; the workflow remains only on the QA branch. No application release, production league transaction or schema change. Official Standard GP collection remains paused, academy remains an idea and season pacing remains a prototype.
+
+## Adjacent-month matchday readability · efel-prod73 · 29 November 2026 (Athens)
+
+Matchday cells belonging to an adjacent month no longer fade all fixture content. The date number remains muted to distinguish it from the current month; the fixture remains readable. This changes CSS only and does not alter calendar dates, fixture data or actions.
+
+Visually checked the synthetic December 1 fixture shown in November at desktop width and a 390 px embedded mobile viewport; opening the day showed the expected matchday schedule action in both. No league data, transactions or schema changed. The update is committed to the Pages source; check live deployment separately. Official Standard GP collection remains paused, academy remains an idea, and season pacing remains a prototype.
