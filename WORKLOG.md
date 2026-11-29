@@ -471,3 +471,11 @@ Unified the Market and Matches switchers with compact two-option navigation, fam
 Playwright with synthetic manager data passed the twelve-route checks at 360, 390, 430, 768, 1024, 1440 and 1920 px. Covered both directions between views, keyboard activation, active-page semantics, decorative icons hidden from assistive technology, 44 px targets and no horizontal overflow. Visually inspected the mobile and desktop switchers. The broader run stopped at the known watchlist keyboard-focus assertion already reproduced on prod51 and recorded in prod52. No live league action was run.
 
 Published app and service-worker version efel-prod53 to the GitHub Pages source. The Club workspace tabs are the next candidate for this visual pattern. The watchlist focus assertion remains open for a separate focused investigation. Season pacing remains a prototype, Standard GP collection paused, and the academy an idea.
+
+## Club workspace navigation · efel-prod54 · 29 November 2026 (Athens)
+
+Moved the seven Club tabs above their content and aligned their icons, short labels and active state with the Market and Matches submenus. The pitch appears in Lineup, where desktop keeps the side-by-side pitch and editor and mobile stacks them. Roster and contract badges retain their counts and expose their meaning. Arrow keys and Home/End switch views with focus retained, and the active tab labels its panel. Existing club actions and direct squad entry remain available.
+
+Playwright with synthetic fixtures passed all twelve manager routes at 360, 390, 430, 768, 1024, 1440 and 1920 px, including all seven tabs, keyboard focus and wrapping, panel labels and pitch visibility. Visually inspected club navigation and lineup at 390 and 1440 px. The normal suite stopped at the existing watchlist focus assertion. A separate local run omitted only the two watchlist focus assertions and passed the remainder, including touch and mouse lineup dragging, autosave and isolated transaction flows. Repository assertions remain intact. No production league data or schema changed.
+
+Published efel-prod54 to the GitHub Pages source. Remaining: investigate the watchlist keyboard-focus issue in its own change and simplify dense explanatory copy where it obstructs an action. Season pacing remains a prototype, Standard GP collection paused, and the academy an idea.

@@ -137,7 +137,9 @@ textarea{width:100%;box-sizing:border-box}
 .cwrap .e5-mark{display:none}
 .box label.small{display:block;margin-top:6px}.box label.small>input,.box label.small>select,.box label.small>textarea,#mb input[type=datetime-local],#mb input[type=url]{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 .tofr{margin-left:8px;font:700 14px 'Fira Sans';color:#ffd766}
-@media(min-width:1000px){.club4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.club4>.ptitle{grid-column:1/-1}.club4>.pitchwrap{grid-row:span 2;position:sticky;top:12px}
+@media(min-width:1000px){
+ .club4 [role=tabpanel]:has(> .pitchwrap){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ .club4 [role=tabpanel] > .pitchwrap{position:sticky;top:12px;margin-bottom:0}
  .club4 .pd{width:40px;height:40px;font-size:11px}.club4 .pdot .pn{font-size:13px}.club4 .pdot .po{font-size:11.5px;left:calc(50% + 14px)}}
 
 /* ---------- v6: συμμετοχές, κυρώσεις, φιλικά ---------- */
@@ -388,29 +390,37 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   box-shadow: inset 0 1px #c6e0ec24,0 3px 6px #02091255;
 }
 .seg.club {
-  gap: 5px;
-  padding: 6px;
-  border: 1px solid #3e566c;
-  border-radius: 11px;
-  background: #0c192b;
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #405970;
+  border-radius: 10px;
+  background: #0b1929;
 }
 .seg.club button {
-  min-height: 44px;
-  border: 1px solid #31495e;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px;
+  gap: 5px;
+  border: 1px solid transparent;
   border-radius: 7px;
-  color: #d7e7f1;
-  background: linear-gradient(145deg,#203a50,#12263b);
-  box-shadow: inset 0 1px #bad6e21c,0 2px 3px #030b1455;
+  color: #d7e7f0;
+  background: transparent;
+  box-shadow: none;
+  font: 700 14px/1.15 "Fira Sans",system-ui,sans-serif;
 }
-.seg.club button.on {
-  color: #192536;
-  border-color: #ffdc87;
-  background: linear-gradient(160deg,#ffe29b,#e5ae44);
-}
+.seg.club button:hover { border-color: #6c879b; }
+.seg.club button.on { color: #172739; border-color: #ffdd90; background: #f5ce72; }
 .seg.club button:focus-visible,.club4 button:focus-visible,.club4 a:focus-visible {
-  outline: 3px solid #ffdd85;
-  outline-offset: 2px;
+  outline: 2px solid #ffdd85;
+  outline-offset: 1px;
 }
+.seg.club .club-tab-icon { display: inline-flex; width: 16px; height: 16px; flex: 0 0 16px; }
+.seg.club .club-tab-icon svg { width: 100%; height: 100%; fill: currentColor; }
+.seg.club .club-tab-icon svg[fill=none] { fill: none; }
+.seg.club button b { min-width: 18px; height: 18px; padding-inline: 3px; font-size: 11px; }
+@media (max-width: 999px) { .club4 [role=tabpanel] > .pitchwrap { margin-bottom: 12px; } }
 .club4 .box,.club4 .pnl,.club4 .card {
   border-color: #405b73;
   box-shadow: inset 0 1px #b8d7e21a,0 5px 14px #020a144a;
@@ -422,10 +432,15 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .club4 .sqr .sqb:hover { border-color: #9ec2d0; }
 @media (max-width:600px) {
   .club4 .ch-k { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .seg.club { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .seg.club button { min-width:0; white-space:normal; line-height:1.15; }
+
 }
-.seg.club button { font-family:"Fira Sans",system-ui,sans-serif; font-weight:700; }
+@media (max-width: 950px) {
+  .seg.club { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 540px) {
+  .seg.club button { flex-wrap: wrap; gap: 3px; font-size: 12px; }
+  .seg.club button > span:not(.club-tab-icon) { order: 1; flex-basis: 100%; }
+}
 
 /* Market search and results */
 #view[data-route="market"] > .card {

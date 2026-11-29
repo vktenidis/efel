@@ -149,6 +149,16 @@ function closeM(){
   modalTrigger=null;
 }
 document.addEventListener('keydown',event=>{
+  const tab=event.target.closest?.('.seg.club [role="tab"]');
+  if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  const tabs=[...tab.parentElement.querySelectorAll('[role="tab"]')];
+  const index=tabs.indexOf(tab);
+  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:
+    (index+tabs.length+(event.key==='ArrowLeft'?-1:1))%tabs.length;
+  event.preventDefault();
+  tabs[next].click();
+});
+document.addEventListener('keydown',event=>{
   if(event.key!=='Tab'||$('#ov').hidden)return;
   const controls=[...$('#ov').querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary')].filter(el=>el.getClientRects().length);
   const first=controls[0],last=controls.at(-1);
@@ -809,7 +819,7 @@ const A={
     openM(`<div class="box help-detail"><div class="bh">${H[0]}</div>${H[1]}<div class="row" style="justify-content:flex-end"><button data-act="closeM">Κατάλαβα</button></div></div>`)},
   shareRes(id){shareResult(id)},shareSign(pid){shareSign(pid)},
   onbGo(k){onboarding(k)},onbEnd(){closeM()},
-  rq(){},mgr(uid){openM(mgrCard(uid))},clubTab(k){S.clubTab=k;render(true)},
+  rq(){},mgr(uid){openM(mgrCard(uid))},clubTab(k){S.clubTab=k;render(true);$(`#club-tab-${k}`)?.focus({preventScroll:true})},
   async confirm(id){await w(()=>rpc('efel_confirm_score',{p_match:+id}),'Το αποτέλεσμα μπήκε στη βαθμολογία')},
   async dispute(id){await w(()=>rpc('efel_dispute_score',{p_match:+id}),'Σημειώθηκε διαφωνία. Δηλώστε ξανά το σωστό σκορ.')},
   async reopen(id){await w(()=>rpc('efel_admin_reopen',{p_match:+id}),'Ο αγώνας άνοιξε ξανά και τα χρήματα αφαιρέθηκαν')},
@@ -1062,9 +1072,16 @@ function roundResults(){const r=S.lastRes;if(!r||!r.length)return '';const seen=
 
 /* ---------- Η ομάδα μου ---------- */
 function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst"><div class="eico">🏟️</div><h2 style="all:unset;font:800 20px 'Fira Sans Condensed'">Δεν έχεις σύλλογο ακόμα</h2><p>Διάλεξε έναν ελεύθερο σύλλογο για να έχεις τη δική σου ομάδα.</p><a href="#teams"><button>Διάλεξε σύλλογο</button></a></section>`;
-  const pitch=squadPitch(mt),tab=S.clubTab||'xi',ros=mt.roster||[],f=S.fin||{},S2=seasonStats(mt.id);
+  const tab=S.clubTab||'xi',ros=mt.roster||[],f=S.fin||{},S2=seasonStats(mt.id);
   const val=ros.reduce((a,r)=>a+pl(r.pid).price,0),paid=ros.reduce((a,r)=>a+(r.paid||0),0);
-  const tabs=[['xi','Ενδεκάδα'],['roster','Ρόστερ',ros.length],['contracts','Συμβόλαια',ros.filter(contractEnds).length],['finance','Οικονομικά'],['history','Ιστορικό'],['stats','Στατιστικά'],['info','Στοιχεία']];
+  const tabs=[
+    ['xi','pitch','Ενδεκάδα'],['roster','shirt','Ρόστερ',ros.length],
+    ['contracts','document','Συμβόλαια',ros.filter(contractEnds).length],
+    ['finance','coins','Οικονομικά'],['history','clip','Ιστορικό'],
+    ['stats','chart','Στατιστικά'],['info','user','Στοιχεία']
+  ];
+  const pitch=tab==='xi'?squadPitch(mt):'';
+  const formation=S.lu?.t===mt.id?S.lu.f:getLU(mt).f;
   let body='';
   if(tab==='xi')body=squadBench(mt);else if(tab==='info')body=clubInfo(mt);else if(tab==='stats')body=clubStats(mt);
   else if(tab==='roster'){const by={GK:[],DEF:[],MID:[],FWD:[]};for(const r of ros)by[grp(pl(r.pid).pos)].push(r);
@@ -1088,10 +1105,16 @@ function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst">
      <h3 class="h3">Κινήσεις</h3>${all.length?`<div class="ros">${all.map(x=>`<div><span>${x.t} <span class="muted small">${ago(x.ts)}</span></span><b class="${x.v<0?'neg':'up'}">${x.v<0?'−':'+'}${exactMoney(Math.abs(x.v))}</b></div>`).join('')}</div>`:'<p class="small muted">Καμία κίνηση ακόμα.</p>'}
      <p class="small muted">Έσοδα αγώνα: νίκη +${exactMoney(cfg().winBonus)}, ισοπαλία +${exactMoney(cfg().drawBonus)}, και ο γηπεδούχος +${exactMoney(cfg().homeGate||0)} από εισιτήρια.</p>`}
   else{const ms=S2.fin;body=clubHistory(mt.id)+careerHTML(mt.manager)+`<div class="small muted" style="margin:12px 0 4px">Αποτελέσματα σεζόν</div>${ms.length?`<div class="wkm">${ms.map(m=>{const hm=m.home===mt.id,f2=hm?m.hs:m.as,a=hm?m.as:m.hs;return `<button class="chipm ${f2>a?'W':f2<a?'L':'D'}" data-act="mcard" data-id="${m.id}">${m.md}η ${crest(team(hm?m.away:m.home),16)} ${f2}-${a}</button>`}).join('')}</div>`:'<p class="small muted">Κανένας αγώνας ακόμα.</p>'}`}
-  return `<div class="club4"><h1 class="ptitle">${ico('shirt','gold')}<span>Η ομάδα μου</span><button class="fmt" data-act="clubGo" data-id="xi">${esc(S.lu.f)}</button></h1>
-   <section class="pnl pitchwrap">${pitch}</section>
-   <div class="seg club" role="tablist" aria-label="Ενότητες συλλόγου">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="clubTab" data-id="${k}">${l}${n?`<b>${n}</b>`:''}</button>`).join('')}</div>
-   <section class="pnl">${body}</section></div>`}
+  return `<div class="club4"><h1 class="ptitle">${ico('shirt','gold')}<span>Η ομάδα μου</span><button class="fmt" data-act="clubGo" data-id="xi">${esc(formation)}</button></h1>
+   <div class="seg club" role="tablist" aria-label="Ενότητες συλλόγου">${tabs.map(([k,icon,label,count])=>{
+     const selected=tab===k;
+     const badge=count?`<b aria-label="${k==='contracts'?'Συμβόλαια που λήγουν':'Παίκτες στο ρόστερ'}: ${count}">${count}</b>`:'';
+     return `<button type="button" role="tab" id="club-tab-${k}" aria-controls="club-panel" aria-selected="${selected}" tabindex="${selected?0:-1}" class="${selected?'on':''}" data-act="clubTab" data-id="${k}">${ico(icon,'club-tab-icon')}<span>${label}</span>${badge}</button>`;
+   }).join('')}</div>
+   <div id="club-panel" role="tabpanel" aria-labelledby="club-tab-${tab}">
+     ${tab==='xi'?`<section class="pnl pitchwrap">${pitch}</section>`:''}
+     <section class="pnl">${body}</section>
+   </div></div>`}
 /* ---------- καρτέλα manager ---------- */
 function mgrStats(uid){const h=(S.mgrHist||[]).filter(x=>x.user_id===uid);let w=0,d=0,l=0,gf=0,ga=0,big=null;
   for(const m of S.allMatches.filter(m=>m.status==='final'&&!m.sim)){for(const x of h){const id=sid(x.club_id);if(m.home!==id&&m.away!==id)continue;const t0=Date.parse(x.started_at),t1=x.ended_at?Date.parse(x.ended_at):Infinity,tu=m.up?Date.parse(m.up):Date.now();if(tu<t0||tu>t1)continue;

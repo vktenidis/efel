@@ -155,10 +155,19 @@ async function test() {
           assert.equal(await page.locator('[data-act=saveLU]').isEnabled(),true);
         }
         if(route==='club'){
+          const clubTabs=page.getByRole('tablist',{name:'Ενότητες συλλόγου'});
+          assert.equal(await clubTabs.locator('.club-tab-icon[aria-hidden=true]').count(),7);
+          await clubTabs.locator('[data-id=xi]').press('End');
+          assert.equal(await clubTabs.locator('[data-id=info]').evaluate(el=>el===document.activeElement),true);
+          await clubTabs.locator('[data-id=info]').press('ArrowRight');
+          assert.equal(await clubTabs.locator('[data-id=xi]').evaluate(el=>el===document.activeElement),true);
+          if(screenshots&&[390,1440].includes(width))await clubTabs.screenshot({path:screenshots+'/club-tabs-'+width+'.png'});
           for(const tab of ['roster','contracts','finance','history','stats','info','xi']){
             const button=page.locator('.seg.club [data-id="'+tab+'"]');
             await button.click();
             assert.equal(await button.getAttribute('aria-selected'),'true');
+            assert.equal(await page.getByRole('tabpanel').getAttribute('aria-labelledby'),'club-tab-'+tab);
+            assert.equal(await page.locator('.club4 .pitchwrap').count(),tab==='xi'?1:0);
             if(tab==='roster'&&width===390){
               const row=page.locator('.prow').first();
               assert.equal(await row.getByRole('button',{name:'Διαχείριση'}).count(),0);
