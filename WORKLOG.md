@@ -511,3 +511,9 @@ Grouped the five transfer views in one symbol-and-label switcher with visible re
 Playwright with synthetic fixtures covered twelve manager routes at seven widths. At 390 and 1440 px verified the five controls, keyboard selection, focus retention, information popover and Escape. Inspected both layouts. The extended local test run omits the two known watchlist-focus assertions only; source assertions remain intact.
 
 Published efel-prod58 to the GitHub Pages source. Remaining: investigate the watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Watchlist keyboard focus fix · 29 November 2026 (Athens)
+
+The shared action dispatcher temporarily disables buttons. This can move keyboard focus to the body even though the player-detail watchlist button stays mounted and updates in place. Restore focus with preventScroll after re-enabling the same connected detail button, only when it previously had focus and focus fell back to the document body. Leave focus on any other control that received it.
+
+Passed six mocked JavaScript dispatcher cases: focus restoration, initially unfocused, detached, intentionally moved, unrelated action and failure. The existing Playwright add/remove focus assertions remain intact. Browser execution was unavailable in this session, so mobile/desktop regression checks and deployment are pending. Published this candidate branch only; production remains efel-prod58.

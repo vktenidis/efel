@@ -870,7 +870,15 @@ const A={
 document.addEventListener('click',async e=>{if(e.target.id==='ov'){closeM();return}
   const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
   if(el.dataset.confirm&&!el.dataset.armed){el.dataset.armed='1';const t=el.textContent;el.textContent='Πάτα ξανά για επιβεβαίωση';setTimeout(()=>{if(el.isConnected){el.textContent=t;delete el.dataset.armed}},3500);return}
-  if(!Object.hasOwn(A,el.dataset.act))return;const f=A[el.dataset.act];el.disabled=true;try{await f(el.dataset.id,el)}finally{el.disabled=false}
+  if(!Object.hasOwn(A,el.dataset.act))return;
+  const action=A[el.dataset.act];
+  const keepFocus=el.matches('.star-detail[data-act="star"]')&&el===document.activeElement;
+  el.disabled=true;
+  try{await action(el.dataset.id,el)}
+  finally{
+    el.disabled=false;
+    if(keepFocus&&el.isConnected&&document.activeElement===document.body)el.focus({preventScroll:true});
+  }
 });
 document.addEventListener('input',e=>{if(e.target.matches('.euro-input'))e.target.setCustomValidity('');if(['ogp','cgp'].includes(e.target.id)){
   const preview=e.target.parentElement.querySelector('output');if(preview)preview.textContent=e.target.value===''?'':validEuros(e.target.valueAsNumber)?euroLabel(e.target.valueAsNumber/EUR_PER_UNIT):'Βήμα ποσού 600 €';
