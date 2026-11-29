@@ -10,10 +10,10 @@ const baseline = process.env.EFEL_BASELINE === '1';
 const fixture = {
   profiles: [{id: 'qa-user', display_name: 'EFEL QA Manager', is_admin: false}],
   config: Object.entries({phase:'draft',season_no:1,window_open:false,bids_per_round:8,
-    efel_ratio:3,efb_gp:{"65":7000,"85":450000},budget:600000,win_bonus:10000,draw_bonus:3000,prizes:[],activation_hours:72})
+    efel_ratio:1,efb_gp:{"65":7000,"85":450000},budget:600000,win_bonus:10000,draw_bonus:3000,prizes:[],activation_hours:72})
     .map(([key,value])=>({key,value})),
   leagues: [{id:1,name:'EFEL Premier',kind:'human'}],
-  players: [...Array.from({length:1000},(_,i)=>({id:i+1,price:6000})),{id:110718,price:65000}],
+  players: [...Array.from({length:1000},(_,i)=>({id:i+1,price:6000})),{id:110718,price:65000,gp:450000},{id:47287,price:5000,gp:3100},{id:7511,price:5000,gp:null},{id:133543,price:5000,gp:0}],
   clubs: [{id:1,league_id:1,name:'Real Madrid',abbr:'RMA',color:'#d6a72a',budget:600000,status:'active'},
     {id:2,league_id:1,name:'Barcelona',abbr:'BAR',color:'#a50044',budget:600000,status:'active'}],
   club_managers: [{id:1,club_id:1,user_id:'qa-user',started_at:'2026-11-20',ended_at:null},{id:2,club_id:2,user_id:'10000000-0000-4000-8000-000000000002',ended_at:null}],
@@ -101,6 +101,26 @@ async function test() {
       }
       return;
     }
+
+    for(const width of [390,1440]){
+      const {page,errors}=await setup(browser,'manager',width);
+      await page.evaluate(()=>{location.hash='market'});
+      await page.locator('#fav').selectOption('all');
+      for(const [name,id,label,league] of [['Kylian Mbappé','s110718','450.000 GP','65.000.000 €'],['Harry Kane','s47287','3.100 GP','5.000.000 €'],['Lionel Messi','s7511','Μη διαθέσιμη τιμή GP','5.000.000 €'],['Erling Haaland','s133543','Μη διαθέσιμη τιμή GP','5.000.000 €']]){
+        await page.locator('#fq').fill(name);
+        await page.locator('[data-act=pinfo][data-id='+id+']').first().click();
+        const dialog=page.getByRole('dialog');
+        await dialog.locator('.v-efb').getByText(label,{exact:true}).waitFor();
+        await dialog.locator('.v-efel').getByText(league,{exact:true}).waitFor();
+        assert.equal(await dialog.locator('.vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+        if(screenshots)await dialog.screenshot({path:screenshots+'/gp-'+id+'-'+width+'.png'});
+        await page.keyboard.press('Escape');
+      }
+      assert.deepEqual(errors,[]);await page.close();
+    }
+    console.log('Passed positive, low, null and zero GP display at 390 and 1440px.');
+
     const initialMarketConfig=structuredClone(fixture.config);
     for(const width of [390,1440]){
       for(const open of [true,false]){
@@ -177,7 +197,7 @@ async function test() {
           await views.getByRole('button',{name:/Για απάντηση/}).click();
           const status=page.locator('.market-status');
           await status.getByRole('button',{name:'Κανόνες μεταγραφών'}).press('Enter');
-          await status.locator('.office-bubble:popover-open').getByText(/Η επίσημη τιμή GP/).waitFor();
+          await status.locator('.office-bubble:popover-open').getByText(/1 GP = 1.000 €/).waitFor();
           await page.keyboard.press('Escape');
           assert.equal(await status.locator('.office-bubble:popover-open').count(),0);
           if(screenshots)await views.screenshot({path:`${screenshots}/transfer-views-${width}.png`});
@@ -380,17 +400,12 @@ async function test() {
         await page.getByRole('button',{name:'Kylian Mbappé',exact:true}).first().click();
         const dialog=page.getByRole('dialog');
         await dialog.waitFor();
-        await dialog.getByText('39.000.000 €',{exact:true}).first().waitFor();
+        await dialog.getByText('65.000.000 €',{exact:true}).first().waitFor();
         assert.equal(await dialog.locator('.player-detail .vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-        await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP',{exact:true}).waitFor();
-        assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).count(),0);
-        const searchLink=dialog.getByRole('link',{name:/Αναζήτηση στο eFootBase μέσω Google/});
-        const searchUrl=new URL(await searchLink.getAttribute('href'));
-        assert.equal(searchUrl.hostname,'www.google.com');
-        assert.equal(searchUrl.searchParams.get('q'),'site:efootbase.com Kylian Mbappé');
-        assert.equal(await searchLink.getAttribute('target'),'_blank');
-        assert.ok((await dialog.locator('.v-efb').innerText()).includes('δεν είναι διαθέσιμη'));
-        await dialog.getByText('39 εκατ. €',{exact:true}).first().waitFor();
+        await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).waitFor();
+        assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).count(),1);
+        assert.ok((await dialog.locator('.v-efb').innerText()).includes('Η τιμή GP είναι ξεχωριστή.'));
+        await dialog.getByText('65 εκατ. €',{exact:true}).first().waitFor();
         await dialog.locator('.e5-face.is-photo img').evaluate(img=>img.decode());
         if(screenshots)await page.screenshot({path:screenshots+'/player-390.png'});
         assert.equal(await page.locator('#view').evaluate(el=>el.inert),true);
@@ -399,7 +414,7 @@ async function test() {
         await page.locator('#fq').fill('Son Heung-Min');
         await page.locator('[data-act=pinfo][data-id=s43063]').first().click();
         await dialog.getByText('MAX OVR 89',{exact:true}).waitFor();
-        assert.ok((await dialog.locator('.v-efb').innerText()).includes('Μη επαληθευμένη τιμή GP'));
+        assert.ok((await dialog.locator('.v-efb').innerText()).includes('Μη διαθέσιμη τιμή GP'));
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('[data-act=pinfo][data-id=s50374711]').count(),0);
         await page.locator('#fq').fill('Samu Costa');
@@ -495,17 +510,17 @@ async function test() {
       const {page,errors,requests}=await setup(browser,'manager',width);
       await page.evaluate(()=>{location.hash='market'});await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Kylian Mbappé');
       await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
-      await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP').waitFor();
-      assert.ok((await dialog.locator('.v-efel').innerText()).includes('39.000.000'));
-      assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP').count(),0);
+      await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).waitFor();
+      assert.ok((await dialog.locator('.v-efel').innerText()).includes('65.000.000'));
+      assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP').count(),1);
       assert.equal(await dialog.locator('.vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       if(screenshots)await dialog.locator('.vals').screenshot({path:screenshots+'/price-availability-'+width+'.png'});
       await page.keyboard.press('Escape');
       await page.evaluate(()=>{location.hash='rules'});await page.locator('#view[data-route=rules]').waitFor();
-      assert.ok((await page.locator('#view').innerText()).includes('δεν έχουν επαληθευτεί ως επίσημες τιμές GP'));
+      assert.ok((await page.locator('#view').innerText()).includes('1 GP = 1.000 €'));
       assert.equal((await page.locator('#view').innerText()).includes('85 →'),false);
       await page.locator('[data-act=help][data-id=tiers]').click();
-      assert.ok((await dialog.innerText()).includes('Δεν αποτελούν επαληθευμένες επίσημες τιμές GP'));
+      assert.ok((await dialog.innerText()).includes('1 GP = 1.000 €'));
       await page.keyboard.press('Escape');
       await page.evaluate(()=>{location.hash='home'});await page.locator('[data-act=gpinfo]').first().click();
       await dialog.locator('.bud').waitFor();assert.equal((await dialog.innerText()).includes('Αξία στο eFootball'),false);
@@ -673,8 +688,8 @@ async function test() {
       const oldRoster=structuredClone(fixture.roster);fixture.qaWatchlist=['s133543','s47287'];
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'12.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
-          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'6.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'20.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'10.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
           {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:5000},note:'δεν υπολογίζεται όσο υπάρχουν ανοιχτές κρυφές προσφορές'},
           {fin:{free:20000},note:'δεν είναι διαθέσιμο αυτή τη στιγμή'}
         ]){
@@ -703,9 +718,9 @@ async function test() {
       fixture.config=fixture.config.map(r=>r.key==='phase'?{...r,value:'season'}:r.key==='window_open'?{...r,value:true}:r);
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'12.000.000 €',after:'12.000.000 €'},
-          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'12.000.000 €',after:'9.000.000 €'},
-          {fin:{free:20000},before:'12.000.000 €',after:'—'},
+          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'20.000.000 €',after:'20.000.000 €'},
+          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'20.000.000 €',after:'15.000.000 €'},
+          {fin:{free:20000},before:'20.000.000 €',after:'—'},
           {fin:{},before:'—',after:'—'}
         ]){
           fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
@@ -732,10 +747,10 @@ async function test() {
     const {page:transfer,errors:transferErrors}=await setup(browser,'manager',390);
     await transfer.evaluate(()=>{location.hash='transfers'});
     await transfer.locator('[data-act=counter][data-id="42"]').click();
-    assert.equal(await transfer.locator('#cgp').inputValue(),'36000000');
-    await transfer.locator('#cgp').fill('39000600');
+    assert.equal(await transfer.locator('#cgp').inputValue(),'60000000');
+    await transfer.locator('#cgp').fill('65001000');
     await transfer.locator('[data-act=sendCounter]').click();
-    await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_counter_offer_eur'&&args.p_offer===42&&args.p_eur===39000600));
+    await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_counter_offer_eur'&&args.p_offer===42&&args.p_eur===65001000));
     await transfer.locator('.scout-drawer summary').click();
     await transfer.locator('#sav').selectOption('all');
     await transfer.locator('#sq').fill('Harry Kane');
@@ -765,7 +780,7 @@ async function test() {
         const row=table.locator('[data-id=s110718]');
         assert.equal(await row.count(),1);
         assert.match(await row.innerText(),/Σεζόν 1 · φέτος/);
-        assert.match(await row.innerText(),/12.000.000/);
+        assert.match(await row.innerText(),/20.000.000/);
         await page.getByRole('button',{name:'Κανόνες συμβολαίων'}).press('Enter');
         await page.locator('.office-bubble:popover-open').getByText(/Χωρίς ανανέωση/).waitFor();
         await page.keyboard.press('Escape');
@@ -774,14 +789,14 @@ async function test() {
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
         const dialog=page.getByRole('dialog'),panel=dialog.locator('.player-contract');await panel.waitFor();
         assert.equal(await panel.locator('[data-act=renew]').count(),2);
-        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('12.000.000'));
-        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('23.400.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('20.000.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('39.000.000'));
         assert.equal(await panel.locator('[data-act=release]').count(),1);
         assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
         if(screenshots)await panel.screenshot({path:screenshots+'/player-contract-'+width+'.png'});
         await panel.locator('[data-act=renew]').first().click();await dialog.locator('.transaction-confirm').waitFor();
         assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_renew')||false),false);
-        assert.ok((await dialog.innerText()).includes('12.000.000'));
+        assert.ok((await dialog.innerText()).includes('20.000.000'));
         await dialog.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_renew'&&a.p_player===110718&&a.p_seasons===1));
         await page.keyboard.press('Escape');
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
@@ -836,7 +851,7 @@ async function test() {
     await mobileAdmin.locator('#view[data-route=admin] #a_budget').waitFor();
     assert.equal(await mobileAdmin.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await mobileAdmin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
-    assert.ok((await mobileAdmin.locator('#view').innerText()).includes('επίσημες τιμές GP'));
+    assert.ok((await mobileAdmin.locator('#view').innerText()).includes('1 GP = 1.000 €'));
     if(screenshots)await mobileAdmin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-390.png'});
     assert.equal(await mobileAdmin.locator('#navAdmin').getAttribute('hidden'),null);
     assert.deepEqual(mobileAdminErrors,[]);
@@ -848,12 +863,12 @@ async function test() {
     assert.equal(await admin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
     if(screenshots)await admin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-1440.png'});
     await admin.locator('#a_hg').fill('1200000');await admin.locator('[data-act=saveGate]').click();
-    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='home_gate'&&a.p_value===2000));
+    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='home_gate'&&a.p_value===1200));
     assert.equal(await admin.evaluate(()=>window.qaRequests.some(([n,a])=>n==='efel_reprice_admin'||(n==='efel_set_config'&&['efb_gp','efel_ratio'].includes(a.p_key)))),false);
     await admin.locator('#a_budget').fill('360000001');
     await admin.locator('[data-act=saveCfg]').click();
     assert.equal(await admin.evaluate(()=>window.qaRequests.filter(([n,a])=>n==='efel_set_config'&&a.p_key==='budget').length),0);
-    await admin.locator('#a_budget').fill('360000600');
+    await admin.locator('#a_budget').fill('600001000');
     await admin.locator('[data-act=saveCfg]').click();
     await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='budget'&&a.p_value===600001));
     await admin.locator('[data-act=economyLab]').click();
