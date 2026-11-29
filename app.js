@@ -636,8 +636,16 @@ function vMarket(){
   const offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/60)-1)*60);
   const shown=rows.slice(offset,offset+60);
   const mb=myBids(),committed=mb.reduce((s,b)=>s+b.amt,0);
-  const head=draft?`<div class="note small">${open?`<b>Γύρος ${cfg().round} ανοιχτός</b>${cfg().deadline?' · κλείνει '+esc(cfg().deadline):''}. Κάνε έως ${cfg().bidsPerRound||8} κρυφές προσφορές. Στο κλείσιμο, κάθε παίκτης πάει σε όποιον έδωσε τα περισσότερα. Σε ισοπαλία κερδίζει όποιος έχει ξοδέψει λιγότερα· αν ξόδεψαν τα ίδια, ο παίκτης απορρίπτει.`:'Δεν υπάρχει ανοιχτός γύρος προσφορών αυτή τη στιγμή.'}</div>`
-   :`<div class="note small">${open?'<b>Η μεταγραφική περίοδος είναι ανοιχτή.</b> Οι ελεύθεροι αγοράζονται στη βασική τιμή. Για παίκτη άλλης ομάδας στέλνεις πρόταση στον κάτοχο.':`Η μεταγραφική είναι κλειστή (${windowText()}). Ελεύθερους αγοράζεις όταν ανοίξει, αλλά <b>προτάσεις σε άλλους συλλόγους στέλνεις όλη τη σεζόν</b>: η συμφωνία γίνεται προσυμφωνία.`}</div>`;
+  const status=draft
+    ? (open?`Γύρος ${cfg().round} ανοιχτός`:'Κλειστός γύρος προσφορών')
+    : (open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική');
+  const detail=draft?(open&&cfg().deadline?`Κλείνει ${cfg().deadline}`:''):windowText();
+  const rules=draft
+    ? `<p>Η προσφορά σου παραμένει κρυφή. Μπορείς να κάνεις έως ${cfg().bidsPerRound||8} προσφορές ανά γύρο. Κερδίζει η υψηλότερη έγκυρη προσφορά.</p><p>Σε ισοπαλία προηγείται όποιος έχει ξοδέψει λιγότερα. Αν έχουν ξοδέψει τα ίδια, ο παίκτης απορρίπτει. Χρεώνεσαι μόνο αν αποκτήσεις τον παίκτη. Οι προσφορές και το απόθεμα επηρεάζουν το διαθέσιμο budget.</p>`
+    : '<p>Όσο η μεταγραφική είναι ανοιχτή, αγοράζεις ελεύθερους στη βασική τιμή. Για παίκτη άλλου συλλόγου μπορείς να στείλεις πρόταση όλη τη σεζόν. Αν συμφωνήσετε με κλειστή μεταγραφική, καταχωρείται προσυμφωνία.</p>';
+  const head=`<div class="market-status">${ico(open?'unlock':'lock')}<div><b>${status}</b>${detail&&!['Ανοιχτή','Κλειστή'].includes(detail)?`<small>${esc(detail)}</small>`:''}
+    ${!draft&&!open?'<small>Μπορείς να στείλεις πρόταση σε σύλλογο.</small>':''}</div>
+    ${helpBubble(draft?'Κρυφές προσφορές':'Πώς λειτουργεί η μεταγραφική',rules,null,true)}</div>`;
   const bsim=bidSim(mt,mb),bidsBox=draft&&mt?`<div class="panel"><b>Οι προσφορές σου στον γύρο ${cfg().round} (${mb.length}/${cfg().bidsPerRound||8}) · σύνολο ${exactMoney(committed)} από ${exactMoney(mt.budget)}</b>${mb.length?bsim.html:''}${mb.length?mb.map(b=>`<div class="row" style="justify-content:space-between"><span><span class="pos ${grp(pl(b.pid).pos)}">${esc(pl(b.pid).pos)}</span> ${esc(pl(b.pid).name)} · <b>${exactMoney(b.amt)}</b>${bsim.bad.has(b.pid)?' <span class="tag n" title="Αν κερδίσεις όλες τις μεγαλύτερες, αυτή δεν θα μετρήσει λόγω αποθέματος">⚠ κινδυνεύει</span>':''}</span>${open?`<button class="ghost" data-act="unbid" data-id="${b.id}">Ακύρωση</button>`:''}</div>`).join(''):'<span class="muted small">Καμία προσφορά ακόμα.</span>'}</div>`:'';
   const rowsH=f.view==='cards'?'':shown.map(p=>{const o=ownerOf(p.id),mine=mt&&o&&o.id===mt.id;let a='';
     if(mt&&open){
@@ -646,7 +654,7 @@ function vMarket(){
       }
     if(mt&&!draft&&o&&!mine)a+=`<button class="ghost" data-act="offer" data-id="${p.id}">Πρόταση</button>`;
     return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
-  return `<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button></h2>${draft?helpBubble('Κρυφές προσφορές','<p>Η προσφορά σου παραμένει κρυφή όσο ο γύρος είναι ανοιχτός. Στο κλείσιμο κερδίζει η υψηλότερη έγκυρη προσφορά, με τους κανόνες ισοβαθμίας της λίγκας.</p><p>Τα χρήματα χρεώνονται μόνο αν αποκτήσεις τον παίκτη. Οι προσφορές και το απαραίτητο απόθεμα επηρεάζουν το διαθέσιμο budget.</p>',null,true):''}</div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
+  return `<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button></h2></div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
   <div class="filters">
    <input type="search" id="fq" placeholder="Αναζήτηση παίκτη" value="${esc(f.q)}" aria-label="Αναζήτηση">
    <div class="fchips">${[['','Όλες οι κατηγορίες'],...TIERS.map(t=>[t[0],t[1]])].map(([k,l])=>`<button class="fchip ${f.tier===k?'on':''} ${k?'t-'+k:''}" data-act="ftier" data-id="${k}">${l}</button>`).join('')}</div>

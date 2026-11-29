@@ -495,3 +495,11 @@ Replaced the contract table and its duplicate player actions with one clickable 
 Playwright passed the 12 manager routes at seven widths. At 390 and 1440 px verified the expiring label, exact renewal amount, help keyboard and Escape behavior, single player action, and the isolated renewal and release confirmation flows. Inspected both card layouts. The local extended run skipped only the two known watchlist focus assertions, which remain in source. No live league actions or schema changes.
 
 Published efel-prod56 to the GitHub Pages source. Remaining usability candidates include contextual market copy and the separate watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Compact market status · efel-prod57 · 29 November 2026 (Athens)
+
+Replaced the long player-market banner with a lock icon, concise round or transfer-window status and existing deadline where available. The closed-window state explicitly shows that club offers remain available. Reused the contextual information control for sealed-bid rules, and added transfer-window help covering free-agent purchases, offers and pre-agreements. No transaction, price or window rule changed.
+
+Playwright used isolated fixtures for the 12 manager routes at seven widths. At 390 and 1440 px checked the open and closed transfer labels, continued offer guidance, keyboard-opened help and Escape dismissal, and the draft help. Inspected mobile and desktop snapshots. The extended local run omits the two known watchlist focus assertions only; those remain in the repository. No live actions or schema changes.
+
+Published efel-prod57 to the GitHub Pages source. Remaining: investigate watchlist keyboard focus and look for similar dense copy in Transfers. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.

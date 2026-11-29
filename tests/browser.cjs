@@ -101,6 +101,25 @@ async function test() {
       }
       return;
     }
+    const initialMarketConfig=structuredClone(fixture.config);
+    for(const width of [390,1440]){
+      for(const open of [true,false]){
+        fixture.config=initialMarketConfig.map(row=>row.key==='phase'?{...row,value:'season'}:row.key==='window_open'?{...row,value:open}:row);
+        const {page,errors}=await setup(browser,'manager',width);
+        await page.evaluate(()=>{location.hash='market'});
+        const status=page.locator('.market-status');
+        await status.getByText(open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική',{exact:true}).waitFor();
+        assert.equal(await status.getByText('Μπορείς να στείλεις πρόταση σε σύλλογο.').count(),open?0:1);
+        await status.getByRole('button',{name:'Πώς λειτουργεί η μεταγραφική'}).press('Enter');
+        await page.locator('.office-bubble:popover-open').getByText(/καταχωρείται προσυμφωνία/).waitFor();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.office-bubble:popover-open').count(),0);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+        if(screenshots)await status.screenshot({path:`${screenshots}/market-status-${open?'open':'closed'}-${width}.png`});
+        assert.deepEqual(errors,[]);await page.close();
+      }
+    }
+    fixture.config=initialMarketConfig;
     const {page:guest,errors:guestErrors,requests:guestRequests} = await setup(browser,'guest',390);
     await guest.getByRole('button',{name:'Σύνδεση με Google'}).click();
     assert.equal(await guest.evaluate(()=>window.loginRequest.provider),'google');
@@ -517,7 +536,9 @@ async function test() {
     for(const width of [390,1440]){
       const {page,errors}=await setup(browser,'manager',width);
       await page.evaluate(()=>{location.hash='market'});
-      await page.getByRole('button',{name:'Κρυφές προσφορές',exact:true}).click();
+      const status=page.locator('.market-status');
+      await status.getByText(/Γύρος .* ανοιχτός/).waitFor();
+      await status.getByRole('button',{name:'Κρυφές προσφορές',exact:true}).press('Enter');
       let tip=page.locator('.office-bubble:popover-open');await tip.getByText(/παραμένει κρυφή/).waitFor();
       assert.equal(await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}),true);
       if(screenshots)await page.screenshot({path:screenshots+'/help-market-'+width+'.png'});
