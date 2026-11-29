@@ -1247,3 +1247,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #mb .player-detail .star-detail { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; min-height:44px; height:auto; padding:9px 12px; margin:0; border-radius:9px; color:#e3edf8; background:#182f48; border-color:#4a6680; font-family:inherit; font-weight:700; font-size:14px; line-height:1.25; white-space:normal; }
 #mb .player-detail .star-detail.on { color:#ffe09a; border-color:#d5b35d; background:#493b22; }
 #mb .player-detail .star-detail:focus-visible { outline:3px solid #ffda79; outline-offset:2px; }
+
+/* Watchlist planning summary */
+.short-plan { display:grid; gap:5px; margin-top:10px; line-height:1.4; }
+.short-plan > span { overflow-wrap:anywhere; }
+.short-warning { color:#ffce91; font-weight:700; }
