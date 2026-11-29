@@ -637,6 +637,11 @@ async function test() {
       assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);
       assert.equal(await page.locator('#fg').inputValue(),'DEF');
       await page.locator('.market-filters summary').click();assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),false);
+      const activeFilters=page.locator('.market-filter-summary');
+      assert.match(await activeFilters.innerText(),/Αμυν/);
+      if(screenshots)await page.screenshot({path:`${screenshots}/active-market-filters-${width}.png`});
+      await page.locator('.filters [data-act=freset]').click();
+      assert.equal(await activeFilters.count(),0);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.deepEqual(errors,[]);await page.close();
     }

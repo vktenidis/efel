@@ -622,6 +622,12 @@ function vMarket(){
 
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v;
   const pmin=n(f.pmin),pmax=n(f.pmax),omin=n(f.omin),omax=n(f.omax);
+  const advancedFilters=[
+    f.g&&GNAME[f.g],f.pos,
+    pmin!=null&&`Τιμή ≥ ${pmin.toLocaleString('el-GR')} εκατ. €`,
+    pmax!=null&&`Τιμή ≤ ${pmax.toLocaleString('el-GR')} εκατ. €`,
+    omin!=null&&`OVR ≥ ${omin}`,omax!=null&&`OVR ≤ ${omax}`
+  ].filter(Boolean);
   const SL=shortSet();let rows=S.cat.filter(p=>{const o=ownerOf(p.id);
     if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;
@@ -659,7 +665,7 @@ function vMarket(){
    <input type="search" id="fq" placeholder="Αναζήτηση παίκτη" value="${esc(f.q)}" aria-label="Αναζήτηση">
    <div class="fchips">${[['','Όλες οι κατηγορίες'],...TIERS.map(t=>[t[0],t[1]])].map(([k,l])=>`<button class="fchip ${f.tier===k?'on':''} ${k?'t-'+k:''}" data-act="ftier" data-id="${k}">${l}</button>`).join('')}</div>
    <details class="market-filters" ${f.filters?'open':''}>
-    <summary>Φίλτρα θέσης, τιμής και OVR</summary>
+    <summary>Φίλτρα θέσης, τιμής και OVR${advancedFilters.length?`<span class="market-filter-summary">${advancedFilters.map(filter=>`<span>${esc(filter)}</span>`).join('')}</span>`:''}</summary>
    <div class="fgrid">
     <label>Ζώνη<select id="fg"><option value="">Όλες</option>${Object.keys(GNAME).map(g=>`<option value="${g}" ${f.g===g?'selected':''}>${GNAME[g]}</option>`).join('')}</select></label>
     <label>Θέση<select id="fpos"><option value="">Όλες</option>${POSL.map(x=>`<option ${f.pos===x?'selected':''}>${x}</option>`).join('')}</select></label>

@@ -519,3 +519,9 @@ Restore focus to the connected watchlist button after its in-place update if the
 The complete Chromium Playwright suite ran successfully in GitHub Actions with the existing watchlist assertions enabled. It verified adding and removing players at 390 and 1440 px, preserving focus and scroll, and the twelve manager routes across seven widths. Tests used isolated fixtures. No database or league-data changes. Published efel-prod59 to the GitHub Pages source; the temporary CI workflow exists only on the QA branch.
 
 Remaining: further responsive usability work as concrete friction is identified. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Visible active market filters · efel-prod60 · 29 November 2026 (Athens)
+
+Show the selected zone, position and price/OVR bounds as compact labels on the advanced filter summary, including while it is collapsed. Defaults and reset behavior are unchanged. The existing drawer regression also checks that an active label survives collapse and disappears on reset. Browser checks use isolated fixtures, including 390 and 1440 px for the drawer, and no live transactions. This release changes frontend presentation only. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+The entire Playwright suite passed with all assertions enabled at 360–1920 px, including visual inspection of the collapsed summary at 390 and 1440 px. The first screenshot attempt encountered a detached node during a redraw; the page-level capture resolved the test issue. Published efel-prod60 to the GitHub Pages source.
