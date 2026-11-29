@@ -561,3 +561,7 @@ Visually inspected efel-prod65 with an expanded synthetic roster at 390 and 1440
 ## Team directory league context · efel-prod66 · 29 November 2026 (Athens)
 
 Reworked each club card around manager, league position, points and roster size, with budget and profile/roster actions still accessible. Position and points use the existing standings calculation. Updated the directory header and expanded-roster spacing. Full Playwright suite passed across seven widths with synthetic fixtures. Inspected expanded-roster layouts at 390 and 1440 px. No schema or league data changes. Official GP collection remains paused and academy remains an idea.
+
+## Club directory roster presentation · efel-prod67 · 29 November 2026 (Athens)
+
+Expanded club rosters now show player portraits, position groups with counts, and an explicit acquisition-price label. Player-card actions and roster contents are unchanged. Focused browser checks with synthetic data opened player details and verified layout at 390 and 1440 px; both screenshots were inspected. The full browser suite passed across 360–1920 px on rerun. The first run timed out waiting for a player in an unrelated market interaction. No league data or schema changes. Official Standard GP collection remains paused and academy remains an idea.

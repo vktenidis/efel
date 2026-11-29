@@ -1413,3 +1413,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #view[data-route=teams] .team-budget { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding:12px 3px 2px; color:#edf5fb; }
 #view[data-route=teams] .tcard details .ros { margin-top:8px; }
 #view[data-route=teams] .tcard details .ros > div { gap:8px; padding:8px; border-radius:7px; }
+
+#view[data-route=teams] .team-roster-zone { display:flex; justify-content:space-between; margin-top:10px; color:#c4d9e5; font-size:12px; font-weight:700; }
+#view[data-route=teams] .tcard .ros > .team-roster-player { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; background:#102438; margin-top:5px; }
+#view[data-route=teams] .team-roster-player > span:first-child { display:flex; align-items:center; flex-wrap:wrap; gap:5px; min-width:0; }
+#view[data-route=teams] .team-roster-player .num { font-size:12px; }
