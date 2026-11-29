@@ -400,7 +400,7 @@ function pickCat(){for(const player of S.cat)player.price=S.prices[player.id]||M
 
 /* ---------- βοηθητικά νέου backend ---------- */
 const isAutoLg=()=>S.leagues.find(l=>l.id===S.lg)?.kind==='auto';
-function leagueBar(){if(S.leagues.length<2)return '';return `<div class="lgbar">${S.leagues.map(l=>`<button class="${l.id===S.lg?'':'ghost'}" data-act="league" data-id="${l.id}">${esc(l.name)}${l.kind==='auto'?' <small>αυτόματη</small>':''}</button>`).join('')}</div>`}
+function leagueBar(){if(S.leagues.length<2)return '';return `<div class="lgbar" role="group" aria-label="Επιλογή λίγκας">${S.leagues.map(l=>`<button class="${l.id===S.lg?'':'ghost'}" aria-pressed="${l.id===S.lg}" data-act="league" data-id="${l.id}">${esc(l.name)}${l.kind==='auto'?' <small>αυτόματη</small>':''}</button>`).join('')}</div>`}
 function actLabel(r){if(!r)return '';if(r.activation==='pending')return 'Αναμονή ενεργοποίησης'+(r.deadline?' ως '+fmtDT(r.deadline):'');if(r.activation==='unable')return 'Κάρτα μη διαθέσιμη · δεν μπορεί να παίξει';if(r.activation==='locked')return 'Κλειδωμένη ως το επόμενο παράθυρο';return 'Ενεργός'}
 function actChip(r){if(!r||r.activation==='active'||!r.activation)return '';const c={pending:'#c99a12',unable:'#c0392b',locked:'#6b7a90'}[r.activation];return `<span class="tag" style="background:${c};color:#fff" title="${esc(actLabel(r))}">${{pending:'Αναμονή',unable:'Μη διαθέσιμος',locked:'Κλειδωμένος'}[r.activation]}</span>`}
 function timeUI(m,mt){if(m.status!=='open')return '';if(m.tagreed)return `<span class="small"><b>Ώρα:</b> ${fmtDT(m.tagreed)}</span>`;

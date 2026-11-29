@@ -1441,3 +1441,14 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #view[data-route=teams] .tcard.is-mine { border-color:#f3cb73; box-shadow:0 0 0 1px #f3cb7355,0 9px 22px #02091260; }
 #view[data-route=teams] .team-mine { display:inline-flex; align-items:center; padding:4px 8px; border-radius:6px; background:#f3cb73; color:#172739; font-size:12px; font-weight:700; }
 #view[data-route=teams] .team-manager .tag.t { padding:5px 9px; border-radius:6px; font:700 12px/1.2 "Fira Sans",sans-serif; }
+
+.lgbar button {
+  min-height:44px; border:1px solid #826d3e; border-radius:8px;
+  background:linear-gradient(145deg,#273d50,#14283a); color:#f0f5f8;
+  box-shadow:inset 0 1px #ffffff16,0 3px 8px #07111c55;
+  font-family:"Fira Sans",system-ui,sans-serif; font-weight:700;
+}
+.lgbar button[aria-pressed=true] {
+  border-color:#ffcf4c; background:linear-gradient(180deg,#ffd34b,#f6b81c); color:#17232e;
+}
+.lgbar button:focus-visible { outline:2px solid #ffcf4c; outline-offset:2px; }

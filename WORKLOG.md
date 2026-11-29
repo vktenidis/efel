@@ -583,3 +583,7 @@ The current main commit 4aae78e already implements the first matches-focused pas
 ## Unified selected controls · efel-prod70 · 29 November 2026 (Athens)
 
 Aligned the active matchday, market navigation and club tabs with the vivid EFEL gold used in the match switcher. Today's calendar date uses the same gold as a restrained outline. The existing schedule-card accent and all navigation behavior remain intact. Full Playwright suite passed at 360–1920 px with synthetic fixtures; inspected mobile club tabs and desktop match navigation. No live transaction or schema change. Official Standard GP collection remains paused; academy remains an idea.
+
+## League selection consistency · efel-prod71 · 29 November 2026 (Athens)
+
+Aligned league-selection buttons with the match navigation's stronger gold active state and framed inactive choices. Exposed the selected state to assistive technology. The full Playwright suite passed across seven widths with synthetic fixtures. A focused fixture with Premier, Europe and Classic checked switching and selected state at 390 and 1440 px; both layouts were visually inspected. No live transactions or database changes. Official GP collection remains paused and academy remains an idea.
