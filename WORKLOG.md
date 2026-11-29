@@ -587,3 +587,11 @@ Aligned the active matchday, market navigation and club tabs with the vivid EFEL
 ## League selection consistency · efel-prod71 · 29 November 2026 (Athens)
 
 Aligned league-selection buttons with the match navigation's stronger gold active state and framed inactive choices. Exposed the selected state to assistive technology. The full Playwright suite passed across seven widths with synthetic fixtures. A focused fixture with Premier, Europe and Classic checked switching and selected state at 390 and 1440 px; both layouts were visually inspected. No live transactions or database changes. Official GP collection remains paused and academy remains an idea.
+
+## Continuation audit · 29 November 2026 (Athens)
+
+Read the current main worklog and reconciled the newer owner clarifications with earlier plans. GitHub authenticated as vktenidis with repository push access. Main's service worker and the publicly loaded page identify efel-prod71; the public signed-out screen loaded successfully. The connected eFootball Evolution League Supabase project reports ACTIVE_HEALTHY, and public-table metadata reports RLS enabled. This was a read-only connectivity check, not a comprehensive security or data audit. No league records or schema were changed.
+
+Priorities: (1) visually inspect the prod68 own-club and vacant-manager treatment on desktop with isolated fixtures; mobile was inspected previously, while desktop behavior was tested but visual inspection remains open. (2) Review additional navigation controls for concrete consistency or usability problems before making another small, independently verified change. The prod59 watchlist focus issue is resolved and must not be reopened based on older notes. Season pacing remains a design prototype. Official Standard GP collection remains paused; the seven in-game observations are only candidate historical-card matches. Academy is an idea for existing cards below 65 only, with no deletion of players, ownership or history. Existing league prices remain in use.
+
+No application change or new release in this audit. A fresh isolated mobile/desktop visual check has not yet been performed in this session.
