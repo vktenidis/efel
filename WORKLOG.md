@@ -565,3 +565,7 @@ Reworked each club card around manager, league position, points and roster size,
 ## Club directory roster presentation · efel-prod67 · 29 November 2026 (Athens)
 
 Expanded club rosters now show player portraits, position groups with counts, and an explicit acquisition-price label. Player-card actions and roster contents are unchanged. Focused browser checks with synthetic data opened player details and verified layout at 390 and 1440 px; both screenshots were inspected. The full browser suite passed across 360–1920 px on rerun. The first run timed out waiting for a player in an unrelated market interaction. No league data or schema changes. Official Standard GP collection remains paused and academy remains an idea.
+
+## Team identity and availability · efel-prod68 · 29 November 2026 (Athens)
+
+The manager's own club is marked with a gold outline and a text label, and vacant-manager status has improved legibility. No role, claim or club data changed. The complete Playwright suite passed across seven widths with synthetic fixtures; mobile appearance was inspected at 390 px. Desktop behavior and overflow were tested, but desktop visual inspection remains pending. Official GP collection remains paused and academy remains an idea.

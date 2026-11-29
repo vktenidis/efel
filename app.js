@@ -698,7 +698,7 @@ function vTeams(){
   return leagueBar()+`<section class="team-directory-intro"><h1>Ομάδες</h1></section><div class="teams">${[...S.teams].sort((a,b)=>a.order-b.order).map(t=>{const ros=t.roster||[],rank=table.findIndex(row=>row.id===t.id),record=table[rank];
     const by={GK:[],DEF:[],MID:[],FWD:[]};for(const r of ros)by[grp(pl(r.pid).pos)].push(r);
     const mgr=t.is_auto?'<span class="tag">Αυτόματος σύλλογος</span>':t.manager?mgrLine(t.manager):'<span class="tag t">Ψάχνει manager</span>';
-    return `<section class="card tcard" style="--c:${esc(t.color)}"><h2><span>${crest(t,56)} ${esc(t.name)}</span><button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="tinfo" data-id="${t.id}">Προφίλ →</button></h2><div class="team-manager">${t.is_auto?'':t.manager?'<span>Προπονητής</span>':''}${mgr}</div>
+    return `<section class="card tcard ${mt&&mt.id===t.id?'is-mine':''}" style="--c:${esc(t.color)}"><h2><span>${crest(t,56)} ${esc(t.name)}</span><button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="tinfo" data-id="${t.id}">Προφίλ →</button></h2><div class="team-manager">${mt&&mt.id===t.id?'<span class="team-mine">Η ομάδα σου</span>':''}${t.is_auto?'':t.manager?'<span>Προπονητής</span>':''}${mgr}</div>
     <div class="team-record"><div><b>${rank>=0?rank+1:'—'}</b><span>Θέση</span></div><div><b>${record?.pts??'—'}</b><span>Βαθμοί</span></div><div><b>${ros.length}/${MAXR}</b><span>Παίκτες</span></div></div>
     <div class="team-budget"><span>Budget</span><b>${exactMoney(t.budget)}</b></div>
     ${!t.is_auto&&!t.manager&&S.me&&!mt?`<button data-act="claim" data-id="${t.id}">Ανάλαβε αυτή την ομάδα</button>`:''}
