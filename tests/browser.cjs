@@ -605,6 +605,32 @@ async function test() {
       assert.equal((await plan.innerText()).includes('Ενδεικτικά διαθέσιμα μετά'),false);assert.deepEqual(full.errors,[]);await full.page.close();
       fixture.roster=oldRoster;delete fixture.qaFinance;delete fixture.qaWatchlist;
     }
+    {
+      const savedConfig=structuredClone(fixture.config);
+      fixture.config=fixture.config.map(r=>r.key==='phase'?{...r,value:'season'}:r.key==='window_open'?{...r,value:true}:r);
+      for(const width of [390,1440]){
+        for(const scenario of [
+          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'12.000.000 €',after:'12.000.000 €'},
+          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'12.000.000 €',after:'9.000.000 €'},
+          {fin:{free:20000},before:'12.000.000 €',after:'—'},
+          {fin:{},before:'—',after:'—'}
+        ]){
+          fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
+          await page.evaluate(()=>{location.hash='market'});await page.locator('#fq').fill('Kane');
+          await page.locator('[data-act=pinfo][data-id=s47287]').first().click();const dialog=page.getByRole('dialog');
+          await dialog.locator('[data-act=buy]').click();const confirm=dialog.locator('.transaction-confirm');await confirm.waitFor();
+          assert.equal(await confirm.locator('.flow b').nth(0).innerText(),scenario.before);
+          assert.equal(await confirm.locator('.flow b').nth(1).innerText(),scenario.after);
+          assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_buy_free')||false),false);
+          assert.ok((await confirm.innerText()).includes(scenario.after==='—'?'δεν είναι διαθέσιμη':'ενδεικτικό'));
+          assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+          if(screenshots&&scenario.fin.reserve===0)await confirm.screenshot({path:screenshots+'/purchase-preview-'+width+'.png'});
+          if(width===390&&scenario.fin.reserve===0){await confirm.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_buy_free'&&a.p_player===47287));}
+          assert.deepEqual(errors,[]);await page.close();
+        }
+      }
+      delete fixture.qaFinance;fixture.config=savedConfig;
+    }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});
