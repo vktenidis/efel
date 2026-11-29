@@ -155,9 +155,9 @@ document.addEventListener('keydown',event=>{
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
   if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
 });
-function ask(o){S.pend=o.run;const p=pl(o.pid);
+function ask(o){S.pend=o.run;const p=pl(o.pid);const amount=n=>n!=null&&Number.isFinite(Number(n))?exactMoney(n):'—';
   openM(`<div class="box transaction-confirm"><div class="bh">${o.title}</div>${pcardHTML(o.pid)}<p style="margin:0">${o.note||''}</p>
-  <div class="flow"><div><span>${o.label||'Budget'} τώρα</span><b>${exactMoney(o.before)}</b></div><div class="ar">→</div><div><span>Μετά</span><b class="${o.after<o.before?'neg':''}">${exactMoney(o.after)}</b></div></div>
+  <div class="flow"><div><span>${o.label||'Budget'} τώρα</span><b>${amount(o.before)}</b></div><div class="ar">→</div><div><span>Μετά</span><b class="${o.before!=null&&o.after!=null&&o.after<o.before?'neg':''}">${amount(o.after)}</b></div></div>
   <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Άκυρο</button><button class="${o.warn?'warn':''}" data-act="go">${o.ok}</button></div></div>`)}
 const SN={speed:'Speed',acceleration:'Acceleration',finishing:'Finishing',lowPass:'Low Pass',dribbling:'Dribbling',physicalContact:'Physical Contact',defensiveAwareness:'Defensive Awareness',stamina:'Stamina',gkAwareness:'GK Awareness',gkCatching:'GK Catching',gkParrying:'GK Parrying',gkReflexes:'GK Reflexes',gkReach:'GK Reach',jump:'Jump'};
 const plink=pid=>`<button class="lnk" data-act="pinfo" data-id="${esc(pid)}">${esc(pl(pid).name)}${dupTag(pid)}</button>`;
@@ -702,9 +702,13 @@ const A={
       note:`Προσφέρεις <b>${exactMoney(amt)}</b>. Χρεώνεται μόνο αν κερδίσεις τον παίκτη στο κλείσιμο του γύρου${cfg().deadline?' ('+esc(cfg().deadline)+')':''}.${TERMS}`,ok:'Καταχώρηση προσφοράς',
       run:async()=>{if(await w(()=>rpc('efel_place_bid_eur',{p_player:npid(pid),p_eur:eur})))toastAct('Η προσφορά καταχωρήθηκε κρυφά','Αναίρεση',()=>w(()=>rpc('efel_cancel_bid',{p_player:npid(pid)}),'Η προσφορά αναιρέθηκε'))}})},
   async unbid(id){const b=S.bids.find(x=>x.id===id);if(b)await w(()=>rpc('efel_cancel_bid',{p_player:npid(b.pid)}),'Η προσφορά ακυρώθηκε')},
-  buy(pid){const mt=myTeam(),p=pl(pid),f=S.fin||{};
-    ask({title:'Αγορά παίκτη',pid,label:'Διαθέσιμα χρήματα',before:f.free??mt.budget,after:(f.free??mt.budget)-p.price+MINP,
-      note:`Τιμή <b>${exactMoney(p.price)}</b>. Ο παίκτης μπαίνει στο ρόστερ σου σε «αναμονή ενεργοποίησης»: έχεις ${cfg().activationHours||72} ώρες να επιβεβαιώσεις ότι έχεις την κάρτα στο eFootball.${TERMS}`,ok:'Επιβεβαίωση αγοράς',
+  buy(pid){const p=pl(pid),f=S.fin,valid=n=>n!=null&&Number.isFinite(Number(n));
+    const before=valid(f?.free)?Number(f.free):null,complete=f&&[f.free,f.reserve,f.reserve_to,f.roster].every(valid);
+    const slots=complete?Math.max(0,Number(f.reserve_to)-Number(f.roster)):0;
+    const released=complete&&slots?Math.max(0,Number(f.reserve))/slots:0;
+    const after=complete?before-p.price+released:null;
+    ask({title:'Αγορά παίκτη',pid,label:'Διαθέσιμα χρήματα',before,after,
+      note:`Τιμή <b>${exactMoney(p.price)}</b>. ${complete?'Το υπόλοιπο μετά είναι ενδεικτικό.':'Η προεπισκόπηση του υπολοίπου μετά την αγορά δεν είναι διαθέσιμη.'} Ο παίκτης μπαίνει στο ρόστερ σου σε «αναμονή ενεργοποίησης»: έχεις ${cfg().activationHours||72} ώρες να επιβεβαιώσεις ότι έχεις την κάρτα στο eFootball.${TERMS}`,ok:'Επιβεβαίωση αγοράς',
       run:()=>w(()=>rpc('efel_buy_free',{p_player:npid(pid)}),'Ο '+p.name+' είναι δικός σου')})},
   release(pid){const mt=myTeam(),r=(mt.roster||[]).find(x=>x.pid===pid);if(!r)return;const refund=Math.floor(r.paid/2000)*1000;
     ask({title:'Αποδέσμευση παίκτη',pid,before:mt.budget,after:mt.budget+refund,note:`Παίρνεις πίσω το μισό από τα ${exactMoney(r.paid)} που πλήρωσες και ο παίκτης γίνεται ελεύθερος.`,ok:'Αποδέσμευση',warn:1,
