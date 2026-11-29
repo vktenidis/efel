@@ -511,3 +511,11 @@ Grouped the five transfer views in one symbol-and-label switcher with visible re
 Playwright with synthetic fixtures covered twelve manager routes at seven widths. At 390 and 1440 px verified the five controls, keyboard selection, focus retention, information popover and Escape. Inspected both layouts. The extended local test run omits the two known watchlist-focus assertions only; source assertions remain intact.
 
 Published efel-prod58 to the GitHub Pages source. Remaining: investigate the watchlist focus issue. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
+
+## Watchlist keyboard focus · efel-prod59 · 29 November 2026 (Athens)
+
+Restore focus to the connected watchlist button after its in-place update if the action dispatcher temporarily moved focus to the page body. Focus is restored without scrolling, and focus intentionally moved elsewhere is preserved.
+
+The complete Chromium Playwright suite ran successfully in GitHub Actions with the existing watchlist assertions enabled. It verified adding and removing players at 390 and 1440 px, preserving focus and scroll, and the twelve manager routes across seven widths. Tests used isolated fixtures. No database or league-data changes. Published efel-prod59 to the GitHub Pages source; the temporary CI workflow exists only on the QA branch.
+
+Remaining: further responsive usability work as concrete friction is identified. Season pacing remains a prototype, official Standard GP collection paused, and the academy an idea.
