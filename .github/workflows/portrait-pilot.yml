@@ -8,7 +8,7 @@ jobs:
   pilot:
     if: github.head_ref == 'data/portrait-pilot'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
