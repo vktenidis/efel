@@ -657,3 +657,8 @@ Commit 7cf95e8 (prod76) saved app.js, index.html and tests/gp-display.cjs with a
 Validation: zero U+FFFD characters remain in any repository text file; node --check app.js; tests/gp-display.cjs, economy.cjs and service-worker.cjs passed. browser.cjs and calendar-db.cjs could not run here (missing dependencies).
 
 Rule for every agent: save files as UTF-8 without conversion, and grep for U+FFFD and for Greek text before committing.
+
+
+## Free-agent purchase lock during bid rounds · efel-prod78 · 30 November 2026 (Athens)
+
+efel_buy_free now refuses a purchase while any bid round has status 'open', with the message «Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο.» Applied to production as migration 12_round_buy_lock (source: supabase/12_round_buy_lock.sql); EXECUTE grants unchanged (authenticated yes, anon no). The UI hides the free-agent Buy button in the player card, the market list and the quick action while a round is open, and shows the same message. Season-phase bidding UI was not added. No data, amounts or other rules changed. Tests gp-display, economy and service-worker passed; JavaScript syntax checked.
