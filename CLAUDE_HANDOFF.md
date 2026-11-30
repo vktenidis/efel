@@ -20,6 +20,15 @@
 4. Έλεγχος: στο site, βοηθός → μια ελεύθερη φράση που δεν πιάνει ο τοπικός αναλυτής (π.χ. «ποιος είναι ο πιο ακριβός μου παίκτης;»). Χωρίς κλειδί απαντά 503 «Ο έξυπνος βοηθός δεν έχει ρυθμιστεί ακόμα…»· με κλειδί απαντά και μειώνει τις υπόλοιπες κλήσεις (config `assistant_daily_limit`=20 ανά χρήστη τη μέρα).
 5. Κόστος: μία σύντομη κλήση Haiku ανά ερώτηση που δεν λύνεται τοπικά· οι συνηθισμένες εντολές (χρήματα, φιλικό, ενδεκάδα, μενού) δεν καλούν το API.
 
+### efel-prod97 (Claude, 30/11): screenshot, συνομιλία, ειδοποιήσεις, εφημερίδα
+- **ΠΡΟΣΟΧΗ:** το site prod97 χρειάζεται τη migration `supabase/22_proof_chat_notify.sql` στη βάση ΠΡΙΝ ανέβει στο main (νέα στήλη profiles.last_seen, νέες υπογραφές efel_report_score / efel_friendly_report με p_proof). Ο κώδικας είναι στο branch `prod97` μέχρι να εφαρμοστεί.
+- Screenshot υποχρεωτικό σε αγώνα και φιλικό (βάση + φόρμα: πρώτα ανεβαίνει η εικόνα, μετά η δήλωση).
+- Συνομιλία λίγκας: πίνακας league_chat (realtime), efel_chat_send/efel_chat_delete, presence κανάλι `efel-presence`, profiles.last_seen μέσω efel_seen(). Ένα κουμπί κάτω δεξιά με καρτέλες «Συνομιλία» και «Βοηθός» (`hubTabs`, `chatHTML` στο app.js).
+- Ειδοποιήσεις: πίνακας notifications (realtime), triggers σε matches/offers/friendlies/manager_messages/news, cron `efel-reminders` (ενεργοποιήσεις που λήγουν, ο τελευταίος του ρυθμού λίγκας). Push: trigger → pg_net → Edge Function `push-send` (verify_jwt false, έλεγχος με x-efel-key). Κλειδιά VAPID και μυστικό στο **Vault** (efel_vapid_public/private, efel_push_key, efel_push_url, efel_vapid_subject) — ποτέ στο repo. Καμπανάκι: λίστα + «Ενεργοποίηση ειδοποιήσεων». sw.js: push/notificationclick.
+- Εφημερίδα: `PAPER` + `PAPER_WELCOME` (σενάρια στο `docs/paper_scenarios.md`). Φύλλο 0 = καλωσόρισμα του Billy. 🎨 Το ChatGPT ντύνει υφή φύλλου και σχήμα εφημερίδας (`.pkicker`, `.pheadrow`, `.psign`, `.pcrests`).
+- Βοήθεια «?»: νέα θέματα score, friendly, pace, window, talk. Κανονισμός: screenshot υποχρεωτικό, αγώνες νωρίτερα, νέα ενότητα «Επικοινωνία και ειδοποιήσεις».
+- Παρουσίαση για τους 8: Slides artifact https://claude.ai/artifact/V7LRinUJ8Yjr1kESssez2C (17 διαφάνειες, σκαλέτα 20 λεπτών με 6 βίντεο OBS στην τελευταία).
+
 ### Ρυθμός λίγκας με ομοφωνία (efel-prod96, Claude)
 - Κάρτα «Ρυθμός λίγκας» (`paceCard` στο app.js, `.pnl.pace`/`.pace-*` στο v5.css): στην Αρχική πάντα όταν υπάρχει ψηφοφορία, στους Αγώνες για τα στάδια αγώνων, στην Αγορά για τα στάδια μεταγραφικής. Μετρητής X/8, εμβλήματα με ✓, κουμπί ψήφου/αναίρεσης, λόγος όταν δεν μπορείς. 🎨 Το ChatGPT μπορεί να την ωραιοποιήσει· τα κείμενα και η λογική μένουν.
 - Βάση: `supabase/21_pace.sql` (efel_pace_status, efel_pace_vote, πίνακας pace_votes με realtime). Ρύθμιση `pace_enabled` (checkbox στη Διαχείριση).

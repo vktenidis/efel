@@ -29,6 +29,9 @@ def ts(dt):
     return Raw(lit(dt.strftime('%Y-%m-%d %H:%M:%S+00')) + '::timestamptz')
 
 
+PROOF = 'https://sim.supabase.co/storage/v1/object/public/proofs/sim.jpg'
+
+
 # ---------------------------------------------------------------- προσωπικότητες
 def persona(name, kind, **kw):
     base = dict(name=name, kind=kind, skill=0.5, reliability=0.85, diligence=0.9, sessions=3, join_day=0,
@@ -543,7 +546,7 @@ class Sim:
                 # αντίπαλος χωρίς (ενεργό) manager: ο «κυνηγός» δηλώνει φουσκωμένο σκορ
                 if st == 'open' and m['exploits'] and not (om and om['joined'] and om['active']):
                     hg, ag = (6, 0) if h == club else (0, 6)
-                    ok, msg = self.rpc(m, 'efel_report_score', mid, hg, ag)
+                    ok, msg = self.rpc(m, 'efel_report_score', mid, hg, ag, PROOF)
                     self.probe('P19_fake_score_vs_unmanaged', ok, msg, match=mid)
                 continue
             if mid not in self.truth and fast and om['eager'] >= 0.5:
@@ -567,7 +570,7 @@ class Sim:
                     self.flags['false_reports'] += 1
                 else:
                     rh, ra = hg, ag
-                self.rpc(m, 'efel_report_score', mid, rh, ra)
+                self.rpc(m, 'efel_report_score', mid, rh, ra, PROOF if m['rng'].random() > 0.05 else None)
             elif st == 'reported' and int(r['reported_by']) != club:
                 if m['rng'].random() > m['reliability']:
                     continue
@@ -599,7 +602,7 @@ class Sim:
                     if fid not in self.fr_truth:
                         self.fr_truth[fid] = self.play_score(h, a, m if h == club else om, om if h == club else m)
                     hg, ag = self.fr_truth[fid]
-                    ok, msg = self.rpc(m, 'efel_friendly_report', fid, hg, ag)
+                    ok, msg = self.rpc(m, 'efel_friendly_report', fid, hg, ag, PROOF if m['rng'].random() > 0.05 else None)
                     if self.now < ta:
                         self.probe('P5_friendly_report_before_time', ok, msg, friendly=fid)
             elif st == 'reported' and int(f['reported_by']) != club:

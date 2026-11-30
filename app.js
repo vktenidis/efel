@@ -49,7 +49,7 @@ function leagueMoney(amount){
 const grp=p=>GROUP[p]||'MID';
 const team=id=>S.all.find(t=>t.id===id);
 const myTeam=()=>S.me?S.all.find(t=>t.manager&&t.manager===S.me):null;
-// efel-prod96: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
+// efel-prod97: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
 const lateUntil=()=>{const t=S.fin?.late_until?Date.parse(S.fin.late_until):0;return t>Date.now()?t:0};
 const buyOpen=()=>!!cfg().windowOpen||!!lateUntil();
 let rosterOwners=new Map();
@@ -362,6 +362,9 @@ const sid=n=>n==null?null:String(n);
 const spid=n=>n==null?null:'s'+n;
 const npid=p=>p==null?null:+String(p).slice(1);
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
+async function uploadProof(file,tag){if(!file)return null;if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Το screenshot πρέπει να είναι εικόνα PNG, JPG ή WEBP.');if(file.size>4e6)throw Error('Η εικόνα ξεπερνά τα 4MB: κάνε crop ή στείλε μικρότερη.');
+  const path=`${S.me}/${tag}-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(error)throw Error('Το ανέβασμα της εικόνας απέτυχε: '+error.message);
+  return sb.storage.from('proofs').getPublicUrl(path).data.publicUrl}
 async function w(fn,ok){try{await fn();if(ok)toast(ok);await loadAll();return true}catch(e){toast((e?.message||'Κάτι πήγε στραβά, δοκίμασε ξανά.').replace(/([\d.]+) GP\b/g,(_,n)=>exactMoney(Number(n.replaceAll('.','')))).replaceAll('τα GP','τα διαθέσιμα χρήματα').replaceAll('Βάλε GP','Βάλε ποσό'))}}
 function mapNews(n){const p=n.payload||{},ts=Date.parse(n.ts),b={type:n.type,ts,league:sid(n.league_id),scope:n.scope||'league'};
   if(n.type==='round')return {...b,round:p.round,items:(p.items||[]).map(i=>[sid(i[0]),spid(i[1]),i[2],i[3]]),rej:(p.rejected||[]).map(i=>[spid(i[0]),i[1],i[2]])};
@@ -406,7 +409,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   const configReady=Promise.resolve(config);
   const catalogue=loadCatalogue();
   const [cf,lg,cl,cm,pf,ro,ma,of,ne,br,bi,pr,ar,,sr]=await Promise.all([configReady,q('leagues').order('sort'),q('clubs').order('id'),
-    sb.from('club_managers').select('*'),sb.from('profiles').select('id,display_name,is_admin,avatar_url,efootball_name,platform,contact'),q('roster'),
+    sb.from('club_managers').select('*'),sb.from('profiles').select('id,display_name,is_admin,avatar_url,efootball_name,platform,contact,last_seen'),q('roster'),
     configReady.then(({data,error})=>error?{error}:q('matches').eq('season_no',Number(data.find(r=>r.key==='season_no')?.value)||1).order('md')),sb.from('offers').select('*').order('created_at',{ascending:false}).limit(300),
     Promise.all([sb.from('news').select('*').neq('scope','world').order('ts',{ascending:false}).limit(80),sb.from('news').select('*').eq('scope','world').order('ts',{ascending:false}).limit(60)]).then(([a,b])=>a.error?a:{data:[...(a.data||[]),...(b.data||[])].sort((x,y)=>Date.parse(y.ts)-Date.parse(x.ts))}),sb.from('bid_rounds').select('*').order('id',{ascending:false}).limit(5),
     q('bids'),configReady.then(({data,error})=>error?{error}:loadPrices(user,data)),sb.from('season_archive').select('*'),catalogue,sb.from('scout_requests').select('*').order('id',{ascending:false}).limit(100)]);
@@ -447,7 +450,9 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   S.news=(ne.data||[]).map(mapNews);
   const mt=myTeam();S.fin=null;
   if(mt){try{S.fin=await rpc('efel_finance',{c:+mt.id})}catch(e){}}
-  S.pace=null;if(user){try{S.pace=await rpc('efel_pace_status')}catch(e){}}
+  S.pace=null;if(user){try{S.pace=await rpc('efel_pace_status')}catch(e){}
+    try{const {data}=await sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').order('id',{ascending:false}).limit(30);S.notes=data||[]}catch(e){}
+    rpc('efel_seen').catch(()=>{})}
   if(S.me!==user)return;
   try{await loadExtras(user)}catch(e){}
   if(S.me!==user)return;
@@ -500,7 +505,7 @@ const ADMIN_GUIDE=()=>{const st=(t,l)=>`<details class="adm-guide"><summary><b>$
    'Ο χρόνος τρέχει μόνος του κάθε 15 λεπτά: αγώνες αυτόματων, λήξεις προθεσμιών, ενεργοποιήσεις. Το «Τρέξε τον χρόνο τώρα» το κάνει αμέσως.',
    'Αγώνες: 4 μέρες μετά την ημερομηνία κρίνονται αυτόματα (δηλωμένο σκορ επικυρώνεται· πρόταση ώρας χωρίς απάντηση = 3-0· αλλιώς προσομοίωση). Σε σένα έρχονται μόνο τα αμφισβητούμενα σκορ και οι ενστάσεις.',
    'Νέος manager στη μέση της σεζόν: έχει αυτόματα 72 ώρες να αγοράσει ελεύθερους ως τους 18 παίκτες. Δεν χρειάζεται να κάνεις κάτι.',
-   'Ανακοινώσεις από την ενότητα Ανακοίνωση, στο τέλος της σελίδας.'])}
+   'Ανακοινώσεις από την ενότητα Ανακοίνωση, στο τέλος της σελίδας. Φτάνουν σε όλους και ως ειδοποίηση στο κινητό. Μηνύματα της Συνομιλίας σβήνεις με το × δίπλα τους.'])}
   ${st('3. Μεταγραφική περίοδος',[
    'Άνοιγμα: τσέκαρε «Μεταγραφική περίοδος ανοιχτή» στις Ρυθμίσεις, Αποθήκευση. Ανακοίνωσε πότε κλείνει.',
    'Όσο είναι ανοιχτή: αγορές ελεύθερων στη βασική τιμή, προτάσεις μεταξύ managers (50%–200% της αξίας), πωλήσεις σε αυτόματους.',
@@ -562,7 +567,7 @@ function vRules(){const c=cfg(),B=c.budget||ECON.budget,T=S.all.length||24,pz=c.
   ${sec('2. Ρόστερ',`<ul><li>Κανονικό ρόστερ <b>${SQT} παίκτες</b> και έως <b>${MAXR}</b> (${MAXR-SQT} επιπλέον θέσεις για ευελιξία). Στην ομάδα: 11 βασικοί, 12 αναπληρωματικοί και ρεζέρβες. Όρια ανά θέση: ${Object.keys(QUOTA).map(g=>`${GNAME[g]} ${QUOTA[g]}`).join(' · ')}.</li><li><b>Δεσμευμένο υπόλοιπο:</b> δεν μπορείς να ξοδέψεις τόσα που να μη σου μένουν ${exactMoney(MINP)} για κάθε κενή θέση ως τους ${cfg().reserveTo||SQT} παίκτες. Οι θέσεις από ${(cfg().reserveTo||SQT)+1} ως ${MAXR} δεν δεσμεύουν χρήματα.</li>${cfg().minZone?`<li><b>Ελάχιστο ρόστερ:</b> ο σύλλογος κρατά πάντα τουλάχιστον ${Object.keys(cfg().minZone).map(g=>`${cfg().minZone[g]} ${GNAME[g]?.toLowerCase()}`).join(', ')}. Πώληση, ανταλλαγή ή αποδέσμευση που σε αφήνει κάτω από αυτά δεν γίνεται, ούτε ως προσυμφωνία.</li>`:''}<li>Στους αγώνες χρησιμοποιείς <b>μόνο</b> παίκτες του ρόστερ σου, και πρέπει να τους έχεις αγοράσει και στο eFootball.</li></ul>`)}
   ${sec('3. Χτίσιμο ομάδων: κρυφές προσφορές',`<ul><li>Το χτίσιμο γίνεται σε γύρους. Σε κάθε γύρο κάνεις έως <b>${c.bidsPerRound||8} κρυφές προσφορές</b> και κανείς δεν βλέπει τι έδωσες.</li><li>Η ελάχιστη προσφορά είναι η βασική τιμή του παίκτη.</li><li>Στο κλείσιμο του γύρου ο παίκτης πάει σε <b>όποιον έδωσε τα περισσότερα</b>. Σε ισοπαλία τον παίρνει όποιος έχει ξοδέψει λιγότερα σε παίκτες ως εκείνη την κατακύρωση. Αν έχουν ξοδέψει και τα ίδια, ο παίκτης <b>απορρίπτει τις προτάσεις</b> και μένει ελεύθερος.</li><li>Οι παίκτες κατακυρώνονται με σειρά από τη μεγαλύτερη προσφορά προς τη μικρότερη. Μετά το κλείσιμο βλέπεις για κάθε προσφορά σου γιατί κέρδισες ή έχασες.</li><li>Τα χρήματα χρεώνονται μόνο αν κερδίσεις τον παίκτη.</li></ul>`)}
   ${sec('4. Αξία παικτών',`<ul><li>Η <b>τιμή EFEL</b> είναι η τρέχουσα βασική τιμή στη λίγκα, σε ευρώ. Οι προσφορές μπορεί να διαφέρουν από αυτή.</li><li>Η βασική τιμή κάθε κάρτας είναι η τιμή της Standard κάρτας σε GP στο παιχνίδι, με 1 GP = 1.000 € (π.χ. 450.000 GP = 450 εκατ. €). Καμία κάρτα δεν κοστίζει λιγότερο από 5 εκατ. €.</li><li>Όταν αποκτάς παίκτη, αγοράζεις την ίδια κάρτα στο eFootball με τα δικά σου GP. Όσα κι αν δώσεις στη λίγκα, στο παιχνίδι πληρώνεις πάντα την ίδια τιμή GP. <button class="lnk" data-act="help" data-id="tiers">Περισσότερα</button></li></ul>`)}
-  ${sec('5. Αγώνες',`<ul><li><b>Διπλός γύρος</b>, μία αγωνιστική κάθε ${c.mdEvery||3} μέρες (δες το Ημερολόγιο).</li><li>Ο αγώνας παίζεται στο eFootball. Ο ένας δηλώνει το σκορ στην εφαρμογή και ο αντίπαλος το <b>επιβεβαιώνει</b>. Αν διαφωνεί, πατά «Λάθος» και το σκορ δηλώνεται ξανά.</li><li>Κρατάτε screenshot του τελικού σκορ για τυχόν διαφωνία (το ανεβάζετε με «📷 Screenshot» δίπλα στη δήλωση σκορ). Τελική απόφαση έχει η διοργάνωση.</li><li><b>Φιλικά:</b> κανονίζονται από τη σελίδα Αγώνες με όποιον manager θέλετε. Με επιβεβαιωμένο σκορ παίρνετε και οι δύο ${exactMoney(c.frFee??1500)} και ο νικητής +${exactMoney(c.frWin??500)} (έως ${c.frWeek??8} πληρωμένα φιλικά ανά σύλλογο και ${c.frPair??3} ανά ζευγάρι κάθε 7 μέρες). Δεν μετρούν στη βαθμολογία.</li><li>Βαθμοί: νίκη 3, ισοπαλία 1. Ισοβαθμία: διαφορά τερμάτων, μετά γκολ υπέρ.</li><li><b>Προθεσμία:</b> το σκορ δηλώνεται ως ${c.reportDays||4} μέρες μετά την ημερομηνία της αγωνιστικής. Μετά την προθεσμία ο αγώνας κρίνεται αυτόματα: αν έχει δηλωθεί σκορ, επικυρώνεται· αν ο ένας πρότεινε ώρα και ο άλλος δεν απάντησε, 3-0 υπέρ αυτού που πρότεινε· αλλιώς προσομοίωση από τα ρόστερ. Τα αμφισβητούμενα σκορ τα κρίνει η διοργάνωση.</li><li><b>Σύλλογος χωρίς manager:</b> αν ο ένας σύλλογος δεν έχει manager ${c.forfeitDays||3} μέρες μετά την ημερομηνία, ${c.forfeitMode==='walkover'?'ο αγώνας κατακυρώνεται 3-0 υπέρ του συλλόγου που έχει':'ο αγώνας προσομοιώνεται από τη δύναμη των δύο ρόστερ'} (αν ο σύλλογος με manager έχει ήδη δηλώσει σκορ, μετράει αυτό).</li></ul>`)}
+  ${sec('5. Αγώνες',`<ul><li><b>Διπλός γύρος</b>, μία αγωνιστική κάθε ${c.mdEvery||3} μέρες (δες το Ημερολόγιο).</li><li>Ο αγώνας παίζεται στο eFootball. Ο ένας δηλώνει το σκορ στην εφαρμογή και ο αντίπαλος το <b>επιβεβαιώνει</b>. Αν διαφωνεί, πατά «Λάθος» και το σκορ δηλώνεται ξανά.</li><li><b>Screenshot υποχρεωτικό:</b> αγώνας και φιλικό δηλώνονται μόνο μαζί με screenshot του τελικού σκορ («📷» δίπλα στη δήλωση). Ο αντίπαλος το βλέπει πριν επιβεβαιώσει. Τελική απόφαση σε διαφωνία έχει η διοργάνωση.</li><li>Οι αγώνες μπορούν να παιχτούν <b>νωρίτερα</b> από την ημερομηνία τους, όποτε συμφωνήσετε.</li><li><b>Φιλικά:</b> κανονίζονται από τη σελίδα Αγώνες με όποιον manager θέλετε. Με επιβεβαιωμένο σκορ παίρνετε και οι δύο ${exactMoney(c.frFee??1500)} και ο νικητής +${exactMoney(c.frWin??500)} (έως ${c.frWeek??8} πληρωμένα φιλικά ανά σύλλογο και ${c.frPair??3} ανά ζευγάρι κάθε 7 μέρες). Δεν μετρούν στη βαθμολογία.</li><li>Βαθμοί: νίκη 3, ισοπαλία 1. Ισοβαθμία: διαφορά τερμάτων, μετά γκολ υπέρ.</li><li><b>Προθεσμία:</b> το σκορ δηλώνεται ως ${c.reportDays||4} μέρες μετά την ημερομηνία της αγωνιστικής. Μετά την προθεσμία ο αγώνας κρίνεται αυτόματα: αν έχει δηλωθεί σκορ, επικυρώνεται· αν ο ένας πρότεινε ώρα και ο άλλος δεν απάντησε, 3-0 υπέρ αυτού που πρότεινε· αλλιώς προσομοίωση από τα ρόστερ. Τα αμφισβητούμενα σκορ τα κρίνει η διοργάνωση.</li><li><b>Σύλλογος χωρίς manager:</b> αν ο ένας σύλλογος δεν έχει manager ${c.forfeitDays||3} μέρες μετά την ημερομηνία, ${c.forfeitMode==='walkover'?'ο αγώνας κατακυρώνεται 3-0 υπέρ του συλλόγου που έχει':'ο αγώνας προσομοιώνεται από τη δύναμη των δύο ρόστερ'} (αν ο σύλλογος με manager έχει ήδη δηλώσει σκορ, μετράει αυτό).</li></ul>`)}
   ${sec('6. Έπαθλα',`<ul><li>Νίκη <b>+${exactMoney(c.winBonus??ECON.winBonus)}</b>, ισοπαλία <b>+${exactMoney(c.drawBonus??ECON.drawBonus)}</b>, αμέσως μόλις επιβεβαιωθεί το σκορ.</li><li><b>Έσοδα έδρας:</b> ο γηπεδούχος παίρνει επιπλέον <b>+${exactMoney(c.homeGate||0)}</b> από εισιτήρια σε κάθε αγώνα, ό,τι κι αν γίνει.</li><li>Τελική θέση: ${pz.map((v,i)=>`${i+1}η ${exactMoney(v)}`).join(' · ')}.</li></ul>`)}
   ${sec('7. Μεταγραφές',`<ul><li>Όσο η μεταγραφική περίοδος είναι ανοιχτή, αγοράζεις ελεύθερους στη βασική τους τιμή.</li><li>Για παίκτη άλλης ομάδας στέλνεις <b>πρόταση</b> με χρήματα, ανταλλαγή ή και τα δύο. Ο κάτοχος τη δέχεται ή την απορρίπτει.</li><li><b>Αποδέσμευση:</b> παίρνεις πίσω το 50% από όσα πλήρωσες.</li>${c.transferMin?`<li><b>Όρια μεταξύ managers:</b> κάθε πρόταση (χρήματα + αξία παίκτη ανταλλαγής) είναι από ${c.transferMin}% έως ${c.transferMax}% της αξίας EFEL του παίκτη. Με αυτόματους συλλόγους ισχύουν οι δικοί τους κανόνες.</li>`:''}<li><b>Νέος manager εκτός μεταγραφικής:</b> αν αναλάβεις σύλλογο όσο η μεταγραφική είναι κλειστή, έχεις 72 ώρες να αγοράσεις ελεύθερους στη βασική τιμή, ως τους ${cfg().reserveTo||18} παίκτες.</li><li>Κάρτες χωρίς τιμή GP δεν διατίθενται στη λίγκα μέχρι να οριστεί η τιμή τους.</li></ul>`)}
   ${sec('8. Ενεργοποίηση κάρτας',`<ul><li>Κάθε απόκτηση ξεκινά σε <b>αναμονή ενεργοποίησης</b>. Έχεις <b>${c.activationHours||72} ώρες</b> από την ολοκλήρωση να δηλώσεις ότι έχεις την κάρτα στο eFootball.</li><li>Η μεταγραφή είναι οριστική: τα χρήματα και τα ανταλλάγματα <b>δεν επιστρέφονται</b> αν δεν αποκτήσεις την κάρτα.</li><li>Αν δεν έχεις ενεργοποιήσει τον παίκτη, δεν μπορείς να τον βάλεις στην ενδεκάδα. Επίλεξε άλλον ενεργό παίκτη από το ρόστερ σου· δεν προστίθεται αυτόματα αντικαταστάτης. Μετά την προθεσμία η ενεργοποίηση κλειδώνει μέχρι το επόμενο μεταγραφικό παράθυρο (αν κλειδώσει μέσα σε ανοιχτή μεταγραφική, ξεκλειδώνει στην επόμενη).</li><li>Ο παίκτης παραμένει στο ρόστερ σου. Όταν είναι κλειδωμένος, μπορείς να τον ενεργοποιήσεις στο επόμενο μεταγραφικό παράθυρο. Η πώληση ή αποδέσμευση ακολουθεί τους αντίστοιχους κανόνες.</li><li><b>Κάρτα χωρίς ενεργοποίηση δεν παίζει</b>, ούτε στην ενδεκάδα ούτε στον πάγκο. Αν υπάρχει στην αποστολή σου, η δήλωση και η επιβεβαίωση σκορ δεν περνούν μέχρι να την ενεργοποιήσεις ή να τη βγάλεις.</li></ul>`)}
@@ -570,11 +575,13 @@ function vRules(){const c=cfg(),B=c.budget||ECON.budget,T=S.all.length||24,pz=c.
   ${sec('Ρυθμός λίγκας',`<ul><li>Οι ημερομηνίες του ημερολογίου είναι το <b>όριο</b>, όχι η αφετηρία: μπορείτε να παίξετε τους αγώνες σας νωρίτερα, όποτε συμφωνήσετε.</li><li>Όποιος έχει παίξει όλους τους αγώνες του ως τη μεταγραφική (μεσοπεριόδου ή τέλους σεζόν) βλέπει το κουμπί <b>«Προχώρα στη μεταγραφική»</b>. Όταν πατήσουν <b>όλοι</b> οι managers, η μεταγραφική ανοίγει αμέσως. Στο τέλος της σεζόν γίνονται πρώτα το αρχείο, τα έπαθλα και οι λήξεις συμβολαίων.</li><li>Μέσα στη μεταγραφική, όταν τελειώσεις πατάς <b>«Ολοκλήρωσα μεταγραφές»</b>. Ανοιχτή ή προσυμφωνημένη πρόταση σημαίνει ότι δεν ολοκλήρωσες. Όταν πατήσουν όλοι, η μεταγραφική κλείνει και η επόμενη αγωνιστική (ή η νέα σεζόν) ξεκινά την ίδια μέρα.</li><li>Πόσοι πάτησαν φαίνεται πάντα. Μπορείς να αναιρέσεις το πάτημά σου μέχρι να πατήσουν όλοι.</li><li>Τη στιγμή της αλλαγής, οι αγώνες των αυτόματων λιγκών και οι αγώνες με σύλλογο χωρίς manager κρίνονται με προσομοίωση από τα ρόστερ.</li><li>Αν δεν πατήσουν όλοι, ισχύουν απλώς οι ημερομηνίες. Κανείς δεν πιέζεται.</li></ul>`)}
   ${sec('9. Κόσμος EFEL',`<ul><li>Τρεις λίγκες: η <b>EFEL Premier</b> των managers και δύο αυτόματες (<b>Europa</b>, <b>Classic</b>) που παίζουν μόνες τους στις ημερομηνίες τους.</li><li>Κάθε παίκτης ανήκει σε <b>έναν σύλλογο σε όλο τον κόσμο</b>. Οι αυτόματοι σύλλογοι αγοράζουν, πουλάνε και κάνουν προτάσεις με πραγματικό λόγο (τι θέση θέλουν να αναβαθμίσουν). Πληρώνουν έως ${c.npcPay||120}% της αξίας EFEL, δεν κάνουν πρόταση για παίκτη που απέκτησες πριν από λιγότερο από ${c.npcCool||21} μέρες και στέλνουν έως ${c.npcWeek||2} προτάσεις την εβδομάδα σε κάθε manager.</li><li>Αποτελέσματα αυτόματων λιγκών δεν μπαίνουν ποτέ στη βαθμολογία της ανθρώπινης.</li><li><b>Αποχωρεί ο manager, δεν διαλύεται η ομάδα:</b> ρόστερ, βαθμοί και χρήματα μένουν στον σύλλογο για τον επόμενο.</li></ul>`)}
   ${sec('Ενστάσεις και αποδεικτικά',RULE_COMPLAINTS)}
+  ${sec('Επικοινωνία και ειδοποιήσεις',`<ul><li><b>Συνομιλία λίγκας:</b> όλοι οι managers σε ένα κανάλι, για να κανονίζετε αγώνες, φιλικά και ανταλλαγές. Φαίνεται ποιος είναι συνδεδεμένος και πότε μπήκε ο καθένας τελευταία φορά.</li><li><b>Ιδιωτικά μηνύματα</b> από τη σελίδα Ομάδες.</li><li><b>Ειδοποιήσεις</b> για προτάσεις, σκορ, ώρες αγώνων, φιλικά, μηνύματα, μεταγραφική και προθεσμίες ενεργοποίησης. Στο κινητό έρχονται και με κλειστή εφαρμογή, αν τις ενεργοποιήσεις από το καμπανάκι.</li><li>Στη συνομιλία ισχύουν οι κανόνες συμπεριφοράς της ενότητας 10. Η διοργάνωση μπορεί να σβήσει μηνύματα.</li></ul>`)}
   ${sec('10. Συμπεριφορά',`<ul><li>Παίζουμε τους αγώνες μας στην ώρα τους και ενημερώνουμε αν κάτι μας εμποδίζει.</li><li>Σεβασμός σε αντιπάλους και διοργάνωση. Η διοργάνωση μπορεί να διορθώσει αποτελέσματα ή να αφαιρέσει μάνατζερ που δεν συμμετέχει.</li></ul>`)}
   </div>`}
 /* ---------- render ---------- */
 function route(){return (location.hash||'#home').slice(1)}
 function render(force){
+  if(route().startsWith('msg:')){const u=route().slice(4);history.replaceState(null,'','#home');if(/^[0-9a-f-]{36}$/.test(u)&&S.me)setTimeout(()=>thread(u),300)}
   scheduleSquadSave();
   const ae=document.activeElement;
   if(!force&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.id!=='fq'&&$('#view').contains(ae)){S.dirty=true;return}
@@ -684,7 +691,7 @@ function vMatches(){
       else act=`<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>`;
       if(S.owner)act+=`<button class="ghost" data-act="confirm" data-id="${m.id}">Επικύρωση (admin)</button>`;}
     if(m.status==='disputed')act=`<span class="tag n">Υπό διαφωνία</span> `;
-    if((m.status==='open'||m.status==='disputed')&&(mineSide||(S.owner&&!isAutoLg()))){sc=`${stepper('hs_'+m.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('as_'+m.id,'Γκολ φιλοξενούμενου')}`;act+=`<label class="proofbtn" title="Screenshot τελικού σκορ"><input type="file" id="pr_${m.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot</span></label><button data-act="report" data-id="${m.id}">Δήλωση σκορ</button>`}
+    if((m.status==='open'||m.status==='disputed')&&(mineSide||(S.owner&&!isAutoLg()))){sc=`${stepper('hs_'+m.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('as_'+m.id,'Γκολ φιλοξενούμενου')}`;act+=`<label class="proofbtn" title="Screenshot τελικού σκορ"><input type="file" id="pr_${m.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="report" data-id="${m.id}">Δήλωση σκορ</button>`}
     if(mineSide&&m.status!=='final')act+=timeUI(m,mt);
     if(m.sim&&m.status==='final')act+='<span class="small muted">Προσομοίωση</span>';
     if(m.decided)act+=`<span class="tag n" title="${m.decided.startsWith('overdue')||m.decided==='auto_confirm'?'Αποφασίστηκε μετά την προθεσμία δήλωσης':'Ο ένας σύλλογος δεν είχε manager'}">${({sim:'Προσομοίωση (χωρίς manager)',auto_confirm:'Επικύρωση μετά την προθεσμία',overdue_sim:'Προσομοίωση (εκπρόθεσμος)',overdue_walkover:'Κατακύρωση (δεν απάντησε)'})[m.decided]||'Κατακύρωση'}</span>`;
@@ -693,7 +700,7 @@ function vMatches(){
     if(m.proof)act+=`<a class="small" href="${esc(m.proof)}" target="_blank" rel="noopener">📷</a>`;
     if(S.owner&&m.status==='final'&&!m.sim)act=`<button class="ghost" data-act="reopen" data-id="${m.id}">Άνοιγμα ξανά</button>`;
     return `${derbyTag(m)}<div class="match ${isLive(m)?'live':''}"><div class="h">${tlink(m.home)} ${tdot(m.home)}</div><div class="score">${sc}</div><div class="a">${tdot(m.away)}${tlink(m.away)}</div><div class="mact">${act}<button class="ghost" data-act="mcard" data-id="${m.id}">Καρτέλα</button></div></div>`}).join('');
-  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες</h2><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel"><b>Οι εκκρεμείς αγώνες σου</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
+  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες <button class="lnk" data-act="help" data-id="score" style="font-size:14px">Πώς δηλώνω σκορ</button></h2><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel"><b>Οι εκκρεμείς αγώνες σου</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
 }
 
 function myBids(){const mt=myTeam();return mt?S.bids.filter(b=>b.round===cfg().round&&b.tid===mt.id):[]}
@@ -754,7 +761,7 @@ function vMarket(){
       }
     if(mt&&!draft&&o&&!mine)a+=`<button class="ghost" data-act="offer" data-id="${p.id}">Πρόταση</button>`;
     return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
-  return (S.pace?.stage&&!S.pace.stage.startsWith('play')?paceCard():'')+`<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button></h2></div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
+  return (S.pace?.stage&&!S.pace.stage.startsWith('play')?paceCard():'')+`<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button><button class="hbtn" data-act="help" data-id="window">? Μεταγραφική</button></h2></div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
   <div class="filters">
    <input type="search" id="fq" placeholder="Αναζήτηση παίκτη" value="${esc(f.q)}" aria-label="Αναζήτηση">
    <div class="fchips">${[['','Όλες οι κατηγορίες'],...TIERS.map(t=>[t[0],t[1]])].map(([k,l])=>`<button class="fchip ${f.tier===k?'on':''} ${k?'t-'+k:''}" data-act="ftier" data-id="${k}">${l}</button>`).join('')}</div>
@@ -915,15 +922,20 @@ const A={
   async report(id){const hs=$('#hs_'+id).value,as=$('#as_'+id).value;if(hs===''||as==='')return toast('Συμπλήρωσε και τα δύο σκορ');
     const m=S.allMatches.find(x=>x.id===id),mt=myTeam(),mine=mt&&(m.home===mt.id||m.away===mt.id),file=$('#pr_'+id)?.files?.[0];
     if(S.owner&&!mine)return w(()=>rpc('efel_admin_set_score',{p_match:+id,p_hg:+hs,p_ag:+as}),'Καταχωρήθηκε');
-    await w(async()=>{await rpc('efel_report_score',{p_match:+id,p_hg:+hs,p_ag:+as});
-      if(file){if(file.size>4e6)return toast('Το σκορ στάλθηκε, αλλά η εικόνα ξεπερνά τα 4MB');const path=`${S.me}/m${id}-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;
-        const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(!error)await rpc('efel_attach_proof',{p_match:+id,p_url:sb.storage.from('proofs').getPublicUrl(path).data.publicUrl})}},file?'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο':'Στάλθηκε στον αντίπαλο για επιβεβαίωση')},
+    if(!file&&!m.proof)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
+    await w(async()=>{const proof=await uploadProof(file,'m'+id);await rpc('efel_report_score',{p_match:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο')},
   stp(v){const [id,d]=v.split('|'),i=$('#'+id);if(!i)return;i.value=Math.max(0,Math.min(30,(+i.value||0)+(+d)))},
   star(pid){const s=shortSet();if(s.has(pid))s.delete(pid);else s.add(pid);LS.set('short_'+S.me,[...s]);const on=s.has(pid);toast(on?'★ Στη λίστα παρακολούθησης':'Βγήκε από τη λίστα');const button=$('#mb .player-detail [data-act=star]');if(button&&button.dataset.id===pid)updateStarButton(button,on);render(true)},
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},
   goOffer(id){closeM();S.trTab='turn';S._afterRender=()=>{const el=id&&id!=='turn'?$('#deal-'+id):null;if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('deal-focus');setTimeout(()=>el.classList.remove('deal-focus'),2200)}else $('#transfer-view-turn')?.focus({preventScroll:true})};goHash('#transfers')},
   trTab(k){S.trTab=k;render(true);$(`#transfer-view-${k}`)?.focus({preventScroll:true})},trWorld(k){S.trWorld=k;render(true)},
-  help(k){const H={offers:['Πώς λειτουργούν οι προτάσεις','<ul><li>Στέλνεις πρόταση με χρήματα, παίκτη σε ανταλλαγή ή και τα δύο.</li><li>Ο άλλος σύλλογος δέχεται, απορρίπτει ή κάνει <b>αντιπρόταση</b>. Τη σειρά τη βλέπεις στο «Σε περιμένουν» / «Σε αναμονή».</li><li>Με ανοιχτή μεταγραφική η συμφωνία ολοκληρώνεται αμέσως. Με κλειστή γίνεται <b>προσυμφωνία</b> και ολοκληρώνεται μόνη της με το άνοιγμα.</li><li>Οι αυτόματοι σύλλογοι απαντούν μέσα σε 15 λεπτά: ζητούν περίπου 15% πάνω από την αξία, και ως αγοραστές ανεβαίνουν έως 30%.</li></ul>'],
+  help(k){const c=cfg(),H={
+    score:['Πώς δηλώνω σκορ','<ul><li>Παίξτε τον αγώνα στο eFootball, όποτε συμφωνήσετε (και νωρίτερα από την ημερομηνία).</li><li>Βγάλε <b>screenshot του τελικού σκορ</b>. Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.</li><li>Πάτα 📷, διάλεξε την εικόνα, βάλε το σκορ και «Δήλωση σκορ».</li><li>Ο αντίπαλος βλέπει το screenshot και πατά «Σωστό» ή «Λάθος». Με «Λάθος» το σκορ δηλώνεται ξανά.</li><li>Κάρτα χωρίς ενεργοποίηση δεν παίζει: βγάλ’ την από την ομάδα πριν δηλώσεις.</li><li>Προθεσμία: '+(c.reportDays||4)+' μέρες μετά την ημερομηνία της αγωνιστικής. Μετά κρίνεται αυτόματα.</li></ul>'],
+    friendly:['Φιλικά','<ul><li>Πατάς «+ Νέο φιλικό», διαλέγεις αντίπαλο και προτείνεις ώρες.</li><li>Ο αντίπαλος διαλέγει μία· το φιλικό κλείνει.</li><li>Μετά την ώρα του, δηλώνεις σκορ <b>με screenshot</b> και ο αντίπαλος επιβεβαιώνει.</li><li>Με επιβεβαιωμένο σκορ παίρνετε και οι δύο έσοδα, και ο νικητής μπόνους. Δεν μετρούν στη βαθμολογία.</li><li>Υπάρχει όριο φιλικών ανά εβδομάδα (δες Κανονισμό).</li></ul>'],
+    pace:['Ρυθμός λίγκας','<ul><li>Οι ημερομηνίες είναι το όριο, όχι η αφετηρία. Παίζετε νωρίτερα, όποτε συμφωνήσετε.</li><li>Όταν παίξεις όλους τους αγώνες σου ως τη μεταγραφική, πατάς «Προχώρα στη μεταγραφική».</li><li>Μέσα στη μεταγραφική, όταν τελειώσεις, πατάς «Ολοκλήρωσα μεταγραφές». Ανοιχτή πρόταση σημαίνει ότι δεν ολοκλήρωσες.</li><li>Όταν πατήσουν <b>όλοι</b>, η αλλαγή γίνεται αμέσως. Αν όχι, ισχύουν οι ημερομηνίες.</li><li>Μπορείς να αναιρέσεις το πάτημα μέχρι να πατήσουν όλοι.</li></ul>'],
+    window:['Μεταγραφική περίοδος','<ul><li>Με <b>ανοιχτή</b> μεταγραφική: αγοράζεις ελεύθερους στη βασική τιμή και οι προτάσεις μεταξύ managers ολοκληρώνονται αμέσως.</li><li>Με <b>κλειστή</b>: οι συμφωνίες γίνονται προσυμφωνίες και ολοκληρώνονται στο επόμενο άνοιγμα.</li><li>Πρόταση σε άλλον manager: από '+(c.transferMin||50)+'% έως '+(c.transferMax||200)+'% της αξίας του παίκτη.</li><li>Κάθε νέα κάρτα θέλει ενεργοποίηση μέσα σε '+(c.activationHours||72)+' ώρες.</li><li>Νέος manager στη μέση της σεζόν: έχει 72 ώρες να συμπληρώσει ρόστερ με ελεύθερους.</li></ul>'],
+    talk:['Συνομιλία και ειδοποιήσεις','<ul><li>Το στρογγυλό κουμπί κάτω δεξιά ανοίγει τη <b>Συνομιλία</b> (όλοι οι managers) και τον <b>Βοηθό</b>.</li><li>Στη Συνομιλία βλέπεις ποιος είναι συνδεδεμένος τώρα (πράσινη κουκκίδα) και πότε μπήκε τελευταία φορά ο καθένας.</li><li>Για ιδιωτικό μήνυμα: σελίδα Ομάδες → manager → Μήνυμα.</li><li>Το καμπανάκι πάνω δεξιά δείχνει εκκρεμότητες και ειδοποιήσεις. Από εκεί ενεργοποιείς ειδοποιήσεις στο κινητό, που έρχονται και με κλειστή εφαρμογή.</li><li>Στο iPhone χρειάζεται πρώτα «Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας».</li></ul>'],
+    offers:['Πώς λειτουργούν οι προτάσεις','<ul><li>Στέλνεις πρόταση με χρήματα, παίκτη σε ανταλλαγή ή και τα δύο.</li><li>Ο άλλος σύλλογος δέχεται, απορρίπτει ή κάνει <b>αντιπρόταση</b>. Τη σειρά τη βλέπεις στο «Σε περιμένουν» / «Σε αναμονή».</li><li>Με ανοιχτή μεταγραφική η συμφωνία ολοκληρώνεται αμέσως. Με κλειστή γίνεται <b>προσυμφωνία</b> και ολοκληρώνεται μόνη της με το άνοιγμα.</li><li>Οι αυτόματοι σύλλογοι απαντούν μέσα σε 15 λεπτά: ζητούν περίπου 15% πάνω από την αξία, και ως αγοραστές ανεβαίνουν έως 30%.</li></ul>'],
     tiers:['Αξία παίκτη','<p>Η τιμή EFEL είναι η τρέχουσα βασική αξία της λίγκας σε ευρώ. Οι προσφορές μπορεί να είναι διαφορετικές.</p><p>Η βασική τιμή είναι η τιμή της Standard κάρτας σε GP, με 1 GP = 1.000 €. Οι προσφορές ξεκινούν από αυτή και μπορεί να είναι υψηλότερες. Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>'],
     reserve:['Απόθεμα ρόστερ','<p>Η λίγκα κρατά '+exactMoney(MINP)+' για κάθε κενή θέση ως τους '+(cfg().reserveTo||SQT)+' παίκτες, ώστε κανείς να μη μείνει χωρίς να μπορεί να κλείσει ρόστερ. Όσο γεμίζεις το ρόστερ, το απόθεμα μικραίνει.</p>'],
     activation:['Ενεργοποίηση κάρτας','<p>Μετά από κάθε απόκτηση δηλώνεις μέσα σε '+(cfg().activationHours||72)+' ώρες ότι έχεις την κάρτα στο eFootball. Μέχρι να ενεργοποιηθεί δεν μπορεί να παίξει· διάλεξε άλλον ενεργό παίκτη από το ρόστερ σου. Δεν προστίθεται αυτόματα αντικαταστάτης.</p>']}[k];if(!H)return;
@@ -1006,6 +1018,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='ov'){closeM();retu
 document.addEventListener('input',e=>{if(e.target.matches('.euro-input'))e.target.setCustomValidity('');if(['ogp','cgp'].includes(e.target.id)){
   const preview=e.target.parentElement.querySelector('output');if(preview)preview.textContent=e.target.value===''?'':validEuros(e.target.valueAsNumber)?euroLabel(e.target.valueAsNumber/EUR_PER_UNIT):'Βήμα ποσού 1.000 €';
   return}if(e.target.id==='rq'){const q=e.target.value.trim().toLowerCase();for(const c of document.querySelectorAll('.rules section.card')){const hit=!q||c.textContent.toLowerCase().includes(q);c.hidden=!hit;for(const li of c.querySelectorAll('li'))li.classList.toggle('hit',!!q&&li.textContent.toLowerCase().includes(q))}return}if(e.target.id==='fq'){S.mf.q=e.target.value;S.mf.offset=0;clearTimeout(S._q);S._q=setTimeout(()=>{render();const i=$('#fq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+document.addEventListener('change',e=>{const t=e.target;if(/^(pr|fp)_/.test(t.id||'')&&t.closest('.proofbtn')){const f=t.files?.[0],sp=t.closest('.proofbtn').querySelector('span');t.closest('.proofbtn').classList.toggle('ok',!!f);if(sp)sp.innerHTML=f?'📷 ✓ Έτοιμο':'📷 Screenshot <b>*</b>'}});
 document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.target.checked;if(e.target.id==='avf'){const f=e.target.files[0];if(!f)return;if(f.size>2e6)return toast('Η φωτογραφία πρέπει να είναι έως 2MB');const P=S.prof?.[S.me]||{},path=`${S.me}/avatar-${Date.now()}.${f.type.split('/')[1]||'jpg'}`;toast('Ανέβασμα…');
     sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type}).then(({error})=>{if(error)return toast('Δεν ανέβηκε: '+error.message);const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;closeM();
       w(()=>rpc('efel_update_profile',{p_name:'',p_efname:P.efootball_name||'',p_platform:P.platform||'',p_contact:P.contact||'',p_avatar:url}),'Η φωτογραφία σου ανέβηκε')})}if(e.target.id==='fsel'&&S.lu){S.lu.f=e.target.value;S.lu.dirty=1;S.sel=null;render(true)}{const M={fg:'g',fpos:'pos',fpmin:'pmin',fpmax:'pmax',fomin:'omin',fomax:'omax',fsort:'sort',fav:'av'};if(M[e.target.id]){S.mf[M[e.target.id]]=e.target.value;S.mf.offset=0;render(true)}if(e.target.id==='faff'){S.mf.afford=e.target.checked;render(true)}}});
@@ -1076,8 +1089,59 @@ function careerHTML(uid){const h=(S.mgrHist||[]).filter(x=>x.user_id===uid).sort
    <div class="badges">${b.map(([i,l])=>`<span class="badge">${i} ${l}</span>`).join('')||'<span class="small muted">Οι διακρίσεις κερδίζονται στο γήπεδο.</span>'}</div>`}
 
 /* ---------- εφημερίδα EFEL ---------- */
+/* prod97: σενάρια άρθρων (docs/paper_scenarios.md). Ανεστραμμένη πυραμίδα: αποτέλεσμα και σημασία πρώτα, μετά πλαίσιο, μετά τι ακολουθεί. */
+const PAPER_WELCOME={kicker:'Φύλλο 0',head:'Καλώς ορίσατε στην EFEL',
+  body:['Κύριοι, καλώς ορίσατε στην EFEL: την πρώτη, μοναδική και ρομαντική εμπειρία Master League στο eFootball, που κρατά αναλλοίωτους όσο γίνεται περισσότερους από τους πυλώνες της.',
+   'Η EFEL δεν είναι μια λίγκα. Δεν είναι ακόμα ένα πρωτάθλημα. Είναι η στοχευμένη ανασκαφή όλων εκείνων των συναισθημάτων που μας έκαναν να αγαπήσουμε το παιχνίδι: ο ενθουσιασμός και το δέσιμο με παίκτες που κανείς άλλος δεν ξέρει ότι υπάρχουν στη βάση δεδομένων, η ισορροπία ενός ποδοσφαίρου χωρίς τα φανταχτερά skills του σύγχρονου eFootball.',
+   'Δεν πήρατε μέρος σε ακόμα ένα πρωταθληματάκι. Στην EFEL δεν είσαι απλώς παίκτης: είσαι ιδιοκτήτης, προπονητής και ποδοσφαιριστής μαζί. Καλείσαι να διαχειριστείς τον προϋπολογισμό σου, να χτίσεις μια δυνατή ομάδα, να ψάξεις για διαμάντια και να τα φέρεις από το εξωτερικό, να χτίσεις σχέσεις με τους άλλους συλλόγους και να φτάσεις ως την κατάκτηση του πρωταθλήματος.',
+   'Ξεχάστε όσα ξέρατε για τις συμβατικές λίγκες του Messenger και του Discord. Η EFEL είναι αυτόνομη, ζωντανή και γεμάτη εκπλήξεις, έτοιμες να τις ανακαλύψει όποιος ψάξει.']};
+const PAPER={pick(a,seed){return a[Math.abs(seed|0)%a.length]},
+  // ποια ιστορία είναι η μεγάλη της αγωνιστικής
+  kind(m,ctx){const d=Math.abs(m.hs-m.as),W=m.hs>=m.as?m.home:m.away,L=W===m.home?m.away:m.home;
+    if(m.hs===m.as)return m.hs>=3?'goalfest_draw':m.hs===0?'stalemate':'draw';
+    if(xiAvg(team(L))-xiAvg(team(W))>=3)return 'upset';
+    if(ctx.posBefore(W)<=3&&ctx.posBefore(L)<=3)return 'top_clash';
+    if(d>=3)return 'thrashing';return 'narrow'},
+  heads:{
+    thrashing:[(W,L,ws,ls)=>`Περίπατος! Η ${W} διέλυσε την ${L} με ${ws}-${ls}`,(W,L,ws,ls)=>`${ws} γκολ, καμία συζήτηση: η ${W} ισοπέδωσε την ${L}`,(W,L,ws,ls)=>`Σαρωτική ${W}, «βαρύ» ${ws}-${ls} στην ${L}`],
+    narrow:[(W,L,ws,ls)=>`Η ${W} λύγισε την ${L} (${ws}-${ls})`,(W,L,ws,ls)=>`Στο νήμα η ${W}: ${ws}-${ls} επί της ${L}`,(W,L,ws,ls)=>`Τρίποντο χαρακτήρα για την ${W} απέναντι στην ${L}`],
+    upset:[(W,L,ws,ls)=>`ΣΟΚ! Η ${W} «πάγωσε» την ${L} με ${ws}-${ls}`,(W,L,ws,ls)=>`Ο Δαβίδ νίκησε τον Γολιάθ: ${W} – ${L} ${ws}-${ls}`,(W,L,ws,ls)=>`Κανείς δεν το περίμενε: η ${W} λύγισε τη φαβορί ${L}`],
+    top_clash:[(W,L,ws,ls)=>`Η ${W} κέρδισε το ντέρμπι κορυφής (${ws}-${ls})`,(W,L,ws,ls)=>`Μάχη για την κορυφή: η ${W} πήρε το πάνω χέρι απέναντι στην ${L}`],
+    draw:[(H,A,a,b)=>`Μοιρασιά στο ${H} – ${A} (${a}-${b})`,(H,A,a,b)=>`Κανείς δεν βγήκε κερδισμένος: ${H} – ${A} ${a}-${b}`],
+    goalfest_draw:[(H,A,a,b)=>`Θρίλερ ${a}-${b} ανάμεσα σε ${H} και ${A}`,(H,A,a,b)=>`Πάρτι γκολ χωρίς νικητή: ${H} – ${A} ${a}-${b}`],
+    stalemate:[(H,A)=>`Λευκή ισοπαλία στο ${H} – ${A}`,(H,A)=>`Μπετόν και στις δύο εστίες: ${H} – ${A} 0-0`]},
+  kickers:{thrashing:'Ρεπορτάζ',narrow:'Ρεπορτάζ',upset:'Η έκπληξη της αγωνιστικής',top_clash:'Ντέρμπι κορυφής',draw:'Ρεπορτάζ',goalfest_draw:'Θρίλερ',stalemate:'Ρεπορτάζ'},
+  article(m,hl,md,st){const pos=id=>st.findIndex(x=>x.id===id)+1;
+    const before=standingsBefore(hl,md),posBefore=id=>before.findIndex(x=>x.id===id)+1||9,k=PAPER.kind(m,{posBefore});
+    const W=m.hs>=m.as?m.home:m.away,L=W===m.home?m.away:m.home,ws=Math.max(m.hs,m.as),ls=Math.min(m.hs,m.as),draw=m.hs===m.as;
+    const H=PAPER.pick(PAPER.heads[k],m.id*7+md);
+    const head=draw?H(tlink(m.home),tlink(m.away),m.hs,m.as):H(tlink(W),tlink(L),ws,ls);
+    const P=[];
+    // 1. lead: αποτέλεσμα και σημασία
+    if(draw)P.push(`Με ${m.hs}-${m.as} έληξε το ${tlink(m.home)} – ${tlink(m.away)} στην ${md}η αγωνιστική. Η ${tlink(m.home)} είναι ${pos(m.home)}η και η ${tlink(m.away)} ${pos(m.away)}η στη βαθμολογία.`);
+    else{const up=md>1?posBefore(W)-pos(W):0;P.push(`Με ${ws}-${ls} επικράτησε η ${tlink(W)} της ${tlink(L)} στην ${md}η αγωνιστική${md===1?` και ξεκίνησε τη σεζόν ${pos(W)===1?'από την κορυφή':`στην ${pos(W)}η θέση`}`:up>0?` και ανέβηκε ${up} ${up>1?'θέσεις':'θέση'}, στην ${pos(W)}η`:pos(W)===1?' και κρατά την κορυφή':`, και βρίσκεται ${pos(W)}η`}.`)}
+    // 2. πλαίσιο: δυνάμεις και φόρμα
+    const fx=id=>st.find(x=>x.id===id)?.form||[],run=(f,c)=>{let n=0;for(const r of f.slice().reverse()){if(c(r))n++;else break}return n};
+    if(k==='upset')P.push(`Στα χαρτιά η ${tlink(L)} ήταν φαβορί, με ενδεκάδα ${xiAvg(team(L))} μονάδων απέναντι σε ${xiAvg(team(W))}. Στο γήπεδο όμως η ${tlink(W)} ήταν καλύτερη εκεί που μετράει.`);
+    else if(!draw){const n=run(fx(W),r=>r==='W');if(n>=2)P.push(`Είναι η ${n}η συνεχόμενη νίκη της ${tlink(W)}, που δείχνει να έχει βρει ρυθμό.`);
+      const nl=run(fx(L),r=>r==='L');if(nl>=2)P.push(`Για την ${tlink(L)} είναι η ${nl}η σερί ήττα: ο manager της έχει δουλειά στο Γραφείο.`)}
+    // 3. τι ακολουθεί
+    const nxt=S.allMatches.find(x=>x.league_id===hl&&x.md===md+1&&(x.home===(draw?m.home:W)||x.away===(draw?m.home:W)));
+    if(nxt){const me=draw?m.home:W,op=nxt.home===me?nxt.away:nxt.home;P.push(`Επόμενη υποχρέωση για την ${tlink(me)}: ${nxt.home===me?'υποδέχεται':'επισκέπτεται'} την ${tlink(op)} στην ${md+1}η αγωνιστική.`)}
+    return {kicker:PAPER.kickers[k],head,body:P,crests:draw?[m.home,m.away]:[W,L]}},
+  topSignings(n){return S.all.filter(t=>S.leagues.find(l=>l.id===t.league_id)?.kind==='human').flatMap(t=>(t.roster||[]).map(r=>({t,r}))).filter(x=>x.r.paid>0).sort((a,b)=>b.r.paid-a.r.paid).slice(0,n)},
+  signingsBox(n=5){const L=PAPER.topSignings(n);if(!L.length)return '';
+    return `<div class="psign"><h4>${L.length>1?`Οι ${L.length} ακριβότερες μεταγραφές`:'Η ακριβότερη μεταγραφή'}</h4><ol>${L.map(({t,r},i)=>`<li><span class="pnum">${i+1}</span>${cardImg(pl(r.pid),34,'thumb')}<span class="pinfo"><b>${esc(pl(r.pid).name)}</b><small>${crest(t,16)} ${tlink(t.id)}</small></span><b class="pval">${exactMoney(r.paid)}</b></li>`).join('')}</ol></div>`}};
+function standingsBefore(lg,md){const keep=S.allMatches;try{S.allMatches=keep.filter(m=>!(m.league_id===lg&&m.md>=md));return standings(lg)}finally{S.allMatches=keep}}
+function paperWelcome(hl){const md1=S.allMatches.filter(m=>m.league_id===hl&&m.md===1);
+  return `<section class="card paper"><a class="pclose" href="#home" aria-label="Κλείσιμο εφημερίδας">✕ Κλείσιμο</a><div class="mast">Η ΕΦΗΜΕΡΙΔΑ ΤΗΣ EFEL</div><div class="edition">${PAPER_WELCOME.kicker}${md1.length?' · Πρεμιέρα '+fmtD(mdDate(1)):''}</div>
+  <div class="pkicker">Αποκλειστικό</div><h1 class="headline">${PAPER_WELCOME.head}</h1>
+  <div class="pcrests">${S.all.filter(t=>t.league_id===hl).map(t=>crest(t,34)).join('')}</div>
+  <div class="pcols pwel"><div class="particle">${PAPER_WELCOME.body.map((x,i)=>`<p${i?'':' class="lead"'}>${esc(x)}</p>`).join('')}</div>
+   <div>${PAPER.signingsBox(5)}${md1.length?`<h4>Η πρώτη αγωνιστική</h4>${md1.map(m=>`<div class="pres">${crest(team(m.home),18)} ${tlink(m.home)} <b>–</b> ${tlink(m.away)} ${crest(team(m.away),18)}</div>`).join('')}`:''}</div></div>
+  <p class="small muted">Το επόμενο φύλλο κυκλοφορεί με το πρώτο αποτέλεσμα.</p></section>`}
 function vPaper(){const hl=S.leagues.find(l=>l.kind==='human')?.id;if(!hl)return '<section class="card empty">Δεν υπάρχει λίγκα ακόμα.</section>';
-  const ms=S.allMatches.filter(m=>m.league_id===hl&&m.status==='final');if(!ms.length)return `<section class="card paper"><a class="pclose" href="#home" aria-label="Κλείσιμο εφημερίδας">✕ Κλείσιμο</a><div class="mast">Η ΕΦΗΜΕΡΙΔΑ ΤΗΣ EFEL</div><p class="lead">Το πρώτο φύλλο κυκλοφορεί με το πρώτο σφύριγμα. Παίξτε τον πρώτο σας αγώνα!</p></section>`;
+  const ms=S.allMatches.filter(m=>m.league_id===hl&&m.status==='final');if(!ms.length)return paperWelcome(hl);
   const md=Math.max(...ms.map(m=>m.md)),cur=ms.filter(m=>m.md===md),st=standings(hl),pos=id=>st.findIndex(s=>s.id===id)+1;
   const big=cur.slice().sort((a,b)=>Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as)||(b.hs+b.as)-(a.hs+a.as))[0];
   const W=big.hs>=big.as?big.home:big.away,L=W===big.home?big.away:big.home,ws=Math.max(big.hs,big.as),ls=Math.min(big.hs,big.as);
@@ -1091,11 +1155,11 @@ function vPaper(){const hl=S.leagues.find(l=>l.kind==='human')?.id;if(!hl)return
   const goals=cur.reduce((a,m)=>a+m.hs+m.as,0),att=st.slice().sort((a,b)=>b.gf-a.gf)[0],def=st.slice().sort((a,b)=>a.ga-b.ga)[0];
   const others=S.leagues.filter(l=>l.kind==='auto').map(l=>{const s=standings(l.id)[0];return s?`<li><b>${esc(l.name)}:</b> πρώτη η ${tlink(s.id)} με ${s.pts} βαθμούς</li>`:''}).join('');
   return `<section class="card paper"><a class="pclose" href="#home" aria-label="Κλείσιμο εφημερίδας">✕ Κλείσιμο</a><div class="mast">Η ΕΦΗΜΕΡΙΔΑ ΤΗΣ EFEL</div><div class="edition">Φύλλο ${md} · ${fmtD(mdDate(md))} · ${md}η αγωνιστική EFEL Premier</div>
-  <h1 class="headline">${head}</h1><p class="lead">${pos(W)?`Η ${tlink(W)} είναι πλέον ${pos(W)}η στη βαθμολογία.`:''} ${lead?`Στην κορυφή η ${tlink(lead.id)} με ${lead.pts} βαθμούς${gap?`, ${gap} μπροστά από τη ${tlink(st[1].id)}`:', ισόβαθμη με τη '+tlink(st[1]?.id)}.`:''}</p>
+  ${(()=>{const a=PAPER.article(big,hl,md,st);return `<div class="pkicker">${a.kicker}</div><div class="pheadrow">${crest(team(a.crests[0]),46)}<h1 class="headline">${a.head}</h1>${crest(team(a.crests[1]),46)}</div><div class="particle">${a.body.map((x,i)=>`<p${i?'':' class="lead"'}>${x}</p>`).join('')}</div>`})()}<p class="lead psum">${lead?`Στην κορυφή η ${tlink(lead.id)} με ${lead.pts} βαθμούς${gap?`, ${gap} μπροστά από τη ${tlink(st[1].id)}`:', ισόβαθμη με τη '+tlink(st[1]?.id)}.`:''}</p>
   <div class="pcols">
    <div><h4>Αποτελέσματα ${md}ης</h4>${cur.map(m=>`<div class="pres">${tlink(m.home)} <b>${m.hs}-${m.as}</b> ${tlink(m.away)}</div>`).join('')}<p class="small muted">${goals} γκολ στην αγωνιστική.</p></div>
    <div><h4>Σε φόρμα</h4>${hot&&hot.n>=2?`<p>🔥 Η <b>${tlink(hot.id)}</b> μετράει ${hot.n} συνεχόμενες νίκες.</p>`:''}${unb&&unb.u>=3?`<p>🛡️ Η <b>${tlink(unb.id)}</b> έχει να χάσει ${unb.u} αγώνες.</p>`:''}${ups?`<p>😮 <b>Έκπληξη:</b> η ${tlink(ups.w)} νίκησε την ${tlink(ups.l)}, που στα χαρτιά έχει ${ups.d} μονάδες πιο δυνατή ενδεκάδα.</p>`:''}<p>⚔️ Καλύτερη επίθεση: <b>${tlink(att.id)}</b> (${att.gf}). Καλύτερη άμυνα: <b>${tlink(def.id)}</b> (${def.ga}).</p></div>
-   <div><h4>Αγορά</h4>${topTr?`<p>💰 Μεταγραφή της εβδομάδας: ο <b>${esc(pl(topTr.pid).name)}</b> στην ${tlink(topTr.to)} για ${exactMoney(topTr.v)}.</p>`:'<p class="muted">Ήσυχη εβδομάδα στην αγορά.</p>'}<p class="small">Μεταγραφική: ${windowText()}.</p><h4>Στις άλλες λίγκες</h4><ul>${others}</ul></div>
+   <div>${PAPER.signingsBox(5)}<h4>Αγορά</h4>${topTr?`<p>💰 Μεταγραφή της εβδομάδας: ο <b>${esc(pl(topTr.pid).name)}</b> στην ${tlink(topTr.to)} για ${exactMoney(topTr.v)}.</p>`:'<p class="muted">Ήσυχη εβδομάδα στην αγορά.</p>'}<p class="small">Μεταγραφική: ${windowText()}.</p><h4>Στις άλλες λίγκες</h4><ul>${others}</ul></div>
   </div><p class="small muted">Η εφημερίδα γράφεται αυτόματα μόνο από πραγματικά αποτελέσματα και κινήσεις της λίγκας.</p></section>`}
 
 /* ---------- στιγμές: αποκάλυψη γύρου και υπογραφή ---------- */
@@ -1295,14 +1359,22 @@ function mgrCard(uid){const p=S.prof?.[uid]||{},st=mgrStats(uid),mt=S.all.find(t
    ${uid===S.me?'<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-act="profile">Επεξεργασία προφίλ</button></div>':''}</div>`}
 
 /* ---------- boot ---------- */
-let rt=null;const reload=event=>{if(event?.table==='players')priceCache=null;clearTimeout(rt);rt=setTimeout(loadAll,400)};
+let rt=null;const reload=event=>{
+  if(event?.table==='league_chat'){chatIncoming(event.new&&Object.keys(event.new).length?event.new:event.old);return}
+  if(event?.table==='notifications'){const n=event.new;if(n&&n.id&&!S.notes.some(x=>x.id===n.id)){S.notes.unshift(n);updateBell();if(document.visibilityState==='visible')toast(n.title)}else if(n?.id){S.notes=S.notes.map(x=>x.id===n.id?n:x);updateBell()}return}
+  if(event?.table==='players')priceCache=null;clearTimeout(rt);rt=setTimeout(loadAll,400)};
+/* prod97: ποιος είναι συνδεδεμένος */
+let presence=null;function presenceStart(){if(!sb||!S.me||presence)return;presence=sb.channel('efel-presence',{config:{presence:{key:S.me}}});
+  presence.on('presence',{event:'sync'},()=>{S.online=new Set(Object.keys(presence.presenceState()));if(astShown()&&S.hubTab==='chat')astOpen(true)})
+    .subscribe(st=>{if(st==='SUBSCRIBED')presence.track({at:Date.now()}).catch(()=>{})})}
+function presenceStop(){if(presence){sb.removeChannel(presence);presence=null;S.online=new Set()}}
 async function boot(){
   if(!sb){render();return}
   let channel=null;
   function sessionChanged(session){
     const id=session?.user?.id||null;
     if(id===S.me&&id)return;
-    if(channel){sb.removeChannel(channel);channel=null}
+    if(channel){sb.removeChannel(channel);channel=null}presenceStop();S.chat={list:[],loaded:false,busy:false};S.notes=[];
     if(!$('#ov').hidden)closeM();
     $('#mb').replaceChildren();
     S.me=id;
@@ -1313,7 +1385,7 @@ async function boot(){
     render();
     if(id){
       loadAll();
-      channel=sb.channel('efel').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
+      channel=sb.channel('efel').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();presenceStart();chatLoad();
     }
   }
   const {data:{session}}=await sb.auth.getSession();
@@ -1393,7 +1465,19 @@ function renderHeader(){const mt=myTeam(),c=cfg();
   $('#hbar').hidden=!S.me;
   $('#authBtn').innerHTML=S.me?`<button class="hprof" data-act="profile" title="Το προφίλ μου">${avatar(S.me,40)}<span>Προφίλ</span></button>`:'';
   $('#gpchip').textContent=mt?euroLabel(S.fin?.free??mt.budget):'—';
-  const n=mt?myTodoItems(mt).length:0;$('#bell').classList.toggle('on',n>0);$('#bell').setAttribute('aria-label',n?`Ειδοποιήσεις: ${n}`:'Ειδοποιήσεις');}
+  updateBell();}
+function updateBell(){const mt=myTeam(),b=$('#bell');if(!b)return;const n=(mt?myTodoItems(mt).length:0)+(S.notes||[]).filter(x=>!x.read_at).length;
+  b.classList.toggle('on',n>0);b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n}`:'Ειδοποιήσεις');const em=b.querySelector('em');if(em)em.textContent=n?(n>9?'9+':n):''}
+/* prod97: push στο κινητό */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function pushSub(){if(!pushOK())return null;const r=await Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),3000))]);return r?r.pushManager.getSubscription():null}
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushBox(){const el=$('#pushbox');if(!el)return;let h='';
+  if(!pushOK())h=isIOS()&&!standalone()?'Στο iPhone: πάτα <b>Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας</b>, άνοιξε την EFEL από το εικονίδιο και έλα ξανά εδώ.':'Ο browser δεν υποστηρίζει ειδοποιήσεις. Δοκίμασε Chrome, Edge ή Firefox.';
+  else if(Notification.permission==='denied')h='Οι ειδοποιήσεις είναι μπλοκαρισμένες για την EFEL. Άνοιξέ τες από τις ρυθμίσεις του browser (εικονίδιο λουκέτου δίπλα στη διεύθυνση).';
+  else{const sub=await pushSub().catch(()=>null);h=sub?'<span class="tag g">Ενεργές σε αυτή τη συσκευή</span> <button class="ghost sm" data-act="pushOff">Απενεργοποίηση</button>':'<button class="pbtn sm" data-act="pushOn">Ενεργοποίηση ειδοποιήσεων</button> <small class="muted">Προτάσεις, σκορ, ώρες αγώνων, μηνύματα.</small>'}
+  el.innerHTML=h}
 
 /* ---- Γραφείο ---- */
 function sumCard(mt){const S2=seasonStats(mt.id),B=boardTarget(mt.id),ppg=S2.played?(S2.s.pts/S2.played).toFixed(2):'—',ok=S2.pos&&S2.pos<=B.tgt;
@@ -1415,7 +1499,7 @@ function paceCard(){const P=S.pace,mt=myTeam();if(!P||!P.stage||!mt||!(P.clubs||
     ?`<button class="ghost" data-act="paceVote" data-id="0">✓ Πάτησες · Αναίρεση</button>`
     :P.my_why?`<button disabled>${esc(P.label)}</button><small class="muted">${esc(P.my_why)}</small>`
     :`<button data-act="paceVote" data-id="1" ${last?'data-confirm="1"':''}>${esc(P.label)}</button>${last?'<small class="muted">Είσαι ο τελευταίος: με το πάτημα γίνεται αμέσως η αλλαγή.</small>':''}`;
-  return `<section class="pnl pace"><div class="ph">${ico(play?'clip':'unlock','gold')}<b>Ρυθμός λίγκας</b><span class="pace-count" aria-label="${P.votes} από ${P.need} πάτησαν">${P.votes}/${P.need}</span></div>
+  return `<section class="pnl pace"><div class="ph">${ico(play?'clip':'unlock','gold')}<b>Ρυθμός λίγκας</b><button class="lnk" data-act="help" data-id="pace" aria-label="Βοήθεια για τον ρυθμό λίγκας">?</button><span class="pace-count" aria-label="${P.votes} από ${P.need} πάτησαν">${P.votes}/${P.need}</span></div>
    <div class="pace-clubs">${chips}</div><p class="small">${what} Αν δεν πατήσουν όλοι, ισχύουν οι ημερομηνίες του ημερολογίου.</p><div class="pace-act">${btn}</div></section>`}
 function nextStepCard(mt){const L=myTodoItems(mt),x=L[0];let inner;
   if(x)inner=goTo(x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span>${ico('chev','chv')}`,'ns-row');
@@ -1609,7 +1693,15 @@ Object.assign(A,{
     openM(`<div class="box notification-detail"><div class="bh">Ειδοποιήσεις<small>${L.length?L.length+(L.length>1?' εκκρεμότητες':' εκκρεμότητα'):'Όλα εντάξει'}</small></div>
      ${L.length?`<div class="bl">${L.map(x=>goTo(x.a.startsWith('#')?x.a:x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span>${ico('chev','chv')}`,'ns-row')).join('')}</div>`:'<p class="small muted">Καμία εκκρεμότητα αυτή τη στιγμή.</p>'}
      ${N.length?`<div class="small muted" style="margin:12px 0 4px">Τελευταία για τον σύλλογό σου</div><ul class="feed">${N.map(n=>{const x=newsLine(n);return `<li><time>${ago(n.ts)}</time><div>${x.tag} <b>${x.h}</b></div></li>`}).join('')}</ul>`:''}
-     <p class="small muted" style="margin-top:10px">Οι ειδοποιήσεις στο κινητό με κλειστή εφαρμογή δεν είναι ακόμη διαθέσιμες.</p></div>`)},
+     ${(S.notes||[]).length?`<div class="small muted" style="margin:12px 0 4px">Ειδοποιήσεις</div><div class="bl notes">${S.notes.slice(0,15).map(n=>goTo(n.url&&n.url.startsWith('#')?n.url:'#home',`${ico('bell')}<span class="ns-t"><b>${n.read_at?'':'● '}${esc(n.title)}</b><small>${esc(n.body||'')} · ${ago(Date.parse(n.created_at))}</small></span>${ico('chev','chv')}`,'ns-row'+(n.read_at?'':' unread'))).join('')}</div>`:''}
+     <div class="pushbox"><div class="small muted" style="margin:12px 0 4px">Στο κινητό, και με κλειστή εφαρμογή</div><div id="pushbox" class="small">…</div></div></div>`);
+    pushBox();if((S.notes||[]).some(n=>!n.read_at)){rpc('efel_notifications_read').then(()=>{const t=new Date().toISOString();S.notes=S.notes.map(n=>n.read_at?n:{...n,read_at:t});updateBell()}).catch(()=>{})}},
+  async pushOn(){try{if(!pushOK())return pushBox();const perm=await Notification.requestPermission();if(perm!=='granted'){pushBox();return toast('Δεν δόθηκε άδεια για ειδοποιήσεις')}
+    const key=await rpc('efel_vapid_public');if(!key)return toast('Οι ειδοποιήσεις δεν έχουν ρυθμιστεί ακόμα στον server');
+    const r=await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    const j=sub.toJSON();await rpc('efel_push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});toast('Οι ειδοποιήσεις ενεργοποιήθηκαν');pushBox()}
+    catch(e){toast(e?.message||'Δεν ενεργοποιήθηκαν');pushBox()}},
+  async pushOff(){try{const sub=await pushSub();if(sub){await rpc('efel_push_unsubscribe',{p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}toast('Οι ειδοποιήσεις απενεργοποιήθηκαν σε αυτή τη συσκευή')}catch(e){toast(e?.message||'Σφάλμα')}pushBox()},
   gpinfo(){A.clubGo('finance')},
   week(){const mt=myTeam();if(mt)openM(weekly(mt))},
   clubGo(k){closeM();S.clubTab=k;if(location.hash!=='#club')goHash('#club');else render(true);setTimeout(()=>$('.seg.club')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
@@ -1799,9 +1891,9 @@ Object.assign(A,{
   async frSlotsDo(id){const time=readFutureTime('fs_time');if(time)await submitCalendar(()=>rpc('efel_friendly_slots',{p_id:+id,p_times:[time]}),'Η αντιπρόταση στάλθηκε')},
   async frPick(v){const [id,t]=v.split('|');await submitCalendar(()=>rpc('efel_friendly_accept',{p_id:+id,p_time:t}),'Το φιλικό κλείστηκε!')},
   async frCancel(id){await submitCalendar(()=>rpc('efel_friendly_cancel',{p_id:+id}),'Το φιλικό ακυρώθηκε')},
-  async frReport(id){const hs=$('#fh_'+id)?.value,as=$('#fa_'+id)?.value;if(hs===''||as==='')return toast('Συμπλήρωσε και τα δύο σκορ');const file=$('#fp_'+id)?.files?.[0];
-    await w(async()=>{await rpc('efel_friendly_report',{p_id:+id,p_hg:+hs,p_ag:+as});
-      if(file&&file.size<=4e6){const path=`${S.me}/f${id}-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(!error)await rpc('efel_friendly_proof',{p_id:+id,p_url:sb.storage.from('proofs').getPublicUrl(path).data.publicUrl})}},'Στάλθηκε στον αντίπαλο για επιβεβαίωση')},
+  async frReport(id){const hs=$('#fh_'+id)?.value,as=$('#fa_'+id)?.value;if(hs===''||as==='')return toast('Συμπλήρωσε και τα δύο σκορ');const file=$('#fp_'+id)?.files?.[0],f=S.friendlies.find(x=>String(x.id)===String(id));
+    if(!file&&!f?.proof_url)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
+    await w(async()=>{const proof=await uploadProof(file,'f'+id);await rpc('efel_friendly_report',{p_id:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο')},
   async frConfirm(id){await w(()=>rpc('efel_friendly_confirm',{p_id:+id}),'Το φιλικό επιβεβαιώθηκε, τα έσοδα μπήκαν')},
   async frDispute(id){await w(()=>rpc('efel_friendly_dispute',{p_id:+id}),'Καταγράφηκε η διαφωνία. Δηλώστε ξανά το σωστό σκορ')},
   async frAdmin(v){const [id,h,a]=v.split('|');await w(()=>rpc('efel_admin_friendly',{p_id:+id,p_hg:h===''?null:+h,p_ag:a===''?null:+a}),'Καταχωρήθηκε')},
@@ -1889,7 +1981,7 @@ function friendlyRow(f,mt){const id=mt?.id,mine=id&&(f.home===id||f.away===id),m
   if(mine){
     if(f.status==='proposed'&&f.proposed_by!==me)act=`${(f.slots||[]).map(x=>`<button data-act="frPick" data-id="${f.id}|${esc(x)}">${fmtDT(x)} ✓</button>`).join('')}<button class="ghost" data-act="frSlots" data-id="${f.id}">Άλλες ώρες</button><button class="ghost" data-act="frCancel" data-id="${f.id}">Όχι</button>`;
     else if(f.status==='proposed')act=`<span class="small muted">Πρότεινες ${(f.slots||[]).map(x=>fmtDT(x)).join(' / ')} · περιμένεις απάντηση</span><button class="ghost" data-act="frCancel" data-id="${f.id}">Ακύρωση</button>`;
-    else if(f.status==='scheduled'||f.status==='disputed')act=`${f.status==='disputed'?'<span class="tag n">Διαφωνία</span> ':''}<span class="small"><b>${fmtDT(f.time_agreed)}</b></span>${stepper('fh_'+f.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('fa_'+f.id,'Γκολ φιλοξενούμενου')}<label class="proofbtn"><input type="file" id="fp_${f.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot</span></label><button data-act="frReport" data-id="${f.id}">Δήλωση σκορ</button>${f.status==='scheduled'?`<button class="ghost" data-act="frCancel" data-id="${f.id}">Ακύρωση</button>`:''}`;
+    else if(f.status==='scheduled'||f.status==='disputed')act=`${f.status==='disputed'?'<span class="tag n">Διαφωνία</span> ':''}<span class="small"><b>${fmtDT(f.time_agreed)}</b></span>${stepper('fh_'+f.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('fa_'+f.id,'Γκολ φιλοξενούμενου')}<label class="proofbtn"><input type="file" id="fp_${f.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="frReport" data-id="${f.id}">Δήλωση σκορ</button>${f.status==='scheduled'?`<button class="ghost" data-act="frCancel" data-id="${f.id}">Ακύρωση</button>`:''}`;
     else if(f.status==='reported')act=f.reported_by!==me?`<span class="small muted">Το δήλωσε η ${tname(f.reported_by)}. Είναι σωστό;</span><button data-act="frConfirm" data-id="${f.id}">Επιβεβαίωση</button><button class="ghost" data-act="frDispute" data-id="${f.id}">Λάθος</button>`:'<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>';
     else if(f.status==='final'){const p=f.paid||{},my=f.home===me?p.h:p.a;act=`<span class="small">${my?`Έσοδα <b>+${exactMoney(my)}</b>`:'Χωρίς έσοδα (όριο εβδομάδας)'}</span>`}
     if(['scheduled','reported','final','disputed'].includes(f.status))act+=`<button class="ghost" data-act="cpNew" data-id="f|${f.id}" title="Ένσταση για παράβαση κανονισμού">Ένσταση</button>`}
@@ -1899,7 +1991,7 @@ function friendlyRow(f,mt){const id=mt?.id,mine=id&&(f.home===id||f.away===id),m
   return `<div class="match fr"><div class="h">${tlink(f.home)} ${tdot(f.home)}</div><div class="score">${sc}</div><div class="a">${tdot(f.away)}${tlink(f.away)}</div><div class="mact"><span class="tag">${lab}</span>${f.note?`<span class="small muted">«${esc(f.note)}»</span>`:''}${act}</div></div>`}
 function friendliesHTML(){const mt=myTeam(),c=cfg(),L=(S.friendlies||[]).filter(f=>!['declined','cancelled'].includes(f.status)||(mt&&(f.home===mt.id||f.away===mt.id)&&Date.now()-Date.parse(f.updated_at)<3*864e5));
   const mine=mt?L.filter(f=>f.home===mt.id||f.away===mt.id):[],other=L.filter(f=>!mine.includes(f)&&f.status==='final').slice(0,6);
-  return `<section class="pnl frs"><div class="ph">${ico('cal','gold')}<b>Φιλικά</b>${mt?`<button class="pbtn sm" style="margin-left:auto" data-act="frNew">+ Νέο φιλικό</button>`:''}</div>
+  return `<section class="pnl frs"><div class="ph">${ico('cal','gold')}<b>Φιλικά</b><button class="lnk" data-act="help" data-id="friendly" aria-label="Βοήθεια για τα φιλικά">?</button>${mt?`<button class="pbtn sm" style="margin-left:auto" data-act="frNew">+ Νέο φιλικό</button>`:''}</div>
    <div class="friendly-help">${helpBubble('Πώς λειτουργούν τα φιλικά;',`<p class="small muted">Κανονίστε φιλικό με όποιον manager θέλετε. Όταν ο αντίπαλος επιβεβαιώσει το σκορ, παίρνετε και οι δύο <b>${exactMoney(c.frFee??1500)}</b> και ο νικητής <b>+${exactMoney(c.frWin??500)}</b> (ισοπαλία +${exactMoney(Math.floor((c.frWin??500)/2))} ο καθένας). Πληρώνονται έως ${c.frWeek??8} φιλικά ανά σύλλογο και ${c.frPair??3} ανά ζευγάρι κάθε 7 μέρες. Τα φιλικά δεν μετρούν στη βαθμολογία.</p>`)}</div>
    ${mt?friendlyProgress(mt):''}
    ${mine.length?frList(mine,mt):'<p class="tempty">Δεν έχεις φιλικά. Πάτα «+ Νέο φιλικό».</p>'}
@@ -2406,18 +2498,34 @@ const ASTX=(()=>{
   return {local,remote,HELP,T,F,parseWhen,findClub,findPos}})();
 
 /* ---------- UI ---------- */
-S.ast={log:[],busy:false,left:null};
+S.ast={log:[],busy:false,left:null};S.chat={list:[],loaded:false,busy:false};S.online=new Set();S.notes=S.notes||[];S.hubTab=LS.get('hub','chat');
+function chatUnread(){const seen=LS.get('chat_seen_'+S.me,0);return S.chat.list.filter(m=>m.id>seen&&m.user_id!==S.me).length}
+function chatMarkSeen(){const last=S.chat.list.at(-1);if(last)LS.set('chat_seen_'+S.me,last.id);astSync()}
+async function chatLoad(){if(!sb||!S.me)return;const {data,error}=await sb.from('league_chat').select('id,user_id,body,created_at').order('id',{ascending:false}).limit(60);
+  if(!error){S.chat.list=(data||[]).reverse();S.chat.loaded=true}astSync()}
+function chatIncoming(row){if(!row||row.deleted){S.chat.list=S.chat.list.filter(m=>m.id!==row?.id);if(astShown()&&S.hubTab==='chat')astOpen(true);return}
+  if(!S.chat.list.some(m=>m.id===row.id)){S.chat.list.push(row);if(S.chat.list.length>80)S.chat.list.shift()}
+  if(astShown()&&S.hubTab==='chat'){astOpen(true);chatMarkSeen()}else astSync()}
 const AST_SUGG=['Πόσα χρήματα έχω;','Επόμενος αγώνας','Φιλικό αύριο στις 21:00','Θέση στη βαθμολογία'];
+function hubTabs(){const u=chatUnread();return `<div class="hub-tabs seg" role="tablist"><button type="button" role="tab" aria-selected="${S.hubTab==='chat'}" class="${S.hubTab==='chat'?'on':''}" data-act="hubTab" data-id="chat">Συνομιλία${u?` <em class="hub-badge">${u}</em>`:''}</button><button type="button" role="tab" aria-selected="${S.hubTab!=='chat'}" class="${S.hubTab!=='chat'?'on':''}" data-act="hubTab" data-id="ast">Βοηθός</button></div>`}
+function chatPeople(){const rows=S.all.filter(t=>t.manager).map(t=>({t,u:t.manager})).sort((a,b)=>(S.online.has(b.u)-S.online.has(a.u))||((S.prof[b.u]?.last_seen?Date.parse(S.prof[b.u].last_seen):0)-(S.prof[a.u]?.last_seen?Date.parse(S.prof[a.u].last_seen):0)));
+  return `<div class="chat-people">${rows.map(({t,u})=>{const on=S.online.has(u),ls=S.prof[u]?.last_seen;return `<span class="chat-person ${on?'on':''}" title="${esc(S.names[u]||'')} · ${on?'συνδεδεμένος τώρα':ls?'ενεργός '+ago(Date.parse(ls)):'δεν έχει μπει ακόμα'}">${crest(t,26)}<i></i><small>${on?'τώρα':ls?ago(Date.parse(ls)):'—'}</small></span>`}).join('')}</div>`}
+function chatHTML(){const L=S.chat.list,myClub=u=>S.all.find(t=>t.manager===u);
+  return `${chatPeople()}<div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.chat.loaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.user_id===S.me,t=myClub(m.user_id);return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${me?'':(t?crest(t,16)+' ':'')+esc(S.names[m.user_id]||'Manager')+' · '}${esc(fmtDT(m.created_at))}${me||S.owner?` <button type="button" class="chat-del" data-act="chatDel" data-id="${m.id}" aria-label="Διαγραφή">×</button>`:''}</small>${esc(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος: κανονίστε αγώνες, φιλικά, ανταλλαγές.</div>'}</div>
+   ${myTeam()||S.owner?`<form class="ast-in" id="chat_form" autocomplete="off"><input id="chat_q" maxlength="500" placeholder="Μήνυμα σε όλους" aria-label="Μήνυμα σε όλους" enterkeyhint="send"><button class="pbtn sm" ${S.chat.busy?'disabled':''}>Στείλε</button></form>`:''}
+   <p class="small muted ast-left">Τα βλέπουν όλοι οι managers. Για ιδιωτικά: πάτα σε έναν manager από τη σελίδα Ομάδες. <button class="lnk" data-act="help" data-id="talk">Βοήθεια</button></p>`}
 function astHTML(){const L=S.ast.log;
-  return `<div class="box coach-ast"><div class="bh">Βοηθός προπονητή<small>Γράψε τι θέλεις να κάνεις ή να μάθεις</small></div>
+  if(S.hubTab==='chat')return `<div class="box coach-ast hub"><div class="bh">EFEL<small>Συνομιλία με όλους τους managers</small></div>${hubTabs()}${chatHTML()}</div>`;
+  return `<div class="box coach-ast hub"><div class="bh">Βοηθός προπονητή<small>Γράψε τι θέλεις να κάνεις ή να μάθεις</small></div>${hubTabs()}
    <div class="ast-log" id="ast_log" aria-live="polite">${L.length?L.map((m,k)=>`<div class="ast-msg ${m.me?'me':''}">${m.me?esc(m.text):m.text}${m.btns?.length?`<div class="ast-btns">${m.btns.map(([l,,p],j)=>`<button type="button" class="${p?'pbtn sm':'ghost sm'}" data-act="astBtn" data-id="${k}|${j}" ${m.used?'disabled':''}>${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="ast-msg">${ASTX.HELP.text}</div>`}
    ${S.ast.busy?'<div class="ast-msg ast-wait">…</div>':''}</div>
    ${L.length?'':`<div class="ast-sugg">${AST_SUGG.map(s=>`<button type="button" class="ast-chip" data-act="astSay" data-id="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
    <form class="ast-in" id="ast_form" autocomplete="off"><input id="ast_q" maxlength="300" placeholder="π.χ. φιλικό με Arsenal μεθαύριο στις 20:00" aria-label="Μήνυμα στον βοηθό" enterkeyhint="send"><button class="pbtn sm" ${S.ast.busy?'disabled':''}>Στείλε</button></form>
    ${S.ast.left!=null?`<p class="small muted ast-left">Έξυπνες απαντήσεις σήμερα: ${S.ast.left}</p>`:''}</div>`}
 const astShown=()=>!$('#ov').hidden&&!!$('#mb .coach-ast');
-function astOpen(replace){const open=astShown();if(replace&&!open)return;openM(astHTML(),replace&&open?{replace:true}:undefined);
-  const log=$('#ast_log');if(log)log.scrollTop=log.scrollHeight;if(!matchMedia('(pointer: coarse)').matches)$('#ast_q')?.focus({preventScroll:true})}
+function astOpen(replace){const open=astShown();if(replace&&!open)return;const keep=document.activeElement?.id;if(S.hubTab==='chat'&&S.chat.loaded){const last=S.chat.list.at(-1);if(last)LS.set('chat_seen_'+S.me,last.id)}openM(astHTML(),replace&&open?{replace:true}:undefined);
+  const log=$('#ast_log')||$('#chat_log');if(log)log.scrollTop=log.scrollHeight;if(S.hubTab==='chat'){chatMarkSeen();if(!S.chat.loaded)chatLoad().then(()=>astOpen(true))}
+  if(!matchMedia('(pointer: coarse)').matches||keep==='chat_q'||keep==='ast_q')$(S.hubTab==='chat'?'#chat_q':'#ast_q')?.focus({preventScroll:true})}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   let res=null;try{res=await ASTX.local(text);if(!res){if(!sb||!S.me)res={text:'Δεν το κατάλαβα. Δοκίμασε πιο απλά.',btns:[]};else res=await ASTX.remote(text)}}
   catch(e){res={text:esc(e?.message||'Κάτι πήγε στραβά.'),btns:[]}}
@@ -2426,13 +2534,18 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
 Object.assign(A,{
   astOpen(){astOpen(false)},
   astSay(v){astAsk(v)},
+  hubTab(v){S.hubTab=v==='chat'?'chat':'ast';LS.set('hub',S.hubTab);astOpen(true)},
+  async chatDel(id){try{await rpc('efel_chat_delete',{p_id:+id});S.chat.list=S.chat.list.filter(m=>String(m.id)!==String(id));astOpen(true)}catch(e){toast(e?.message||'Δεν σβήστηκε')}},
   astBtn(v){const [k,j]=String(v).split('|').map(Number),m=S.ast.log[k];const b=m?.btns?.[j];if(!b||m.used)return;m.used=1;if(b[3]==='m'){if(b[0]==='Άκυρο'){astOpen(true);return}b[1]()}else{closeM();b[1]()}}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='chat_form')return;e.preventDefault();const q=$('#chat_q'),v=q.value.trim();if(!v||S.chat.busy)return;
+  S.chat.busy=true;try{await rpc('efel_chat_send',{p_body:v});q.value=''}catch(err){toast(err?.message||'Δεν στάλθηκε')}finally{S.chat.busy=false}
+  if(!S.chat.list.length)await chatLoad();});
 document.addEventListener('submit',e=>{if(e.target.id!=='ast_form')return;e.preventDefault();const q=$('#ast_q');const v=q.value;q.value='';astAsk(v)});
 (function astFab(){if($('#astFab'))return;const b=document.createElement('button');b.id='astFab';b.type='button';b.className='ast-fab';b.dataset.act='astOpen';b.hidden=true;
-  b.setAttribute('aria-label','Βοηθός προπονητή');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  b.setAttribute('aria-label','Συνομιλία και βοηθός');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   document.body.appendChild(b)})();
 // Το κουμπί φαίνεται μόνο σε συνδεδεμένους managers (όχι σε επισκέπτες)
-const astSync=()=>{const b=$('#astFab');if(b)b.hidden=!(S.me&&myTeam())};
+const astSync=()=>{const b=$('#astFab');if(!b)return;b.hidden=!(S.me&&(myTeam()||S.owner));const u=chatUnread();let em=b.querySelector('em');if(u){if(!em){em=document.createElement('em');b.appendChild(em)}em.textContent=u>9?'9+':u}else em?.remove()};
 
 boot();
 }

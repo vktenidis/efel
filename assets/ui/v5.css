@@ -1604,3 +1604,31 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .pace-club i{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#4cd28a;color:#06210f;font:700 11px/16px "Fira Sans";text-align:center;font-style:normal}
 .pace-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .pace-act button{min-height:44px}
+/* prod97: συνομιλία, ειδοποιήσεις, screenshot */
+.hub-tabs{display:flex;gap:6px;margin:0 0 8px}
+.hub-tabs button{flex:1;min-height:44px;border:1px solid #405970;border-radius:9px;background:transparent;color:#d7e6f2}
+.hub-tabs button.on{color:#172739;border-color:#ffcf4c;background:linear-gradient(180deg,#ffd34b,#f6b81c)}
+.hub-badge,.ast-fab em{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px "Fira Sans";font-style:normal}
+.ast-fab{position:fixed}.ast-fab em{position:absolute;top:-4px;right:-4px}
+.chat-people{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.chat-person{position:relative;display:grid;justify-items:center;gap:2px;min-width:44px;opacity:.6}
+.chat-person.on{opacity:1}
+.chat-person i{position:absolute;top:20px;left:28px;width:10px;height:10px;border-radius:50%;background:#5d6f80;border:2px solid #0d1d31}
+.chat-person.on i{background:#4cd28a}
+.chat-person small{font-size:11px;color:#9fb3d1;white-space:nowrap}
+.chat-msg small{display:flex;align-items:center;gap:4px;margin-bottom:2px;color:#9fb3d1;font-size:12px}
+.chat-del{margin-left:auto;min-width:24px;min-height:24px;padding:0;border:0;background:none;color:#9fb3d1;font-size:16px}
+.proofbtn b{color:#ffcf4c}.proofbtn.ok span{color:#4cd28a}
+.bl.notes .ns-row.unread b{color:#ffd56a}
+/* prod97: εφημερίδα — άρθρα, εμβλήματα, ακριβότερες μεταγραφές (🎨 το ChatGPT ντύνει την υφή του φύλλου) */
+#view[data-route="paper"] .paper .pkicker{font:700 12px/1 "Fira Sans";letter-spacing:.12em;text-transform:uppercase;color:#a3261c;margin:10px 0 4px}
+#view[data-route="paper"] .paper .pheadrow{display:flex;align-items:center;gap:12px}
+#view[data-route="paper"] .paper .pheadrow .headline{flex:1;margin:0}
+#view[data-route="paper"] .paper .pcrests{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+#view[data-route="paper"] .paper .particle p{margin:0 0 10px}
+#view[data-route="paper"] .paper .psign ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+#view[data-route="paper"] .paper .psign li{display:flex;align-items:center;gap:8px;border-bottom:1px dashed #b9ab8f;padding-bottom:6px}
+#view[data-route="paper"] .paper .psign .pnum{font:700 18px/1 Georgia,serif;width:18px}
+#view[data-route="paper"] .paper .psign .pinfo{flex:1;display:grid;line-height:1.25}
+#view[data-route="paper"] .paper .psign .pval{white-space:nowrap}
+@media (max-width:640px){#view[data-route="paper"] .paper .pheadrow .crest{display:none}}

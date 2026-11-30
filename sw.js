@@ -1,9 +1,9 @@
-const CACHE = 'efel-prod96';
+const CACHE = 'efel-prod97';
 const MEDIA_CACHE = 'efel-media-v1';
 const MEDIA_LIMIT = 200;
 const ROOT = new URL(self.registration.scope).pathname;
 const CORE = ['./', 'index.html', 'config.js', 'logo.jpg', 'icon-192.png',
-  'app.js?v=efel-prod96', 'assets/ui/economy-model.js?v=efel-prod96', 'assets/ui/league.css?v=efel-prod96', 'assets/ui/v5.css?v=efel-prod96'];
+  'app.js?v=efel-prod97', 'assets/ui/economy-model.js?v=efel-prod97', 'assets/ui/league.css?v=efel-prod97', 'assets/ui/v5.css?v=efel-prod97'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -55,3 +55,21 @@ self.addEventListener('fetch', event => {
 });
 
 
+// prod97: ειδοποιήσεις push
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'EFEL', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'EFEL', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'efel', renotify: true,
+    data: { url: d.url || '#home' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const hash = String(event.notification.data && event.notification.data.url || '#home');
+  const target = new URL(ROOT + (hash.startsWith('#') ? hash : '#home'), self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.startsWith(self.location.origin + ROOT) && 'focus' in c) { c.navigate(target).catch(() => {}); return c.focus(); }
+    return self.clients.openWindow(target);
+  }));
+});

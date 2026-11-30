@@ -810,3 +810,12 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - efel_md_date and efel_window_dates honour pace; app mdDate mirrors the shift. Reset clears pace.
 - Simulator: `sim.py --pace` (eager personas play ahead and vote; scenario `eager`). 10 runs: eager/sharks finish 2 seasons in 15–18 days with every stage by consensus; baseline mixes consensus and dates; mixed/attrition (a ghost manager) stay on dates. 0 bugs, 0 violations, every club's money reconciles. Targeted SQL tests: not-ready vote refused, withdraw, open offer invalidates a vote and blocks the window close, cancel + last vote advances, tick does not reopen the closed mid window, inactive bench card blocks the score.
 - tests/browser.cjs: market block now closes the bid round in its fixture; the suite still stops later at an old `.scout-drawer` assertion (pre-existing, UI changed).
+
+## Screenshots, league chat, notifications, newspaper, presentation · efel-prod97 · 30 November 2026 (Athens)
+
+- Owner decisions: push to closed phones; one floating button with Chat and Assistant tabs; ~20-minute OBS presentation; welcome text on the presentation and the 1st newspaper front page.
+- DB (supabase/22_proof_chat_notify.sql): mandatory proof on efel_report_score / efel_friendly_report; league_chat + efel_chat_send/delete; profiles.last_seen + efel_seen; notifications + push_subscriptions; notify triggers on matches, offers, friendlies, messages, news; efel_reminders cron; pg_net trigger to Edge Function push-send. Vault secrets created in production. Edge Function push-send deployed (v1).
+- Migration 22 NOT yet applied: Supabase asked the owner to confirm (it drops/replaces two functions) and the question timed out. Site code waits on branch prod97.
+- Local tests: notification sims (eager, mixed with pace) 0 bugs, money reconciles; screenshot refusals show up for the 5% of reports without proof; push trigger posts {id} with the shared key when a subscription exists.
+- Browser checks (390/1280): chat tab with presence strip and unread badge, assistant tab, bell with notifications and push box, newspaper welcome and a match front page, no page errors.
+- Presentation: Slides artifact V7LRinUJ8Yjr1kESssez2C, 17 slides, Fira Sans (Greek), run of show with OBS scenes and 6 video segments.
