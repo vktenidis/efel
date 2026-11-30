@@ -1503,3 +1503,30 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
   #nav a:active,button:active,.pbtn:active{transform:scale(.97)}
 }
 .deal.deal-focus{outline:2px solid #ffdb87;outline-offset:3px;border-radius:10px;transition:outline-color .4s}
+
+/* efel-prod88 · Ενδεκάδα στο κινητό: πάτημα αντί για σύρσιμο, scroll πάνω στο γήπεδο */
+@media (pointer: coarse){
+  .club4 :is(.pdot,.slot)[data-drag-pid]{touch-action:pan-y;cursor:pointer}
+  .pitch.club4,.pitch.club4 .slot{touch-action:pan-y}
+  .sqr .squad-drag{display:none}
+}
+@media (max-width:760px){
+  .pitch.club4{aspect-ratio:3/3.6;max-height:none}
+}
+.squad-picker .sq-pick-h{margin:4px 0 6px;color:#9fb3d1;font:700 12px "Fira Sans";text-transform:uppercase;letter-spacing:.04em}
+.squad-picker .sq-pick-l{display:grid;gap:6px}
+.squad-picker .sq-pick{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border:1px solid #405970;border-radius:9px;background:#102239;color:#eaf4ff;cursor:pointer}
+.squad-picker .sq-pick:focus-visible{outline:3px solid #ffdd85;outline-offset:2px}
+.squad-picker .sq-pick:active{background:#16304d}
+.squad-picker .sq-pick.off{opacity:.78}
+.squad-picker .sq-pick .sqp{flex:none;min-width:42px;text-align:center;font:800 12px "Fira Sans Condensed";padding:3px 6px;border-radius:6px;background:#0a1426;border:1px solid #29425a}
+.squad-picker .sq-pick-n{flex:1;min-width:0;display:grid}
+.squad-picker .sq-pick-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.squad-picker .sq-pick-n small{color:#9fb3d1}
+.squad-picker .sq-pick-o{flex:none;font:800 16px "Fira Sans Condensed";color:#ffdb87;font-variant-numeric:tabular-nums}
+.squad-picker .sq-pick-more{margin-top:10px;border:1px solid #49627c;border-radius:10px;background:#102239}
+.squad-picker .sq-pick-more summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;color:#e5f2fc;font-weight:700}
+.squad-picker .sq-pick-more summary::-webkit-details-marker{display:none}
+.squad-picker .sq-pick-more summary::after{content:'+';margin-left:auto;color:#ffda79;font-size:21px}
+.squad-picker .sq-pick-more[open] summary::after{content:'−'}
+.squad-picker .sq-pick-more .sq-pick-l{padding:0 8px 8px}

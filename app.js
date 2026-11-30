@@ -137,7 +137,7 @@ let modalHist=false,popSkip=false,popNav=null,modalDepth=0;const mStack=[];
 function openM(html,opt){
   const overlay=$('#ov');const replace=!overlay.hidden&&(opt?.replace||S.modalReplace||$('#mb').innerHTML===html);S.modalReplace=false;
   if(replace){const m=overlay.querySelector('.mdl'),y=m?.scrollTop||0;$('#mb').innerHTML=html;if(m)m.scrollTop=y;return}
-  // Γραμμική λογική (efel-prod87): παράθυρο μέσα από παράθυρο = νέο επίπεδο· το «πίσω» γυρίζει στο προηγούμενο, το × κλείνει όλα.
+  // Γραμμική λογική (efel-prod88): παράθυρο μέσα από παράθυρο = νέο επίπεδο· το «πίσω» γυρίζει στο προηγούμενο, το × κλείνει όλα.
   if(overlay.hidden){modalTrigger=document.activeElement;mStack.length=0;modalDepth=0}
   else if($('#mb').innerHTML)mStack.push({html:$('#mb').innerHTML,scroll:overlay.querySelector('.mdl')?.scrollTop||0});
   try{history.pushState({efelModal:modalDepth+1},'',location.href);modalDepth++;modalHist=true}catch{}
@@ -180,7 +180,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('#ov a[href^="#
   const h=a.getAttribute('href');if(!h||h==='#')return;e.preventDefault();closeM();goHash(h)},true);
 // Μετάβαση σε σελίδα· αν κλείνει ακόμα παράθυρο (history.back σε εξέλιξη), περιμένει να ολοκληρωθεί.
 function goHash(h){if(popSkip){popNav=h;return}if(location.hash===h){render(true);runAfterRender();return}appNav(h)}
-// Ιστορικό σαν εφαρμογή (efel-prod87): η Αρχική είναι η ρίζα. Αρχική → σελίδα = νέα εγγραφή,
+// Ιστορικό σαν εφαρμογή (efel-prod88): η Αρχική είναι η ρίζα. Αρχική → σελίδα = νέα εγγραφή,
 // σελίδα → σελίδα = αντικατάσταση, σελίδα → Αρχική = πίσω. Άρα το «πίσω» από οπουδήποτε φέρνει στην Αρχική,
 // και στην Αρχική δύο γρήγορα «πίσω» βγάζουν από την εφαρμογή.
 const HOME='#home';let exitTry=0;
@@ -1611,14 +1611,37 @@ function clearSquadDrag(){const d=squadDrag;squadDrag=null;if(!d)return;d.source
 function paintSquadDrag(d){if(!d.ghost)return;d.ghost.style.transform=`translate3d(${d.cx+12}px,${d.cy+12}px,0)`;const target=squadDragTarget(d.cx,d.cy);if(target!==d.target){d.target?.classList.remove('squad-drop-target');d.target=target;d.target?.classList.add('squad-drop-target')}}
 function scrollSquadDrag(){const d=squadDrag;if(!d||!d.moved)return;const edge=70,dy=d.cy<edge?-12:d.cy>innerHeight-edge?12:0;if(dy){window.scrollBy(0,dy);paintSquadDrag(d)}d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}
 document.addEventListener('dragstart',e=>{if(e.target.closest('[data-drag-pid]'))e.preventDefault()});
-document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag-pid]');if(!h||e.button!==0)return;clearSquadDrag();const row=h.closest('.sqr');squadDrag={id:e.pointerId,pid:h.dataset.dragPid,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,source:row||h,name:h.dataset.dragName||row?.querySelector('.sqm')?.textContent||'Παίκτης'}});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag-pid]');if(!h||e.button!==0||e.pointerType==='touch')return;clearSquadDrag();const row=h.closest('.sqr');squadDrag={id:e.pointerId,pid:h.dataset.dragPid,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,source:row||h,name:h.dataset.dragName||row?.querySelector('.sqm')?.textContent||'Παίκτης'}});
 document.addEventListener('pointermove',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;d.cx=e.clientX;d.cy=e.clientY;if(!d.moved&&Math.hypot(d.cx-d.x,d.cy-d.y)>8){d.moved=true;document.documentElement.setPointerCapture(e.pointerId);d.source?.classList.add('squad-drag-source');d.ghost=document.createElement('div');d.ghost.className='squad-drag-ghost';d.ghost.textContent=d.name;document.body.appendChild(d.ghost);d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}if(d.moved){e.preventDefault();paintSquadDrag(d)}});
-document.addEventListener('pointerup',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;const target=d.moved?squadDragTarget(e.clientX,e.clientY):null,pid=d.pid;if(d.moved){squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},0)}clearSquadDrag();if(!target)return;e.preventDefault();const act=target.dataset.act,id=target.dataset.id;S.sel=null;A.bench(pid);if(act==='slot')A.slot(id);else A.bench(id)});
+document.addEventListener('pointerup',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;const target=d.moved?squadDragTarget(e.clientX,e.clientY):null,pid=d.pid;if(d.moved){squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},0)}clearSquadDrag();if(!target)return;e.preventDefault();const act=target.dataset.act,id=target.dataset.id;S.sel=null;A.benchBase(pid);if(act==='slot')A.slotBase(id);else A.benchBase(id)});
 document.addEventListener('pointercancel',clearSquadDrag);
 /* πάγκος 12 + ρεζέρβες + κενές θέσεις ως τις MAXR */
+
+const slotBase=function(i){return A.slotBase(i)},benchBase=function(pid){return A.benchBase(pid)};
+// Ενδεκάδα σε κινητό (efel-prod88): πατάς θέση → λίστα παικτών για αυτή τη θέση· πατάς παίκτη → λίστα θέσεων.
+function squadPickerMode(){return matchMedia('(pointer: coarse), (max-width: 760px)').matches}
+function squadRole(L,pid){const xi=L.xi.indexOf(pid);if(xi>=0)return {k:'x',lab:FORM[L.f][xi][0]};if((L.bench||[]).includes(pid))return {k:'b',lab:'Αναπλ.'};return {k:'r',lab:'Ρεζέρβα'}}
+function squadPickSlot(i){const mt=myTeam(),L=S.lu;if(!mt||!L)return;const [pos]=FORM[L.f][i],cur=L.xi[i]?pl(L.xi[i]):null,z=grp(pos);
+  const ros=(mt.roster||[]).map(r=>({p:pl(r.pid),r})).filter(({p})=>p.id!==L.xi[i]);
+  const fit=p=>p.pos===pos?0:grp(p.pos)===z?1:2,ordK={b:0,r:1,x:2};
+  ros.sort((a,b)=>fit(a.p)-fit(b.p)||ordK[squadRole(L,a.p.id).k]-ordK[squadRole(L,b.p.id).k]||b.p.ovr-a.p.ovr);
+  const row=({p,r})=>{const ro=squadRole(L,p.id),f=fit(p);return `<button class="sq-pick ${f===2?'off':''}" data-act="sqPick" data-id="${i}|${esc(p.id)}">${faceImg(p,38)}<span class="sqp">${esc(p.pos)}</span><span class="sq-pick-n"><b>${esc(p.name)}</b><small>${ro.k==='x'?'Βασικός · '+esc(ro.lab):ro.lab}${f===2?' · εκτός θέσης':''}</small></span><span class="sq-pick-o">${p.ovr}</span>${actChip(r)}</button>`};
+  const best=ros.filter(x=>fit(x.p)<2),rest=ros.filter(x=>fit(x.p)===2);
+  openM(`<div class="box squad-picker"><div class="bh">Θέση ${esc(pos)}<small>${cur?'Τώρα: '+esc(cur.name)+' · '+cur.ovr:'Κενή θέση'}</small></div>
+   ${best.length?`<div class="sq-pick-h">Για αυτή τη θέση</div><div class="sq-pick-l">${best.map(row).join('')}</div>`:''}
+   ${rest.length?`<details class="day-disclosure sq-pick-more"${best.length?'':' open'}><summary>Άλλοι παίκτες (${rest.length})</summary><div class="sq-pick-l">${rest.map(row).join('')}</div></details>`:''}
+   ${!ros.length?'<p class="small muted">Δεν υπάρχουν άλλοι παίκτες στο ρόστερ.</p>':''}</div>`)}
+function squadPickFor(pid){const mt=myTeam(),L=S.lu;if(!mt||!L)return;const p=pl(pid),z=grp(p.pos);
+  const slots=FORM[L.f].map(([pos],i)=>({pos,i,cur:L.xi[i]?pl(L.xi[i]):null})).filter(x=>x.cur?.id!==pid)
+    .sort((a,b)=>((a.pos===p.pos?0:grp(a.pos)===z?1:2)-(b.pos===p.pos?0:grp(b.pos)===z?1:2))||ZORD(a.pos)-ZORD(b.pos));
+  openM(`<div class="box squad-picker"><div class="bh">${esc(p.name)}<small>${esc(p.pos)} · ${p.ovr} · διάλεξε θέση στην ενδεκάδα</small></div>
+   <div class="sq-pick-l">${slots.map(x=>{const f=x.pos===p.pos?0:grp(x.pos)===z?1:2;return `<button class="sq-pick ${f===2?'off':''}" data-act="sqPick" data-id="${x.i}|${esc(pid)}"><span class="sqp">${esc(x.pos)}</span><span class="sq-pick-n"><b>${x.cur?esc(x.cur.name):'Κενή θέση'}</b><small>${x.cur?'βγαίνει · '+x.cur.ovr:'—'}${f===2?' · εκτός θέσης':''}</small></span></button>`}).join('')}</div>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-act="pinfo" data-id="${esc(pid)}">Κάρτα παίκτη</button></div></div>`)}
+// Σειρά λιστών: επίθεση πάνω, τερματοφύλακες κάτω (efel-prod88).
+function ZORD(pos){return ['FWD','MID','DEF','GK'].indexOf(grp(pos))}
 function benchInit(mt){const xi=new Set(S.lu.xi.filter(Boolean)),ids=(mt.roster||[]).map(r=>r.pid).filter(id=>!xi.has(id));
   const saved=(mt.lineup?.bench||[]).map(String).filter(id=>ids.includes(id));
-  const rest=ids.filter(id=>!saved.includes(id)).sort((a,b)=>['GK','DEF','MID','FWD'].indexOf(grp(pl(a).pos))-['GK','DEF','MID','FWD'].indexOf(grp(pl(b).pos))||pl(b).ovr-pl(a).ovr);
+  const rest=ids.filter(id=>!saved.includes(id)).sort((a,b)=>ZORD(pl(a).pos)-ZORD(pl(b).pos)||pl(b).ovr-pl(a).ovr);
   const order=[...saved,...rest];
   if(!saved.length){const pick=[],gk=order.find(id=>grp(pl(id).pos)==='GK');if(gk)pick.push(gk);for(const id of order.slice().sort((a,b)=>pl(b).ovr-pl(a).ovr))if(pick.length<12&&!pick.includes(id))pick.push(id);return pick}
   return order.slice(0,12)}
@@ -1626,13 +1649,13 @@ function benchSync(mt){const L=S.lu,xi=new Set(L.xi.filter(Boolean)),ids=new Set
 function squadRow(mt,p,num,kind){const r=rosterRow(mt,p.id),z=grp(p.pos),sel=S.sel&&S.sel.k==='b'&&S.sel.pid===p.id;
   return `<div class="sqr ${sel?'sel':''}"><button class="squad-drag" data-drag-pid="${esc(p.id)}" aria-label="Σύρε τον παίκτη ${esc(p.name)}" title="Σύρε για αλλαγή θέσης">⋮⋮</button><button class="sqb" data-act="bench" data-id="${esc(p.id)}"><span class="sqn" style="--zc:${ZC[z]}">${num}</span><span class="sqp">${esc(p.pos)}</span><span class="sqm">${esc(p.name)}</span><span class="sqo">${p.ovr}</span>${condArrow(r)}</button><button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" aria-label="Κάρτα ${esc(p.name)}">Κάρτα</button></div>`}
 squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync(mt);
-  const xi=L.xi.map((id,i)=>id?{p:pl(id),i}:null).filter(Boolean),inXI=new Set(L.xi.filter(Boolean)),bench=L.bench.map(pl);
-  const res=(mt.roster||[]).map(r=>r.pid).filter(id=>!inXI.has(id)&&!L.bench.includes(id)).map(pl).sort((a,b)=>b.ovr-a.ovr);
+  const xi=L.xi.map((id,i)=>id?{p:pl(id),i}:null).filter(Boolean).sort((a,b)=>ZORD(FORM[L.f][a.i][0])-ZORD(FORM[L.f][b.i][0])||FORM[L.f][a.i][2]-FORM[L.f][b.i][2]||FORM[L.f][a.i][1]-FORM[L.f][b.i][1]),inXI=new Set(L.xi.filter(Boolean)),bench=L.bench.map(pl);
+  const res=(mt.roster||[]).map(r=>r.pid).filter(id=>!inXI.has(id)&&!L.bench.includes(id)).map(pl).sort((a,b)=>ZORD(a.pos)-ZORD(b.pos)||b.ovr-a.ovr);
   const n=(mt.roster||[]).length,empty=Math.max(0,MAXR-n);
   return `<div class="row" style="margin-bottom:10px"><label class="small">Σχηματισμός <select id="fsel" aria-label="Σχηματισμός">${Object.keys(FORM).map(f=>`<option ${f===L.f?'selected':''}>${f}</option>`).join('')}</select></label><button class="ghost" data-act="autoLU">Αυτόματη</button><button data-act="saveLU" ${L.dirty&&!L.saving?'':'disabled'}>Αποθήκευση τώρα</button><span class="small muted">Μ.Ο. OVR ${xiAvg({...mt,lineup:{f:L.f,xi:L.xi}})}</span></div>
    <p class="note small" role="status">${L.saveError?'Δεν αποθηκεύτηκε: '+esc(L.saveError)+' · Πάτα Αποθήκευση τώρα για νέα προσπάθεια.':L.saving?'Αποθήκευση…':L.dirty?'Οι αλλαγές θα αποθηκευτούν αυτόματα.':'Δεν υπάρχουν εκκρεμείς αλλαγές.'}</p>
-   <div class="lineup-guide"><span>Σύρε ή πάτα για αλλαγή θέσης</span>${helpBubble('Αλλαγή θέσης',`
-     <ul><li>Σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
+   <div class="lineup-guide"><span>${squadPickerMode()?'Πάτα μια θέση ή έναν παίκτη για αλλαγή':'Σύρε ή πάτα για αλλαγή θέσης'}</span>${helpBubble('Αλλαγή θέσης',`
+     <ul><li>Στο κινητό: πάτα μια θέση στο γήπεδο και διάλεξε παίκτη, ή πάτα παίκτη στη λίστα και διάλεξε θέση.</li><li>Στον υπολογιστή: σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
      <li>Πάτα θέση και παίκτη ή δύο παίκτες στη λίστα.</li>
      <li>Κόκκινο περίγραμμα σημαίνει παίκτης εκτός θέσης.</li></ul>`,null,true)}</div>
    <div class="sqh"><b>Βασικοί</b><span>${xi.length}/11</span></div><div class="sql">${xi.map(({p,i})=>squadRow(mt,p,i+1,'x')).join('')}</div>
@@ -1643,15 +1666,18 @@ squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync
    <div class="sqfoot">${pesLegend()}<p class="small muted">Κανονικό ρόστερ ${SQT} παίκτες, όριο ${MAXR}: οι ${MAXR-SQT} επιπλέον θέσεις είναι για ευελιξία και δεν δεσμεύουν χρήματα.</p></div>`};
 Object.assign(A,{
   pstyle(k){LS.set('pitch_'+S.me,k);render(true)},
-  slot(i){i=+i;const L=S.lu;if(!L)return;const s=S.sel;L.bench=L.bench||[];
+  slotBase(i){i=+i;const L=S.lu;if(!L)return;const s=S.sel;L.bench=L.bench||[];
     if(!s)S.sel={k:'x',i};else if(s.k==='x'){if(s.i!==i){const t=L.xi[i];L.xi[i]=L.xi[s.i];L.xi[s.i]=t;L.dirty=1}S.sel=null}
     else{const old=L.xi[i],j=L.bench.indexOf(s.pid);L.xi[i]=s.pid;if(j>=0){if(old)L.bench[j]=old;else L.bench.splice(j,1)}L.dirty=1;S.sel=null}render(true)},
-  bench(pid){const L=S.lu;if(!L)return;const s=S.sel;L.bench=L.bench||[];
+  benchBase(pid){const L=S.lu;if(!L)return;const s=S.sel;L.bench=L.bench||[];
     if(s&&s.k==='x')return A.slot2(s.i,pid);
     const xiIndex=L.xi.indexOf(pid);if(xiIndex>=0){if(s&&s.k==='b')return A.slot2(xiIndex,s.pid);return A.slot(xiIndex)}
     if(s&&s.k==='b'&&s.pid!==pid){const a=L.bench.indexOf(s.pid),b=L.bench.indexOf(pid);
       if(a>=0&&b>=0){L.bench[a]=pid;L.bench[b]=s.pid}else if(a>=0)L.bench[a]=pid;else if(b>=0)L.bench[b]=s.pid;L.dirty=1;S.sel=null}
     else S.sel=s&&s.k==='b'&&s.pid===pid?null:{k:'b',pid};render(true)},
+  slot(i){i=+i;if(squadPickerMode()&&!S.sel)return squadPickSlot(i);return slotBase.call(this,i)},
+  bench(pid){if(squadPickerMode()&&!S.sel)return squadPickFor(pid);return benchBase.call(this,pid)},
+  sqPick(v){const [i,pid]=String(v).split('|');closeM();S.sel=null;A.slot2(+i,pid)},
   slot2(i,pid){const L=S.lu,old=L.xi[i],j=L.bench.indexOf(pid),other=L.xi.indexOf(pid);S.sel=null;if(other===i){render(true);return}L.xi[i]=pid;if(other>=0)L.xi[other]=old;else if(j>=0){if(old)L.bench[j]=old;else L.bench.splice(j,1)}L.dirty=1;render(true)},
   async saveLU(){clearTimeout(squadSaveTimer);if(S.lu){S.lu.saveError='';S.lu.failedSnapshot='';await saveSquad(S.lu)}},
   autoLU(){const mt=myTeam(),L=S.lu;L.xi=autoXI({...mt,roster:(mt.roster||[]).filter(r=>r.activation==='active')},L.f);L.dirty=1;L.bench=benchInit(mt);S.sel=null;render(true)},

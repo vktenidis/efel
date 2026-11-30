@@ -736,3 +736,12 @@ The nav label and the logo's aria-label are now «Αρχική» (route #home un
 Owner request (30/11): navigation is linear. Example: calendar day → «Νέο φιλικό»; back returns to the day window, × closes everything.
 
 openM now treats a window opened from inside a window as a new layer: the previous content (and its scroll) goes on a stack and one history entry is pushed per layer. Back restores the previous layer; when none is left it closes the window. Closing from the UI (×, Cancel, Escape, completed actions) closes all layers and removes their history entries in one history.go(-depth). Refreshes of the same window do not add layers: identical HTML, openM(html,{replace:true}) or S.modalReplace (used when the calendar day reloads after adding/removing availability).
+
+
+## Squad screen on phones: tap pickers, attack-first lists, scroll over the pitch · efel-prod88 · 30 November 2026 (Athens)
+
+Owner feedback (30/11): lists show goalkeepers and defenders first (wanted the reverse); drag and drop is impractical on a phone because the pitch and the list are far apart; the page does not scroll when the finger starts on an empty part of the pitch.
+
+Order: starters are listed forwards → midfielders → defenders → goalkeeper (by slot), bench auto-order and reserves likewise (ZORD); starter numbers keep their slot index.
+
+Phones (pointer: coarse or ≤760 px): tapping a pitch position opens a picker window («Θέση LB · Τώρα: …») with players for that position first (exact position, then same zone; bench, reserves, then other starters; activation chip shown) and «Άλλοι παίκτες» in a disclosure; tapping a player in the list opens a picker of the eleven positions with who comes off. Choosing applies the existing slot2() swap. Back returns from the picker, × closes. Touch pointers no longer start a drag, the ⋮⋮ handles are hidden and the pitch/slots use touch-action: pan-y, so the page scrolls from anywhere on the pitch. Desktop drag and tap-select are unchanged (the drag path calls slotBase/benchBase). Picker styling reuses the site palette and the day-disclosure pattern. Render smoke test plus gp-display, economy and service-worker tests passed. Needs a phone check by the owner.
