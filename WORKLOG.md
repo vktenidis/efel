@@ -875,3 +875,8 @@ Validation: GitHub Actions run 46503330024 passed fixture-based Chromium checks 
 - App: in-hub private threads (dmOpen/dmHTML), lineup list shows bench and reserves only, pitch tap opens the player card, assistant persona without mood/quips/meter, stricter player-name matching (common-word list, length-ratio penalty, spelling variants), manager card with gear, new income lines in budget, rules, goal card and friendly results. Board target ranking now uses the top-11 roster average in both the app and the DB.
 - Checked: node --check, UTF-8, a Playwright smoke run with a stubbed backend at 390 and 1280 px (manager card and gear, private thread send, assistant header, squad list and tap-to-card, budget lines), no page errors. Not checked on a real phone.
 
+
+
+## More player portraits · efel-prod105 · 30 November 2026
+
+Added 13 watermark-free Wikimedia Commons portraits for high-rated cards that previously showed a fallback: Virgil van Dijk, Nuno Mendes, Cole Palmer, Luis Díaz, Victor Osimhen, Alexis Mac Allister, Bremer, Dayot Upamecano, Diogo Costa, Éder Militão, Florian Wirtz, Julián Álvarez and Kai Havertz. These are size-limited remote Commons thumbnails because the execution environment could not resolve/download image binaries. Media metadata records creator, source, licence and display change; cards preserve the fallback if an external thumbnail fails.
