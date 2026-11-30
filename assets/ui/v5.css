@@ -1571,3 +1571,24 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 }
 .squad-touch-drag,.squad-touch-drag body{-webkit-user-select:none;user-select:none}
 .squad-touch-drag .squad-drag-ghost{transform-origin:0 0}
+
+/* efel-prod92 · Βοηθός προπονητή: floating κουμπί + συνομιλία (παλέτα και κουμπιά του site) */
+.ast-fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:15;width:56px;height:56px;display:grid;place-items:center;padding:0;border:2px solid #ffe7a6;border-radius:50%;
+  background:linear-gradient(180deg,var(--g1,#ffe08a),var(--g2,#f6b81c) 55%,var(--g3,#c98a06));color:#1a1200;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 4px rgba(246,184,28,.18);cursor:pointer}
+.ast-fab[hidden],#ov:not([hidden]) ~ .ast-fab{display:none}
+.ast-fab svg{width:28px;height:28px}
+.ast-fab:focus-visible{outline:3px solid #ffdd85;outline-offset:3px}
+@media (max-width:700px){.ast-fab{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px}}
+.coach-ast{display:flex;flex-direction:column;gap:10px;width:min(560px,100%)}
+.coach-ast .ast-log{display:flex;flex-direction:column;gap:8px;max-height:min(52dvh,460px);min-height:120px;overflow:auto;padding:2px;overscroll-behavior:contain}
+.coach-ast .ast-msg{align-self:flex-start;max-width:92%;padding:9px 12px;border:1px solid #405970;border-radius:12px 12px 12px 4px;background:#102239;color:#eaf4ff;font-size:15px;line-height:1.4}
+.coach-ast .ast-msg.me{align-self:flex-end;border-color:var(--primary,#f1c567);border-radius:12px 12px 4px 12px;background:rgba(241,197,103,.14)}
+.coach-ast .ast-msg.ast-wait{color:#9fb3d1;letter-spacing:.2em}
+.coach-ast .ast-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.coach-ast .ast-btns button{min-height:40px}
+.coach-ast .ast-sugg{display:flex;flex-wrap:wrap;gap:6px}
+.coach-ast .ast-chip{min-height:40px;padding:6px 12px;border:1px solid #49627c;border-radius:999px;background:#102239;color:#e5f2fc;font:600 14px "Fira Sans",system-ui,sans-serif;cursor:pointer}
+.coach-ast .ast-chip:active{background:#16304d}
+.coach-ast .ast-in{display:flex;gap:8px;margin:0}
+.coach-ast .ast-in input{flex:1;min-width:0;min-height:44px;font-size:16px}
+.coach-ast .ast-left{margin:0}

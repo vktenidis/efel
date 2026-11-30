@@ -548,7 +548,7 @@ function render(force){
   $('#view').dataset.route=r;
   for(const a of document.querySelectorAll('#nav a')){const current=a.hash==='#'+r||(a.hash==='#calendar'&&r==='matches')||(a.hash==='#market'&&r==='transfers');a.classList.toggle('on',current);if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   $('#navAdmin').hidden=!S.owner;
-  const mt=myTeam(),ln='eFootball Evolution League';renderHeader();
+  const mt=myTeam(),ln='eFootball Evolution League';renderHeader();try{astSync()}catch{}
   document.documentElement.style.setProperty('--accent',mt&&/^#[0-9a-f]{6}$/i.test(mt.color||'')?mt.color:'#f6b81c');
   const incomingOfferCount=mt?S.offers.filter(o=>o.status==='open'&&o.turn===mt.id).length:0;
   const marketLink=document.querySelector('#nav a[href="#market"]');
@@ -2196,6 +2196,186 @@ A.modelForecast=function(){
       <small>Στόχος 200 εκατ. € για αγορά και 6 εκατ. € μισθός. Το μοντέλο συγκεντρώνει το ταμείο μέχρι την υπογραφή. Δεν προσθέτει κέρδη από πωλήσεις.</small>`;
   }catch(error){output.textContent='Έλεγξε τα όρια των πεδίων.'}
 };
+
+/* ---------- efel-prod92 · Βοηθός προπονητή ----------
+   Floating κουμπί + συνομιλία. Οι περισσότερες εντολές λύνονται εδώ, χωρίς δίκτυο (ASTX.local).
+   Μόνο ό,τι δεν καταλαβαίνει ο τοπικός αναλυτής πηγαίνει στην Edge Function «coach-assistant»,
+   που επιστρέφει μόνο δομημένη πρόθεση· την ενέργεια την κάνει πάντα ο ίδιος κώδικας εδώ.
+   Ενέργειες που αλλάζουν κάτι (ενδεκάδα, φιλικό) θέλουν πάντα πάτημα του manager. */
+const ASTX=(()=>{
+  const DI=[['ου','u'],['μπ','b'],['ντ','d'],['γκ','g'],['γγ','g'],['τσ','ts'],['τζ','tz'],['αι','e'],['ει','i'],['οι','i'],['υι','i'],['αυ','av'],['ευ','ev']];
+  const SI={α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'i',φ:'f',χ:'h',ψ:'ps',ω:'o'};
+  // T: ελληνικά → λατινικά (και τα greeklish μένουν περίπου ίδια), χωρίς τόνους, κεφαλαία, σημεία στίξης
+  const T=s=>{let x=String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ');for(const [a,b] of DI)x=x.split(a).join(b);
+    return x.replace(/[α-ω]/g,c=>SI[c]||c).replace(/[^a-z0-9:./ -]+/g,' ').replace(/\s+/g,' ').trim()};
+  // F: πιο «χαλαρή» μορφή για ονόματα (Carvajal ~ Καρβαχάλ)
+  const F=s=>T(s).replace(/ph/g,'f').replace(/ck|c|q/g,'k').replace(/[yj]/g,'i').replace(/w/g,'v').replace(/h/g,'').replace(/nd|nt/g,'d').replace(/mb|mp/g,'b').replace(/gi(?=[aeiou])/g,'i').replace(/(.)\1+/g,'$1').replace(/[^a-z0-9 ]/g,'');
+  const bi=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r};
+  const dice=(a,b)=>{if(!a||!b)return 0;if(a===b)return 1;const A=bi(a),B=bi(b);if(!A.length||!B.length)return 0;const m=new Map();for(const x of A)m.set(x,(m.get(x)||0)+1);let c=0;for(const x of B){const k=m.get(x);if(k){c++;m.set(x,k-1)}}return 2*c/(A.length+B.length)};
+  const K=(...w)=>w.map(T);
+  const has=(t,ws)=>ws.some(w=>(' '+t+' ').includes(' '+w)||t.includes(w)&&w.length>4);
+  const STOP=new Set(K('βαλε','βαλτε','βαζω','να','μπει','μπαινει','τον','την','το','τη','του','της','στη','στην','στο','στον','σε','θεση','για','με','και','ο','η','οι','τα','ως','σαν','αντι','αντί','δειξε','μου','ποσο','κανει','κοστιζει','ποιος','ποια','εχει','καρτα','βρες','ανοιξε','παιχτη','παικτη','παικτης','πληροφοριες','αξια','ειναι','πες','κανε','φτιαξε','κλεισε','κλεισε','στειλε','προσκληση','put','the','at','as','in','play','show','me','find','card','price','who','has'));
+  // θέσεις: φράσεις → κωδικός eFootball
+  const POS=[[K('δεξι μπακ','δεξιος μπακ','δεξιο μπακ','δεξι πλαγιο','δεξιος πλαγιος','dexi bak','right back'),'RB'],[K('αριστερο μπακ','αριστερος μπακ','αριστερο πλαγιο','αριστερος πλαγιος','aristero bak','left back'),'LB'],
+    [K('στοπερ','κεντρικος αμυντικος','κεντρικο αμυντικο','κεντρικο αμυνας','σεντερ μπακ','stoper','center back','centre back'),'CB'],[K('τερματοφυλακας','τερματοφυλακα','τερμα','γκολκιπερ','πορτιερο','goalkeeper','keeper'),'GK'],
+    [K('αμυντικος μεσος','αμυντικο μεσο','αμυντικο χαφ','αμυντικος χαφ','κοπτης','κοπτη','εξαρι','defensive mid'),'DMF'],[K('επιθετικος μεσος','επιθετικο μεσο','επιθετικο χαφ','δεκαρι','οργανωτη','attacking mid'),'AMF'],
+    [K('κεντρικος μεσος','κεντρικο μεσο','κεντρικο χαφ','κεντρικος χαφ','οχταρι','central mid'),'CMF'],[K('δεξι εξτρεμ','δεξιος εξτρεμ','δεξι φτερο','δεξι winger','right wing'),'RWF'],
+    [K('αριστερο εξτρεμ','αριστερος εξτρεμ','αριστερο φτερο','left wing'),'LWF'],[K('δεξι χαφ','δεξιος χαφ','δεξιος μεσος','δεξι μεσο','right mid'),'RMF'],[K('αριστερο χαφ','αριστερος χαφ','αριστερος μεσος','αριστερο μεσο','left mid'),'LMF'],
+    [K('δευτερος επιθετικος','δευτερο επιθετικο','second striker'),'SS'],[K('σεντερ φορ','φορ','κεντρικο επιθετικο','κεντρικος επιθετικος','επιθετικος','επιθετικο','φορβαρ','striker','forward'),'CF']];
+  const CODES=['GK','CB','LB','RB','DMF','CMF','AMF','LMF','RMF','LWF','RWF','SS','CF'];
+  const findPos=t=>{for(const [ws,c] of POS)for(const w of ws)if((' '+t+' ').includes(' '+w+' ')||(' '+t).includes(' '+w))return {code:c,w};
+    const m=t.match(new RegExp('\\b('+CODES.join('|').toLowerCase()+')\\b'));return m?{code:m[1].toUpperCase(),w:m[1]}:null};
+  // ημέρες/ώρα
+  const DAYS=[K('κυριακη','kiriaki','kyriaki'),K('δευτερα','deftera','devtera'),K('τριτη','triti'),K('τεταρτη','tetarti'),K('πεμπτη','pempti','pembti','pebti'),K('παρασκευη','paraskevi','paraskeui'),K('σαββατο','savvato','sabbato','savato')];
+  function parseWhen(t,now=new Date()){let day=null;const base=new Date(now);base.setHours(0,0,0,0);
+    if(has(t,K('μεθαυριο','methavrio','meuavrio')))day=2;
+    else if(has(t,K('αυριο','avrio')))day=1;
+    else if(has(t,K('σημερα','αποψε','simera','apopse','today','tonight')))day=0;
+    if(day===null)for(let i=0;i<7;i++)if(DAYS[i].some(w=>(' '+t).includes(' '+w))){day=(i-base.getDay()+7)%7||7;if(has(t,K('αλλη','αλλο','επομενη','επομενο','alli','allo','epomeni'))&&day<7)day+=7;break}
+    let m;if(day===null&&(m=t.match(/\bse (\d{1,2}) (meres|mera|imeres|days)\b/)))day=+m[1];
+    let date=null;if(day!==null){date=new Date(base);date.setDate(date.getDate()+day)}
+    else if((m=t.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s|$)/))){date=new Date(base);date.setMonth(+m[2]-1,+m[1]);if(date<base)date.setFullYear(date.getFullYear()+1)}
+    let hh=null,mm=0,exact=false;
+    if((m=t.match(/(?:^|\s)(\d{1,2})[:.](\d{2})(?=\s|$)/))){hh=+m[1];mm=+m[2];exact=true}
+    else if((m=t.match(/\b(?:stis|at|ora) (\d{1,2})\b/))||(m=t.match(/\b(\d{1,2}) ?(?:mm|pm|to vradi|vradi|to apogevma|apogevma)\b/)))hh=+m[1];
+    const am=has(t,K('πρωι','proi','πμ','am')),pm=has(t,K('βραδυ','απογευμα','μμ','vradi','apogevma','pm'));
+    if(hh!==null&&hh>=1&&hh<=11&&!am&&(pm||!exact))hh+=12;
+    if(hh!==null&&(hh>23||mm>59))hh=null;
+    return {date,hh,mm}}
+  const lv=d=>{const x=new Date(d-d.getTimezoneOffset()*6e4);return x.toISOString().slice(0,16)};
+  // σύλλογοι
+  const ALIAS={'Real Madrid':K('ρεαλ','ρεάλ μαδρίτης','real'),Barcelona:K('μπαρτσελονα','μπαρτσα','barca','mpartsa'),'Manchester City':K('σιτι','μαν σιτι','city','siti'),'Manchester United':K('γιουναιτεντ','μαν γιου','united','giounaitent'),
+    'Bayern München':K('μπαγερν','bayern','bagern'),Liverpool:K('λιβερπουλ','liverpool'),Arsenal:K('αρσεναλ','arsenal'),'Paris Saint-Germain':K('παρι','παρις','psg','πσζ','pari'),Inter:K('ιντερ','inter'),Juventus:K('γιουβεντους','γιουβε','juve','giouve'),
+    Chelsea:K('τσελσι','chelsea','tselsi'),'Atlético Madrid':K('ατλετικο','atletico'),'AC Milan':K('μιλαν','milan'),Napoli:K('ναπολι','napoli'),'Borussia Dortmund':K('ντορτμουντ','dortmund'),Tottenham:K('τοτεναμ','spurs','totenam'),Benfica:K('μπενφικα','benfica'),'FC Porto':K('πορτο','porto'),Ajax:K('αγιαξ','ajax'),Olympiacos:K('ολυμπιακος','ολυμπιακο','θρυλος','olympiakos','olimpiakos','osfp'),
+    Panathinaikos:K('παναθηναικος','παναθηναικο','παο','pao','panathinaikos'),PAOK:K('παοκ','paok'),'AEK Athens':K('αεκ','aek'),Celtic:K('σελτικ','celtic')};
+  function findClub(t,{exclude}={}){const teams=S.all.filter(x=>x.id!==exclude);let best=null,bs=0;const ws=t.split(' ').filter(w=>w.length>2&&!STOP.has(w));
+    for(const tm of teams){const al=(ALIAS[tm.name]||[]).concat(T(tm.name),T(tm.abbr||''));
+      for(const a of al){if(!a)continue;if((' '+t+' ').includes(' '+a+' ')||a.length>4&&t.includes(a)){const s=1+a.length/100;if(s>bs){bs=s;best=tm}continue}
+        const fa=F(a);for(let i=0;i<ws.length;i++)for(const g of [ws[i],ws.slice(i,i+2).join(' ')]){const s=dice(F(g),fa);if(s>bs&&s>=.72){bs=s;best=tm}}}}
+    return best}
+  // παίκτες: πρώτα του ρόστερ μου, μετά όλος ο κατάλογος
+  function playerWords(t,extra=[]){const drop=new Set([...STOP,...extra]);return t.split(' ').filter(w=>w.length>2&&!drop.has(w)&&!/^\d/.test(w))}
+  function scoreName(name,ws){const parts=F(name).split(' ').filter(Boolean),full=F(name);let s=0;
+    for(const w of ws){const fw=F(w);if(fw.length<3)continue;let b=0;for(const p of parts)b=Math.max(b,dice(fw,p),p.startsWith(fw)&&fw.length>=4?.9:0);b=Math.max(b,dice(fw,full)*.9);s=Math.max(s,b)}return s}
+  function findPlayer(ws,pool,min=.7){let best=null,bs=0;for(const p of pool){const s=scoreName(p.name,ws)+(p.ovr||0)/10000;if(s>bs){bs=s;best=p}}return bs>=min?best:null}
+  const rosterPlayers=mt=>(mt?.roster||[]).map(r=>pl(r.pid));
+  async function anyPlayer(ws,strict){const mt=myTeam();const mine=findPlayer(ws,rosterPlayers(mt),strict?.75:.7);if(mine)return mine;
+    const owned=[...new Set([...rosterOwners.keys()])].map(pl);const o=findPlayer(ws,owned,strict?.8:.75);if(o)return o;
+    try{await loadCatalogue()}catch{}return S.cat?findPlayer(ws,S.cat,strict?.88:.8):null}
+  // σελίδες
+  const PAGES=[[K('ενδεκαδα','αρχικη ενδεκαδα','συνθεση','lineup','endekada'),'squad','Ενδεκάδα'],[K('ροστερ','rost','roster'),'club:roster','Ρόστερ'],[K('συμβολαι','simvolai','contract'),'club:contracts','Συμβόλαια'],
+    [K('οικονομικ','ikonomik','finance'),'club:finance','Οικονομικά'],[K('ιστορικ','istorik','history'),'club:history','Ιστορικό'],[K('στατιστικ','statistik','stats'),'club:stats','Στατιστικά'],
+    [K('μεταγραφ','προτασει','προτασεις','προσφορες','metagraf','protasi','transfer'),'transfers','Μεταγραφές'],[K('αγορα','αγορές','scouting','σκαουτινγκ','agora','market'),'market','Αγορά'],
+    [K('ημερολογ','imerolog','calendar','προγραμμα','programa'),'calendar','Ημερολόγιο'],[K('αγωνες','αγωνα','φιλικα','agones','matches'),'matches','Αγώνες & φιλικά'],[K('βαθμολογ','vathmolog','table','standings'),'table','Βαθμολογία'],
+    [K('κανονισμ','kanonism','rules','κανονες'),'rules','Κανονισμός'],[K('εφημεριδ','νεα','efimerid','news'),'paper','Εφημερίδα'],[K('ομαδες','συλλογοι','omades','teams'),'teams','Ομάδες'],
+    [K('αρχικη','σπιτι','arxiki','home'),'home','Αρχική'],[K('διαχειρισ','admin'),'admin','Διαχείριση'],[K('μενου','menu'),'more','Μενού']];
+  const pageFor=t=>{for(const [ws,r,l] of PAGES)if(ws.some(w=>t.includes(w)))return {r,l};return null};
+  function go(r){if(r.startsWith('club:'))return A.clubGo(r.slice(5));goHash('#'+r)}
+
+  /* ---------- εκτελεστές (κοινοί για τοπικό αναλυτή και API) ---------- */
+  const say=(text,btns=[])=>({text:text.replace(/\.\.(?=\s|$)/g,'.'),btns});
+  function money(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const f=S.fin||{};
+    return say(`Ελεύθερα: <b>${exactMoney(f.free??mt.budget)}</b><br>Σε προσφορές: ${exactMoney(f.in_bids||0)} · Σε προτάσεις: ${exactMoney(f.in_offers||0)} · Απόθεμα ρόστερ: ${exactMoney(f.reserve||0)}`,[['Οικονομικά',()=>go('club:finance')]])}
+  function nextMatch(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const n=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
+    if(!n)return say('Δεν βρήκα επόμενο αγώνα πρωταθλήματος.',[['Αγώνες',()=>go('matches')]]);const opp=team(n.home===mt.id?n.away:n.home);
+    return say(`Αγωνιστική ${n.md}: <b>${tname(n.home)} - ${tname(n.away)}</b> (${n.home===mt.id?'εντός':'εκτός'})${n.tagreed?' · '+esc(fmtDT(n.tagreed)):' · δεν έχει κλειστεί ώρα'}.`,[['Αγώνες',()=>go('matches')],['Φιλικό με '+(opp?.name||'αντίπαλο'),()=>A.frNew(opp?.id),0,'m']])}
+  function table(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.',[['Βαθμολογία',()=>go('table')]]);const st=standings(mt.league_id),i=st.findIndex(x=>x.id===mt.id),r=st[i];
+    return say(r?`${esc(mt.name)}: <b>${i+1}η θέση</b> με ${r.pts} βαθμούς σε ${r.p} αγώνες (${r.w}-${r.d}-${r.l}, γκολ ${r.gf}:${r.ga}).`:'Δεν βρήκα τη θέση σου.',[['Βαθμολογία',()=>go('table')]])}
+  function friendly({club,date,hh,mm,miss}){const mt=myTeam();if(!mt)return say('Χρειάζεσαι σύλλογο για φιλικό.');
+    if(club&&club.id===mt.id)club=null;
+    if(club&&(!club.manager||club.is_auto))return say(`Η ${esc(club.name)} δεν έχει manager, οπότε δεν δέχεται φιλικά.`,[['Νέο φιλικό',()=>A.frNew(),0,'m']]);
+    let when=null;if(date||hh!==null){const d=date?new Date(date):new Date(Date.now()+864e5);d.setHours(hh??21,hh!==null?mm:0,0,0);when=d}
+    const late=when&&when<=new Date();const desc=`${club?'με <b>'+esc(club.name)+'</b>':miss?'(δεν αναγνώρισα τον αντίπαλο, διάλεξέ τον στη φόρμα)':'(διάλεξε αντίπαλο)'}${when?', '+esc(fmtDT(when)):''}`;
+    const open=()=>{A.frNew(club?.id);const i=$('#fr_t0');if(i&&when&&!late)i.value=lv(when)};
+    return say(`Φιλικό ${desc}${late?'. Η ώρα έχει ήδη περάσει, διάλεξε άλλη':''}. Ανοίγω τη φόρμα συμπληρωμένη· η πρόσκληση φεύγει όταν πατήσεις «Αποστολή πρόσκλησης».`,[['Άνοιγμα φόρμας',open,1,'m']])}
+  function ensureLU(mt){if(!S.lu||S.lu.t!==mt.id){S.lu={...getLU(mt),t:mt.id,dirty:0};S.sel=null}if(!S.lu.bench)S.lu.bench=benchInit(mt);return S.lu}
+  function lineup({player,pos}){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');if(!player)return say('Ποιον παίκτη να βάλω; Γράψε το όνομά του όπως φαίνεται στο ρόστερ.');
+    if(!(mt.roster||[]).some(r=>r.pid===player.id))return say(`Ο ${esc(player.name)} δεν είναι στο ρόστερ σου.`,[['Κάρτα παίκτη',()=>A.pinfo(player.id),0,'m']]);
+    const L=ensureLU(mt),slots=FORM[L.f].map(([p],i)=>({p,i}));pos=pos||player.pos;
+    let cand=slots.filter(s=>s.p===pos);const near=!cand.length;if(near)cand=slots.filter(s=>grp(s.p)===grp(pos));
+    if(!cand.length)return say(`Το ${esc(L.f)} δεν έχει θέση ${esc(pos)}. Θέσεις: ${slots.map(s=>s.p).join(', ')}.`,[['Ενδεκάδα',()=>go('squad')]]);
+    if(cand.some(s=>L.xi[s.i]===player.id))return say(`Ο ${esc(player.name)} παίζει ήδη ${esc(pos)}.`,[['Ενδεκάδα',()=>go('squad')]]);
+    const s=cand.slice().sort((a,b)=>(L.xi[a.i]?pl(L.xi[a.i]).ovr:-1)-(L.xi[b.i]?pl(L.xi[b.i]).ovr:-1))[0],out=L.xi[s.i]?pl(L.xi[s.i]):null,from=L.xi.indexOf(player.id);
+    const note=from>=0?` Ο ${out?esc(out.name):'κενός'} πάει στη θέση ${FORM[L.f][from][0]}.`:out?` Βγαίνει ο ${esc(out.name)} (${out.ovr}).`:'';
+    return say(`<b>${esc(player.name)}</b> (${player.pos} · ${player.ovr}) στη θέση <b>${s.p}</b>${near?` (το ${esc(L.f)} δεν έχει ${esc(pos)}, αυτή είναι η πιο κοντινή)`:''}.${note}${grp(player.pos)!==grp(s.p)?' Προσοχή: εκτός θέσης.':''}`,[['Εφαρμογή',()=>{ensureLU(mt);A.slot2(s.i,player.id);goHash('#squad');toast('Η ενδεκάδα άλλαξε· αποθηκεύεται αυτόματα')},1],['Άκυρο',()=>astOpen(false),0,'m']])}
+  function formation(f){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');if(!FORM[f])return say(`Διαθέσιμοι σχηματισμοί: ${Object.keys(FORM).join(', ')}.`);
+    return say(`Σχηματισμός <b>${esc(f)}</b>;`,[['Εφαρμογή',()=>{const L=ensureLU(mt);L.f=f;L.dirty=1;S.sel=null;goHash('#squad');render(true)},1],['Άκυρο',()=>astOpen(false),0,'m']])}
+  function playerInfo(p){if(!p)return say('Δεν βρήκα τον παίκτη. Δοκίμασε με το επώνυμο όπως γράφεται στο παιχνίδι.');const own=ownerOf(p.id);
+    return say(`<b>${esc(p.name)}</b> · ${esc(p.pos)} · ${p.ovr} · αξία ${exactMoney(p.price||MINP)}${own?' · στη '+esc(own.name):' · ελεύθερος'}.`,[['Κάρτα παίκτη',()=>A.pinfo(p.id),1,'m']])}
+  function clubInfo(c){if(!c)return say('Δεν βρήκα τον σύλλογο.',[['Ομάδες',()=>go('teams')]]);
+    return say(`<b>${esc(c.name)}</b>${c.manager?' · manager: '+esc(S.names[c.manager]||'—'):' · χωρίς manager'}.`,[['Στοιχεία συλλόγου',()=>A.tinfo(c.id),1,'m']])}
+  const HELP=say(`Γράψε με δικά σου λόγια, για παράδειγμα:<br>· «φιλικό με Arsenal μεθαύριο στις 20:00»<br>· «βάλε τον Carvajal δεξί μπακ»<br>· «πόσα χρήματα έχω;»<br>· «επόμενος αγώνας» · «θέση στη βαθμολογία»<br>· «δείξε μου τον Haaland» · «άνοιξε τα συμβόλαια»`);
+
+  /* ---------- τοπικός αναλυτής ---------- */
+  async function local(raw){const t=T(raw);if(!t)return null;const mt=myTeam();
+    if(/^(help|voithia|ti mporis|ti kanis|\?)/.test(t)||has(t,K('βοηθεια','τι μπορεις')))return HELP;
+    if(has(t,K('φιλικ','filik','friendly'))){const w=parseWhen(t);return friendly({club:findClub(t,{exclude:mt?.id}),miss:/(^| )(me|with) /.test(t),...w})}
+    const fm=raw.match(/\b([345])\s*-\s*(\d)\s*-\s*(\d)(?:\s*-\s*(\d))?\b/);if(fm&&has(t,K('σχηματισμ','παιξε','παιζουμε','βαλε','formation','sxima','σχημα'))){return formation(fm.slice(1).filter(Boolean).join('-'))}
+    const pos=findPos(t);
+    if(pos&&(has(t,K('βαλε','βαλτε','βαζω','να παιξει','παιξε','μπει','vale','put','play'))||mt&&playerWords(t,pos.w.split(' ')).length)){
+      const ws=playerWords(t.replace(pos.w,' '),[]);const p=findPlayer(ws,rosterPlayers(mt),.6);if(p||has(t,K('βαλε','βαλτε','vale','put')))return lineup({player:p||(ws.length?await anyPlayer(ws):null),pos:pos.code})}
+    if(has(t,K('χρημα','λεφτα','ταμειο','μπατζετ','budget','διαθεσιμ','xrimata','lefta','money','κεφαλαιο')))return money();
+    if(has(t,K('επομεν','ποτε παιζουμε','ποιον παιζουμε','next','epomen'))&&has(t,K('αγων','ματς','αντιπαλ','παιζουμε','match','agon','mats')))return nextMatch();
+    if(has(t,K('θεση','σε ποια','vathmo','βαθμους','ποσους βαθμους'))&&has(t,K('βαθμολογ','θεση μας','θεση μου','βαθμους','ειμαστε','vathmolog')))return table();
+    if(has(t,K('manager','μανατζερ','προπονητ'))){const c=findClub(t);if(c)return clubInfo(c)}
+    const pg=pageFor(t),nav=has(t,K('ανοιξε','παμε','δειξε','πηγαινε','θελω','open','go','anixe','pame'));
+    if(pg&&(nav||t.split(' ').length<=3))return {...say(`Ανοίγω: ${pg.l}.`),run:()=>go(pg.r)};
+    const c=findClub(t);if(c&&t.split(' ').length<=4)return clubInfo(c);
+    const ask=has(t,K('δειξε','βρες','ποσο','καρτα','ποιος εχει','αξια','show','find','dixe','vres','poso'));
+    const ws=playerWords(t);if(ws.length&&ws.length<=4){const p=await anyPlayer(ws,!ask);if(p)return playerInfo(p)}
+    if(pg)return {...say(`Ανοίγω: ${pg.l}.`),run:()=>go(pg.r)};
+    return null}
+
+  /* ---------- fallback στο API: στέλνει μόνο το κείμενο και ελάχιστο πλαίσιο ---------- */
+  async function remote(raw){const mt=myTeam();
+    const ctx={today:new Date().toLocaleDateString('el-GR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}),club:mt?.name||null,
+      clubs:S.all.map(t=>t.name),formation:S.lu?.f||(mt?getLU(mt).f:null),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos).slice(0,32)};
+    if(!sb?.functions)throw new Error('Δεν το κατάλαβα. Δοκίμασε πιο απλά.');
+    const {data,error}=await sb.functions.invoke('coach-assistant',{body:{text:String(raw).slice(0,300),ctx}});
+    if(error){let m='';try{m=(await error.context?.json?.())?.error||''}catch{}throw new Error(m||'Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».')}
+    S.ast.left=data?.left??S.ast.left;return fromIntent(data?.intent||{})}
+  async function fromIntent(i){const mt=myTeam();const club=i.club?findClub(T(i.club),{}):null;
+    switch(i.intent){
+      case 'friendly':{let date=null;if(i.date&&/^\d{4}-\d{2}-\d{2}$/.test(i.date)){const [y,m,d]=i.date.split('-').map(Number);date=new Date(y,m-1,d)}const tm=/^(\d{1,2}):(\d{2})$/.exec(i.time||'');return friendly({club:club&&club.id!==mt?.id?club:null,date,hh:tm?+tm[1]:null,mm:tm?+tm[2]:0})}
+      case 'lineup':{const p=i.player?findPlayer(T(i.player).split(' '),rosterPlayers(mt),.6):null;return lineup({player:p,pos:CODES.includes(i.position)?i.position:null})}
+      case 'formation':return formation(String(i.formation||''));
+      case 'money':return money();case 'next_match':return nextMatch();case 'standings':return table();
+      case 'player':return playerInfo(i.player?await anyPlayer(T(i.player).split(' ')):null);
+      case 'club':return clubInfo(club);
+      case 'page':{const pg=PAGES.find(p=>p[1]===i.page);return pg?{...say(`Ανοίγω: ${pg[2]}.`),run:()=>go(pg[1])}:HELP}
+      case 'help':return HELP;
+      default:return say(esc(i.reply||'Δεν το κατάλαβα. Δοκίμασε κάτι σαν «φιλικό με Arsenal αύριο στις 21:00».'))}}
+
+  return {local,remote,HELP,T,F,parseWhen,findClub,findPos}})();
+
+/* ---------- UI ---------- */
+S.ast={log:[],busy:false,left:null};
+const AST_SUGG=['Πόσα χρήματα έχω;','Επόμενος αγώνας','Φιλικό αύριο στις 21:00','Θέση στη βαθμολογία'];
+function astHTML(){const L=S.ast.log;
+  return `<div class="box coach-ast"><div class="bh">Βοηθός προπονητή<small>Γράψε τι θέλεις να κάνεις ή να μάθεις</small></div>
+   <div class="ast-log" id="ast_log" aria-live="polite">${L.length?L.map((m,k)=>`<div class="ast-msg ${m.me?'me':''}">${m.me?esc(m.text):m.text}${m.btns?.length?`<div class="ast-btns">${m.btns.map(([l,,p],j)=>`<button type="button" class="${p?'pbtn sm':'ghost sm'}" data-act="astBtn" data-id="${k}|${j}" ${m.used?'disabled':''}>${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="ast-msg">${ASTX.HELP.text}</div>`}
+   ${S.ast.busy?'<div class="ast-msg ast-wait">…</div>':''}</div>
+   ${L.length?'':`<div class="ast-sugg">${AST_SUGG.map(s=>`<button type="button" class="ast-chip" data-act="astSay" data-id="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+   <form class="ast-in" id="ast_form" autocomplete="off"><input id="ast_q" maxlength="300" placeholder="π.χ. φιλικό με Arsenal μεθαύριο στις 20:00" aria-label="Μήνυμα στον βοηθό" enterkeyhint="send"><button class="pbtn sm" ${S.ast.busy?'disabled':''}>Στείλε</button></form>
+   ${S.ast.left!=null?`<p class="small muted ast-left">Έξυπνες απαντήσεις σήμερα: ${S.ast.left}</p>`:''}</div>`}
+const astShown=()=>!$('#ov').hidden&&!!$('#mb .coach-ast');
+function astOpen(replace){const open=astShown();if(replace&&!open)return;openM(astHTML(),replace&&open?{replace:true}:undefined);
+  const log=$('#ast_log');if(log)log.scrollTop=log.scrollHeight;if(!matchMedia('(pointer: coarse)').matches)$('#ast_q')?.focus({preventScroll:true})}
+async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
+  let res=null;try{res=await ASTX.local(text);if(!res){if(!sb||!S.me)res={text:'Δεν το κατάλαβα. Δοκίμασε πιο απλά.',btns:[]};else res=await ASTX.remote(text)}}
+  catch(e){res={text:esc(e?.message||'Κάτι πήγε στραβά.'),btns:[]}}
+  S.ast.busy=false;S.ast.log.push(res);if(S.ast.log.length>40)S.ast.log.splice(0,S.ast.log.length-40);
+  if(res.run){if(astShown())closeM();res.run();return}astOpen(true)}
+Object.assign(A,{
+  astOpen(){astOpen(false)},
+  astSay(v){astAsk(v)},
+  astBtn(v){const [k,j]=String(v).split('|').map(Number),m=S.ast.log[k];const b=m?.btns?.[j];if(!b||m.used)return;m.used=1;if(b[3]==='m'){if(b[0]==='Άκυρο'){astOpen(true);return}b[1]()}else{closeM();b[1]()}}});
+document.addEventListener('submit',e=>{if(e.target.id!=='ast_form')return;e.preventDefault();const q=$('#ast_q');const v=q.value;q.value='';astAsk(v)});
+(function astFab(){if($('#astFab'))return;const b=document.createElement('button');b.id='astFab';b.type='button';b.className='ast-fab';b.dataset.act='astOpen';b.hidden=true;
+  b.setAttribute('aria-label','Βοηθός προπονητή');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  document.body.appendChild(b)})();
+// Το κουμπί φαίνεται μόνο σε συνδεδεμένους managers (όχι σε επισκέπτες)
+const astSync=()=>{const b=$('#astFab');if(b)b.hidden=!(S.me&&myTeam())};
 
 boot();
 }

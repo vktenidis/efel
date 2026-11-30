@@ -1,0 +1,115 @@
+// efel-prod92 · Βοηθός προπονητή: μετατρέπει μία φράση του manager σε δομημένη πρόθεση (JSON).
+// Δεν εκτελεί τίποτα: την ενέργεια την κάνει ο browser με τις υπάρχουσες ροές και επιβεβαίωση.
+// Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "other"];
+const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:history", "club:stats", "transfers", "market", "calendar", "matches", "table", "rules", "paper", "teams", "home", "more"];
+const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "SS", "CF"];
+
+const SYSTEM = `Είσαι ο βοηθός πλοήγησης της ιστοσελίδας μιας λίγκας eFootball. Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
+Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"reply":string|null}
+friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
+money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
+other=τίποτα από αυτά: γράψε στο reply μία σύντομη φράση στα ελληνικά για το τι μπορεί να κάνει ο βοηθός. Ποτέ μην επινοείς αριθμούς ή δεδομένα.
+Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
+
+function clean(raw: any) {
+  const s = (v: unknown, n = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
+  const i = INTENTS.includes(raw?.intent) ? raw.intent : "other";
+  return {
+    intent: i,
+    club: s(raw?.club),
+    player: s(raw?.player),
+    position: POS.includes(raw?.position) ? raw.position : null,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(raw?.date ?? "") ? raw.date : null,
+    time: /^\d{1,2}:\d{2}$/.test(raw?.time ?? "") ? raw.time : null,
+    formation: /^\d(-\d){2,3}$/.test(raw?.formation ?? "") ? raw.formation : null,
+    page: PAGES.includes(raw?.page) ? raw.page : null,
+    reply: s(raw?.reply, 200),
+  };
+}
+
+async function ask(user: string): Promise<string> {
+  const anthropic = Deno.env.get("ANTHROPIC_API_KEY");
+  const openai = Deno.env.get("OPENAI_API_KEY");
+  if (anthropic) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: Deno.env.get("ASSISTANT_MODEL") || "claude-haiku-5-5",
+        max_tokens: 200,
+        system: SYSTEM,
+        messages: [{ role: "user", content: user }, { role: "assistant", content: "{" }],
+      }),
+    });
+    if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 200));
+    const d = await r.json();
+    return "{" + (d.content?.[0]?.text ?? "");
+  }
+  if (openai) {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + openai, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: Deno.env.get("ASSISTANT_MODEL") || "gpt-4o-mini",
+        max_tokens: 200,
+        response_format: { type: "json_object" },
+        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }],
+      }),
+    });
+    if (!r.ok) throw new Error("openai " + r.status + " " + (await r.text()).slice(0, 200));
+    const d = await r.json();
+    return d.choices?.[0]?.message?.content ?? "{}";
+  }
+  throw new Error("no-key");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "Μόνο POST." }, 405);
+  if (!Deno.env.get("ANTHROPIC_API_KEY") && !Deno.env.get("OPENAI_API_KEY"))
+    return json({ error: "Ο έξυπνος βοηθός δεν έχει ρυθμιστεί ακόμα. Οι απλές εντολές δουλεύουν κανονικά." }, 503);
+
+  let body: any;
+  try { body = await req.json(); } catch { return json({ error: "Άκυρο αίτημα." }, 400); }
+  const text = String(body?.text ?? "").trim().slice(0, 300);
+  if (!text) return json({ error: "Κενό μήνυμα." }, 400);
+  const ctx = body?.ctx ?? {};
+  const list = (v: unknown, n: number) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, n).map((x) => x.slice(0, 60)) : []);
+
+  // Χρέωση μίας χρήσης με το JWT του χρήστη (RLS/auth.uid() στη βάση). Αν το όριο τελείωσε, σταματάμε εδώ.
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+  });
+  const { data: left, error: qe } = await sb.rpc("efel_assistant_use");
+  if (qe) return json({ error: qe.message }, 429);
+
+  const user = [
+    `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)}`,
+    `Ο σύλλογός μου: ${String(ctx.club ?? "—").slice(0, 60)} · σχηματισμός ${String(ctx.formation ?? "—").slice(0, 10)}`,
+    `Σύλλογοι: ${list(ctx.clubs, 40).join(", ")}`,
+    `Ρόστερ: ${list(ctx.roster, 40).join(", ")}`,
+    `Φράση: ${text}`,
+  ].join("\n");
+
+  try {
+    const out = await ask(user);
+    const m = out.match(/\{[\s\S]*\}/);
+    let parsed: unknown = {};
+    try { parsed = m ? JSON.parse(m[0]) : {}; } catch { parsed = {}; }
+    return json({ intent: clean(parsed), left });
+  } catch (e) {
+    console.error(String(e));
+    return json({ error: "Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».", left }, 502);
+  }
+});
