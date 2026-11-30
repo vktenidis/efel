@@ -2629,16 +2629,22 @@ function chatPeople(){const rows=S.all.filter(t=>t.manager).map(t=>({t,u:t.manag
   return `<div class="chat-people">${rows.map(({t,u})=>{const on=S.online.has(u),ls=S.prof[u]?.last_seen;return `<span class="chat-person ${on?'on':''}" title="${esc(S.names[u]||'')} · ${on?'συνδεδεμένος τώρα':ls?'ενεργός '+ago(Date.parse(ls)):'δεν έχει μπει ακόμα'}">${crest(t,26)}<i></i><small>${on?'τώρα':ls?ago(Date.parse(ls)):'—'}</small></span>`}).join('')}</div>`}
 function chatHTML(){const L=S.chat.list,myClub=u=>S.all.find(t=>t.manager===u);
   return `${chatPeople()}<div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.chat.loaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.user_id===S.me,t=myClub(m.user_id);return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${me?'':(t?crest(t,16)+' ':'')+esc(S.names[m.user_id]||'Manager')+' · '}${esc(fmtDT(m.created_at))}${me||S.owner?` <button type="button" class="chat-del" data-act="chatDel" data-id="${m.id}" aria-label="Διαγραφή">×</button>`:''}</small>${esc(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος: κανονίστε αγώνες, φιλικά, ανταλλαγές.</div>'}</div>
-   ${myTeam()||S.owner?`<form class="ast-in" id="chat_form" autocomplete="off"><input id="chat_q" maxlength="500" placeholder="Μήνυμα σε όλους" aria-label="Μήνυμα σε όλους" enterkeyhint="send"><button class="pbtn sm" ${S.chat.busy?'disabled':''}>Στείλε</button></form>`:''}
+   ${myTeam()||S.owner?`<form class="ast-in" id="chat_form" autocomplete="off"><input id="chat_q" maxlength="500" placeholder="Μήνυμα σε όλους" aria-label="Μήνυμα σε όλους" enterkeyhint="send"><button class="ast-send" aria-label="Στείλε" ${S.chat.busy?'disabled':''}>${AST_ICON.send}</button></form>`:''}
    <p class="small muted ast-left">Τα βλέπουν όλοι οι managers. Για ιδιωτικά: πάτα σε έναν manager από τη σελίδα Ομάδες. <button class="lnk" data-act="help" data-id="talk">Βοήθεια</button></p>`}
+// prod101: παράθυρο τύπου Messenger/WhatsApp — σταθερή κεφαλίδα, κυλάνε μόνο τα μηνύματα, πεδίο γραφής πάντα κάτω.
+const AST_ICON={
+  send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6v6.6L15 12 3.4 13.8z" fill="currentColor"/></svg>',
+  tips:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>'};
+const astTyping='<div class="ast-msg ast-wait" aria-label="Γράφει…"><span class="ast-typing"><i></i><i></i><i></i></span></div>';
 function astHTML(){const L=S.ast.log;
-  if(S.hubTab==='chat')return `<div class="box coach-ast hub tablet"><div class="bh">EFEL<small>Συνομιλία με όλους τους managers</small></div>${hubTabs()}${chatHTML()}</div>`;
+  if(S.hubTab==='chat')return `<div class="box coach-ast hub hub-chat"><div class="hub-top"><img class="hub-av" src="logo.jpg" alt=""><div><b>EFEL</b><small>Συνομιλία με όλους τους managers</small></div></div>${hubTabs()}${chatHTML()}</div>`;
   {const wb=PERS.welcomeBack();if(wb)L.push(wb)}
-  return `<div class="box coach-ast hub tablet"><div class="bh">Βοηθός προπονητή<small>Γράψε τι θέλεις να κάνεις ή να μάθεις</small></div>${hubTabs()}${astPersonaHead()}
+  const sugg=S.ast.sugg!==false;
+  return `<div class="box coach-ast hub">${astPersonaHead()}${hubTabs()}
    <div class="ast-log" id="ast_log" aria-live="polite">${L.length?L.map((m,k)=>`<div class="ast-msg ${m.me?'me':''}">${m.me?esc(m.text):m.text}${m.btns?.length?`<div class="ast-btns">${m.btns.map(([l,,p],j)=>`<button type="button" class="${p?'pbtn sm':'ghost sm'}" data-act="astBtn" data-id="${k}|${j}" ${m.used?'disabled':''}>${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="ast-msg">${ASTX.HELP.text}</div>`}
-   ${S.ast.busy?'<div class="ast-msg ast-wait">…</div>':''}</div>
-   ${L.length?'':`<div class="ast-sugg">${AST_SUGG.map(s=>`<button type="button" class="ast-chip" data-act="astSay" data-id="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
-   <form class="ast-in" id="ast_form" autocomplete="off"><input id="ast_q" maxlength="300" placeholder="π.χ. φιλικό με Arsenal μεθαύριο στις 20:00" aria-label="Μήνυμα στον βοηθό" enterkeyhint="send"><button class="pbtn sm" ${S.ast.busy?'disabled':''}>Στείλε</button></form>
+   ${S.ast.busy?astTyping:''}</div>
+   ${sugg?`<div class="ast-sugg" id="ast_sugg" role="group" aria-label="Προτεινόμενες ερωτήσεις">${AST_SUGG.map(s=>`<button type="button" class="ast-chip" data-act="astSay" data-id="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+   <form class="ast-in" id="ast_form" autocomplete="off"><button type="button" class="ast-tips ${sugg?'on':''}" data-act="astSugg" aria-pressed="${sugg}" aria-controls="ast_sugg" aria-label="${sugg?'Κρύψε':'Δείξε'} τις προτεινόμενες ερωτήσεις" title="Προτεινόμενες ερωτήσεις">${AST_ICON.tips}</button><input id="ast_q" maxlength="300" placeholder="Γράψε μήνυμα…" aria-label="Μήνυμα στον βοηθό" enterkeyhint="send"><button class="ast-send" aria-label="Στείλε" ${S.ast.busy?'disabled':''}>${AST_ICON.send}</button></form>
    ${S.ast.left!=null?`<p class="small muted ast-left">Έξυπνες απαντήσεις σήμερα: ${S.ast.left}</p>`:''}</div>`}
 const astShown=()=>!$('#ov').hidden&&!!$('#mb .coach-ast');
 function astOpen(replace){const open=astShown();if(replace&&!open)return;const keep=document.activeElement?.id;if(S.hubTab==='chat'&&S.chat.loaded){const last=S.chat.list.at(-1);if(last)LS.set('chat_seen_'+S.me,last.id)}openM(astHTML(),replace&&open?{replace:true}:undefined);
@@ -2685,8 +2691,9 @@ const FACE={
      <path d="M40 72q5-3 10 0t10 0" stroke="#7a2e22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 34q4 6 0 10q-4-4 0-10z" fill="#7fc6ff"/><rect x="40" y="86" width="20" height="10" rx="2" fill="#ffcf4c"/><text x="50" y="94" font-size="7" text-anchor="middle" fill="#172739" font-family="Arial">TRAINEE</text></svg>`}};
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · ${m==='happy'?'σε καλή μέρα':m==='bored'?'αρχίζει να βαριέται':'στα όρια της παραίτησης'}`;
-  return `<div class="ast-head ${w} ${m}">${w==='stelakis'?FACE.stelakis():FACE.mitsos(m)}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}${w==='mitsos'?' · γράψε «σε λένε …» για άλλο όνομα':''}</small>${w==='mitsos'?`<span class="ast-meter" aria-label="Υπομονή"><i style="width:${Math.max(4,100-Math.round(s.n/PERS.limit*100))}%"></i></span>`:''}</div></div>`}
-async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
+  const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():FACE.mitsos(m)}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small>${w==='mitsos'?`<span class="ast-meter" role="img" aria-label="Υπομονή ${Math.max(4,100-Math.round(s.n/PERS.limit*100))}%"><i style="width:${Math.max(4,100-Math.round(s.n/PERS.limit*100))}%"></i></span>`:''}</div></div>`}
+async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
   let res=null;try{res=await ASTX.local(text);if(!res){if(intern)res=PERS.internFail();else if(!sb||!S.me||!ASTX.worthRemote(text))res={...ASTX.HELP,text:'Δεν το κατάλαβα. '+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.left===0)resignNow=true}}}
@@ -2697,6 +2704,7 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
 Object.assign(A,{
   astOpen(){astOpen(false)},
   astSay(v){astAsk(v)},
+  astSugg(){S.ast.sugg=S.ast.sugg===false;astOpen(true);const log=$('#ast_log');if(log)log.scrollTop=log.scrollHeight;$('#mb .ast-tips')?.focus({preventScroll:true})},
   hubTab(v){S.hubTab=v==='chat'?'chat':'ast';LS.set('hub',S.hubTab);astOpen(true)},
   async chatDel(id){try{await rpc('efel_chat_delete',{p_id:+id});S.chat.list=S.chat.list.filter(m=>String(m.id)!==String(id));astOpen(true)}catch(e){toast(e?.message||'Δεν σβήστηκε')}},
   astBtn(v){const [k,j]=String(v).split('|').map(Number),m=S.ast.log[k];const b=m?.btns?.[j];if(!b||m.used)return;m.used=1;if(b[3]==='m'){if(b[0]==='Άκυρο'){astOpen(true);return}b[1]()}else{closeM();b[1]()}}});
