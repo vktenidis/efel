@@ -175,7 +175,7 @@ function pcardHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid);
   return `<div class="pcard">${efelCard(pid,130)}<div class="o">${p.ovr}<small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${p.disc?` <span class="tag t" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
 function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),mt=myTeam(),r=o&&(o.roster||[]).find(x=>x.pid===pid);
   const season=cfg().phase==='season'&&cfg().windowOpen;let act='';
-  if(mt&&season&&!o&&cfg().biddingOpen)act=`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο.</span>`;
+  if(mt&&cfg().phase==='season'&&!o&&cfg().biddingOpen)act=`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο από τη λίστα της Αγοράς.</span>`;
   else if(mt&&season&&!o)act=`<button data-act="buy" data-id="${esc(pid)}">Αγορά · ${exactMoney(p.price)}</button>`;
   else if(mt&&cfg().phase==='season'&&o&&o.id!==mt.id)act=`<button data-act="offer" data-id="${esc(pid)}">Πρόταση στην ${esc(o.name)}</button>`;
   else if(mt&&cfg().phase!=='season'&&cfg().biddingOpen&&!o)act=`<span class="small muted">Κάνε κρυφή προσφορά από τη λίστα της Αγοράς.</span>`;
@@ -619,7 +619,7 @@ function pageResults(filter,offset,selector){
   $(selector)?.focus({preventScroll:true});
 }
 function vMarket(){
-  const mt=myTeam(),draft=cfg().phase!=='season',open=draft?!!cfg().biddingOpen:!!cfg().windowOpen;
+  const mt=myTeam(),draft=cfg().phase!=='season',bidMode=draft||!!cfg().biddingOpen,open=bidMode?!!cfg().biddingOpen:!!cfg().windowOpen;
   const f=S.mf,q=searchName(f.q);
 
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v;
@@ -645,21 +645,21 @@ function vMarket(){
   const offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/60)-1)*60);
   const shown=rows.slice(offset,offset+60);
   const mb=myBids(),committed=mb.reduce((s,b)=>s+b.amt,0);
-  const status=draft
+  const status=bidMode
     ? (open?`Γύρος ${cfg().round} ανοιχτός`:'Κλειστός γύρος προσφορών')
     : (open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική');
-  const detail=draft?(open&&cfg().deadline?`Κλείνει ${cfg().deadline}`:''):windowText();
-  const rules=draft
+  const detail=bidMode?(open&&cfg().deadline?`Κλείνει ${cfg().deadline}`:''):windowText();
+  const rules=bidMode
     ? `<p>Η προσφορά σου παραμένει κρυφή. Μπορείς να κάνεις έως ${cfg().bidsPerRound||8} προσφορές ανά γύρο. Κερδίζει η υψηλότερη έγκυρη προσφορά.</p><p>Σε ισοπαλία προηγείται όποιος έχει ξοδέψει λιγότερα. Αν έχουν ξοδέψει τα ίδια, ο παίκτης απορρίπτει. Χρεώνεσαι μόνο αν αποκτήσεις τον παίκτη. Οι προσφορές και το απόθεμα επηρεάζουν το διαθέσιμο budget.</p>`
     : '<p>Όσο η μεταγραφική είναι ανοιχτή, αγοράζεις ελεύθερους στη βασική τιμή. Για παίκτη άλλου συλλόγου μπορείς να στείλεις πρόταση όλη τη σεζόν. Αν συμφωνήσετε με κλειστή μεταγραφική, καταχωρείται προσυμφωνία.</p>';
   const head=`<div class="market-status">${ico(open?'unlock':'lock')}<div><b>${status}</b>${detail&&!['Ανοιχτή','Κλειστή'].includes(detail)?`<small>${esc(detail)}</small>`:''}
     ${!draft&&!open?'<small>Μπορείς να στείλεις πρόταση σε σύλλογο.</small>':''}</div>
-    ${helpBubble(draft?'Κρυφές προσφορές':'Πώς λειτουργεί η μεταγραφική',rules,null,true)}</div>`;
-  const bsim=bidSim(mt,mb),bidsBox=draft&&mt?`<div class="panel"><b>Οι προσφορές σου στον γύρο ${cfg().round} (${mb.length}/${cfg().bidsPerRound||8}) · σύνολο ${exactMoney(committed)} από ${exactMoney(mt.budget)}</b>${mb.length?bsim.html:''}${mb.length?mb.map(b=>`<div class="row" style="justify-content:space-between"><span><span class="pos ${grp(pl(b.pid).pos)}">${esc(pl(b.pid).pos)}</span> ${esc(pl(b.pid).name)} · <b>${exactMoney(b.amt)}</b>${bsim.bad.has(b.pid)?' <span class="tag n" title="Αν κερδίσεις όλες τις μεγαλύτερες, αυτή δεν θα μετρήσει λόγω αποθέματος">⚠ κινδυνεύει</span>':''}</span>${open?`<button class="ghost" data-act="unbid" data-id="${b.id}">Ακύρωση</button>`:''}</div>`).join(''):'<span class="muted small">Καμία προσφορά ακόμα.</span>'}</div>`:'';
+    ${helpBubble(bidMode?'Κρυφές προσφορές':'Πώς λειτουργεί η μεταγραφική',rules,null,true)}</div>`;
+  const bsim=bidSim(mt,mb),bidsBox=bidMode&&mt?`<div class="panel"><b>Οι προσφορές σου στον γύρο ${cfg().round} (${mb.length}/${cfg().bidsPerRound||8}) · σύνολο ${exactMoney(committed)} από ${exactMoney(mt.budget)}</b>${mb.length?bsim.html:''}${mb.length?mb.map(b=>`<div class="row" style="justify-content:space-between"><span><span class="pos ${grp(pl(b.pid).pos)}">${esc(pl(b.pid).pos)}</span> ${esc(pl(b.pid).name)} · <b>${exactMoney(b.amt)}</b>${bsim.bad.has(b.pid)?' <span class="tag n" title="Αν κερδίσεις όλες τις μεγαλύτερες, αυτή δεν θα μετρήσει λόγω αποθέματος">⚠ κινδυνεύει</span>':''}</span>${open?`<button class="ghost" data-act="unbid" data-id="${b.id}">Ακύρωση</button>`:''}</div>`).join(''):'<span class="muted small">Καμία προσφορά ακόμα.</span>'}</div>`:'';
   const rowsH=f.view==='cards'?'':shown.map(p=>{const o=ownerOf(p.id),mine=mt&&o&&o.id===mt.id;let a='';
     if(mt&&open){
-      if(draft&&!o){const ex=mb.find(b=>b.pid===p.id);a=`${euroInput('bid_'+p.id,ex?ex.amt:p.price,p.price)}<button data-act="bid" data-id="${p.id}">${ex?'Αλλαγή':'Προσφορά'}</button>`}
-      else if(!draft&&!o)a=cfg().biddingOpen?`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο.</span>`:`<button data-act="buy" data-id="${p.id}">Αγορά</button>`;
+      if(bidMode&&!o){const ex=mb.find(b=>b.pid===p.id);a=`${euroInput('bid_'+p.id,ex?ex.amt:p.price,p.price)}<button data-act="bid" data-id="${p.id}">${ex?'Αλλαγή':'Προσφορά'}</button>`}
+      else if(!bidMode&&!o)a=`<button data-act="buy" data-id="${p.id}">Αγορά</button>`;
       }
     if(mt&&!draft&&o&&!mine)a+=`<button class="ghost" data-act="offer" data-id="${p.id}">Πρόταση</button>`;
     return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
@@ -1384,7 +1384,7 @@ function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='
   if(!mt)return `<button class="pbtn sm" data-act="pinfo" data-id="${esc(p.id)}">Κάρτα ${ico('chev')}</button>`;
   if(o&&o.id===mt.id)return '<span class="tag">Δικός σου</span>';
   if(o&&!draft)return `<button class="pbtn sm" data-act="offerM" data-id="${esc(p.id)}">Πρόταση ${ico('chev')}</button>`;
-  if(!o&&draft&&c.biddingOpen)return `<button class="pbtn sm" data-act="gomkt" data-id="${esc(p.id)}">Προσφορά ${ico('chev')}</button>`;
+  if(!o&&c.biddingOpen)return `<button class="pbtn sm" data-act="gomkt" data-id="${esc(p.id)}">Προσφορά ${ico('chev')}</button>`;
   if(!o&&!draft&&c.windowOpen&&!c.biddingOpen)return `<button class="pbtn sm" data-act="buy" data-id="${esc(p.id)}">Αγορά ${ico('chev')}</button>`;
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
 function ownTag(p){const o=ownerOf(p.id);return o?`<span class="own">${crest(o,16)} ${esc(o.abbr||o.name)}</span>`:'<span class="own fr">Ελεύθερος</span>'}
@@ -1448,7 +1448,7 @@ function vTransfers(){
    ${scoutReqHTML()}
    <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
 
-/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod81) ---- */
+/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod82) ---- */
 const SCOUT_ST={pending:['Σε αναμονή','#ff9a1f'],approved:['Εγκρίθηκε','#2fd05a'],rejected:['Απορρίφθηκε','#e5484d'],withdrawn:['Αποσύρθηκε','#8a96a8']};
 function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const mine=(S.scoutReq||[]).filter(r=>String(r.club_id)===String(mt.id)).slice(0,10),open=mine.filter(r=>r.status==='pending').length;
   const st=r=>{const [l,c]=SCOUT_ST[r.status]||[r.status,'#8a96a8'];return `<span class="tag" style="border-color:${c};color:${c}">${l}</span>`};

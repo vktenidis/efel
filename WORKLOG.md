@@ -694,3 +694,8 @@ Database (migration 15_scouting, source supabase/15_scouting.sql): players.disco
 Verified with a forced-rollback dry run on production: empty and http links refused, 3 requests accepted and the 4th refused, a non-admin cannot decide, admin approval set discovered_by and posted «Ανακάλυψη: …», a second decision is refused; nothing persisted.
 
 UI: Transfers → scouting list → «Ανακάλυψη κάρτας» panel (link or screenshot up to 4 MB, note, own requests with status and withdraw). Administration → «Scouting · αιτήματα ανακάλυψης» (link/screenshot, catalogue ID, note, approve/reject). Discovered cards bypass the OVR-70 hiding and show the badge in the player card and scouting rows. Render smoke test with escaping checks, gp-display (updated for the new column), economy and service-worker tests passed. Not visually verified in a signed-in browser.
+
+
+## Bidding UI when a round is open during the season · efel-prod82 · 30 November 2026 (Athens)
+
+efel_place_bid and efel_close_round_internal do not depend on the phase, so a round opened during the season was valid server-side but the market only offered bidding in the draft. vMarket now uses bid mode whenever the phase is draft or a round is open: round status, rules, the "your bids" panel and per-player bid inputs appear for free agents; Buy is hidden (the server lock from prod78 still applies). Proposals to other clubs during the season are unchanged. The quick action and player card point to the market's bid list. No database change. gp-display, economy and service-worker tests passed.
