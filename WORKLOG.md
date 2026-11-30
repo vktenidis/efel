@@ -745,3 +745,8 @@ Owner feedback (30/11): lists show goalkeepers and defenders first (wanted the r
 Order: starters are listed forwards → midfielders → defenders → goalkeeper (by slot), bench auto-order and reserves likewise (ZORD); starter numbers keep their slot index.
 
 Phones (pointer: coarse or ≤760 px): tapping a pitch position opens a picker window («Θέση LB · Τώρα: …») with players for that position first (exact position, then same zone; bench, reserves, then other starters; activation chip shown) and «Άλλοι παίκτες» in a disclosure; tapping a player in the list opens a picker of the eleven positions with who comes off. Choosing applies the existing slot2() swap. Back returns from the picker, × closes. Touch pointers no longer start a drag, the ⋮⋮ handles are hidden and the pitch/slots use touch-action: pan-y, so the page scrolls from anywhere on the pitch. Desktop drag and tap-select are unchanged (the drag path calls slotBase/benchBase). Picker styling reuses the site palette and the day-disclosure pattern. Render smoke test plus gp-display, economy and service-worker tests passed. Needs a phone check by the owner.
+
+
+## Fix squad list on phones; compact sticky pitch · efel-prod89 · 30 November 2026 (Athens)
+
+prod88 hid the ⋮⋮ handle on touch screens but the row grid (.sqr: handle | row | Κάρτα) kept three columns, so names collapsed (owner screenshot). On coarse pointers the row is now two columns. On ≤760 px the squad pitch (PES and faces styles) is limited to about 40 % of the screen height, centred, and sticky at the top of the panel with the legend hidden, so pitch and list are visible together while the list scrolls; slot/dot sizes reduced. Tap pickers from prod88 unchanged.

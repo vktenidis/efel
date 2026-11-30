@@ -1530,3 +1530,27 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .squad-picker .sq-pick-more summary::after{content:'+';margin-left:auto;color:#ffda79;font-size:21px}
 .squad-picker .sq-pick-more[open] summary::after{content:'−'}
 .squad-picker .sq-pick-more .sq-pick-l{padding:0 8px 8px}
+
+/* efel-prod89 · διόρθωση λίστας ενδεκάδας στο κινητό (χωρίς τη λαβή ⋮⋮ η γραμμή έχει δύο στήλες)
+   + μικρό γήπεδο «κολλημένο» πάνω, ώστε γήπεδο και λίστα να φαίνονται μαζί */
+@media (pointer: coarse){
+  .club4 .sqr:not(.empty){grid-template-columns:minmax(0,1fr) auto}
+}
+@media (max-width:760px){
+  .club4 [role=tabpanel] > .pitchwrap{position:sticky;top:0;z-index:4;padding:6px;margin-bottom:8px;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+  .pitch.club4{height:38vh;width:min(100%,calc(38vh * 0.86));aspect-ratio:auto;max-height:none;margin:0 auto}
+  .pitch.club4 .slot{width:clamp(48px,13vw,64px)}
+  .pitch.club4 .slot img,.pitch.club4 .slot .eface,.pitch.club4 .slot .noimg,.pitch.club4 .slot .media-wrap{width:clamp(28px,8vw,38px)!important;height:clamp(28px,8vw,38px)!important}
+  .pitch.club4 .slot span{font-size:10px;padding:0 3px}
+  .pitch.club4 .slot em{font-size:10px;line-height:14px;top:-5px;right:2px}
+  .pitch.club4 .slot i{display:none}
+  .club4 .pitchwrap .pes-leg{display:none}
+}
+@media (max-width:760px){
+  .club4 .pitchwrap .pes{width:min(100%,calc(40vh * 0.714));margin:0 auto}
+  .club4 .pitchwrap .pdot .pn{font-size:9px;padding:0 3px}
+  .club4 .pitchwrap .pd{width:24px;height:24px;font-size:7.5px}
+}
+@media (pointer: coarse){
+  .club4 .pdot[data-drag-pid],.club4 .pes-field{touch-action:pan-y}
+}
