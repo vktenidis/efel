@@ -1564,3 +1564,10 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .club4 .pitchwrap.picking .pdot .pd{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px}
 .club4 .pitchwrap.picking .slot img,.club4 .pitchwrap.picking .slot .eface,.club4 .pitchwrap.picking .slot .noimg{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.club4 .pitchwrap.picking .pdot .pd{animation:pespulse 1.2s infinite}}
+
+/* efel-prod91 · σύρσιμο με αφή (παρατεταμένο πάτημα) */
+@media (pointer: coarse){
+  .club4 .sqr .sqb,.club4 .pitchwrap :is(.pdot,.slot){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+}
+.squad-touch-drag,.squad-touch-drag body{-webkit-user-select:none;user-select:none}
+.squad-touch-drag .squad-drag-ghost{transform-origin:0 0}

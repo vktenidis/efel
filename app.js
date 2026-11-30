@@ -1608,13 +1608,40 @@ let squadDrag=null,squadSuppressClick=false;
 document.addEventListener('click',e=>{if(squadSuppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 function squadDragTarget(x,y){return document.elementFromPoint(x,y)?.closest('[data-act="slot"],[data-act="bench"]')||null}
 function clearSquadDrag(){const d=squadDrag;squadDrag=null;if(!d)return;d.source?.classList.remove('squad-drag-source');d.target?.classList.remove('squad-drop-target');d.ghost?.remove();if(d.scrollFrame)cancelAnimationFrame(d.scrollFrame)}
-function paintSquadDrag(d){if(!d.ghost)return;d.ghost.style.transform=`translate3d(${d.cx+12}px,${d.cy+12}px,0)`;const target=squadDragTarget(d.cx,d.cy);if(target!==d.target){d.target?.classList.remove('squad-drop-target');d.target=target;d.target?.classList.add('squad-drop-target')}}
-function scrollSquadDrag(){const d=squadDrag;if(!d||!d.moved)return;const edge=70,dy=d.cy<edge?-12:d.cy>innerHeight-edge?12:0;if(dy){window.scrollBy(0,dy);paintSquadDrag(d)}d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}
+function paintSquadDrag(d){if(!d.ghost)return;d.ghost.style.transform=d.touch?`translate3d(${d.cx-30}px,${d.cy-64}px,0)`:`translate3d(${d.cx+12}px,${d.cy+12}px,0)`;const target=squadDragTarget(d.cx,d.cy);if(target!==d.target){d.target?.classList.remove('squad-drop-target');d.target=target;d.target?.classList.add('squad-drop-target')}}
+function scrollSquadDrag(){const d=squadDrag;if(!d||!d.moved)return;const edge=70,overPitch=d.touch&&(document.elementFromPoint(d.cx,d.cy)?.closest('.pitchwrap')||Math.hypot(d.cx-d.x,d.cy-d.y)<24),dy=d.cy<edge&&!overPitch?-12:d.cy>innerHeight-edge&&!(d.touch&&Math.hypot(d.cx-d.x,d.cy-d.y)<24)?12:0;if(dy){window.scrollBy(0,dy);paintSquadDrag(d)}d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}
 document.addEventListener('dragstart',e=>{if(e.target.closest('[data-drag-pid]'))e.preventDefault()});
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag-pid]');if(!h||e.button!==0||e.pointerType==='touch')return;clearSquadDrag();const row=h.closest('.sqr');squadDrag={id:e.pointerId,pid:h.dataset.dragPid,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,source:row||h,name:h.dataset.dragName||row?.querySelector('.sqm')?.textContent||'Παίκτης'}});
 document.addEventListener('pointermove',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;d.cx=e.clientX;d.cy=e.clientY;if(!d.moved&&Math.hypot(d.cx-d.x,d.cy-d.y)>8){d.moved=true;document.documentElement.setPointerCapture(e.pointerId);d.source?.classList.add('squad-drag-source');d.ghost=document.createElement('div');d.ghost.className='squad-drag-ghost';d.ghost.textContent=d.name;document.body.appendChild(d.ghost);d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}if(d.moved){e.preventDefault();paintSquadDrag(d)}});
 document.addEventListener('pointerup',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;const target=d.moved?squadDragTarget(e.clientX,e.clientY):null,pid=d.pid;if(d.moved){squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},0)}clearSquadDrag();if(!target)return;e.preventDefault();const act=target.dataset.act,id=target.dataset.id;S.sel=null;A.benchBase(pid);if(act==='slot')A.slotBase(id);else A.benchBase(id)});
-document.addEventListener('pointercancel',clearSquadDrag);
+document.addEventListener('pointercancel',()=>{if(squadDrag?.touch)return;clearSquadDrag()});
+// efel-prod91 · σύρσιμο με αφή: κράτα πατημένο ~0,35 δλ (χωρίς να κινηθείς) και σύρε από/προς λίστα και γήπεδο.
+// Κανονικό σύρσιμο του δαχτύλου κάνει scroll, απλό πάτημα κάνει επιλογή όπως στο prod90.
+let squadTouch=null;
+function squadTouchSrc(t){return t.closest?.('.club4 [data-drag-pid], .club4 .sqr .sqb[data-act="bench"]')||null}
+function squadDropTouch(pid,act,id){const L=S.lu;if(!L||!id)return;S.sel=null;
+  if(act==='slot')return A.slot2(+id,pid);if(id===pid)return render(true);
+  const a=L.xi.indexOf(pid),b=L.xi.indexOf(id);
+  if(a>=0)return A.slot2(a,id);if(b>=0)return A.slot2(b,pid);
+  S.sel={k:'b',pid};return A.benchBase(id)}
+function squadTouchEnd(e,drop){const t=squadTouch;squadTouch=null;if(!t)return;clearTimeout(t.timer);
+  if(!t.on)return;const d=squadDrag;const target=drop&&d?squadDragTarget(d.cx,d.cy):null;
+  squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},350);clearSquadDrag();document.documentElement.classList.remove('squad-touch-drag');
+  if(e.cancelable)e.preventDefault();if(target)squadDropTouch(t.pid,target.dataset.act,target.dataset.id)}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){squadTouchEnd(e,false);return}const h=squadTouchSrc(e.target);if(!h||!S.lu)return;
+  const p=e.touches[0],pid=h.dataset.dragPid||h.dataset.id,row=h.closest('.sqr');squadTouchBind(e.target);
+  squadTouch={x:p.clientX,y:p.clientY,pid,on:false,timer:setTimeout(()=>{const t=squadTouch;if(!t)return;t.on=true;clearSquadDrag();
+    squadDrag={id:'touch',pid,x:t.x,y:t.y,cx:t.x,cy:t.y,moved:true,touch:true,source:row||h,name:h.dataset.dragName||row?.querySelector('.sqm')?.textContent||'Παίκτης'};
+    const d=squadDrag;d.source.classList.add('squad-drag-source');d.ghost=document.createElement('div');d.ghost.className='squad-drag-ghost';d.ghost.textContent=d.name;document.body.appendChild(d.ghost);
+    document.documentElement.classList.add('squad-touch-drag');paintSquadDrag(d);d.scrollFrame=requestAnimationFrame(scrollSquadDrag);try{navigator.vibrate?.(12)}catch{}},350)}},{passive:true});
+function squadTouchMove(e){const t=squadTouch;if(!t)return;const p=e.touches[0];
+  if(!t.on){if(Math.hypot(p.clientX-t.x,p.clientY-t.y)>8){clearTimeout(t.timer);squadTouch=null}return}
+  if(e.cancelable)e.preventDefault();const d=squadDrag;if(!d)return;d.cx=p.clientX;d.cy=p.clientY;paintSquadDrag(d)}
+// Οι ακροατές μπαίνουν στο ίδιο το στοιχείο που αγγίχτηκε: αν η σελίδα ξαναζωγραφιστεί (π.χ. αυτόματη αποθήκευση)
+// το στοιχείο φεύγει από το DOM και τα touch events δεν φτάνουν πια στο document.
+function squadTouchBind(el){const end=e=>{el.removeEventListener('touchmove',squadTouchMove);el.removeEventListener('touchend',end);el.removeEventListener('touchcancel',end);squadTouchEnd(e,e.type==='touchend')};
+  el.addEventListener('touchmove',squadTouchMove,{passive:false});el.addEventListener('touchend',end,{passive:false});el.addEventListener('touchcancel',end)}
+document.addEventListener('contextmenu',e=>{if(squadTouch||squadTouchSrc(e.target)&&matchMedia('(pointer: coarse)').matches)e.preventDefault()});
 /* πάγκος 12 + ρεζέρβες + κενές θέσεις ως τις MAXR */
 
 const slotBase=function(i){return A.slotBase(i)},benchBase=function(pid){return A.benchBase(pid)};
@@ -1658,7 +1685,7 @@ squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync
   return `<div class="row" style="margin-bottom:10px"><label class="small">Σχηματισμός <select id="fsel" aria-label="Σχηματισμός">${Object.keys(FORM).map(f=>`<option ${f===L.f?'selected':''}>${f}</option>`).join('')}</select></label><button class="ghost" data-act="autoLU">Αυτόματη</button><button data-act="saveLU" ${L.dirty&&!L.saving?'':'disabled'}>Αποθήκευση τώρα</button><span class="small muted">Μ.Ο. OVR ${xiAvg({...mt,lineup:{f:L.f,xi:L.xi}})}</span></div>
    <p class="note small" role="status">${L.saveError?'Δεν αποθηκεύτηκε: '+esc(L.saveError)+' · Πάτα Αποθήκευση τώρα για νέα προσπάθεια.':L.saving?'Αποθήκευση…':L.dirty?'Οι αλλαγές θα αποθηκευτούν αυτόματα.':'Δεν υπάρχουν εκκρεμείς αλλαγές.'}</p>
    <div class="lineup-guide"><span>${squadPickerMode()?'Πάτα μια θέση ή έναν παίκτη για αλλαγή':'Σύρε ή πάτα για αλλαγή θέσης'}</span>${helpBubble('Αλλαγή θέσης',`
-     <ul><li>Στο κινητό: πάτα μια θέση στο γήπεδο και διάλεξε παίκτη, ή πάτα παίκτη στη λίστα και μετά τη θέση του στο γήπεδο. Πάτα ξανά τον παίκτη ή «Άκυρο» για ακύρωση.</li><li>Στον υπολογιστή: σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
+     <ul><li>Στο κινητό: πάτα μια θέση στο γήπεδο και διάλεξε παίκτη, ή πάτα παίκτη στη λίστα και μετά τη θέση του στο γήπεδο. Πάτα ξανά τον παίκτη ή «Άκυρο» για ακύρωση. Για σύρσιμο: κράτα τον παίκτη πατημένο μια στιγμή και σύρε τον στη θέση ή στη λίστα.</li><li>Στον υπολογιστή: σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
      <li>Πάτα θέση και παίκτη ή δύο παίκτες στη λίστα.</li>
      <li>Κόκκινο περίγραμμα σημαίνει παίκτης εκτός θέσης.</li></ul>`,null,true)}</div>
    <div class="sqh"><b>Βασικοί</b><span>${xi.length}/11</span></div><div class="sql">${xi.map(({p,i})=>squadRow(mt,p,i+1,'x')).join('')}</div>
