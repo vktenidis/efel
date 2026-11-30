@@ -133,10 +133,14 @@ function loadCatalogue(){
 let modalTrigger;
 // Πίσω στο κινητό: κάθε ανοιχτό παράθυρο έχει δική του εγγραφή στο ιστορικό, ώστε το «πίσω» να το κλείνει
 // και να μένεις στην ίδια σελίδα (efel-prod85).
-let modalHist=false,popSkip=false,popNav=null;
-function openM(html){
-  const overlay=$('#ov');
-  if(overlay.hidden){modalTrigger=document.activeElement;if(!modalHist){try{history.pushState({efelModal:1},'',location.href);modalHist=true}catch{}}}
+let modalHist=false,popSkip=false,popNav=null,modalDepth=0;const mStack=[];
+function openM(html,opt){
+  const overlay=$('#ov');const replace=!overlay.hidden&&(opt?.replace||S.modalReplace||$('#mb').innerHTML===html);S.modalReplace=false;
+  if(replace){const m=overlay.querySelector('.mdl'),y=m?.scrollTop||0;$('#mb').innerHTML=html;if(m)m.scrollTop=y;return}
+  // Γραμμική λογική (efel-prod87): παράθυρο μέσα από παράθυρο = νέο επίπεδο· το «πίσω» γυρίζει στο προηγούμενο, το × κλείνει όλα.
+  if(overlay.hidden){modalTrigger=document.activeElement;mStack.length=0;modalDepth=0}
+  else if($('#mb').innerHTML)mStack.push({html:$('#mb').innerHTML,scroll:overlay.querySelector('.mdl')?.scrollTop||0});
+  try{history.pushState({efelModal:modalDepth+1},'',location.href);modalDepth++;modalHist=true}catch{}
   $('#mb').innerHTML=html;
   overlay.hidden=false;
   $('#view').inert=true;
@@ -145,8 +149,9 @@ function openM(html){
 }
 function closeM(opt){
   const wasOpen=!$('#ov').hidden;
-  if(modalHist&&!opt?.fromPop&&!opt?.keepHist){modalHist=false;popSkip=true;history.back()}
-  else if(opt?.fromPop||opt?.keepHist)modalHist=false;
+  if(modalHist&&!opt?.fromPop&&!opt?.keepHist&&modalDepth>0){const d=modalDepth;modalHist=false;modalDepth=0;popSkip=true;history.go(-d)}
+  else if(opt?.fromPop||opt?.keepHist){modalHist=false;modalDepth=0}
+  mStack.length=0;
   if(!wasOpen&&!opt?.fromPop)return;
   $('#ov').hidden=true;
   $('#view').inert=false;
@@ -158,7 +163,9 @@ function closeM(opt){
 addEventListener('popstate',()=>{
   if(popSkip){popSkip=false;if(popNav){const h=popNav;popNav=null;goHash(h)}return}
   const pop=document.querySelector('[popover]:popover-open');if(pop){popoverHist=false;try{pop.hidePopover()}catch{}}
-  if(!$('#ov').hidden){closeM({fromPop:true});return}
+  if(!$('#ov').hidden){
+    if(mStack.length){const prev=mStack.pop();modalDepth=Math.max(0,modalDepth-1);$('#mb').innerHTML=prev.html;const m=$('#ov .mdl');if(m)m.scrollTop=prev.scroll;$('#ov .mx')?.focus();return}
+    closeM({fromPop:true});return}
   if(history.state?.efelRoot==='base'){const now=Date.now();
     if(now-exitTry<2000){exitTry=0;history.back();return}
     exitTry=now;toast('Πάτα ξανά «πίσω» για έξοδο από την εφαρμογή');try{history.pushState({efelRoot:'guard'},'',location.href)}catch{}}
@@ -173,7 +180,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('#ov a[href^="#
   const h=a.getAttribute('href');if(!h||h==='#')return;e.preventDefault();closeM();goHash(h)},true);
 // Μετάβαση σε σελίδα· αν κλείνει ακόμα παράθυρο (history.back σε εξέλιξη), περιμένει να ολοκληρωθεί.
 function goHash(h){if(popSkip){popNav=h;return}if(location.hash===h){render(true);runAfterRender();return}appNav(h)}
-// Ιστορικό σαν εφαρμογή (efel-prod86): η Αρχική είναι η ρίζα. Αρχική → σελίδα = νέα εγγραφή,
+// Ιστορικό σαν εφαρμογή (efel-prod87): η Αρχική είναι η ρίζα. Αρχική → σελίδα = νέα εγγραφή,
 // σελίδα → σελίδα = αντικατάσταση, σελίδα → Αρχική = πίσω. Άρα το «πίσω» από οπουδήποτε φέρνει στην Αρχική,
 // και στην Αρχική δύο γρήγορα «πίσω» βγάζουν από την εφαρμογή.
 const HOME='#home';let exitTry=0;
@@ -2084,14 +2091,14 @@ Object.assign(A,{
     const {error}=await sb.from('manager_availability').insert({club_id:+myTeam().id,starts_at:start.toISOString(),ends_at:end.toISOString()});
     if(error)return toast(error.code==='23505'?'Το διάστημα υπάρχει ήδη':error.message);
     monthAvailability=null;render(true);
-    if(panel.isConnected&&!$('#ov').hidden)await calendarDay(day);
+    if(panel.isConnected&&!$('#ov').hidden){S.modalReplace=true;await calendarDay(day)}
   },
   async removeAvailability(value){
     const [id,day]=value.split('|'),panel=$('#availability-list');
     const {error}=await sb.from('manager_availability').delete().eq('id',+id);
     if(error)return toast(error.message);
     monthAvailability=null;render(true);
-    if(panel.isConnected&&!$('#ov').hidden)await calendarDay(day);
+    if(panel.isConnected&&!$('#ov').hidden){S.modalReplace=true;await calendarDay(day)}
   },
   async sendMessage(id){
     const field=$('#message-body'),body=field.value.trim();if(!body)return toast('Γράψε ένα μήνυμα');

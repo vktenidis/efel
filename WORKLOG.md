@@ -729,3 +729,10 @@ Checks: syntax, gp-display, economy and service-worker tests. History behaviour 
 Owner request (30/11): rename «Γραφείο» to «Αρχική» and make it the home: back, back, back from anywhere ends at Αρχική; a quick double back there shows an exit message and leaves.
 
 The nav label and the logo's aria-label are now «Αρχική» (route #home unchanged; the «Γραφείο manager» panel inside the page keeps its name). History model: on load the entry is replaced by a base #home and a guard #home is pushed (deep links push the page on top). appNav(): Αρχική → page pushes; page → page replaces (location.replace); page → Αρχική goes back. All in-app #links and goHash() use it. Back at the guard lands on the base: a toast «Πάτα ξανά «πίσω» για έξοδο από την εφαρμογή» appears and the guard is restored; a second back within 2 s leaves. Window and popover layers from prod85 stay on top of this.
+
+
+## Linear back inside windows · efel-prod87 · 30 November 2026 (Athens)
+
+Owner request (30/11): navigation is linear. Example: calendar day → «Νέο φιλικό»; back returns to the day window, × closes everything.
+
+openM now treats a window opened from inside a window as a new layer: the previous content (and its scroll) goes on a stack and one history entry is pushed per layer. Back restores the previous layer; when none is left it closes the window. Closing from the UI (×, Cancel, Escape, completed actions) closes all layers and removes their history entries in one history.go(-depth). Refreshes of the same window do not add layers: identical HTML, openM(html,{replace:true}) or S.modalReplace (used when the calendar day reloads after adding/removing availability).
