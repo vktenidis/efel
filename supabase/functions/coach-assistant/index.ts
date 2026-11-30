@@ -1,4 +1,4 @@
-// efel-prod92 · Βοηθός προπονητή: μετατρέπει μία φράση του manager σε δομημένη πρόθεση (JSON).
+// efel-prod92/98 · Βοηθός προπονητή: μετατρέπει μία φράση του manager σε δομημένη πρόθεση (JSON).
 // Δεν εκτελεί τίποτα: την ενέργεια την κάνει ο browser με τις υπάρχουσες ροές και επιβεβαίωση.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -11,14 +11,19 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "other"];
+const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "todo", "offers", "window", "pace", "leader", "market", "rule", "squad", "compare", "message", "other"];
+const TOPICS = ["score", "friendly", "pace", "window", "talk", "activation", "offers", "tiers", "reserve", "complaints"];
+const SQUAD = ["best", "priciest", "count", "inactive", "contracts"];
 const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:history", "club:stats", "transfers", "market", "calendar", "matches", "table", "rules", "paper", "teams", "home", "more"];
 const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "SS", "CF"];
 
 const SYSTEM = `Είσαι ο βοηθός πλοήγησης της ιστοσελίδας μιας λίγκας eFootball. Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
-Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"reply":string|null}
+Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"player2":string|null,"max_price":number|null,"min_ovr":number|null,"topic":one of ${JSON.stringify(TOPICS)}|null,"squad":one of ${JSON.stringify(SQUAD)}|null,"reply":string|null}
 friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
 money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
+todo=τι εκκρεμεί. offers=οι προτάσεις μεταγραφών μου. window=αν/πότε είναι ανοιχτή η μεταγραφική. pace=ψηφοφορία ρυθμού λίγκας. leader=ποιος είναι πρώτος.
+market=αναζήτηση παικτών στην αγορά (position, max_price σε εκατ. €, min_ovr). rule=ερώτηση κανονισμού (topic). squad=ερώτηση για το ρόστερ μου (squad).
+compare=σύγκριση δύο παικτών (player, player2). message=ιδιωτικό μήνυμα στον manager ενός συλλόγου (club).
 other=τίποτα από αυτά: γράψε στο reply μία σύντομη φράση στα ελληνικά για το τι μπορεί να κάνει ο βοηθός. Ποτέ μην επινοείς αριθμούς ή δεδομένα.
 Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
 
@@ -34,6 +39,11 @@ function clean(raw: any) {
     time: /^\d{1,2}:\d{2}$/.test(raw?.time ?? "") ? raw.time : null,
     formation: /^\d(-\d){2,3}$/.test(raw?.formation ?? "") ? raw.formation : null,
     page: PAGES.includes(raw?.page) ? raw.page : null,
+    player2: s(raw?.player2),
+    max_price: typeof raw?.max_price === "number" && raw.max_price > 0 && raw.max_price < 500 ? raw.max_price : null,
+    min_ovr: Number.isInteger(raw?.min_ovr) && raw.min_ovr >= 40 && raw.min_ovr <= 99 ? raw.min_ovr : null,
+    topic: TOPICS.includes(raw?.topic) ? raw.topic : null,
+    squad: SQUAD.includes(raw?.squad) ? raw.squad : null,
     reply: s(raw?.reply, 200),
   };
 }

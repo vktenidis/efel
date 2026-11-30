@@ -819,3 +819,12 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - Local tests: notification sims (eager, mixed with pace) 0 bugs, money reconciles; screenshot refusals show up for the 5% of reports without proof; push trigger posts {id} with the shared key when a subscription exists.
 - Browser checks (390/1280): chat tab with presence strip and unread badge, assistant tab, bell with notifications and push box, newspaper welcome and a match front page, no page errors.
 - Presentation: Slides artifact V7LRinUJ8Yjr1kESssez2C, 17 slides, Fira Sans (Greek), run of show with OBS scenes and 6 video segments.
+
+## Smarter coach assistant, fewer API calls · efel-prod98 · 30 November 2026 (Athens)
+
+- Local brain (no API): to-dos, my offers, transfer-window status, pace votes, league leaders, squad questions (best by line, priciest, count, not activated, expiring contracts), market search with filters («στόπερ κάτω από 2 εκατ. πάνω από 78»), rule questions open the matching help, private message to a club's manager, post to league chat, compare two players, greetings/thanks.
+- Conversation memory: «και με την Inter;» after a friendly, «βάλ' τον αριστερό μπακ» after a player. Typo-tolerant keywords. Close player matches ask with buttons instead of guessing.
+- API only when worth it: gibberish/one-word texts never call it; every API answer without a date/time is remembered on the device (ast_learn) and the same phrase is answered locally next time.
+- coach-assistant v2 deployed: new intents (todo, offers, window, pace, leader, market, rule, squad, compare, message) mapped to the same local executors.
+- Browser check with 28 phrases: all answered locally, follow-up and disambiguation work, no page errors.
+
