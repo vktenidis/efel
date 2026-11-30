@@ -852,3 +852,8 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - Suggested questions: one horizontal row of quick replies above the input. New lightbulb button left of the input shows/hides them at any time (A.astSugg, S.ast.sugg); they hide after the first message.
 - Fixed: the chat tab used class «chat», which collides with the old .chat rule (max-height 260px); renamed to hub-chat.
 - Tested in the browser at 375x812 and 1280x800 as a visitor (assistant tab, chips, toggle, chat tab). Not tested signed in with real chat messages.
+
+
+## Assistant tablet styling · efel-prod102 · 30 November 2026
+
+Refined the shared assistant/chat window with a restrained tablet frame and a larger portrait in the assistant header. The coach and intern moods, messaging, tab controls, and commands are unchanged. The mobile full-screen layout keeps the input and message area available; no database or assistant settings changed. GP prices for the 326 missing cards remain unverified and were not invented or imported.
