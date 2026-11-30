@@ -8,8 +8,7 @@
 create extension if not exists pg_net with schema extensions;
 
 -- ---------------------------------------------------------------- 1) screenshot
-drop function if exists public.efel_report_score(integer, integer, integer);
-CREATE OR REPLACE FUNCTION public.efel_report_score(p_match integer, p_hg integer, p_ag integer, p_proof text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.efel_report_score(p_match integer, p_hg integer, p_ag integer, p_proof text)
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -39,8 +38,7 @@ begin
   perform efel_log('report_score', jsonb_build_object('match', p_match, 'hg', p_hg, 'ag', p_ag));
 end $function$;
 
-drop function if exists public.efel_friendly_report(integer, integer, integer);
-CREATE OR REPLACE FUNCTION public.efel_friendly_report(p_id integer, p_hg integer, p_ag integer, p_proof text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.efel_friendly_report(p_id integer, p_hg integer, p_ag integer, p_proof text)
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -61,6 +59,15 @@ begin
   update friendlies set hg = p_hg, ag = p_ag, reported_by = c, status = 'reported', proof_url = proof, updated_at = now() where id = p_id;
 end $function$;
 
+
+-- Οι παλιές εκδόσεις χωρίς screenshot μένουν μόνο για παλιές σελίδες στην cache: απορρίπτουν.
+CREATE OR REPLACE FUNCTION public.efel_report_score(p_match integer, p_hg integer, p_ag integer)
+ RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$ begin perform efel_report_score(p_match, p_hg, p_ag, null::text); end $function$;
+CREATE OR REPLACE FUNCTION public.efel_friendly_report(p_id integer, p_hg integer, p_ag integer)
+ RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$ begin perform efel_friendly_report(p_id, p_hg, p_ag, null::text); end $function$;
+
 -- ---------------------------------------------------------------- 2) συνομιλία
 alter table public.profiles add column if not exists last_seen timestamptz;
 
@@ -73,8 +80,9 @@ create table if not exists public.league_chat (
 );
 create index if not exists league_chat_created on public.league_chat (created_at desc);
 alter table public.league_chat enable row level security;
-drop policy if exists league_chat_read on public.league_chat;
-create policy league_chat_read on public.league_chat for select to authenticated using (not deleted);
+do $p$ begin if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'league_chat_read') then
+  create policy league_chat_read on public.league_chat for select to authenticated using (not deleted);
+end if; end $p$;
 revoke insert, update, delete on public.league_chat from anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.efel_chat_send(p_body text)
@@ -131,8 +139,9 @@ create table if not exists public.notifications (
 );
 create index if not exists notifications_user on public.notifications (user_id, created_at desc);
 alter table public.notifications enable row level security;
-drop policy if exists notifications_own on public.notifications;
-create policy notifications_own on public.notifications for select to authenticated using (user_id = (select auth.uid()));
+do $p$ begin if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'notifications_own') then
+  create policy notifications_own on public.notifications for select to authenticated using (user_id = (select auth.uid()));
+end if; end $p$;
 revoke insert, update, delete on public.notifications from anon, authenticated;
 
 create table if not exists public.push_subscriptions (
@@ -145,8 +154,9 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 alter table public.push_subscriptions enable row level security;
-drop policy if exists push_own on public.push_subscriptions;
-create policy push_own on public.push_subscriptions for select to authenticated using (user_id = (select auth.uid()));
+do $p$ begin if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'push_own') then
+  create policy push_own on public.push_subscriptions for select to authenticated using (user_id = (select auth.uid()));
+end if; end $p$;
 revoke insert, update, delete on public.push_subscriptions from anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.efel_push_subscribe(p_endpoint text, p_p256dh text, p_auth text, p_ua text DEFAULT NULL)
@@ -256,8 +266,7 @@ begin
   end;
   return new;
 end $function$;
-drop trigger if exists notification_push on public.notifications;
-create trigger notification_push after insert on public.notifications for each row execute function public.efel_trg_notification_push();
+create or replace trigger notification_push after insert on public.notifications for each row execute function public.efel_trg_notification_push();
 
 -- Αγώνες ανθρώπινης λίγκας
 CREATE OR REPLACE FUNCTION public.efel_trg_match_notify()
@@ -286,8 +295,7 @@ begin
   return new;
 exception when others then raise warning 'notify match: %', sqlerrm; return new;
 end $function$;
-drop trigger if exists match_notify on public.matches;
-create trigger match_notify after update on public.matches for each row execute function public.efel_trg_match_notify();
+create or replace trigger match_notify after update on public.matches for each row execute function public.efel_trg_match_notify();
 
 -- Προτάσεις μεταγραφών
 CREATE OR REPLACE FUNCTION public.efel_trg_offer_notify()
@@ -315,8 +323,7 @@ begin
   return new;
 exception when others then raise warning 'notify offer: %', sqlerrm; return new;
 end $function$;
-drop trigger if exists offer_notify on public.offers;
-create trigger offer_notify after insert or update on public.offers for each row execute function public.efel_trg_offer_notify();
+create or replace trigger offer_notify after insert or update on public.offers for each row execute function public.efel_trg_offer_notify();
 
 -- Φιλικά
 CREATE OR REPLACE FUNCTION public.efel_trg_friendly_notify()
@@ -347,8 +354,7 @@ begin
   return new;
 exception when others then raise warning 'notify friendly: %', sqlerrm; return new;
 end $function$;
-drop trigger if exists friendly_notify on public.friendlies;
-create trigger friendly_notify after insert or update on public.friendlies for each row execute function public.efel_trg_friendly_notify();
+create or replace trigger friendly_notify after insert or update on public.friendlies for each row execute function public.efel_trg_friendly_notify();
 
 -- Ιδιωτικά μηνύματα
 CREATE OR REPLACE FUNCTION public.efel_trg_message_notify()
@@ -363,8 +369,7 @@ begin
   return new;
 exception when others then raise warning 'notify message: %', sqlerrm; return new;
 end $function$;
-drop trigger if exists message_notify on public.manager_messages;
-create trigger message_notify after insert on public.manager_messages for each row execute function public.efel_trg_message_notify();
+create or replace trigger message_notify after insert on public.manager_messages for each row execute function public.efel_trg_message_notify();
 
 -- Ειδήσεις για όλους: μεταγραφική, τέλος σεζόν, ανακοινώσεις διοργάνωσης και ρυθμός λίγκας.
 CREATE OR REPLACE FUNCTION public.efel_trg_news_notify()
@@ -387,8 +392,7 @@ begin
   return new;
 exception when others then raise warning 'notify news: %', sqlerrm; return new;
 end $function$;
-drop trigger if exists news_notify on public.news;
-create trigger news_notify after insert on public.news for each row execute function public.efel_trg_news_notify();
+create or replace trigger news_notify after insert on public.news for each row execute function public.efel_trg_news_notify();
 
 CREATE OR REPLACE FUNCTION public.efel_admin_note(p_text text)
  RETURNS void
