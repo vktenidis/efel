@@ -842,3 +842,13 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - App: spectator home (spectator card with request status and free clubs, table, latest results or matchday 1, newspaper, news); header shows «Θεατής»; club/squad/transfers pages show the spectator card; request with optional note from the Teams page and the club card; admin page starts with «Αιτήματα για ομάδες» (approve / reject with reason, shows eFootball name and platform). Onboarding and rules updated.
 - Tested locally (SQL flow) and in the browser as spectator and admin; no page errors.
 
+
+
+## Assistant and chat in a messenger layout · efel-prod101 · 30 November 2026 (Athens)
+
+- Owner request: the assistant window looked wrong (centred tablet, input pushed off screen on phones). Restyled after Messenger / WhatsApp.
+- Desktop: chat window docked bottom-right (400 x up to 680 px). Phone (≤700px): full screen. Header (face or EFEL logo, name, mood) and input stay fixed; only the messages scroll.
+- Bubbles: own messages gold on the right, replies dark on the left, animated typing dots instead of «…». Round send button with icon. The old tablet frame (prod99) is gone.
+- Suggested questions: one horizontal row of quick replies above the input. New lightbulb button left of the input shows/hides them at any time (A.astSugg, S.ast.sugg); they hide after the first message.
+- Fixed: the chat tab used class «chat», which collides with the old .chat rule (max-height 260px); renamed to hub-chat.
+- Tested in the browser at 375x812 and 1280x800 as a visitor (assistant tab, chips, toggle, chat tab). Not tested signed in with real chat messages.
