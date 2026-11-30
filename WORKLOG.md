@@ -662,3 +662,14 @@ Rule for every agent: save files as UTF-8 without conversion, and grep for U+FFF
 ## Free-agent purchase lock during bid rounds · efel-prod78 · 30 November 2026 (Athens)
 
 efel_buy_free now refuses a purchase while any bid round has status 'open', with the message «Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο.» Applied to production as migration 12_round_buy_lock (source: supabase/12_round_buy_lock.sql); EXECUTE grants unchanged (authenticated yes, anon no). The UI hides the free-agent Buy button in the player card, the market list and the quick action while a round is open, and shows the same message. Season-phase bidding UI was not added. No data, amounts or other rules changed. Tests gp-display, economy and service-worker passed; JavaScript syntax checked.
+
+
+## League reset (admin) with automatic backup · efel-prod79 · 30 November 2026 (Athens)
+
+Owner decisions (30/11): every manager is released; accounts, profiles, config, player catalogue, manager messages and the audit log are kept; a backup is taken before every reset.
+
+Database (migration 13_league_reset, source supabase/13_league_reset.sql): efel_admin_reset_preview() returns the counts to be deleted; efel_admin_reset_league(p_confirm) requires admin and the exact phrase ΜΗΔΕΝΙΣΜΟΣ, locks all clubs, copies 15 tables (clubs, club_managers, roster, matches, offers, bids, bid_rounds, news, friendlies, complaints, sanctions, appearances, season_archive, manager_availability, config) to efel_backup.<table>_<YYYYMMDD_HHMISS>, then deletes league state, ends active manager terms with end_reason league_reset, resets every club to the configured budget (500,000 units = €500m), earned 0, no lineup, human clubs seeking_manager, sets season 1, phase draft, window closed, regenerates fixtures for all three leagues, posts a news note and logs admin_reset_league. Automated clubs are not refilled; per the owner's decision they fill after the draft rounds. efel_backup is not exposed to anon/authenticated; anon cannot execute either function.
+
+Verified with a forced-rollback dry run on production as the admin: a wrong phrase is refused; the reset produced 0 roster/offers, 168 new fixtures (56 per league), budget 500,000 for all 24 clubs, 16 active + 8 seeking_manager, 0 active managers, draft/season 1/window closed and 15 backup tables. After rollback the live data was unchanged (roster 599, news 328, phase season, no backup tables). THE RESET HAS NOT BEEN RUN.
+
+UI: Administration → «Χρόνος και σεζόν» → «Μηδενισμός λίγκας» (press twice), then a dialog lists the counts, explains what remains, and requires typing ΜΗΔΕΝΙΣΜΟΣ. Not visually verified (needs an admin session).
