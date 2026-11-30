@@ -835,3 +835,10 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - Moods by messages that day: happy → bored (8+) → angry (70% of 30); quips appear beside the real answer, never instead of it. Resignation at 30 messages or when the API daily limit is hit: resignation letter + board memo; trainee answers local skills only, never calls the API; next day a «new» assistant is hired with a welcome-back line.
 - Original SVG faces (coach with cap and whistle, 3 moods; nervous trainee with glasses), patience meter, tablet bezel. 🎨 ChatGPT may restyle the tablet.
 
+## Spectator mode and club requests · efel-prod100 · 30 November 2026 (Athens)
+
+- Owner decision: anyone signed in without a club is a spectator until the organiser approves a request for a club.
+- DB (supabase/23_club_requests.sql, applied): club_requests (one pending per user), efel_request_club (admin assigns directly), efel_claim_club now only files a request, efel_request_cancel, efel_admin_request (approve assigns the club and auto-rejects other pending requests for it; reject with optional reason), efel_assign_club internal. Admins get a notification for every request; the requester is notified of the decision.
+- App: spectator home (spectator card with request status and free clubs, table, latest results or matchday 1, newspaper, news); header shows «Θεατής»; club/squad/transfers pages show the spectator card; request with optional note from the Teams page and the club card; admin page starts with «Αιτήματα για ομάδες» (approve / reject with reason, shows eFootball name and platform). Onboarding and rules updated.
+- Tested locally (SQL flow) and in the browser as spectator and admin; no page errors.
+

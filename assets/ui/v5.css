@@ -1648,3 +1648,11 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .ast-letter{margin:4px 0;padding:10px 12px;border-radius:8px;background:#f4eedf;color:#172739;font-family:Georgia,serif;line-height:1.45}
 .ast-letter.memo{background:#e8eef6}
 @media (prefers-reduced-motion:reduce){.ast-head.angry .ast-face{animation:none}}
+/* prod100: λειτουργία θεατή και αιτήματα */
+.pnl.spectator{border-color:#7fc6ff66}
+.spec-eye{font-size:18px}
+.spec-free{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.spec-free button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.req-row{display:grid;gap:8px;padding:10px 0;border-top:1px solid #2c4a6e}
+.req-row .row{flex-wrap:wrap;gap:8px}
+.req-row input{flex:1;min-width:180px}

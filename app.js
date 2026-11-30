@@ -49,7 +49,7 @@ function leagueMoney(amount){
 const grp=p=>GROUP[p]||'MID';
 const team=id=>S.all.find(t=>t.id===id);
 const myTeam=()=>S.me?S.all.find(t=>t.manager&&t.manager===S.me):null;
-// efel-prod99: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
+// efel-prod100: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
 const lateUntil=()=>{const t=S.fin?.late_until?Date.parse(S.fin.late_until):0;return t>Date.now()?t:0};
 const buyOpen=()=>!!cfg().windowOpen||!!lateUntil();
 let rosterOwners=new Map();
@@ -301,6 +301,8 @@ function clubResult(m,id,info){
   return `<button type="button" class="club-result" data-act="mcard" data-id="${esc(m.id)}">
     ${resultTime(info)}<span class="result-teams">${side(m.home)}<b class="score-chip ${scoreClass}">${m.hs}–${m.as}</b>${side(m.away)}</span></button>`;
 }
+/* prod100: αίτημα για σύλλογο (θεατής) */
+function reqBlock(t){const mt=myTeam();return !t.is_auto&&!t.manager&&S.me&&!mt?(S.myReq?.status==='pending'?(S.myReq.club===t.id?`<span class="tag n">Το αίτημά σου είναι σε αναμονή</span> <button class="ghost" data-act="reqCancel">Ακύρωση αιτήματος</button>`:'<span class="small muted">Έχεις αίτημα για άλλον σύλλογο.</span>'):S.owner?`<button data-act="claim" data-id="${t.id}">Ανάλαβε αυτή την ομάδα</button>`:`<label class="small">Λίγα λόγια για σένα (προαιρετικά)<input id="rq_note_${t.id}" maxlength="300" placeholder="π.χ. παίζω PS5, κάθε βράδυ μετά τις 21:00"></label><button data-act="claim" data-id="${t.id}">Αίτημα για αυτή την ομάδα</button>`):''}
 function teamHTML(id){const t=team(id);if(!t)return '';const st=standings(t.league_id),i=st.findIndex(s=>s.id===id),s=st[i]||{};
   const ms=S.allMatches.filter(m=>m.status==='final'&&(m.home===id||m.away===id)).map(m=>({m,info:resultDate(m)})).sort((a,b)=>(b.info.date?.getTime()||0)-(a.info.date?.getTime()||0)||b.m.md-a.m.md);
   const nxt=S.allMatches.filter(m=>m.status!=='final'&&(m.home===id||m.away===id)).sort((a,b)=>a.md-b.md)[0];
@@ -314,6 +316,7 @@ function teamHTML(id){const t=team(id);if(!t)return '';const st=standings(t.leag
   <div class="row" style="gap:14px;margin-bottom:10px">${crest(t,64)}<div><h3 style="font-size:26px">${esc(t.name)}</h3>${t.manager?`<div class="small" style="margin:2px 0">${mgrLine(t.manager)}${S.prof?.[t.manager]?.contact?` · ${esc(S.prof[t.manager].contact)}`:''}</div>`:''}<div class="muted small">${esc(leagueName(t.league_id))}${i>=0?' · '+(i+1)+'η θέση · '+(s.pts||0)+' βαθμοί':''}</div><div style="margin-top:4px">${(s.form||[]).slice(-5).map(f=>`<span class="dot ${f}"></span>`).join('')}</div></div></div>
   <div class="kv"><div>Ρεκόρ<b>${s.w||0}Ν ${s.d||0}Ι ${s.l||0}Η</b></div><div>Γκολ<b>${s.gf||0} - ${s.ga||0}</b></div><div>Budget<b>${exactMoney(t.budget)}</b></div><div>Αξία ρόστερ<b>${exactMoney(val)}</b></div><div>Έπαθλα σεζόν<b>${exactMoney(t.earned||0)}</b></div><div>Μ.Ο. OVR ενδεκάδας<b>${xiAvg(t)||'—'}</b></div></div>
   ${!t.is_auto?friendlyProgress(t):''}
+  <div class="req-in-card">${reqBlock(t)}</div>
   ${myTeam()&&t.manager&&t.manager!==S.me?`<button class="ghost" data-act="thread" data-id="${esc(t.manager)}">Μήνυμα στον manager</button>`:''}
   ${top.length?`<h4 class="club-heading">Πιο ακριβοί παίκτες</h4><div class="top-values">${top.map(p=>`<button class="value-player" data-act="pinfo" data-id="${esc(p.id)}"><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span><strong>${esc(p.name)}</strong><span title="${exactMoney(p.price)}">${euroLabel(p.price)}</span></button>`).join('')}</div>`:''}
   <h4 class="club-heading">Αποτελέσματα</h4>${ms.length?`<div class="club-results">${ms.map(({m,info})=>clubResult(m,id,info)).join('')}</div>`:'<p class="small muted">Κανένας αγώνας ακόμα.</p>'}
@@ -452,7 +455,9 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   if(mt){try{S.fin=await rpc('efel_finance',{c:+mt.id})}catch(e){}}
   S.pace=null;if(user){try{S.pace=await rpc('efel_pace_status')}catch(e){}
     try{const {data}=await sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').order('id',{ascending:false}).limit(30);S.notes=data||[]}catch(e){}
-    rpc('efel_seen').catch(()=>{})}
+    rpc('efel_seen').catch(()=>{})
+    try{const {data}=await sb.from('club_requests').select('id,user_id,club_id,note,status,reason,created_at').order('id',{ascending:false}).limit(40);
+      const R=(data||[]).map(r=>({...r,club:sid(r.club_id)}));S.myReq=R.find(r=>r.user_id===user)||null;S.reqs=R.filter(r=>r.status==='pending')}catch(e){S.myReq=null;S.reqs=[]}}
   if(S.me!==user)return;
   try{await loadExtras(user)}catch(e){}
   if(S.me!==user)return;
@@ -492,12 +497,15 @@ function officeHTML(mt){const f=S.fin||{},todo=myTodos(mt);
 function archiveHTML(){if(!S.archive.length)return '';const g={};for(const a of S.archive){const k=a.season_no+'|'+a.league_id;(g[k]=g[k]||[]).push(a)}
   return `<section class="card"><h2>Αρχείο συλλόγων</h2>${Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0],undefined,{numeric:true})).map(([k,rows])=>{rows.sort((a,b)=>a.position-b.position);const [sn,lg]=k.split('|');
    return `<details><summary><b>Σεζόν ${sn}</b> · ${esc(leagueName(lg))} · πρωταθλήτρια ${tname(sid(rows[0].club_id))}</summary><div class="ros">${rows.map(a=>`<div><span>${a.position}. ${tname(sid(a.club_id))}${a.manager_id&&S.names[a.manager_id]?' <span class="muted small">('+esc(S.names[a.manager_id])+')</span>':''}</span><span class="muted">${a.points} β. · ${a.w}-${a.d}-${a.l} · ${a.gf}:${a.ga}${a.prize?' · +'+exactMoney(a.prize):''}</span></div>`).join('')}</div></details>`}).join('')}</section>`}
+function adminRequests(){const R=S.reqs||[];if(!R.length)return '';
+  return `<section class="card"><h2>Αιτήματα για ομάδες <span class="tag n">${R.length}</span></h2>${R.map(r=>`<div class="req-row"><div><b>${esc(S.names[r.user_id]||'Χρήστης')}</b> ζητά την ${tlink(r.club)} · <span class="muted small">${ago(Date.parse(r.created_at))}</span>${r.note?`<p class="small">«${esc(r.note)}»</p>`:''}${S.prof?.[r.user_id]?.efootball_name?`<p class="small muted">eFootball: ${esc(S.prof[r.user_id].efootball_name)}${S.prof[r.user_id].platform?' · '+esc(S.prof[r.user_id].platform):''}</p>`:''}</div>
+   <div class="row"><button data-act="reqDecide" data-id="${r.id}|1">Έγκριση</button><input id="rq_reason_${r.id}" maxlength="300" placeholder="Λόγος απόρριψης (προαιρετικά)"><button class="ghost" data-act="reqDecide" data-id="${r.id}|0">Απόρριψη</button></div></div>`).join('')}</section>`}
 const ADMIN_GUIDE=()=>{const st=(t,l)=>`<details class="adm-guide"><summary><b>${t}</b></summary><ol class="small">${l.map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
   return `<section class="card"><h2>Οδηγίες διαχείρισης</h2><p class="small muted">Τα βήματα με τη σειρά που γίνονται. Τα κουμπιά που αναφέρονται είναι πιο κάτω σε αυτή τη σελίδα.</p>
   ${st('1. Έναρξη από το μηδέν (πρώτη φορά)',[
    '«Μηδενισμός λίγκας» στην ενότητα Χρόνος και σεζόν. Γράψε ΜΗΔΕΝΙΣΜΟΣ. Κρατιέται αντίγραφο ασφαλείας, η φάση γίνεται «Χτίσιμο ομάδων».',
    'Στις Ρυθμίσεις όρισε <b>Έναρξη σεζόν</b> (ημερομηνία πρεμιέρας) και <b>Αγωνιστική κάθε</b> (μέρες). Αποθήκευση.',
-   'Έλεγξε ότι οι 8 managers έχουν αναλάβει σύλλογο (σελίδα Ομάδες).',
+   'Οι managers κάνουν αίτημα για σύλλογο από τη σελίδα Ομάδες· εγκρίνεις ή απορρίπτεις στην κορυφή αυτής της σελίδας (έρχεται και ειδοποίηση). Έλεγξε ότι οι 8 έχουν σύλλογο.',
    'Γύροι κρυφών προσφορών: βάλε λήξη (συνήθως 24 ώρες) και «Άνοιγμα γύρου». Ο γύρος κλείνει μόνος του· μετά ανοίγεις τον επόμενο. Συνήθως 4 γύροι.',
    'Όταν όλοι έχουν τουλάχιστον το κανονικό ρόστερ, κλείσε τους γύρους. Αν θες, άνοιξε για λίγο τη μεταγραφική για ελεύθερους.',
    'Στις Ρυθμίσεις, Φάση = <b>Πρωτάθλημα</b>, Αποθήκευση. Οι άδειοι αυτόματοι σύλλογοι γεμίζουν αμέσως και βγαίνει είδηση. Έλεγξε στο Πρωτοσέλιδο ότι έγινε.'])}
@@ -530,7 +538,7 @@ function vAdmin(){
   if(!S.owner)return '<section class="card empty">Μόνο για τη διοργάνωση.</section>';
   const c=cfg(),human=S.all.filter(t=>!t.is_auto),pend=S.allMatches.filter(m=>m.status!=='final').length;
   const dl=new Date(Date.now()+2*DAYMS);dl.setMinutes(0,0,0);const dlv=new Date(dl.getTime()-dl.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  return ADMIN_GUIDE()+adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
+  return adminRequests()+ADMIN_GUIDE()+adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
    <label class="small">Αρχικό budget (€)<br>${euroInput('a_budget',c.budget)}</label>
    <label class="small">Ευρώ ανά νίκη<br>${euroInput('a_wb',c.winBonus)}</label>
    <label class="small">Ευρώ ανά ισοπαλία<br>${euroInput('a_db',c.drawBonus)}</label>
@@ -563,7 +571,7 @@ function standings(lg){lg=lg||S.lg;const T={};for(const t of S.all.filter(t=>t.l
 
 function vRules(){const c=cfg(),B=c.budget||ECON.budget,T=S.all.length||24,pz=c.prizes||ECON.prizes,sec=(t,b)=>`<section class="card"><h2>${t}</h2>${b}</section>`;
   return `<div class="rules" style="display:grid;gap:14px;max-width:900px"><div class="rsearch"><input type="search" id="rq" placeholder="🔎 Αναζήτηση στον κανονισμό (π.χ. συμβόλαιο, αντιπρόταση)" aria-label="Αναζήτηση στον κανονισμό"></div>
-  ${sec('1. Ομάδες και μάνατζερ',`<ul><li>8 ομάδες στην ανθρώπινη λίγκα, μία ανά μάνατζερ. Κάθε μάνατζερ αναλαμβάνει την ομάδα του από τη σελίδα Ομάδες.</li><li>Όλοι ξεκινούν με <b>${exactMoney(B)}</b> budget λίγκας και άδειο ρόστερ.</li><li>Κάθε παίκτης ανήκει σε <b>μία μόνο ομάδα</b>. Για να τον πάρεις από άλλον, του κάνεις πρόταση.</li></ul>`)}
+  ${sec('1. Ομάδες και μάνατζερ',`<ul><li><b>Θεατής:</b> όποιος συνδέεται χωρίς σύλλογο βλέπει όλη τη λίγκα αλλά δεν παίρνει μέρος. Για σύλλογο κάνει <b>αίτημα</b> από τη σελίδα Ομάδες και η διοργάνωση το εγκρίνει ή το απορρίπτει.</li><li>8 ομάδες στην ανθρώπινη λίγκα, μία ανά μάνατζερ. Κάθε μάνατζερ αναλαμβάνει την ομάδα του από τη σελίδα Ομάδες.</li><li>Όλοι ξεκινούν με <b>${exactMoney(B)}</b> budget λίγκας και άδειο ρόστερ.</li><li>Κάθε παίκτης ανήκει σε <b>μία μόνο ομάδα</b>. Για να τον πάρεις από άλλον, του κάνεις πρόταση.</li></ul>`)}
   ${sec('2. Ρόστερ',`<ul><li>Κανονικό ρόστερ <b>${SQT} παίκτες</b> και έως <b>${MAXR}</b> (${MAXR-SQT} επιπλέον θέσεις για ευελιξία). Στην ομάδα: 11 βασικοί, 12 αναπληρωματικοί και ρεζέρβες. Όρια ανά θέση: ${Object.keys(QUOTA).map(g=>`${GNAME[g]} ${QUOTA[g]}`).join(' · ')}.</li><li><b>Δεσμευμένο υπόλοιπο:</b> δεν μπορείς να ξοδέψεις τόσα που να μη σου μένουν ${exactMoney(MINP)} για κάθε κενή θέση ως τους ${cfg().reserveTo||SQT} παίκτες. Οι θέσεις από ${(cfg().reserveTo||SQT)+1} ως ${MAXR} δεν δεσμεύουν χρήματα.</li>${cfg().minZone?`<li><b>Ελάχιστο ρόστερ:</b> ο σύλλογος κρατά πάντα τουλάχιστον ${Object.keys(cfg().minZone).map(g=>`${cfg().minZone[g]} ${GNAME[g]?.toLowerCase()}`).join(', ')}. Πώληση, ανταλλαγή ή αποδέσμευση που σε αφήνει κάτω από αυτά δεν γίνεται, ούτε ως προσυμφωνία.</li>`:''}<li>Στους αγώνες χρησιμοποιείς <b>μόνο</b> παίκτες του ρόστερ σου, και πρέπει να τους έχεις αγοράσει και στο eFootball.</li></ul>`)}
   ${sec('3. Χτίσιμο ομάδων: κρυφές προσφορές',`<ul><li>Το χτίσιμο γίνεται σε γύρους. Σε κάθε γύρο κάνεις έως <b>${c.bidsPerRound||8} κρυφές προσφορές</b> και κανείς δεν βλέπει τι έδωσες.</li><li>Η ελάχιστη προσφορά είναι η βασική τιμή του παίκτη.</li><li>Στο κλείσιμο του γύρου ο παίκτης πάει σε <b>όποιον έδωσε τα περισσότερα</b>. Σε ισοπαλία τον παίρνει όποιος έχει ξοδέψει λιγότερα σε παίκτες ως εκείνη την κατακύρωση. Αν έχουν ξοδέψει και τα ίδια, ο παίκτης <b>απορρίπτει τις προτάσεις</b> και μένει ελεύθερος.</li><li>Οι παίκτες κατακυρώνονται με σειρά από τη μεγαλύτερη προσφορά προς τη μικρότερη. Μετά το κλείσιμο βλέπεις για κάθε προσφορά σου γιατί κέρδισες ή έχασες.</li><li>Τα χρήματα χρεώνονται μόνο αν κερδίσεις τον παίκτη.</li></ul>`)}
   ${sec('4. Αξία παικτών',`<ul><li>Η <b>τιμή EFEL</b> είναι η τρέχουσα βασική τιμή στη λίγκα, σε ευρώ. Οι προσφορές μπορεί να διαφέρουν από αυτή.</li><li>Η βασική τιμή κάθε κάρτας είναι η τιμή της Standard κάρτας σε GP στο παιχνίδι, με 1 GP = 1.000 € (π.χ. 450.000 GP = 450 εκατ. €). Καμία κάρτα δεν κοστίζει λιγότερο από 5 εκατ. €.</li><li>Όταν αποκτάς παίκτη, αγοράζεις την ίδια κάρτα στο eFootball με τα δικά σου GP. Όσα κι αν δώσεις στη λίγκα, στο παιχνίδι πληρώνεις πάντα την ίδια τιμή GP. <button class="lnk" data-act="help" data-id="tiers">Περισσότερα</button></li></ul>`)}
@@ -621,6 +629,7 @@ function render(force){
         ['market','search','Παίκτες'],['transfers','swap','Μεταγραφές',incomingOfferCount]
       ])
       : '';
+  if(isSpectator()&&['club','squad','transfers'].includes(r)){$('#view').innerHTML=hub+spectatorCard();return}
   $('#view').innerHTML=hub+(Object.hasOwn(pages,r)?pages[r]:vHome)();
 }
 
@@ -803,7 +812,7 @@ function vTeams(){
     return `<section class="card tcard ${mt&&mt.id===t.id?'is-mine':''}" style="--c:${esc(t.color)}"><h2><span>${crest(t,56)} ${esc(t.name)}</span><button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="tinfo" data-id="${t.id}">Προφίλ →</button></h2><div class="team-manager">${mt&&mt.id===t.id?'<span class="team-mine">Η ομάδα σου</span>':''}${t.is_auto?'':t.manager?'<span>Προπονητής</span>':''}${mgr}</div>
     <div class="team-record"><div><b>${rank>=0?rank+1:'—'}</b><span>Θέση</span></div><div><b>${record?.pts??'—'}</b><span>Βαθμοί</span></div><div><b>${ros.length}/${MAXR}</b><span>Παίκτες</span></div></div>
     <div class="team-budget"><span>Budget</span><b>${exactMoney(t.budget)}</b></div>
-    ${!t.is_auto&&!t.manager&&S.me&&!mt?`<button data-act="claim" data-id="${t.id}">Ανάλαβε αυτή την ομάδα</button>`:''}
+    ${reqBlock(t)}
     ${ros.length?`<details><summary>Δες ρόστερ <span>${ros.length} ${ros.length===1?'παίκτης':'παίκτες'}</span></summary>${mt&&mt.id===t.id?`<p class="small muted" style="margin:6px 0">Πάτα έναν παίκτη για συμβόλαιο, ανανέωση ή αποδέσμευση. ${cfg().windowOpen?'Η μεταγραφική είναι ανοιχτή.':'Αποδεσμεύσεις γίνονται μόνο με ανοιχτή μεταγραφική ('+windowText()+').'}</p>`:''}<div class="ros">${Object.keys(by).map(g=>by[g].length?`<div class="team-roster-zone">${GNAME[g]} <span>${by[g].length}</span></div>`+by[g].sort((a,b)=>pl(b.pid).ovr-pl(a.pid).ovr).map(r=>`<div class="team-roster-player"><span>${faceImg(pl(r.pid),32)} <span class="pos ${g}">${esc(pl(r.pid).pos)}</span> ${plink(r.pid)} <span class="muted">${pl(r.pid).ovr}</span> ${mt&&mt.id===t.id?actChip(r)+contractChip(r):''}</span><span class="row" style="gap:6px"><span class="muted num" title="Τιμή απόκτησης">Απόκτηση ${exactMoney(r.paid)}</span></span></div>`).join(''):'').join('')}</div></details>`:''}
     </section>`}).join('')}</div>`;
 }
@@ -841,7 +850,9 @@ const TERMS='<p class="small" style="margin:8px 0 0;color:#ffd766">Η μεταγ
 const A={
   async login(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message)},
   async logout(){await sb.auth.signOut();location.reload()},
-  async claim(id){await w(()=>rpc('efel_claim_club',{p_club:+id}),'Καλώς ήρθες στον σύλλογο!')},
+  async claim(id){const note=($('#rq_note_'+id)?.value||'').trim();await w(async()=>{const r=await rpc('efel_request_club',{p_club:+id,p_note:note||null});if(r!=='assigned')toast('Το αίτημα στάλθηκε στη διοργάνωση. Θα ειδοποιηθείς για την απάντηση.')},S.owner?'Ανέλαβες τον σύλλογο':'')},
+  async reqCancel(){await w(()=>rpc('efel_request_cancel'),'Το αίτημα ακυρώθηκε')},
+  async reqDecide(v){const [id,ok]=String(v).split('|');const reason=ok==='1'?null:($('#rq_reason_'+id)?.value||'').trim()||null;await w(()=>rpc('efel_admin_request',{p_id:+id,p_ok:ok==='1',p_reason:reason}),ok==='1'?'Εγκρίθηκε: ο σύλλογος δόθηκε':'Απορρίφθηκε')},
   bid(pid){const mt=myTeam(),p=pl(pid),eur=readEuros('bid_'+pid);
     if(eur===null)return;const amt=eur/EUR_PER_UNIT;
     if(amt<p.price)return toast('Η ελάχιστη προσφορά είναι '+exactMoney(p.price));
@@ -1201,7 +1212,7 @@ async function shareSign(pid){const p=pl(pid),mt=myTeam(),[cv,x]=canvasBase();x.
 const ONB=[['Καλώς ήρθες στην EFEL!','Μια ζωντανή λίγκα σαν το παλιό Master League. Αναλαμβάνεις σύλλογο, χτίζεις ρόστερ 25 παικτών με budget, παίζεις τους αγώνες σου στο eFootball και δηλώνεις το σκορ εδώ.'],
   ['Η αγορά','Ελεύθερους παίκτες τους παίρνεις με κρυφές προσφορές στους γύρους ή στη βασική τιμή όταν είναι ανοιχτή η μεταγραφική. Παίκτη άλλου τον ζητάς με πρόταση, και μπορείς να κάνεις αντιπρόταση. Κάθε παίκτης ανήκει σε έναν μόνο σύλλογο.'],
   ['Οι αγώνες','Από το ημερολόγιο δηλώνεις διαθεσιμότητα και προτείνεις ώρα αγώνα ή φιλικού. Παίζετε στο eFootball, ένας δηλώνει το σκορ και ο άλλος το επιβεβαιώνει. Νίκες και θέσεις φέρνουν έσοδα.'],
-  ['Έτοιμος;','Ξεκίνα διαλέγοντας έναν ελεύθερο σύλλογο από τις Ομάδες και συμπλήρωσε το προφίλ σου (πλατφόρμα και πώς σε βρίσκουν).']];
+  ['Έτοιμος;','Μέχρι να πάρεις ομάδα είσαι θεατής: βλέπεις όλη τη λίγκα. Διάλεξε έναν ελεύθερο σύλλογο από τις Ομάδες και κάνε αίτημα· η διοργάνωση το εγκρίνει και σε ειδοποιεί. Συμπλήρωσε και το προφίλ σου (πλατφόρμα και πώς σε βρίσκουν).']];
 function onboarding(k){k=+k||0;const [t,b]=ONB[k];openM(`<div class="box onb"><div class="bh">${t}<small>${k+1}/${ONB.length}</small></div><p>${b}</p><div class="dots">${ONB.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div>
   <div class="row" style="justify-content:space-between"><button class="ghost" data-act="onbEnd">Παράλειψη</button>${k<ONB.length-1?`<button data-act="onbGo" data-id="${k+1}">Επόμενο →</button>`:`<a href="#teams"><button data-act="onbEnd">Διάλεξε σύλλογο</button></a>`}</div></div>`)}
 
@@ -1279,7 +1290,7 @@ function roundResults(){const r=S.lastRes;if(!r||!r.length)return '';const seen=
      return `<div class="rrow r-${L[1]}">${faceImg(p,40)}<div class="rr-b"><div>${plink(b.pid)} <span class="muted small">${esc(p.pos)} ${p.ovr}</span> · <b>${exactMoney(b.amt)}</b> <span class="rchip ${L[1]}">${L[0]}</span></div><div class="small">${esc(b.reason||'')}</div></div></div>`}).join('')}</div></section>`}
 
 /* ---------- Η ομάδα μου ---------- */
-function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst"><div class="eico">🏟️</div><h2 style="all:unset;font:800 20px 'Fira Sans Condensed'">Δεν έχεις σύλλογο ακόμα</h2><p>Διάλεξε έναν ελεύθερο σύλλογο για να έχεις τη δική σου ομάδα.</p><a href="#teams"><button>Διάλεξε σύλλογο</button></a></section>`;
+function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst"><div class="eico">🏟️</div><h2 style="all:unset;font:800 20px 'Fira Sans Condensed'">Δεν έχεις σύλλογο ακόμα</h2><p>Διάλεξε έναν ελεύθερο σύλλογο και κάνε αίτημα· η διοργάνωση το εγκρίνει.</p><a href="#teams"><button>Ομάδες</button></a></section>`;
   const tab=S.clubTab||'xi',ros=mt.roster||[],f=S.fin||{},S2=seasonStats(mt.id);
   const val=ros.reduce((a,r)=>a+pl(r.pid).price,0),paid=ros.reduce((a,r)=>a+(r.paid||0),0);
   const tabs=[
@@ -1458,7 +1469,7 @@ function myTodos(mt){return myTodoItems(mt).map(x=>x.row).filter(Boolean)}
 function renderHeader(){const mt=myTeam(),c=cfg();
   $('#topCrest').innerHTML=mt?crest(mt,46):'';
   $('#lname').textContent=mt?mt.name:'eFootball Evolution League';
-  $('#lsub').textContent=mt?(S.names[S.me]||''):(S.me?'Δεν έχεις σύλλογο ακόμα':'');
+  $('#lsub').textContent=mt?(S.names[S.me]||''):S.owner?'Διοργάνωση':(S.me?'Θεατής':'Θεατής · χωρίς σύνδεση');
   let ph=c.phase==='season'?`Σεζόν ${c.seasonNo||1}`:c.phase==='offseason'?'Εκτός σεζόν':c.biddingOpen?`Γύρος ${c.round||1}`:'Χτίσιμο ομάδων';
   $('#phase').textContent=ph;$('#phase').classList.toggle('live',!!c.biddingOpen||!!c.windowOpen);
   $('#phase').title=c.windowOpen?'Η μεταγραφική είναι ανοιχτή':c.biddingOpen?'Ανοιχτός γύρος προσφορών':'';
@@ -1533,10 +1544,26 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
   return `<section class="pnl ncc"><div class="ph">${ico('news','gold')}<b>Νέα της λίγκας</b><a class="lnk more" href="#paper" aria-label="Εφημερίδα">${ico('chev')}</a></div>
    ${L.length?`<div class="ncar" id="ncar">${L.map(n=>{const x=newsLine(n);return `<article class="nc">${newsMedia(n)}<div class="nc-b"><span class="nc-tag">${NTAG[n.type]||'Νέα'}</span><div class="nc-h">${x.h}</div><div class="nc-s">${n.type==='round'?'':x.b}</div><small>${ago(n.ts)}</small></div></article>`}).join('')}</div>
    <div class="ndots">${L.map((_,i)=>`<button class="${i?'':'on'}" data-act="ncar" data-id="${i}" aria-label="Νέο ${i+1}"></button>`).join('')}</div>`:'<p class="small muted">Τα πρώτα νέα εμφανίζονται σύντομα.</p>'}</section>`}
+/* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
+function spectatorCard(){const R=S.myReq,free=S.all.filter(t=>!t.is_auto&&!t.manager&&S.leagues.find(l=>l.id===t.league_id)?.kind==='human');
+  let body;
+  if(!S.me)body=`<p>Βλέπεις την EFEL ως <b>θεατής</b>: βαθμολογία, αγώνες, εφημερίδα, ομάδες και αγορά. Για να πάρεις ομάδα, συνδέσου και κάνε αίτημα.</p>`;
+  else if(R?.status==='pending')body=`<p>Το αίτημά σου για την <b>${tlink(R.club)}</b> περιμένει απάντηση από τη διοργάνωση. Θα ειδοποιηθείς μόλις εγκριθεί.</p><button class="ghost" data-act="reqCancel">Ακύρωση αιτήματος</button>`;
+  else body=`${R?.status==='rejected'?`<p class="small"><span class="tag n">Το προηγούμενο αίτημα δεν εγκρίθηκε</span> ${esc(R.reason||'')}</p>`:''}<p>Είσαι <b>θεατής</b>: βλέπεις όλη τη λίγκα, αλλά δεν αγοράζεις, δεν παίζεις και δεν συμμετέχεις στη συνομιλία. Διάλεξε ελεύθερο σύλλογο και κάνε αίτημα· η διοργάνωση το εγκρίνει.</p>${free.length?`<div class="spec-free">${free.slice(0,8).map(t=>`<button class="ghost" data-act="tinfo" data-id="${esc(t.id)}">${crest(t,22)} ${esc(t.name)}</button>`).join('')}</div>`:'<p class="small muted">Δεν υπάρχει ελεύθερος σύλλογος αυτή τη στιγμή.</p>'}`;
+  return `<section class="pnl spectator"><div class="ph"><span class="spec-eye" aria-hidden="true">👁</span><b>Λειτουργία θεατή</b></div>${body}</section>`}
+function vSpectator(st){const hl=S.leagues.find(l=>l.kind==='human')?.id,fin=S.allMatches.filter(m=>m.league_id===hl&&m.status==='final'),md=fin.length?Math.max(...fin.map(m=>m.md)):0;
+  const next=S.allMatches.filter(m=>m.league_id===hl&&m.status!=='final').sort((a,b)=>a.md-b.md),nmd=next[0]?.md;
+  const tb=st.map((s,i)=>`<tr><td class="ps">${i+1}</td><td>${crest(team(s.id),20)}</td><td class="n">${tlink(s.id)}</td><td class="num muted">${s.p}</td><td class="num pts">${s.pts}</td></tr>`).join('');
+  return `<div class="home4 spectator-home">${spectatorCard()}
+   <section class="pnl"><div class="ph"><b>Βαθμολογία</b><a class="small" href="#table" style="margin-left:auto">Όλη</a></div><table class="mini"><tbody>${tb}</tbody></table></section>
+   <section class="pnl"><div class="ph"><b>${md?`Αποτελέσματα ${md}ης`:'Πρώτη αγωνιστική'}</b></div>${(md?fin.filter(m=>m.md===md):next.filter(m=>m.md===nmd)).map(m=>`<div class="pres">${crest(team(m.home),18)} ${tlink(m.home)} <b>${m.status==='final'?m.hs+'-'+m.as:'–'}</b> ${tlink(m.away)} ${crest(team(m.away),18)}</div>`).join('')||'<p class="muted small">Δεν υπάρχει πρόγραμμα ακόμα.</p>'}</section>
+   <section class="pnl"><div class="ph"><b>Η εφημερίδα</b></div><p class="small">${md?'Το τελευταίο φύλλο με τον μεγάλο αγώνα της αγωνιστικής.':'Το Φύλλο 0: καλώς ορίσατε στην EFEL.'}</p><a href="#paper"><button class="ghost">Διάβασε την εφημερίδα</button></a></section>
+   ${newsCard()}</div>`}
+const isSpectator=()=>!!S.all.length&&!myTeam()&&!S.owner;
 function vHome(){
   const hl=S.leagues.find(l=>l.kind==='human')?.id;if(S.lg!==hl){S.lg=hl;applyLeague()}
   const mt=myTeam(),st=standings();
-  if(!mt)return `<section class="pnl"><div class="ph"><b>Η ομάδα σου</b></div><p class="muted">Δεν έχεις σύλλογο ακόμα. Διάλεξε έναν ελεύθερο για να μπεις στη λίγκα.</p><a href="#teams"><button>Διάλεξε σύλλογο</button></a></section>${newsCard()}`;
+  if(!mt)return vSpectator(st);
   const n=st.length,tb=st.map((s,i)=>`<tr class="${i===0?'z1':i>=n-1&&n>3?'zl':'zm'} ${s.id===mt.id?'me':''}"><td class="ps">${i<3&&s.p>0?`<img src="m${i+1}.jpg" alt="${i+1}">`:i+1}</td><td>${crest(team(s.id),20)}</td><td class="n">${tlink(s.id)}</td><td class="num muted">${s.p}</td><td class="num pts">${s.pts}</td></tr>`).join('');
   const rec=S.all.flatMap(t=>(t.roster||[]).map(r=>({t,r}))).sort((a,b)=>b.r.paid-a.r.paid).slice(0,3);
   const my=S.allMatches.filter(m=>m.home===mt.id||m.away===mt.id).sort((a,b)=>a.md-b.md),nx=my.find(m=>m.status!=='final');
