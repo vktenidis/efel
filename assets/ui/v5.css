@@ -1724,3 +1724,18 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
  .coach-ast .hub-top.ast-head{min-height:76px;padding-top:8px;padding-bottom:8px}
  .coach-ast .hub-top.ast-head .ast-face{width:54px;height:54px;flex-basis:54px}
 }
+
+/* prod103: a phone around the conversation, inspired by a messaging app. */
+.ov:has(.coach-ast){place-items:center;padding:8px;background:rgba(3,10,20,.78)}
+.ov:has(.coach-ast) .mdl{position:relative;box-sizing:border-box;width:min(410px,100%);height:min(760px,calc(100dvh - 16px));max-height:none;overflow:hidden;border:8px solid #15191e;border-top-width:17px;border-bottom-width:20px;border-radius:38px;background:#0c1628;box-shadow:0 0 0 2px #69727a,0 0 0 4px #222a31,0 25px 65px #000b}
+.ov:has(.coach-ast) .mdl::before{content:'';position:absolute;z-index:2;top:2px;pointer-events:none;left:50%;width:68px;height:5px;border-radius:6px;transform:translateX(-50%);background:linear-gradient(90deg,#090b0d 0 76%,#21435d 78% 86%,#090b0d 88%)}
+.ov:has(.coach-ast) .mdl::after{content:'';position:absolute;z-index:2;bottom:2px;pointer-events:none;left:50%;width:78px;height:4px;border-radius:6px;transform:translateX(-50%);background:#69727a}
+.ov:has(.coach-ast) .mx{top:9px;right:4px}
+.coach-ast.hub{overflow:hidden}
+@media(max-width:700px){
+ .ov:has(.coach-ast){padding:max(4px,env(safe-area-inset-top)) 5px max(4px,env(safe-area-inset-bottom))}
+ .ov:has(.coach-ast) .mdl{width:min(410px,100%);height:calc(100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)));border:6px solid #15191e;border-top-width:15px;border-bottom-width:16px;border-radius:30px}
+ .ov:has(.coach-ast) .mdl::before{top:2px}
+ .ov:has(.coach-ast) .mdl::after{bottom:2px}
+ .coach-ast .ast-left{padding-bottom:8px}
+}
