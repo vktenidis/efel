@@ -1226,7 +1226,7 @@ function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst">
      return `<button type="button" role="tab" id="club-tab-${k}" aria-controls="club-panel" aria-selected="${selected}" tabindex="${selected?0:-1}" class="${selected?'on':''}" data-act="clubTab" data-id="${k}">${ico(icon,'club-tab-icon')}<span>${label}</span>${badge}</button>`;
    }).join('')}</div>
    <div id="club-panel" role="tabpanel" aria-labelledby="club-tab-${tab}">
-     ${tab==='xi'?`<section class="pnl pitchwrap">${pitch}</section>`:''}
+     ${tab==='xi'?`<section class="pnl pitchwrap${squadTargetPid()?' picking':''}">${squadTargetHint()}${pitch}</section>`:''}
      <section class="pnl">${body}</section>
    </div></div>`}
 /* ---------- καρτέλα manager ---------- */
@@ -1620,6 +1620,9 @@ document.addEventListener('pointercancel',clearSquadDrag);
 const slotBase=function(i){return A.slotBase(i)},benchBase=function(pid){return A.benchBase(pid)};
 // Ενδεκάδα σε κινητό (efel-prod88): πατάς θέση → λίστα παικτών για αυτή τη θέση· πατάς παίκτη → λίστα θέσεων.
 function squadPickerMode(){return matchMedia('(pointer: coarse), (max-width: 760px)').matches}
+function squadTargetPid(){return squadPickerMode()&&S.sel&&S.sel.k==='b'&&S.lu?S.sel.pid:null}
+function squadTargetHint(){const pid=squadTargetPid();if(!pid)return '';const p=pl(pid),xi=S.lu.xi.indexOf(pid);
+  return `<div class="sq-target" role="status"><span>${xi>=0?'Νέα θέση για':'Πού μπαίνει ο'} <b>${esc(p.name)}</b> <small>${esc(p.pos)} · ${p.ovr}</small></span><button type="button" class="ghost sm" data-act="sqCancel">Άκυρο</button></div>`}
 function squadRole(L,pid){const xi=L.xi.indexOf(pid);if(xi>=0)return {k:'x',lab:FORM[L.f][xi][0]};if((L.bench||[]).includes(pid))return {k:'b',lab:'Αναπλ.'};return {k:'r',lab:'Ρεζέρβα'}}
 function squadPickSlot(i){const mt=myTeam(),L=S.lu;if(!mt||!L)return;const [pos]=FORM[L.f][i],cur=L.xi[i]?pl(L.xi[i]):null,z=grp(pos);
   const ros=(mt.roster||[]).map(r=>({p:pl(r.pid),r})).filter(({p})=>p.id!==L.xi[i]);
@@ -1655,7 +1658,7 @@ squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync
   return `<div class="row" style="margin-bottom:10px"><label class="small">Σχηματισμός <select id="fsel" aria-label="Σχηματισμός">${Object.keys(FORM).map(f=>`<option ${f===L.f?'selected':''}>${f}</option>`).join('')}</select></label><button class="ghost" data-act="autoLU">Αυτόματη</button><button data-act="saveLU" ${L.dirty&&!L.saving?'':'disabled'}>Αποθήκευση τώρα</button><span class="small muted">Μ.Ο. OVR ${xiAvg({...mt,lineup:{f:L.f,xi:L.xi}})}</span></div>
    <p class="note small" role="status">${L.saveError?'Δεν αποθηκεύτηκε: '+esc(L.saveError)+' · Πάτα Αποθήκευση τώρα για νέα προσπάθεια.':L.saving?'Αποθήκευση…':L.dirty?'Οι αλλαγές θα αποθηκευτούν αυτόματα.':'Δεν υπάρχουν εκκρεμείς αλλαγές.'}</p>
    <div class="lineup-guide"><span>${squadPickerMode()?'Πάτα μια θέση ή έναν παίκτη για αλλαγή':'Σύρε ή πάτα για αλλαγή θέσης'}</span>${helpBubble('Αλλαγή θέσης',`
-     <ul><li>Στο κινητό: πάτα μια θέση στο γήπεδο και διάλεξε παίκτη, ή πάτα παίκτη στη λίστα και διάλεξε θέση.</li><li>Στον υπολογιστή: σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
+     <ul><li>Στο κινητό: πάτα μια θέση στο γήπεδο και διάλεξε παίκτη, ή πάτα παίκτη στη λίστα και μετά τη θέση του στο γήπεδο. Πάτα ξανά τον παίκτη ή «Άκυρο» για ακύρωση.</li><li>Στον υπολογιστή: σύρε από το γήπεδο ή πιάσε το ⋮⋮ στη λίστα.</li>
      <li>Πάτα θέση και παίκτη ή δύο παίκτες στη λίστα.</li>
      <li>Κόκκινο περίγραμμα σημαίνει παίκτης εκτός θέσης.</li></ul>`,null,true)}</div>
    <div class="sqh"><b>Βασικοί</b><span>${xi.length}/11</span></div><div class="sql">${xi.map(({p,i})=>squadRow(mt,p,i+1,'x')).join('')}</div>
@@ -1675,8 +1678,14 @@ Object.assign(A,{
     if(s&&s.k==='b'&&s.pid!==pid){const a=L.bench.indexOf(s.pid),b=L.bench.indexOf(pid);
       if(a>=0&&b>=0){L.bench[a]=pid;L.bench[b]=s.pid}else if(a>=0)L.bench[a]=pid;else if(b>=0)L.bench[b]=s.pid;L.dirty=1;S.sel=null}
     else S.sel=s&&s.k==='b'&&s.pid===pid?null:{k:'b',pid};render(true)},
-  slot(i){i=+i;if(squadPickerMode()&&!S.sel)return squadPickSlot(i);return slotBase.call(this,i)},
-  bench(pid){if(squadPickerMode()&&!S.sel)return squadPickFor(pid);return benchBase.call(this,pid)},
+  // efel-prod90 · κινητό: πάτημα παίκτη στη λίστα → επιλογή, μετά πάτημα θέσης στο «κολλημένο» γήπεδο
+  slot(i){i=+i;if(squadPickerMode()){if(S.sel&&S.sel.k==='b')return A.slot2(i,S.sel.pid);if(!S.sel)return squadPickSlot(i)}return slotBase.call(this,i)},
+  bench(pid){if(!squadPickerMode())return benchBase.call(this,pid);const L=S.lu,s=S.sel;if(!L)return;
+    if(!s){S.sel={k:'b',pid};render(true);return}
+    if(s.k==='b'&&s.pid===pid){S.sel=null;render(true);return}
+    if(s.k==='b'){const a=L.xi.indexOf(s.pid);if(a>=0&&!L.xi.includes(pid))return A.slot2(a,pid)}
+    return benchBase.call(this,pid)},
+  sqCancel(){S.sel=null;render(true)},
   sqPick(v){const [i,pid]=String(v).split('|');closeM();S.sel=null;A.slot2(+i,pid)},
   slot2(i,pid){const L=S.lu,old=L.xi[i],j=L.bench.indexOf(pid),other=L.xi.indexOf(pid);S.sel=null;if(other===i){render(true);return}L.xi[i]=pid;if(other>=0)L.xi[other]=old;else if(j>=0){if(old)L.bench[j]=old;else L.bench.splice(j,1)}L.dirty=1;render(true)},
   async saveLU(){clearTimeout(squadSaveTimer);if(S.lu){S.lu.saveError='';S.lu.failedSnapshot='';await saveSquad(S.lu)}},

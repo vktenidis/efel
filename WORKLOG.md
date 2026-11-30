@@ -750,3 +750,10 @@ Phones (pointer: coarse or ≤760 px): tapping a pitch position opens a picker w
 ## Fix squad list on phones; compact sticky pitch · efel-prod89 · 30 November 2026 (Athens)
 
 prod88 hid the ⋮⋮ handle on touch screens but the row grid (.sqr: handle | row | Κάρτα) kept three columns, so names collapsed (owner screenshot). On coarse pointers the row is now two columns. On ≤760 px the squad pitch (PES and faces styles) is limited to about 40 % of the screen height, centred, and sticky at the top of the panel with the legend hidden, so pitch and list are visible together while the list scrolls; slot/dot sizes reduced. Tap pickers from prod88 unchanged.
+
+
+## Squad on phones: tap a player, then the position on the pitch · efel-prod90 · 30 November 2026 (Athens)
+
+Owner open item (30/11): on a phone it was impractical to take a player from the list up to the pitch. Since prod89 the compact pitch stays visible at the top, so the list → pitch direction no longer needs a window: tapping a player in the list selects him (existing .sqr.sel highlight), a bar above the pitch says «Πού μπαίνει ο …» / «Νέα θέση για …» with «Άκυρο», and the pitch positions get a dashed pulse; tapping a position applies the existing slot2() swap. Tapping the same player again or «Άκυρο» cancels; tapping another list player keeps the existing list behaviour (starter ↔ bench/reserve swap, bench order swap). Tapping a position first still opens the prod88 picker with suitable players. The prod88 eleven-positions window (squadPickFor) is no longer used on phones. Help text updated. Desktop unchanged. The page scroll position is kept when selecting.
+
+Checks: rendered with Playwright as a touch phone (390×844 and 360×740) with a 24-player fixture: reserve → GK slot, starter ↔ starter swap (no duplicates), cancel, slot-first picker, touch-action pan-y on the field; no page errors. gp-display, economy, service-worker passed. tests/browser.cjs already fails before this change at the market-status check (stale fixture), unrelated. Needs a real phone check by the owner.

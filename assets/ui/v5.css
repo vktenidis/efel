@@ -1554,3 +1554,13 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 @media (pointer: coarse){
   .club4 .pdot[data-drag-pid],.club4 .pes-field{touch-action:pan-y}
 }
+
+/* efel-prod90 · κινητό: παίκτης από τη λίστα → θέση στο γήπεδο, χωρίς παράθυρο */
+.club4 .pitchwrap .sq-target{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 10px;border:1px solid #ffe14d;border-radius:9px;background:#102239;color:#eaf4ff;font-size:13px;line-height:1.25}
+.club4 .pitchwrap .sq-target span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club4 .pitchwrap .sq-target small{color:#9fb3d1}
+.club4 .pitchwrap .sq-target button{flex:none;min-height:36px}
+.club4 .pitchwrap.picking :is(.pdot,.slot){cursor:pointer}
+.club4 .pitchwrap.picking .pdot .pd{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px}
+.club4 .pitchwrap.picking .slot img,.club4 .pitchwrap.picking .slot .eface,.club4 .pitchwrap.picking .slot .noimg{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.club4 .pitchwrap.picking .pdot .pd{animation:pespulse 1.2s infinite}}
