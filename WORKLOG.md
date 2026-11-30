@@ -794,3 +794,9 @@ Findings: no database errors, no invariant violations, every club's money reconc
 - 20_catalog_dedup (NOT YET APPLIED: the Supabase prompt to confirm the destructive migration got no answer): removes 1,109 duplicate cards (same identity id mod 2^24 + name; keeps priced, highest OVR, base id), backs up their test references in efel_backup, and blocks cards without a GP price at OVR ≥ catalog_min_ovr. standard.json and supabase/players.csv already have the 18,145 kept cards; the market hides cards without a GP price. supabase/missing_gp_70plus.csv lists the 326 visible cards that still need a GP price.
 
 UI (prod94): offer dialog shows the allowed range between managers, market shows «Ειδική περίοδος νέου manager», new match labels (auto_confirm, overdue_sim, overdue_walkover), rules texts for limits, overdue matches, late joiners, cards without price, in-window lock. Tests gp-display, economy, service-worker passed; page smoke test without errors.
+
+## Catalog dedup applied + admin guide · efel-prod95 · 30 November 2026 (Athens)
+
+- 20_catalog_dedup applied in production after Billy's approval: 18,145 cards, 0 duplicates, new efel_check_add live. Backup tables efel_backup.*_dups_20261130_151621.
+- Admin page: «Οδηγίες διαχείρισης» card (ADMIN_GUIDE) with step lists for first start, in-season, transfer window, end/new season, resets. Checked in headless Chrome at 390 and 1280 px, no page errors.
+- Pending recorded in CLAUDE_HANDOFF.md: GP prices for 326 cards (ChatGPT fills missing_gp_70plus.csv, Claude applies), assistant API key procedure.

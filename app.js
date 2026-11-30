@@ -49,7 +49,7 @@ function leagueMoney(amount){
 const grp=p=>GROUP[p]||'MID';
 const team=id=>S.all.find(t=>t.id===id);
 const myTeam=()=>S.me?S.all.find(t=>t.manager&&t.manager===S.me):null;
-// efel-prod94: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
+// efel-prod95: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
 const lateUntil=()=>{const t=S.fin?.late_until?Date.parse(S.fin.late_until):0;return t>Date.now()?t:0};
 const buyOpen=()=>!!cfg().windowOpen||!!lateUntil();
 let rosterOwners=new Map();
@@ -486,11 +486,40 @@ function officeHTML(mt){const f=S.fin||{},todo=myTodos(mt);
 function archiveHTML(){if(!S.archive.length)return '';const g={};for(const a of S.archive){const k=a.season_no+'|'+a.league_id;(g[k]=g[k]||[]).push(a)}
   return `<section class="card"><h2>Αρχείο συλλόγων</h2>${Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0],undefined,{numeric:true})).map(([k,rows])=>{rows.sort((a,b)=>a.position-b.position);const [sn,lg]=k.split('|');
    return `<details><summary><b>Σεζόν ${sn}</b> · ${esc(leagueName(lg))} · πρωταθλήτρια ${tname(sid(rows[0].club_id))}</summary><div class="ros">${rows.map(a=>`<div><span>${a.position}. ${tname(sid(a.club_id))}${a.manager_id&&S.names[a.manager_id]?' <span class="muted small">('+esc(S.names[a.manager_id])+')</span>':''}</span><span class="muted">${a.points} β. · ${a.w}-${a.d}-${a.l} · ${a.gf}:${a.ga}${a.prize?' · +'+exactMoney(a.prize):''}</span></div>`).join('')}</div></details>`}).join('')}</section>`}
+const ADMIN_GUIDE=()=>{const st=(t,l)=>`<details class="adm-guide"><summary><b>${t}</b></summary><ol class="small">${l.map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
+  return `<section class="card"><h2>Οδηγίες διαχείρισης</h2><p class="small muted">Τα βήματα με τη σειρά που γίνονται. Τα κουμπιά που αναφέρονται είναι πιο κάτω σε αυτή τη σελίδα.</p>
+  ${st('1. Έναρξη από το μηδέν (πρώτη φορά)',[
+   '«Μηδενισμός λίγκας» στην ενότητα Χρόνος και σεζόν. Γράψε ΜΗΔΕΝΙΣΜΟΣ. Κρατιέται αντίγραφο ασφαλείας, η φάση γίνεται «Χτίσιμο ομάδων».',
+   'Στις Ρυθμίσεις όρισε <b>Έναρξη σεζόν</b> (ημερομηνία πρεμιέρας) και <b>Αγωνιστική κάθε</b> (μέρες). Αποθήκευση.',
+   'Έλεγξε ότι οι 8 managers έχουν αναλάβει σύλλογο (σελίδα Ομάδες).',
+   'Γύροι κρυφών προσφορών: βάλε λήξη (συνήθως 24 ώρες) και «Άνοιγμα γύρου». Ο γύρος κλείνει μόνος του· μετά ανοίγεις τον επόμενο. Συνήθως 4 γύροι.',
+   'Όταν όλοι έχουν τουλάχιστον το κανονικό ρόστερ, κλείσε τους γύρους. Αν θες, άνοιξε για λίγο τη μεταγραφική για ελεύθερους.',
+   'Στις Ρυθμίσεις, Φάση = <b>Πρωτάθλημα</b>, Αποθήκευση. Οι άδειοι αυτόματοι σύλλογοι γεμίζουν αμέσως και βγαίνει είδηση. Έλεγξε στο Πρωτοσέλιδο ότι έγινε.'])}
+  ${st('2. Στη διάρκεια της σεζόν',[
+   'Ο χρόνος τρέχει μόνος του κάθε 15 λεπτά: αγώνες αυτόματων, λήξεις προθεσμιών, ενεργοποιήσεις. Το «Τρέξε τον χρόνο τώρα» το κάνει αμέσως.',
+   'Αγώνες: 4 μέρες μετά την ημερομηνία κρίνονται αυτόματα (δηλωμένο σκορ επικυρώνεται· πρόταση ώρας χωρίς απάντηση = 3-0· αλλιώς προσομοίωση). Σε σένα έρχονται μόνο τα αμφισβητούμενα σκορ και οι ενστάσεις.',
+   'Νέος manager στη μέση της σεζόν: έχει αυτόματα 72 ώρες να αγοράσει ελεύθερους ως τους 18 παίκτες. Δεν χρειάζεται να κάνεις κάτι.',
+   'Ανακοινώσεις από την ενότητα Ανακοίνωση, στο τέλος της σελίδας.'])}
+  ${st('3. Μεταγραφική περίοδος',[
+   'Άνοιγμα: τσέκαρε «Μεταγραφική περίοδος ανοιχτή» στις Ρυθμίσεις, Αποθήκευση. Ανακοίνωσε πότε κλείνει.',
+   'Όσο είναι ανοιχτή: αγορές ελεύθερων στη βασική τιμή, προτάσεις μεταξύ managers (50%–200% της αξίας), πωλήσεις σε αυτόματους.',
+   'Κλείσιμο: ξε-τσέκαρε και Αποθήκευση.'])}
+  ${st('4. Λήξη σεζόν και νέα σεζόν',[
+   'Περίμενε να γίνουν οριστικοί όλοι οι αγώνες (ο αριθμός εκκρεμοτήτων φαίνεται στο Χρόνος και σεζόν).',
+   '«Κλείσιμο σεζόν»: κρατά τη βαθμολογία στο αρχείο, πληρώνει τα έπαθλα θέσης, λήγουν τα συμβόλαια που τελείωσαν, η φάση γίνεται «Εκτός σεζόν».',
+   'Άνοιξε τη μεταγραφική (βήμα 3) για όσο θες.',
+   'Όρισε νέα <b>Έναρξη σεζόν</b> στις Ρυθμίσεις και Αποθήκευση.',
+   '«Πρόγραμμα νέας σεζόν» (φαίνεται μόνο εκτός σεζόν).',
+   'Κλείσε τη μεταγραφική και βάλε Φάση = Πρωτάθλημα.'])}
+  ${st('5. Μηδενισμοί',[
+   '<b>Μηδενισμός αποτελεσμάτων</b>: σβήνει τα αποτελέσματα των αγώνων· ρόστερ και managers μένουν. Για δοκιμές.',
+   '<b>Μηδενισμός λίγκας</b>: τα πάντα από την αρχή (ρόστερ, αγώνες, προτάσεις, managers). Κρατιέται αντίγραφο, αλλά δεν αναιρείται από τη σελίδα.'])}
+  </section>`};
 function vAdmin(){
   if(!S.owner)return '<section class="card empty">Μόνο για τη διοργάνωση.</section>';
   const c=cfg(),human=S.all.filter(t=>!t.is_auto),pend=S.allMatches.filter(m=>m.status!=='final').length;
   const dl=new Date(Date.now()+2*DAYMS);dl.setMinutes(0,0,0);const dlv=new Date(dl.getTime()-dl.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  return adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
+  return ADMIN_GUIDE()+adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
    <label class="small">Αρχικό budget (€)<br>${euroInput('a_budget',c.budget)}</label>
    <label class="small">Ευρώ ανά νίκη<br>${euroInput('a_wb',c.winBonus)}</label>
    <label class="small">Ευρώ ανά ισοπαλία<br>${euroInput('a_db',c.drawBonus)}</label>
