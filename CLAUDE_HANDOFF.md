@@ -21,7 +21,7 @@
 5. Κόστος: μία σύντομη κλήση Haiku ανά ερώτηση που δεν λύνεται τοπικά· οι συνηθισμένες εντολές (χρήματα, φιλικό, ενδεκάδα, μενού) δεν καλούν το API.
 
 ### efel-prod97 (Claude, 30/11): screenshot, συνομιλία, ειδοποιήσεις, εφημερίδα
-- **ΠΡΟΣΟΧΗ:** το site prod97 χρειάζεται τη migration `supabase/22_proof_chat_notify.sql` στη βάση ΠΡΙΝ ανέβει στο main (νέα στήλη profiles.last_seen, νέες υπογραφές efel_report_score / efel_friendly_report με p_proof). Ο κώδικας είναι στο branch `prod97` μέχρι να εφαρμοστεί.
+- Migration `supabase/22_proof_chat_notify.sql` εφαρμόστηκε (30/11, 19:10). Οι παλιές efel_report_score/efel_friendly_report με 3 ορίσματα μένουν ως περιτυλίγματα που απορρίπτουν (χωρίς screenshot). Δοκιμή push από άκρη σε άκρη: trigger → push-send → web-push OK.
 - Screenshot υποχρεωτικό σε αγώνα και φιλικό (βάση + φόρμα: πρώτα ανεβαίνει η εικόνα, μετά η δήλωση).
 - Συνομιλία λίγκας: πίνακας league_chat (realtime), efel_chat_send/efel_chat_delete, presence κανάλι `efel-presence`, profiles.last_seen μέσω efel_seen(). Ένα κουμπί κάτω δεξιά με καρτέλες «Συνομιλία» και «Βοηθός» (`hubTabs`, `chatHTML` στο app.js).
 - Ειδοποιήσεις: πίνακας notifications (realtime), triggers σε matches/offers/friendlies/manager_messages/news, cron `efel-reminders` (ενεργοποιήσεις που λήγουν, ο τελευταίος του ρυθμού λίγκας). Push: trigger → pg_net → Edge Function `push-send` (verify_jwt false, έλεγχος με x-efel-key). Κλειδιά VAPID και μυστικό στο **Vault** (efel_vapid_public/private, efel_push_key, efel_push_url, efel_vapid_subject) — ποτέ στο repo. Καμπανάκι: λίστα + «Ενεργοποίηση ειδοποιήσεων». sw.js: push/notificationclick.
