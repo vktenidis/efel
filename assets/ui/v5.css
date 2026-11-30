@@ -1484,3 +1484,8 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 .discovery-status.is-rejected{border-color:#e5484d;color:#ff9a9d}
 .discovery-badge{display:inline-flex;align-items:center;margin-left:6px;border:1px solid #ffdb87;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700;color:#ffdb87;background:rgba(255,219,135,.08);vertical-align:middle;white-space:nowrap}
 @media (max-width:520px){.discovery-item{flex-wrap:wrap}.discovery-what{flex-basis:100%;order:2}}
+
+/* efel-prod84 · δύο ποσά (λίγκα / παιχνίδι) στις επιβεβαιώσεις — παραλλαγή του .vals του valueBox */
+#mb .transaction-confirm .vals-compact{margin:8px 0}
+#mb .transaction-confirm .vals-compact>div{padding:8px 10px}
+#mb .transaction-confirm .vals-compact b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

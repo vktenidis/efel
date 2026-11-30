@@ -704,3 +704,8 @@ efel_place_bid and efel_close_round_internal do not depend on the phase, so a ro
 ## Discovery panel restyled with the existing design language · efel-prod83 · 30 November 2026 (Athens)
 
 Owner feedback from a live check: the prod81 «Ανακάλυψη κάρτας» panel did not match the site (barely visible title, cramped fields). It now reuses ChatGPT's existing components: the .scout-drawer disclosure (same as «Αναζήτηση παικτών»), .market-filter-summary chips in the summary, .context-heading with a helpBubble for the rules, and an .fgrid form. New scoped CSS in assets/ui/v5.css (discovery-*) uses the existing palette, 44 px targets and a mobile wrap. The discovery badge on cards is now a gold pill (.discovery-badge). The panel keeps its own open state (S.discOpen). No logic or database change.
+
+
+## League and game amounts in acquisition confirmations · efel-prod84 · 30 November 2026 (Athens)
+
+Implements the handoff item «Ενιαίο component για τα δύο ποσά». New valuePair(p, pay) reuses ChatGPT's .vals / .v-efel / .v-efb from valueBox in a compact variant: «Στη λίγκα» shows the amount being paid (bid, purchase price, proposal or accepted terms) and «Στο παιχνίδι» the card's Standard GP (or «Μη διαθέσιμη τιμή GP»). Shown in the confirmation dialogs for hidden bid, free-agent purchase, transfer proposal and accepting terms; release, renewal and selling are unchanged because no game purchase follows. Scoped CSS in v5.css. No logic or database change. Tests passed.
