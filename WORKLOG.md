@@ -673,3 +673,8 @@ Database (migration 13_league_reset, source supabase/13_league_reset.sql): efel_
 Verified with a forced-rollback dry run on production as the admin: a wrong phrase is refused; the reset produced 0 roster/offers, 168 new fixtures (56 per league), budget 500,000 for all 24 clubs, 16 active + 8 seeking_manager, 0 active managers, draft/season 1/window closed and 15 backup tables. After rollback the live data was unchanged (roster 599, news 328, phase season, no backup tables). THE RESET HAS NOT BEEN RUN.
 
 UI: Administration → «Χρόνος και σεζόν» → «Μηδενισμός λίγκας» (press twice), then a dialog lists the counts, explains what remains, and requires typing ΜΗΔΕΝΙΣΜΟΣ. Not visually verified (needs an admin session).
+
+
+## Hide free cards below OVR 70 from search · efel-prod80 · 30 November 2026 (Athens)
+
+Implements the owner's 29/11 decision. New config catalog_min_ovr = 70 (migration 14_catalog_min_ovr; admin can change it with efel_set_config). The market list and the scouting search skip unowned cards below that OVR unless the manager has them on the watchlist or has a bid on them. No player records are deleted; cards in any roster (212 below 70 at the time) stay visible everywhere. Production counts: 11,892 of 19,254 catalogue cards are below 70. This is a display rule only; the server does not refuse purchases or bids of such cards. Tests gp-display, economy, service-worker passed.
