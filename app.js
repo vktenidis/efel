@@ -172,7 +172,7 @@ function ask(o){S.pend=o.run;const p=pl(o.pid);const amount=n=>n!=null&&Number.i
 const SN={speed:'Speed',acceleration:'Acceleration',finishing:'Finishing',lowPass:'Low Pass',dribbling:'Dribbling',physicalContact:'Physical Contact',defensiveAwareness:'Defensive Awareness',stamina:'Stamina',gkAwareness:'GK Awareness',gkCatching:'GK Catching',gkParrying:'GK Parrying',gkReflexes:'GK Reflexes',gkReach:'GK Reach',jump:'Jump'};
 const plink=pid=>`<button class="lnk" data-act="pinfo" data-id="${esc(pid)}">${esc(pl(pid).name)}${dupTag(pid)}</button>`;
 function pcardHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid);
-  return `<div class="pcard">${efelCard(pid,130)}<div class="o">${p.ovr}<small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
+  return `<div class="pcard">${efelCard(pid,130)}<div class="o">${p.ovr}<small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${p.disc?` <span class="tag t" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
 function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),mt=myTeam(),r=o&&(o.roster||[]).find(x=>x.pid===pid);
   const season=cfg().phase==='season'&&cfg().windowOpen;let act='';
   if(mt&&season&&!o&&cfg().biddingOpen)act=`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο.</span>`;
@@ -334,7 +334,7 @@ async function loadPrices(user,configRows){
   if(priceCache?.user===user&&priceCache.key===key&&Date.now()-priceCache.time<120000)
     return {data:priceCache.data,error:null};
   const batch=1000;
-  const query=(start,count)=>sb.from('players').select('id,price,gp',count?{count:'exact'}:undefined)
+  const query=(start,count)=>sb.from('players').select('id,price,gp,discovered_by',count?{count:'exact'}:undefined)
     .order('id').range(start,start+batch-1);
   const first=await query(0,true);
   if(first.error)return first;
@@ -351,14 +351,14 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   const config=q('config');
   const configReady=Promise.resolve(config);
   const catalogue=loadCatalogue();
-  const [cf,lg,cl,cm,pf,ro,ma,of,ne,br,bi,pr,ar]=await Promise.all([configReady,q('leagues').order('sort'),q('clubs').order('id'),
+  const [cf,lg,cl,cm,pf,ro,ma,of,ne,br,bi,pr,ar,,sr]=await Promise.all([configReady,q('leagues').order('sort'),q('clubs').order('id'),
     sb.from('club_managers').select('*'),sb.from('profiles').select('id,display_name,is_admin,avatar_url,efootball_name,platform,contact'),q('roster'),
     configReady.then(({data,error})=>error?{error}:q('matches').eq('season_no',Number(data.find(r=>r.key==='season_no')?.value)||1).order('md')),sb.from('offers').select('*').order('created_at',{ascending:false}).limit(300),
     Promise.all([sb.from('news').select('*').neq('scope','world').order('ts',{ascending:false}).limit(80),sb.from('news').select('*').eq('scope','world').order('ts',{ascending:false}).limit(60)]).then(([a,b])=>a.error?a:{data:[...(a.data||[]),...(b.data||[])].sort((x,y)=>Date.parse(y.ts)-Date.parse(x.ts))}),sb.from('bid_rounds').select('*').order('id',{ascending:false}).limit(5),
-    q('bids'),configReady.then(({data,error})=>error?{error}:loadPrices(user,data)),sb.from('season_archive').select('*'),catalogue]);
+    q('bids'),configReady.then(({data,error})=>error?{error}:loadPrices(user,data)),sb.from('season_archive').select('*'),catalogue,sb.from('scout_requests').select('*').order('id',{ascending:false}).limit(100)]);
   if(S.me!==user)return;
   const err=[cf,lg,cl,ma,ro,pr].find(x=>x.error);if(err){S.loadFailed=true;render();toast('Σφάλμα φόρτωσης: '+err.error.message);return}
-  S.loadFailed=false;
+  S.loadFailed=false;S.scoutReq=sr&&!sr.error?sr.data||[]:[];
   const C={};for(const r of cf.data)C[r.key]=r.value;
   const seasonNo=+C.season_no||1;
   const rd=(br.data||[])[0];const openR=rd&&rd.status==='open'?rd:null;
@@ -386,7 +386,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
     status:o.status==='accepted'?'done':o.status,note:o.note,expires:o.expires_at,ts:Date.parse(o.decided_at||o.created_at),turn:sid(o.turn??o.to_club),round:o.round||1,hist:o.history||[]}));
   {const lc=(br.data||[]).find(r=>r.status==='closed');S.lastRes=lc?(bi.data||[]).filter(b=>b.round_id===lc.id&&b.result&&sid(b.club_id)===S.all.find(t=>t.manager===S.me)?.id).map(b=>({pid:spid(b.player_id),amt:b.amount,result:b.result,reason:b.reason,round:lc.id,no:lc.no})).sort((a,b)=>({won:0,rejected:1,lost:2,invalid:3}[a.result]-{won:0,rejected:1,lost:2,invalid:3}[b.result])):[];if(lc&&lc.closed_at&&Date.now()-Date.parse(lc.closed_at)>10*864e5)S.lastRes=[]}
   S.bids=(bi.data||[]).filter(b=>openR&&b.round_id===openR.id).map(b=>({id:sid(b.id),round:openR.no,tid:sid(b.club_id),pid:spid(b.player_id),amt:b.amount}));
-  S.prices={};S.gamePrices={};for(const p of pr.data||[]){S.prices['s'+p.id]=p.price;S.gamePrices['s'+p.id]=p.gp??null;}
+  S.prices={};S.gamePrices={};S.disc={};for(const p of pr.data||[]){S.prices['s'+p.id]=p.price;S.gamePrices['s'+p.id]=p.gp??null;if(p.discovered_by!=null)S.disc['s'+p.id]=String(p.discovered_by);}
   S.archive=ar.data||[];
   {const mt0=S.all.find(t=>t.manager===S.me),ids=new Set(S.offers.filter(o=>o.status==='open'&&mt0&&o.turn===mt0.id).map(o=>o.id));if(S._turn&&[...ids].some(x=>!S._turn.has(x)))setTimeout(()=>toast('Νέα πρόταση ή αντιπρόταση σε περιμένει στις Μεταγραφές'),300);S._turn=ids}
   applyLeague();
@@ -397,7 +397,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   try{await loadExtras(user)}catch(e){}
   if(S.me!==user)return;
   pickCat();S.loaded=true;render();setTimeout(()=>{if(S.me!==user)return;if(!LS.get('onb_'+S.me,0)&&!myTeam()){LS.set('onb_'+S.me,1);onboarding(0)}else momentsCheck()},700)})();try{await loading}catch(error){if(S.me===user){S.loadFailed=true;render();toast(error.message||'Η λίγκα δεν φόρτωσε.')}}finally{loading=null;if(S.me&&S.me!==user)loadAll()}}
-function pickCat(){for(const player of S.cat){player.price=S.prices[player.id]||MINP;player.gp=S.gamePrices?.[player.id]??null;}}
+function pickCat(){for(const player of S.cat){player.price=S.prices[player.id]||MINP;player.gp=S.gamePrices?.[player.id]??null;player.disc=S.disc?.[player.id]||null;}}
 
 /* ---------- βοηθητικά νέου backend ---------- */
 const isAutoLg=()=>S.leagues.find(l=>l.id===S.lg)?.kind==='auto';
@@ -458,6 +458,7 @@ function vAdmin(){
   <section class="card"><h2>Σύλλογοι ανθρώπινης λίγκας</h2>${human.map(t=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><input type="color" id="tc_${t.id}" value="${esc(t.color)}" style="width:54px;padding:4px" aria-label="Χρώμα"><input id="tn_${t.id}" value="${esc(t.name)}" aria-label="Όνομα"><input id="ta_${t.id}" value="${esc(t.abbr||'')}" maxlength="4" style="width:70px" aria-label="Συντομογραφία"><span class="small muted">${t.manager?esc(S.names[t.manager]||'Manager'):'ψάχνει manager'}</span><button class="ghost" data-act="saveTeam" data-id="${t.id}">Αποθήκευση</button>${t.manager?`<button class="ghost" data-act="freeTeam" data-id="${t.id}" data-confirm="1">Αφαίρεση manager</button>`:''}</div>`).join('')}</section>
 
   <section class="card"><h2>Αξίες παικτών και έσοδα έδρας</h2><p class="small muted">Οι τιμές είναι οι τιμές των Standard καρτών σε GP (efootballdb, 29/11/2026), με 1 GP = 1.000 € και κατώτατη τιμή 5 εκατ. €.</p><div class="row"><label class="small">Έσοδα έδρας ανά αγώνα (€)<br>${euroInput('a_hg',c.homeGate||0)}</label></div><button style="margin-top:10px" data-act="saveGate">Αποθήκευση εσόδων έδρας</button></section>
+  ${adminScoutHTML()}
   <section class="card"><h2>Ανακοίνωση</h2><textarea id="a_note" placeholder="Γράψε μια ανακοίνωση για το πρωτοσέλιδο" style="min-height:80px"></textarea><button style="margin-top:8px" data-act="note">Δημοσίευση</button></section>`+auditHTML();
 }
 function standings(lg){lg=lg||S.lg;const T={};for(const t of S.all.filter(t=>t.league_id===lg))T[t.id]={id:t.id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};
@@ -630,7 +631,7 @@ function vMarket(){
     omin!=null&&`OVR ≥ ${omin}`,omax!=null&&`OVR ≤ ${omax}`
   ].filter(Boolean);
   const SL=shortSet();let rows=S.cat.filter(p=>{const o=ownerOf(p.id);
-    if(!o&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+    if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;
     if(f.g&&grp(p.pos)!==f.g)return false;if(f.pos&&p.pos!==f.pos)return false;
@@ -866,8 +867,17 @@ const A={
   async resolve(){await w(async()=>{const n=await rpc('efel_close_round');toast(`Ο γύρος έκλεισε: ${n} μεταγραφές`)})},
   async sim(n){const hum=$('#simHuman')?.checked!==false;S.simHuman=hum;let k=+n;if(n==='half'){const open=S.allMatches.filter(m=>m.status!=='final').map(m=>m.md),done=Math.min(...(open.length?open:[1]))-1,tot=Math.max(...S.allMatches.map(m=>m.md));k=Math.max(1,Math.ceil(tot/2)-done)}
     await w(async()=>{const r=await rpc('efel_admin_sim',{p_mds:k,p_human:hum});toast(`Παίχτηκαν ${r.simulated} αγώνες · ${r.market} κινήσεις αγοράς`)})},
+  async scoutSend(){const link=($('#scLink')?.value||'').trim(),file=$('#scFile')?.files?.[0],note=($('#scNote')?.value||'').trim();S.scoutOpen=true;
+    if(!link&&!file)return toast('Βάλε link ή screenshot της κάρτας.');if(link&&!/^https:\/\//i.test(link))return toast('Το link πρέπει να ξεκινά με https://');
+    if(file&&(file.size>4e6||!/^image\/(png|jpeg|webp)$/.test(file.type)))return toast('Η εικόνα πρέπει να είναι PNG, JPG ή WEBP έως 4 MB.');
+    await w(async()=>{let proof=null;if(file){const path=`${S.me}/scout-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(error)throw error;proof=sb.storage.from('proofs').getPublicUrl(path).data.publicUrl}
+      await rpc('efel_scout_request',{p_link:link||null,p_proof:proof,p_note:note||null})},'Το αίτημα στάλθηκε στη διοργάνωση')},
+  async scoutWithdraw(id){S.scoutOpen=true;await w(()=>rpc('efel_scout_withdraw',{p_id:+id}),'Το αίτημα αποσύρθηκε')},
+  async scoutApprove(id){const raw=($('#scPid_'+id)?.value||'').trim().replace(/^s/i,'');if(!/^\d+$/.test(raw))return toast('Γράψε το ID της κάρτας.');
+    await w(()=>rpc('efel_admin_scout_decide',{p_id:+id,p_approve:true,p_player:Number(raw),p_note:($('#scDn_'+id)?.value||'').trim()||null}),'Εγκρίθηκε · η κάρτα εμφανίζεται σε όλους')},
+  async scoutReject(id){await w(()=>rpc('efel_admin_scout_decide',{p_id:+id,p_approve:false,p_player:null,p_note:($('#scDn_'+id)?.value||'').trim()||null}),'Το αίτημα απορρίφθηκε')},
   async resetLeague(){let v;try{v=await rpc('efel_admin_reset_preview')}catch(e){return toast(e?.message||'Κάτι πήγε στραβά, δοκίμασε ξανά.')}
-    const L=[['roster','παίκτες σε ρόστερ'],['matches','αγώνες (ξαναφτιάχνεται νέο πρόγραμμα)'],['offers','προτάσεις'],['bids','κρυφές προσφορές'],['rounds','γύροι προσφορών'],['friendlies','φιλικά'],['appearances','συμμετοχές'],['complaints','ενστάσεις'],['sanctions','κυρώσεις'],['archive','εγγραφές αρχείου σεζόν'],['news','ειδήσεις'],['availability','διαθεσιμότητες managers'],['managers','managers σε συλλόγους (αποδεσμεύονται)']];
+    const L=[['roster','παίκτες σε ρόστερ'],['matches','αγώνες (ξαναφτιάχνεται νέο πρόγραμμα)'],['offers','προτάσεις'],['bids','κρυφές προσφορές'],['rounds','γύροι προσφορών'],['friendlies','φιλικά'],['appearances','συμμετοχές'],['complaints','ενστάσεις'],['sanctions','κυρώσεις'],['archive','εγγραφές αρχείου σεζόν'],['news','ειδήσεις'],['availability','διαθεσιμότητες managers'],['scouting','αιτήματα scouting (και οι ανακαλύψεις)'],['managers','managers σε συλλόγους (αποδεσμεύονται)']];
     openM(`<div class="box"><div class="bh">Μηδενισμός λίγκας</div><p><b>Δεν αναιρείται από τη σελίδα.</b> Πριν σβηστεί οτιδήποτε, η βάση κρατά αντίγραφο ασφαλείας.</p>
     <p class="small">Θα σβηστούν:</p><ul class="small">${L.map(([k,t])=>`<li><b>${Number(v?.[k]||0).toLocaleString('el-GR')}</b> ${t}</li>`).join('')}</ul>
     <p class="small">Όλοι οι σύλλογοι ξεκινούν με ${exactMoney(v?.budget||0)}, η σεζόν γυρίζει στο 1, η φάση γίνεται «Χτίσιμο ομάδων» και η μεταγραφική κλείνει. Μένουν λογαριασμοί, προφίλ, ρυθμίσεις, κατάλογος παικτών, μηνύματα και ιστορικό ενεργειών.</p>
@@ -1042,7 +1052,7 @@ function adminDash(){const hl=S.leagues.find(l=>l.kind==='human')?.id,today=Date
   const tile=(n,l,list)=>`<div class="tile ${n?'warn':''}"><b>${n}</b><span>${l}</span>${list?`<div class="small">${list}</div>`:''}</div>`;
   const ml=a=>a.slice(0,4).map(m=>`<button class="lnk" data-act="mcard" data-id="${m.id}">${m.md}η ${esc(team(m.home)?.abbr||'')}-${esc(team(m.away)?.abbr||'')}</button>`).join(' ');
   return `<section class="card"><h2>Πίνακας ελέγχου</h2><div class="tiles">${tile(dis.length,'Διαφωνίες σκορ',ml(dis))}${tile(stale.length,'Δηλωμένα σκορ >48 ώρες χωρίς επιβεβαίωση',ml(stale))}${tile(late.length,'Αγώνες που καθυστερούν >7 μέρες',ml(late))}${tile(acts.length,'Ενεργοποιήσεις που λήγουν σε 24 ώρες',acts.slice(0,4).map(x=>esc(x.t.abbr)+': '+esc(pl(x.r.pid).name)).join(', '))}${tile(free.length,'Σύλλογοι χωρίς manager',free.map(t=>esc(t.abbr)).join(' · '))}${tile(S.offers.filter(o=>o.status==='open').length,'Ανοιχτές προτάσεις σε όλο τον κόσμο')}</div></section>`}
-function auditHTML(){if(!S.audit?.length)return '';const L={offer:'Πρόταση',counter:'Αντιπρόταση',offer_accepted:'Αποδοχή πρότασης',offer_rejected:'Απόρριψη πρότασης',release:'Αποδέσμευση',renew:'Ανανέωση',admin_reset_league:'Μηδενισμός λίγκας',admin_sim:'Προσομοίωση',admin_reset_results:'Μηδενισμός',admin_reopen:'Άνοιγμα αγώνα',admin_club:'Αλλαγή συλλόγου',end_manager:'Αποχώρηση manager',end_season:'Κλείσιμο σεζόν',set_config:'Ρύθμιση'};
+function auditHTML(){if(!S.audit?.length)return '';const L={offer:'Πρόταση',counter:'Αντιπρόταση',offer_accepted:'Αποδοχή πρότασης',offer_rejected:'Απόρριψη πρότασης',release:'Αποδέσμευση',renew:'Ανανέωση',admin_reset_league:'Μηδενισμός λίγκας',scout_request:'Αίτημα scouting',scout_decide:'Απόφαση scouting',admin_sim:'Προσομοίωση',admin_reset_results:'Μηδενισμός',admin_reopen:'Άνοιγμα αγώνα',admin_club:'Αλλαγή συλλόγου',end_manager:'Αποχώρηση manager',end_season:'Κλείσιμο σεζόν',set_config:'Ρύθμιση'};
   return `<section class="card"><h2>Αρχείο ενεργειών</h2><div class="ros">${S.audit.map(a=>`<div><span>${L[a.action]||esc(a.action)} <span class="muted small">${esc(S.names[a.actor]||'σύστημα')}</span></span><span class="muted small">${ago(Date.parse(a.ts))}</span></div>`).join('')}</div></section>`}
 
 Object.assign(A,{
@@ -1363,7 +1373,7 @@ function vHome(){
 if(!S.sf)S.sf={q:'',av:'free',sort:'ovr',pos:'',g:'',omin:'',omax:'',pmax:'',afford:false,adv:false,offset:0};
 function scoutRows(f){const mt=myTeam(),q=searchName(f.q),SL=shortSet();
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v,omin=n(f.omin),omax=n(f.omax),pmax=n(f.pmax);
-  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;if(f.pos&&p.pos!==f.pos)return false;if(f.g&&grp(p.pos)!==f.g)return false;
     if(omin!=null&&(p.maxRating??p.ovr)<omin)return false;if(omax!=null&&(p.maxRating??p.ovr)>omax)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;
@@ -1379,7 +1389,7 @@ function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
 function ownTag(p){const o=ownerOf(p.id);return o?`<span class="own">${crest(o,16)} ${esc(o.abbr||o.name)}</span>`:'<span class="own fr">Ελεύθερος</span>'}
 function scoutRow(p){return `<div class="srow">${starBtn(p.id)}<button class="cbtn sface" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${faceImg(p,52)}</button>
-  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button><div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>${p.maxRating?'MAX':'OVR'}</small><b>${p.maxRating??p.ovr}</b></span></div>${ownTag(p)}</div>
+  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${p.disc?`<span class="tag t" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>${p.maxRating?'MAX':'OVR'}</small><b>${p.maxRating??p.ovr}</b></span></div>${ownTag(p)}</div>
   <div class="s-v"><div class="v1">${ico('coins')}<span><small>EFEL</small>${leagueMoney(p.price)}</span></div></div>
   <div class="s-a">${scoutAct(p)}</div></div>`}
 function topTarget(rows){const mt=myTeam(),saved=shortSet();const eligible=rows.filter(p=>p.ovr&&!(mt&&ownerOf(p.id)?.id===mt.id));return eligible.filter(p=>saved.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||eligible[0]}
@@ -1435,7 +1445,28 @@ function vTransfers(){
    ${top}
    <div class="slist">${shown.length?shown.filter(p=>!tt||p.id!==tt.id).map(scoutRow).join(''):emptyScout}</div>
    ${pager(rows.length,offset,30,'spage')}</details>
+   ${scoutReqHTML()}
    <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
+
+/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod81) ---- */
+const SCOUT_ST={pending:['Σε αναμονή','#ff9a1f'],approved:['Εγκρίθηκε','#2fd05a'],rejected:['Απορρίφθηκε','#e5484d'],withdrawn:['Αποσύρθηκε','#8a96a8']};
+function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const mine=(S.scoutReq||[]).filter(r=>String(r.club_id)===String(mt.id)).slice(0,10),open=mine.filter(r=>r.status==='pending').length;
+  const st=r=>{const [l,c]=SCOUT_ST[r.status]||[r.status,'#8a96a8'];return `<span class="tag" style="border-color:${c};color:${c}">${l}</span>`};
+  return `<details class="scout-request card" ${S.scoutOpen?'open':''}><summary><b>Ανακάλυψη κάρτας</b> <span class="small muted">· κάρτες κάτω από ${cfg().minOvr||70} OVR · ${open}/3 ανοιχτά</span></summary>
+  <p class="small">Βρήκες κάρτα κάτω από ${cfg().minOvr||70} OVR που δεν φαίνεται στην αναζήτηση; Στείλε link (π.χ. eFootBase) ή screenshot. Αν την εγκρίνει η διοργάνωση, εμφανίζεται σε όλους με σήμα «Ανακάλυψη» και το όνομα του συλλόγου σου, και αγοράζεται με τους κανονικούς κανόνες.</p>
+  ${open<3?`<label class="small">Link κάρτας<br><input id="scLink" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+  <label class="small">ή screenshot<br><input id="scFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label class="small">Σημείωση (προαιρετικά)<br><input id="scNote" maxlength="300" placeholder="Όνομα, θέση, έκδοση κάρτας"></label>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button data-act="scoutSend">Αποστολή αιτήματος</button></div>`:'<p class="small muted">Έχεις 3 ανοιχτά αιτήματα. Περίμενε απάντηση ή απόσυρε ένα.</p>'}
+  ${mine.length?`<div class="scout-mine">${mine.map(r=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0;gap:8px;align-items:center">${st(r)}<span class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${r.player_id?`<button class="lnk" data-act="pinfo" data-id="s${r.player_id}">${esc(pl('s'+r.player_id).name)}</button>`:esc(r.note||r.link||'Screenshot')}${r.decision_note?` · <i>${esc(r.decision_note)}</i>`:''}</span><span class="small muted">${ago(Date.parse(r.created_at))}</span>${r.status==='pending'?`<button class="ghost" data-act="scoutWithdraw" data-id="${r.id}">Απόσυρση</button>`:''}</div>`).join('')}</div>`:''}
+  </details>`}
+function adminScoutHTML(){const pend=(S.scoutReq||[]).filter(r=>r.status==='pending');
+  return `<section class="card"><h2>Scouting · αιτήματα ανακάλυψης (${pend.length})</h2>${pend.length?pend.map(r=>`<div style="border-top:1px solid var(--line);padding:10px 0">
+   <p class="small" style="margin:0 0 6px"><b>${esc(tname(String(r.club_id)))}</b> · ${esc(fmtDT(r.created_at))}${r.note?` · ${esc(r.note)}`:''}</p>
+   <p class="small" style="margin:0 0 6px">${r.link&&/^https:\/\//.test(r.link)?`<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${esc(r.link)}</a>`:''}${r.proof_url&&/^https:\/\//.test(r.proof_url)?` <a href="${esc(r.proof_url)}" target="_blank" rel="noopener noreferrer">Screenshot</a>`:''}</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><input id="scPid_${r.id}" inputmode="numeric" placeholder="ID κάρτας στον κατάλογο" style="max-width:190px"><input id="scDn_${r.id}" placeholder="Σημείωση προς τον manager" maxlength="300" style="flex:1;min-width:160px">
+   <button data-act="scoutApprove" data-id="${r.id}">Έγκριση</button><button class="warn" data-act="scoutReject" data-id="${r.id}">Απόρριψη</button></div></div>`).join(''):'<p class="small muted">Κανένα αίτημα σε αναμονή.</p>'}
+   <p class="small muted">Στην έγκριση γράψε το ID της κάρτας (π.χ. 123303 ή s123303), όπως είναι στον κατάλογο. Η κάρτα εμφανίζεται σε όλους με σήμα «Ανακάλυψη».</p></section>`}
 
 /* ---- Η ομάδα μου ---- */
 function squadPitch(mt){if(!S.lu||S.lu.t!==mt.id){S.lu={...getLU(mt),t:mt.id,dirty:0};S.sel=null}

@@ -683,3 +683,14 @@ Implements the owner's 29/11 decision. New config catalog_min_ovr = 70 (migratio
 ## Owner decision: no pending catalogue source · 30 November 2026 (Athens)
 
 The owner confirmed that the GP prices from the collected file are already imported and that nothing is awaited from efscout or any other source. Removed the "waiting for the efscout file" notes from CLAUDE_HANDOFF.md. The current catalogue stays as is; no catalogue task is blocked on an external file.
+
+
+## Scouting: discovery requests for cards below the catalogue OVR limit · efel-prod81 · 30 November 2026 (Athens)
+
+Owner decisions (30/11): an approved discovery is visible to everyone with a «Ανακάλυψη · <club>» badge and is bought under the normal rules; each club may have at most 3 pending requests.
+
+Database (migration 15_scouting, source supabase/15_scouting.sql): players.discovered_by/discovered_at; table scout_requests (RLS: a club reads its own, admin reads all; no direct writes). RPCs efel_scout_request(link, proof, note) (club required, link must be https, screenshot must be in the proofs bucket, max 3 pending), efel_scout_withdraw(id), efel_admin_scout_decide(id, approve, player, note) (admin only; approve needs an existing catalogue ID not already discovered; posts a news note). The league reset now also backs up and clears scout_requests and discoveries. anon cannot execute the new functions.
+
+Verified with a forced-rollback dry run on production: empty and http links refused, 3 requests accepted and the 4th refused, a non-admin cannot decide, admin approval set discovered_by and posted «Ανακάλυψη: …», a second decision is refused; nothing persisted.
+
+UI: Transfers → scouting list → «Ανακάλυψη κάρτας» panel (link or screenshot up to 4 MB, note, own requests with status and withdraw). Administration → «Scouting · αιτήματα ανακάλυψης» (link/screenshot, catalogue ID, note, approve/reject). Discovered cards bypass the OVR-70 hiding and show the badge in the player card and scouting rows. Render smoke test with escaping checks, gp-display (updated for the new column), economy and service-worker tests passed. Not visually verified in a signed-in browser.

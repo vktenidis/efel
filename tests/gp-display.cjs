@@ -6,7 +6,7 @@ const value=src.slice(src.indexOf('function valueBox(p){'),src.indexOf('function
 const rows=Array.from({length:2001},(_,i)=>({id:i+1,price:5000,gp:i===0?null:i===1?0:i===2?3100:5000}));rows[2000]={id:2001,price:470000,gp:450000};
 const requests=[];let fail=false;
 const S={me:'fixture',prices:{},gamePrices:{},cat:rows.map(p=>({id:'s'+p.id}))};
-const sb={from(t){assert.equal(t,'players');return {select(fields){assert.equal(fields,'id,price,gp');return this;},order(k){assert.equal(k,'id');return this;},range(a,b){requests.push([a,b]);return Promise.resolve(fail&&a===1000?{error:{message:'fixture failure'}}:{data:rows.slice(a,b+1),count:rows.length,error:null});}};}};
+const sb={from(t){assert.equal(t,'players');return {select(fields){assert.equal(fields,'id,price,gp,discovered_by');return this;},order(k){assert.equal(k,'id');return this;},range(a,b){requests.push([a,b]);return Promise.resolve(fail&&a===1000?{error:{message:'fixture failure'}}:{data:rows.slice(a,b+1),count:rows.length,error:null});}};}};
 const ctx=vm.createContext({S,sb,MINP:5000,exactMoney:n=>(n*1000).toLocaleString('el-GR')+' €'});
 vm.runInContext(load+pick+'\n'+value,ctx);
 (async()=>{
