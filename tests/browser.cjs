@@ -101,7 +101,8 @@ async function test() {
       }
       return;
     }
-    const initialMarketConfig=structuredClone(fixture.config);
+    const initialMarketConfig=structuredClone(fixture.config),initialRounds=fixture.bid_rounds;
+    fixture.bid_rounds=[{id:1,no:1,status:'closed'}];
     for(const width of [390,1440]){
       for(const open of [true,false]){
         fixture.config=initialMarketConfig.map(row=>row.key==='phase'?{...row,value:'season'}:row.key==='window_open'?{...row,value:open}:row);
@@ -119,7 +120,7 @@ async function test() {
         assert.deepEqual(errors,[]);await page.close();
       }
     }
-    fixture.config=initialMarketConfig;
+    fixture.config=initialMarketConfig;fixture.bid_rounds=initialRounds;
     const {page:guest,errors:guestErrors,requests:guestRequests} = await setup(browser,'guest',390);
     await guest.getByRole('button',{name:'Σύνδεση με Google'}).click();
     assert.equal(await guest.evaluate(()=>window.loginRequest.provider),'google');

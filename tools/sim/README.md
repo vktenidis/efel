@@ -15,3 +15,4 @@
 6. `batch.sh` τρέχει τον πίνακα σεναρίων, `analyze.py` βγάζει τη σύνοψη.
 
 Αναφορά: https://claude.ai/artifact/RxFpMGEicSX4EYk6wNEnoc
+7. `--pace`: ρυθμός λίγκας με ομοφωνία (efel-prod96). Οι πρόθυμοι παίζουν νωρίς και ψηφίζουν· σενάριο `eager`. `clockify.py αρχείο.sql` μετατρέπει μια migration για το τοπικό ρολόι.

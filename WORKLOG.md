@@ -800,3 +800,13 @@ UI (prod94): offer dialog shows the allowed range between managers, market shows
 - 20_catalog_dedup applied in production after Billy's approval: 18,145 cards, 0 duplicates, new efel_check_add live. Backup tables efel_backup.*_dups_20261130_151621.
 - Admin page: «Οδηγίες διαχείρισης» card (ADMIN_GUIDE) with step lists for first start, in-season, transfer window, end/new season, resets. Checked in headless Chrome at 390 and 1280 px, no page errors.
 - Pending recorded in CLAUDE_HANDOFF.md: GP prices for 326 cards (ChatGPT fills missing_gp_70plus.csv, Claude applies), assistant API key procedure.
+
+## League pace by consensus · efel-prod96 · 30 November 2026 (Athens)
+
+Owner request: if everyone is keen, play a whole season in a day and move straight to transfers (real "master league online"). Calendar dates become the deadline, not the start.
+- Stages (efel_pace_stage): play1 (all matches up to window_mid_after_md) → mid window → play2 (rest of season) → off window (after season end); pre = preseason window. Button per stage; X/8 shown; vote can be withdrawn until all have voted.
+- When every managed human club has voted and is still ready (efel_pace_check, also run by efel_tick): play1 → resolve auto/unmanaged matches ≤ md K, move season_start so the mid window starts today, open window; mid → close, config pace.shift2 so md K+1 is today; pre → premiere today; play2 → resolve all remaining, efel_end_season_core (archive, prizes, contracts), open window; off → close, fixtures from today, phase season, auto clubs filled. Votes cleared after each change and when the stage/manager changes.
+- Owner decisions: auto leagues simulated at the change (yes); an open or agreed offer = not done (no countdown); activation required before a card plays: report/confirm score rejected if the lineup (XI or bench) has a non-active card; appearances count only active cards.
+- efel_md_date and efel_window_dates honour pace; app mdDate mirrors the shift. Reset clears pace.
+- Simulator: `sim.py --pace` (eager personas play ahead and vote; scenario `eager`). 10 runs: eager/sharks finish 2 seasons in 15–18 days with every stage by consensus; baseline mixes consensus and dates; mixed/attrition (a ghost manager) stay on dates. 0 bugs, 0 violations, every club's money reconciles. Targeted SQL tests: not-ready vote refused, withdraw, open offer invalidates a vote and blocks the window close, cancel + last vote advances, tick does not reopen the closed mid window, inactive bench card blocks the score.
+- tests/browser.cjs: market block now closes the bid round in its fixture; the suite still stops later at an old `.scout-drawer` assertion (pre-existing, UI changed).

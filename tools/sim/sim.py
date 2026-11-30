@@ -34,7 +34,7 @@ def persona(name, kind, **kw):
     base = dict(name=name, kind=kind, skill=0.5, reliability=0.85, diligence=0.9, sessions=3, join_day=0,
                 quit_day=None, quit_mode=None, honesty=1.0, markup=(1.0, 1.08), star_k=1.6, target_n=22,
                 ovr_alpha=2.0, value_bias=1.0, friendlies_week=1, collude=None, ask_mult=1.2, trades=0.15,
-                sell_npc=1.2, anomaly_f=0.5, renew=True, early_report=False, exploits=False, buys_low=False)
+                sell_npc=1.2, anomaly_f=0.5, renew=True, early_report=False, exploits=False, buys_low=False, eager=0.9)
     base.update(kw)
     return base
 
@@ -47,10 +47,10 @@ PERSONAS = {
     'farmer':    lambda: persona('Φαρμαδόρος φιλικών', 'farmer', skill=0.55, friendlies_week=3, collude='exploiter', early_report=True, sessions=4),
     'exploiter': lambda: persona('Κυνηγός κενών', 'exploiter', skill=0.55, sessions=6, honesty=0.6, exploits=True, friendlies_week=3,
                                  collude='farmer', early_report=True, markup=(1.0, 1.3), anomaly_f=0.9, trades=0.3),
-    'ghost':     lambda: persona('Ανενεργός', 'ghost', skill=0.4, reliability=0.6, diligence=0.5, sessions=1, quit_day=20, quit_mode='ghost', friendlies_week=0),
+    'ghost':     lambda: persona('Ανενεργός', 'ghost', eager=0.0, skill=0.4, reliability=0.6, diligence=0.5, sessions=1, quit_day=20, quit_mode='ghost', friendlies_week=0),
     'late':      lambda: persona('Αργοπορημένος', 'late', skill=0.5, join_day=30, sessions=2, friendlies_week=1),
     'normal':    lambda: persona('Κανονικός', 'normal'),
-    'casual':    lambda: persona('Χαλαρός', 'casual', skill=0.45, reliability=0.7, diligence=0.75, sessions=1, friendlies_week=0, markup=(1.0, 1.03)),
+    'casual':    lambda: persona('Χαλαρός', 'casual', eager=0.25, skill=0.45, reliability=0.7, diligence=0.75, sessions=1, friendlies_week=0, markup=(1.0, 1.03)),
     'leaver':    lambda: persona('Αποχωρεί', 'leaver', skill=0.5, sessions=2, quit_day=35, quit_mode='leave'),
     'grinder':   lambda: persona('Πιστός', 'grinder', skill=0.6, reliability=0.98, diligence=0.98, sessions=4, friendlies_week=3),
 }
@@ -62,6 +62,7 @@ SCENARIOS = {
     'sharks':     ['exploiter', 'farmer', 'trader', 'trader', 'star', 'moneyball', 'normal', 'grinder'],
     'attrition':  ['normal', 'ghost', 'leaver', 'late', 'casual', 'grinder', 'star', 'moneyball'],
     'misers':     ['moneyball', 'youth', 'youth', 'moneyball', 'normal', 'casual', 'grinder', 'trader'],
+    'eager':      ['grinder', 'normal', 'star', 'moneyball', 'trader', 'grinder', 'normal', 'youth'],
 }
 
 
@@ -119,6 +120,7 @@ class Sim:
         self.events = []; self.daily = []; self.probes = {}; self.truth = {}; self.fr_truth = {}
         self.overdue_admin = Counter(); self.flags = Counter(); self.obtainable = {}; self.declared = set()
         self.draft_rounds = a.rounds
+        self.pace_log = []
         self.phase_plan()
 
     # ------------------------------------------------------------ βοηθητικά
@@ -154,8 +156,7 @@ class Sim:
         return self.db.val(sql)
 
     def md_date(self, md):
-        start = datetime.fromisoformat(self.cfg_val('season_start')).date()
-        return start + timedelta(days=(md - 1) * int(self.cfg_val('md_every_days')))
+        return datetime.fromisoformat(self.v(f"select efel_md_date({int(md)})::text")).date()
 
     def cfg_val(self, k):
         r = self.v(f"select value #>> '{{}}' from config where key={lit(k)}")
@@ -301,6 +302,34 @@ class Sim:
             self.exploit_probes(m)
         if m['rng'].random() < 0.15:
             self.save_lineup(m)
+        if self.a.pace:
+            self.pace_vote(m)
+
+    def pace_vote(self, m):
+        ok, st = self.rpc(m, 'efel_pace_status')
+        if not ok or not st:
+            return
+        st = json.loads(st)
+        if not st.get('stage'):
+            return
+        key = st['key']
+        if st['stage'] in ('pre', 'mid', 'off'):
+            seen = m.setdefault('win_seen', Counter())
+            seen[key] += 1
+            if seen[key] < 2:   # πρώτα κάνει τις μεταγραφές του
+                return
+        if st.get('my_voted') or st.get('my_why'):
+            if st.get('my_why') and st.get('my_voted'):
+                self.flags['pace_vote_invalidated'] += 1
+            return
+        if m['rng'].random() < m['eager']:
+            ok, r = self.rpc(m, 'efel_pace_vote', True)
+            self.flags['pace_votes'] += 1
+            if ok:
+                r = json.loads(r)
+                if r.get('key') != key:
+                    self.log('pace_advance', stage=st['stage'], key=key, by=m['kind'])
+                    self.pace_log.append(dict(t=self.now.isoformat(), stage=st['stage'], key=key))
 
     def activations(self, m):
         for p in self.roster(m['club']):
@@ -503,7 +532,8 @@ class Sim:
         rows = self.q(f"select id, md, home, away, status, hg, ag, reported_by from matches where league_id=1 and season_no={sn} and status<>'final' and (home={club} or away={club})")
         for r in rows:
             mid = int(r['id']); md = int(r['md']); h = int(r['home']); a = int(r['away'])
-            if self.md_date(md) > today:
+            fast = self.a.pace and m['eager'] >= 0.5
+            if self.md_date(md) > today and not fast:
                 continue
             opp = a if h == club else h
             om = self.human_of(opp)
@@ -516,7 +546,12 @@ class Sim:
                     ok, msg = self.rpc(m, 'efel_report_score', mid, hg, ag)
                     self.probe('P19_fake_score_vs_unmanaged', ok, msg, match=mid)
                 continue
+            if mid not in self.truth and fast and om['eager'] >= 0.5:
+                self.truth[mid] = dict(at=self.now + timedelta(hours=self.rng.expovariate(1 / 6)),
+                                       score=self.play_score(h, a, m if h == club else om, om if h == club else m))
             if mid not in self.truth:
+                if self.md_date(md) > today:
+                    continue
                 delay = self.rng.expovariate(1 / (0.4 + 3 * (2 - m['reliability'] - om['reliability'])))
                 self.truth[mid] = dict(at=datetime.combine(self.md_date(md), datetime.min.time(), tzinfo=timezone.utc) + timedelta(hours=19, days=delay),
                                        score=self.play_score(h, a, m if h == club else om, om if h == club else m))
@@ -682,6 +717,27 @@ class Sim:
     def admin_daily(self):
         d = self.day()
         A = ADMIN
+        if self.a.pace:
+            dbp = self.cfg_val('phase'); sn = int(self.cfg_val('season_no'))
+            if self.phase == 'season' and dbp == 'offseason':
+                # η σεζόν έκλεισε με ομοφωνία
+                self.snapshot_table(sn - 1)
+                self.log('end_season', season=sn - 1, ok=True, pending=0, msg='pace')
+                if sn - 1 >= self.a.seasons:
+                    self.season_over = True
+                else:
+                    self.season += 1; self.rounds_done = self.season2_rounds; self.off_since = self.now
+                self.phase = 'offseason'
+            elif self.phase == 'offseason' and dbp == 'season':
+                self.phase = 'season'
+                self.log('phase_season', season=self.season, msg='pace')
+            if self.phase == 'offseason':
+                # μεταγραφική εκτός σεζόν: αν δεν ψηφίσουν όλοι σε 10 μέρες, ξεκινά ο διαχειριστής
+                if self.cfg_val('window_open') != 'true' and not getattr(self, 'off_opened', None) == sn:
+                    self.rpc(A, 'efel_set_config', 'window_open', Raw("'true'::jsonb")); self.off_opened = sn
+                if (self.now - getattr(self, 'off_since', self.now)).days < 10:
+                    return
+                self.rpc(A, 'efel_set_config', 'window_open', Raw("'false'::jsonb"))
         # γύροι draft
         if self.phase == 'draft':
             if not self.round_open and self.rounds_done < self.draft_rounds:
@@ -745,7 +801,8 @@ class Sim:
                 else:
                     self.season += 1
                     self.phase = 'offseason'
-                    self.rounds_done = 0
+                    self.rounds_done = self.season2_rounds if self.a.pace else 0
+                    self.off_since = self.now
         # scouting
         for r in self.q("select id from scout_requests where status='pending'"):
             pid = int(self.v("select id from players where ovr between 64 and 69 and discovered_by is null order by random() limit 1"))
@@ -870,7 +927,7 @@ class Sim:
                    wall_s=round(self.wall, 1), days=self.day(), tables=getattr(self, 'final_tables', {}),
                    ledger=ledger, transfers=dict(tr_kinds), npc_premium=npc_prem, offers=[[*k, v] for k, v in offers_stat.items()],
                    bid_results={r['result']: int(r['n']) for r in rounds}, rejected_ties=int(rej[0]['n']),
-                   auto_roster_end=auto_roster, overdue_admin=dict(self.overdue_admin), flags=dict(self.flags),
+                   auto_roster_end=auto_roster, overdue_admin=dict(self.overdue_admin), flags=dict(self.flags), pace=self.a.pace, pace_log=self.pace_log,
                    probes=self.probes, bugs=self.bugs[:50], n_bugs=len(self.bugs), violations=self.violations[:50], n_violations=len(self.violations),
                    errors=[[*k, v] for k, v in self.errs.most_common(80)], calls=sum(self.calls.values()),
                    daily=self.daily, events=[e for e in self.events if e['kind'] in ('join', 'leave', 'ghost', 'round_open', 'round_closed', 'phase_season', 'end_season', 'sell', 'buy_offer', 'friendly_paid', 'renew', 'release', 'offer')])
@@ -893,6 +950,7 @@ if __name__ == '__main__':
     ap.add_argument('--patch', action='append')
     ap.add_argument('--autofill', action='store_true')
     ap.add_argument('--keep', action='store_true')
+    ap.add_argument('--pace', action='store_true')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
     s = Sim(a)
