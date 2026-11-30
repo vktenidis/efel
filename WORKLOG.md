@@ -866,3 +866,12 @@ Validation: GitHub Actions run 46500950288 passed Playwright checks at 375, 390 
 Owner provided a phone messenger reference: the assistant and chat now appear inside a visible rounded device frame with speaker/camera and home indicator. The existing message layout, portrait, tabs, composer and actions are unchanged. The frame uses dynamic viewport height on phones.
 
 Validation: GitHub Actions run 46503330024 passed fixture-based Chromium checks at widths 320, 375, 390 and 1280 for the frame, portrait, tabs, composer and sending a message. Interactive screenshot inspection and physical keyboard testing were unavailable.
+
+
+## Private chat, lineup taps, calmer assistant, fan and board income · efel-prod104 · 30 November 2026 (Athens)
+
+- Owner requests (Billy, explicit approval): league reset keeping only his manager seat; tap a club in the chat's manager row to open a private conversation; lineup list without starters, single tap on a pitch player opens the card, long press drags; assistant without moods and without the dotted background, and no more unrelated players; board-target bonus and fan income for friendlies; header profile opens the manager card with a gear for editing.
+- DB: league reset via efel_admin_reset_league (backup in efel_backup), Billy reassigned to Real Madrid; phase draft, season 1. 24_chat_send_fix (chat RPC failed with ambiguous «id»). 25_fans_board_bonus: efel_fan_gate (€0.5m + €0.1m per 10 fans, max €2m per club per confirmed friendly, stored as paid.fh/fa so weekly paid-friendly caps are unchanged), efel_board_target and a €30m board bonus in efel_end_season_core for managed clubs that finish within target. All amounts are config keys editable in Admin. Verified with rolled-back SQL (friendly pay 2-1: home +6,000 +500 fans, away +4,000 +500).
+- App: in-hub private threads (dmOpen/dmHTML), lineup list shows bench and reserves only, pitch tap opens the player card, assistant persona without mood/quips/meter, stricter player-name matching (common-word list, length-ratio penalty, spelling variants), manager card with gear, new income lines in budget, rules, goal card and friendly results. Board target ranking now uses the top-11 roster average in both the app and the DB.
+- Checked: node --check, UTF-8, a Playwright smoke run with a stubbed backend at 390 and 1280 px (manager card and gear, private thread send, assistant header, squad list and tap-to-card, budget lines), no page errors. Not checked on a real phone.
+
