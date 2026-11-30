@@ -709,3 +709,16 @@ Owner feedback from a live check: the prod81 «Ανακάλυψη κάρτας»
 ## League and game amounts in acquisition confirmations · efel-prod84 · 30 November 2026 (Athens)
 
 Implements the handoff item «Ενιαίο component για τα δύο ποσά». New valuePair(p, pay) reuses ChatGPT's .vals / .v-efel / .v-efb from valueBox in a compact variant: «Στη λίγκα» shows the amount being paid (bid, purchase price, proposal or accepted terms) and «Στο παιχνίδι» the card's Standard GP (or «Μη διαθέσιμη τιμή GP»). Shown in the confirmation dialogs for hidden bid, free-agent purchase, transfer proposal and accepting terms; release, renewal and selling are unchanged because no game purchase follows. Scoped CSS in v5.css. No logic or database change. Tests passed.
+
+
+## Navigation: back closes windows, smoother transitions, precise notifications · efel-prod85 · 30 November 2026 (Athens)
+
+Owner requests (30/11, mobile): the back button should close an open window and stay on the page; smoother transitions from tapping a control to its content; notifications should open exactly what they describe.
+
+Back: openM pushes one history entry (same URL) for the modal layer; the back button pops it and closeM({fromPop}) closes the window without a route change. Closing from the UI (×, Cancel, Escape, actions) calls history.back() once, so no stale entries remain. All in-app route changes go through goHash(), which waits for that back step to finish (popNav) before changing the hash; links inside a window are intercepted the same way. Help popovers get the same treatment via the toggle event. Route changes still push normal hash entries.
+
+Transitions (CSS in v5.css, disabled under prefers-reduced-motion): view fade/slide on route change (.route-enter), overlay fade and dialog rise, popover fade, light press feedback on nav links and buttons.
+
+Notifications: one entry per incoming proposal (goOffer → Transfers, «Για απάντηση» tab, scrolls to and highlights that deal card via #deal-<id>), one entry per expiring contract (opens that player's card with the contract panel). Office alerts keep a single grouped row; with one item they open it directly, with several they open the list. A deferred-render hook (S._afterRender) runs after navigation.
+
+Checks: syntax, gp-display, economy and service-worker tests. History behaviour reviewed by hand; needs a real phone check by the owner.

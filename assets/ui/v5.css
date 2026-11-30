@@ -1489,3 +1489,17 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #mb .transaction-confirm .vals-compact{margin:8px 0}
 #mb .transaction-confirm .vals-compact>div{padding:8px 10px}
 #mb .transaction-confirm .vals-compact b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* efel-prod85 · ομαλές μεταβάσεις (σέβονται το prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference){
+  #view.route-enter{animation:efel-route-in .22s ease-out both}
+  @keyframes efel-route-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ov:not([hidden]){animation:efel-ov-in .18s ease-out both}
+  .ov:not([hidden]) .mdl{animation:efel-mdl-in .22s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes efel-ov-in{from{opacity:0}to{opacity:1}}
+  @keyframes efel-mdl-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  [popover]:popover-open{animation:efel-ov-in .15s ease-out both}
+  #nav a,button,.pbtn{transition:transform .08s ease,filter .12s ease,background-color .12s ease}
+  #nav a:active,button:active,.pbtn:active{transform:scale(.97)}
+}
+.deal.deal-focus{outline:2px solid #ffdb87;outline-offset:3px;border-radius:10px;transition:outline-color .4s}

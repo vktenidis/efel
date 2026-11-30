@@ -131,16 +131,23 @@ function loadCatalogue(){
   return cataloguePromise;
 }
 let modalTrigger;
+// Πίσω στο κινητό: κάθε ανοιχτό παράθυρο έχει δική του εγγραφή στο ιστορικό, ώστε το «πίσω» να το κλείνει
+// και να μένεις στην ίδια σελίδα (efel-prod85).
+let modalHist=false,popSkip=false,popNav=null;
 function openM(html){
   const overlay=$('#ov');
-  if(overlay.hidden)modalTrigger=document.activeElement;
+  if(overlay.hidden){modalTrigger=document.activeElement;if(!modalHist){try{history.pushState({efelModal:1},'',location.href);modalHist=true}catch{}}}
   $('#mb').innerHTML=html;
   overlay.hidden=false;
   $('#view').inert=true;
   $('.top').inert=true;
   overlay.querySelector('.mx').focus();
 }
-function closeM(){
+function closeM(opt){
+  const wasOpen=!$('#ov').hidden;
+  if(modalHist&&!opt?.fromPop&&!opt?.keepHist){modalHist=false;popSkip=true;history.back()}
+  else if(opt?.fromPop||opt?.keepHist)modalHist=false;
+  if(!wasOpen&&!opt?.fromPop)return;
   $('#ov').hidden=true;
   $('#view').inert=false;
   $('.top').inert=false;
@@ -148,6 +155,22 @@ function closeM(){
   if(modalTrigger?.isConnected)modalTrigger.focus({preventScroll:true});
   modalTrigger=null;
 }
+addEventListener('popstate',()=>{
+  if(popSkip){popSkip=false;if(popNav){const h=popNav;popNav=null;goHash(h)}return}
+  const pop=document.querySelector('[popover]:popover-open');if(pop){popoverHist=false;try{pop.hidePopover()}catch{}}
+  if(!$('#ov').hidden)closeM({fromPop:true});
+});
+// Τα αναδυόμενα βοήθειας (popover) κλείνουν κι αυτά με το «πίσω».
+let popoverHist=false;
+document.addEventListener('toggle',e=>{const t=e.target;if(!(t instanceof HTMLElement)||!t.hasAttribute('popover'))return;
+  if(e.newState==='open'){if(!popoverHist&&!modalHist){try{history.pushState({efelPopover:1},'',location.href);popoverHist=true}catch{}}}
+  else if(popoverHist){popoverHist=false;if(history.state?.efelPopover){popSkip=true;history.back()}}},true);
+// Σύνδεσμος σελίδας μέσα σε παράθυρο: κλείνει πρώτα το παράθυρο (χωρίς διπλή εγγραφή στο ιστορικό) και μετά μεταβαίνει.
+document.addEventListener('click',e=>{const a=e.target.closest?.('#ov a[href^="#"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey)return;
+  const h=a.getAttribute('href');if(!h||h==='#')return;e.preventDefault();closeM();goHash(h)},true);
+// Μετάβαση σε σελίδα· αν κλείνει ακόμα παράθυρο (history.back σε εξέλιξη), περιμένει να ολοκληρωθεί.
+function goHash(h){if(popSkip){popNav=h;return}if(location.hash!==h)location.hash=h;else{render(true);runAfterRender()}}
+function runAfterRender(){const f=S._afterRender;S._afterRender=null;if(f)requestAnimationFrame(()=>requestAnimationFrame(f))}
 document.addEventListener('keydown',event=>{
   const tab=event.target.closest?.('.seg.club [role="tab"]');
   if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -721,7 +744,7 @@ const DEALST={turn:['Σε περιμένει','t'],wait:['Περιμένεις �
 function dealCard(o,acts){const mt=myTeam(),p=pl(o.pid),st=o.status==='open'?(mt&&o.turn===mt.id?'turn':'wait'):o.status,[lab,cls]=DEALST[st]||[o.status,'x'],maxR=cfg().counterRounds||4;
   const buyer=mt&&o.from===mt.id,seller=mt&&o.to===mt.id;
   const who=buyer?`Θέλεις τον ${plink(o.pid)} της ${tlink(o.to)}`:seller?`Η ${tlink(o.from)} θέλει τον ${plink(o.pid)} σου`:`Η ${tlink(o.from)} θέλει τον ${plink(o.pid)} της ${tlink(o.to)}`;
-  return `<article class="deal s-${cls}"><button class="dl-card cbtn" data-act="pinfo" data-id="${esc(o.pid)}" aria-label="${esc(p.name)}">${efelCard(o.pid,108)}</button>
+  return `<article class="deal s-${cls}" id="deal-${o.id}"><button class="dl-card cbtn" data-act="pinfo" data-id="${esc(o.pid)}" aria-label="${esc(p.name)}">${efelCard(o.pid,108)}</button>
    <div class="dl-body"><div class="dl-top"><span class="ribbon r-${cls}">${lab}</span>${o.status==='open'&&o.round>1?`<span class="tag">Γύρος ${o.round}/${maxR}</span>`:''}${o.status==='open'&&o.expires?`<span class="small muted">⏳ ${left(o.expires)}</span>`:''}${o.status!=='open'?`<span class="small muted">${ago(o.ts)}</span>`:''}</div>
     <div class="dl-who">${who}</div>
     <div class="dl-route">${clubChip(o.to)}<span class="dl-arrow" aria-hidden="true">➜</span>${clubChip(o.from)}</div>
@@ -764,7 +787,7 @@ const A={
   release(pid){const mt=myTeam(),r=(mt.roster||[]).find(x=>x.pid===pid);if(!r)return;const refund=Math.floor(r.paid/2000)*1000;
     ask({title:'Αποδέσμευση παίκτη',pid,before:mt.budget,after:mt.budget+refund,note:`Παίρνεις πίσω το μισό από τα ${exactMoney(r.paid)} που πλήρωσες και ο παίκτης γίνεται ελεύθερος.`,ok:'Αποδέσμευση',warn:1,
       run:()=>w(()=>rpc('efel_release',{p_player:npid(pid)}),'Αποδεσμεύτηκε')})},
-  offer(pid){closeM();if(location.hash!=='#market'){S._keep=pid;location.hash='#market'}S.offerFor=pid;S.mf.av='all';render(true);$('#offerBox')?.scrollIntoView({behavior:'smooth',block:'center'})},
+  offer(pid){closeM();if(location.hash!=='#market'){S._keep=pid;goHash('#market')}S.offerFor=pid;S.mf.av='all';render(true);$('#offerBox')?.scrollIntoView({behavior:'smooth',block:'center'})},
   ftier(k){S.mf.tier=k||'';S.mf.offset=0;render(true)},
   fview(v){S.mf.view=v;render(true)},
   retryLoad(){return loadAll()},
@@ -813,7 +836,7 @@ const A={
   pinfo(pid){openM(playerHTML(pid))},
   tinfo(id){openM(teamHTML(id))},
   mcard(id){openM(matchHTML(id))},
-  gomd(id){const m=S.allMatches.find(x=>x.id===id);closeM();if(m){S.lg=m.league_id;applyLeague();S.md=m.md}location.hash='#matches';render(true)},
+  gomd(id){const m=S.allMatches.find(x=>x.id===id);closeM();if(m){S.lg=m.league_id;applyLeague();S.md=m.md}goHash('#matches');render(true)},
   league(id){S.lg=id;applyLeague();S.md=null;S.calM=null;render(true)},
   slot(i){i=+i;const L=S.lu;if(!L)return;const s=S.sel;
     if(!s)S.sel={k:'x',i};else if(s.k==='x'){if(s.i!==i){const t=L.xi[i];L.xi[i]=L.xi[s.i];L.xi[s.i]=t;L.dirty=1}S.sel=null}else{L.xi[i]=s.pid;L.dirty=1;S.sel=null}render(true)},
@@ -831,6 +854,7 @@ const A={
   stp(v){const [id,d]=v.split('|'),i=$('#'+id);if(!i)return;i.value=Math.max(0,Math.min(30,(+i.value||0)+(+d)))},
   star(pid){const s=shortSet();if(s.has(pid))s.delete(pid);else s.add(pid);LS.set('short_'+S.me,[...s]);const on=s.has(pid);toast(on?'★ Στη λίστα παρακολούθησης':'Βγήκε από τη λίστα');const button=$('#mb .player-detail [data-act=star]');if(button&&button.dataset.id===pid)updateStarButton(button,on);render(true)},
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},
+  goOffer(id){closeM();S.trTab='turn';S._afterRender=()=>{const el=id&&id!=='turn'?$('#deal-'+id):null;if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('deal-focus');setTimeout(()=>el.classList.remove('deal-focus'),2200)}else $('#transfer-view-turn')?.focus({preventScroll:true})};goHash('#transfers')},
   trTab(k){S.trTab=k;render(true);$(`#transfer-view-${k}`)?.focus({preventScroll:true})},trWorld(k){S.trWorld=k;render(true)},
   help(k){const H={offers:['Πώς λειτουργούν οι προτάσεις','<ul><li>Στέλνεις πρόταση με χρήματα, παίκτη σε ανταλλαγή ή και τα δύο.</li><li>Ο άλλος σύλλογος δέχεται, απορρίπτει ή κάνει <b>αντιπρόταση</b>. Τη σειρά τη βλέπεις στο «Σε περιμένουν» / «Σε αναμονή».</li><li>Με ανοιχτή μεταγραφική η συμφωνία ολοκληρώνεται αμέσως. Με κλειστή γίνεται <b>προσυμφωνία</b> και ολοκληρώνεται μόνη της με το άνοιγμα.</li><li>Οι αυτόματοι σύλλογοι απαντούν μέσα σε 15 λεπτά: ζητούν περίπου 15% πάνω από την αξία, και ως αγοραστές ανεβαίνουν έως 30%.</li></ul>'],
     tiers:['Αξία παίκτη','<p>Η τιμή EFEL είναι η τρέχουσα βασική αξία της λίγκας σε ευρώ. Οι προσφορές μπορεί να είναι διαφορετικές.</p><p>Η βασική τιμή είναι η τιμή της Standard κάρτας σε GP, με 1 GP = 1.000 €. Οι προσφορές ξεκινούν από αυτή και μπορεί να είναι υψηλότερες. Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>'],
@@ -919,7 +943,9 @@ document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.
 document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches('.market-filters'))S.mf.filters=event.target.open;if(event.target.matches('.scout-drawer'))S.scoutOpen=event.target.open},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.office-bubble:popover-open')&&!$('#ov').hidden)closeM()});
-addEventListener('hashchange',()=>{if(S.lu&&!S.lu.dirty&&!S.lu.saving)S.lu=null;S.sel=null;closeM();S.offerFor=S._keep||null;S._keep=null;render(true);scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(S.lu&&!S.lu.dirty&&!S.lu.saving)S.lu=null;S.sel=null;closeM({keepHist:true});S.offerFor=S._keep||null;S._keep=null;render(true);scrollTo(0,0);routeEnter();runAfterRender()});
+function routeEnter(){const v=$('#view');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;v.classList.remove('route-enter');void v.offsetWidth;v.classList.add('route-enter')}
+$('#view')?.addEventListener('animationend',e=>{if(e.target.id==='view')e.target.classList.remove('route-enter')});
 /* ================= ΕΜΠΕΙΡΙΑ: εφημερίδα, στιγμές, shortlist, ιστορία ================= */
 const LS={get(k,d){try{const v=localStorage.getItem('efel_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('efel_'+k,JSON.stringify(v))}catch(e){}}};
 function toastAct(m,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span> <button class="ghost sm" id="toastBtn">${esc(label)}</button>`;t.classList.add('on');clearTimeout(tt);
@@ -1265,8 +1291,10 @@ function myTodoItems(mt){const L=[],B='style="min-height:34px;padding:0 10px"';
   for(const r of mt.roster||[])if(r.activation==='pending')L.push({t:`Ενεργοποίησε τον ${esc(pl(r.pid).name)}`,s:r.deadline?'Επιβεβαίωσε ως '+fmtD(new Date(r.deadline)):'Επιβεβαίωσε ότι έχεις την κάρτα',a:`data-act="pinfo" data-id="${esc(r.pid)}"`,
     row:`<div><span>${actChip(r)} Ενεργοποίησε τον <b>${plink(r.pid)}</b> <button class="qm" data-act="help" data-id="activation" aria-label="Τι είναι">?</button>${r.deadline?' ως '+fmtDT(r.deadline):''}</span><span class="row" style="gap:6px"><button ${B} data-act="actConfirm" data-id="${r.pid}">Έχω την κάρτα</button><button class="ghost" ${B} data-act="actUnable" data-id="${r.pid}">Δεν μπορώ</button></span></div>`});
   const inc=S.offers.filter(o=>o.status==='open'&&o.turn===mt.id);
-  if(inc.length)L.push({t:`${inc.length} ${inc.length>1?'προτάσεις περιμένουν':'πρόταση περιμένει'} απάντηση`,s:'Αποδοχή, απόρριψη ή αντιπρόταση',a:'#transfers',
-    row:officeAlert('mail','Προτάσεις μεταγραφής',`${inc.length} σε αναμονή απάντησης`,'#transfers',{count:inc.length})});
+  if(inc.length){
+    for(const [i,o] of inc.entries())L.push({t:`Πρόταση για τον ${esc(pl(o.pid).name)}`,s:`${o.from===mt.id?'Αντιπρόταση από':'Από'} ${esc(team(o.from===mt.id?o.to:o.from)?.name||'')} · περιμένει απάντηση`,a:`data-act="goOffer" data-id="${o.id}"`,
+      row:i?null:officeAlert('mail','Προτάσεις μεταγραφής',`${inc.length} σε αναμονή απάντησης`,inc.length===1?`data-act="goOffer" data-id="${o.id}"`:'data-act="goOffer" data-id="turn"',{count:inc.length})});
+  }
   for(const m of S.allMatches.filter(m=>m.status==='reported'&&(m.home===mt.id||m.away===mt.id)&&m.by!==mt.id))
     L.push({t:`Επιβεβαίωσε το ${m.hs}-${m.as}`,s:`${esc(team(m.home)?.name||'')} - ${esc(team(m.away)?.name||'')}`,a:`data-act="gomd" data-id="${m.id}"`,
       row:`<div><span>Επιβεβαίωσε το <b>${tname(m.home)} ${m.hs}-${m.as} ${tname(m.away)}</b></span><button ${B} data-act="confirm" data-id="${m.id}">Σωστό</button></div>`});
@@ -1274,15 +1302,15 @@ function myTodoItems(mt){const L=[],B='style="min-height:34px;padding:0 10px"';
     L.push({t:`Πρόταση ώρας για την ${m.md}η`,s:`Από ${esc(team(m.tpropBy)?.name||'')} · ${m.slots.length} ${m.slots.length>1?'επιλογές':'επιλογή'}`,a:`data-act="gomd" data-id="${m.id}"`,
       row:officeAlert('cal',`Πρόταση ώρας · ${tname(m.tpropBy)}`,m.slots.map(x=>fmtDT(x)).join(' ή '),`data-act="gomd" data-id="${m.id}"`)});
   const ends=(mt.roster||[]).filter(contractEnds);
-  if(ends.length)L.push({t:`${ends.length} ${ends.length>1?'συμβόλαια λήγουν':'συμβόλαιο λήγει'}`,s:'Ανανέωσε παίκτες',a:'data-act="clubGo" data-id="contracts"',
-    row:officeAlert('document','Λήξη συμβολαίων',`${ends.length} προς ανανέωση στο τέλος της σεζόν`,'data-act="clubGo" data-id="contracts"',{count:ends.length,warning:true})});
+  for(const [i,r] of ends.entries())L.push({t:`Λήγει το συμβόλαιο του ${esc(pl(r.pid).name)}`,s:'Άνοιξε την κάρτα για ανανέωση',a:`data-act="pinfo" data-id="${esc(r.pid)}"`,
+    row:i?null:officeAlert('document','Λήξη συμβολαίων',`${ends.length} προς ανανέωση στο τέλος της σεζόν`,ends.length===1?`data-act="pinfo" data-id="${esc(r.pid)}"`:'data-act="clubGo" data-id="contracts"',{count:ends.length,warning:true})});
   for(const m of S.allMatches.filter(m=>m.status==='disputed'&&(m.home===mt.id||m.away===mt.id)))
     L.push({t:'Διαφωνία στο σκορ',s:`${esc(team(m.home)?.name||'')} - ${esc(team(m.away)?.name||'')}: δηλώστε ξανά`,a:`data-act="gomd" data-id="${m.id}"`,
       row:`<div><span><span class="tag n">Διαφωνία</span> ${tname(m.home)} - ${tname(m.away)}: δηλώστε ξανά</span><button class="ghost" ${B} data-act="gomd" data-id="${m.id}">Άνοιγμα</button></div>`});
   if(cfg().biddingOpen)L.push({t:`Γύρος προσφορών ${cfg().round}`,s:`${myBids().length}/${cfg().bidsPerRound||8} προσφορές${cfg().deadline?' · ως '+esc(cfg().deadline):''}`,a:'#market',
     row:officeAlert('coins',`Δημοπρασία · γύρος ${cfg().round}`,`${myBids().length}/${cfg().bidsPerRound||8} προσφορές${cfg().deadline?' · ως '+esc(cfg().deadline):''}`,'#market')});
   return L}
-function myTodos(mt){return myTodoItems(mt).map(x=>x.row)}
+function myTodos(mt){return myTodoItems(mt).map(x=>x.row).filter(Boolean)}
 
 /* ---- header ---- */
 function renderHeader(){const mt=myTeam(),c=cfg();
@@ -1450,7 +1478,7 @@ function vTransfers(){
    ${scoutReqHTML()}
    <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
 
-/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod84) ---- */
+/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod85) ---- */
 const SCOUT_ST={pending:['Σε αναμονή','#ff9a1f'],approved:['Εγκρίθηκε','#2fd05a'],rejected:['Απορρίφθηκε','#e5484d'],withdrawn:['Αποσύρθηκε','#8a96a8']};
 function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const mine=(S.scoutReq||[]).filter(r=>String(r.club_id)===String(mt.id)).slice(0,10),open=mine.filter(r=>r.status==='pending').length,min=cfg().minOvr||70;
   const st=r=>{const [l]=SCOUT_ST[r.status]||[r.status];return `<span class="discovery-status is-${esc(r.status)}">${l}</span>`};
@@ -1501,10 +1529,10 @@ Object.assign(A,{
      <p class="small muted" style="margin-top:10px">Οι ειδοποιήσεις στο κινητό με κλειστή εφαρμογή δεν είναι ακόμη διαθέσιμες.</p></div>`)},
   gpinfo(){A.clubGo('finance')},
   week(){const mt=myTeam();if(mt)openM(weekly(mt))},
-  clubGo(k){closeM();S.clubTab=k;if(location.hash!=='#club')location.hash='#club';else render(true);setTimeout(()=>$('.seg.club')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
+  clubGo(k){closeM();S.clubTab=k;if(location.hash!=='#club')goHash('#club');else render(true);setTimeout(()=>$('.seg.club')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
   ncar(i,el){const c=$('#ncar');if(c)c.scrollTo({left:c.clientWidth*(+i),behavior:'smooth'})},
   offerM(pid){S.offerFor=pid;openM(`<div class="box"><div class="bh">Νέα πρόταση</div>${pcardHTML(pid)}${offerBox()}</div>`)},
-  gomkt(pid){S.mf.q=pl(pid).name;S.mf.av='free';location.hash='#market'},
+  gomkt(pid){S.mf.q=pl(pid).name;S.mf.av='free';goHash('#market')},
   scout(){S.scoutOpen=true;const d=document.querySelector('.scout-drawer');if(d)d.open=true;const s=$('#scout');if(s){s.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#sq')?.focus({preventScroll:true}),350)}},
   sadv(){S.sf.adv=!S.sf.adv;render(true)},
   sav(k){S.sf.av=k;S.sf.offset=0;render(true)},
