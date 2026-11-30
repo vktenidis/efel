@@ -648,3 +648,12 @@ Validation: JavaScript syntax and tests/gp-display.cjs passed. The regression ex
 The collection source was eFootballDB, not an efscout file; the owner's later instruction authorized using the collected file. The rating difference alone does not establish that the catalogue is obsolete or that all versions match; this audit did not modify ratings or positions. No new collection from eFootballDB was performed. League reset and blocking purchases during draft rounds remain separate tasks and were not executed.
 
 Production publication: GitHub Pages build and deploy jobs succeeded in run 46320666264 for commit 7cf95e88dc524688023915062c36de5d4d2d5861 (efel-prod76). Source was read back after publication. Direct browser/site smoke verification remained unavailable; the SQL reconciliation and focused local regression above passed.
+
+
+## Greek text encoding repair · efel-prod77 · 30 November 2026 (Athens)
+
+Commit 7cf95e8 (prod76) saved app.js, index.html and tests/gp-display.cjs with a lossy encoding: every Greek character became U+FFFD or a stray CJK character, € became "?", and emoji/arrows were lost (about 25,000 characters). The damage cannot be reversed from the broken files. app.js and index.html were restored from ad1cc96 (prod75), and the prod76 logic changes were re-applied by hand: players.gp is loaded with id and price for all rows, pickCat sets player.gp, and valueBox shows the exact positive GP or "Μη διαθέσιμη τιμή GP". The two short Greek notes under the GP value were rewritten because the originals were lost. Version bumped to efel-prod77 (index.html, sw.js cache) so clients drop the broken cached build. No rules, amounts, schema or data changed.
+
+Validation: zero U+FFFD characters remain in any repository text file; node --check app.js; tests/gp-display.cjs, economy.cjs and service-worker.cjs passed. browser.cjs and calendar-db.cjs could not run here (missing dependencies).
+
+Rule for every agent: save files as UTF-8 without conversion, and grep for U+FFFD and for Greek text before committing.
