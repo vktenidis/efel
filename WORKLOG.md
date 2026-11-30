@@ -678,3 +678,8 @@ UI: Administration → «Χρόνος και σεζόν» → «Μηδενισμ
 ## Hide free cards below OVR 70 from search · efel-prod80 · 30 November 2026 (Athens)
 
 Implements the owner's 29/11 decision. New config catalog_min_ovr = 70 (migration 14_catalog_min_ovr; admin can change it with efel_set_config). The market list and the scouting search skip unowned cards below that OVR unless the manager has them on the watchlist or has a bid on them. No player records are deleted; cards in any roster (212 below 70 at the time) stay visible everywhere. Production counts: 11,892 of 19,254 catalogue cards are below 70. This is a display rule only; the server does not refuse purchases or bids of such cards. Tests gp-display, economy, service-worker passed.
+
+
+## Owner decision: no pending catalogue source · 30 November 2026 (Athens)
+
+The owner confirmed that the GP prices from the collected file are already imported and that nothing is awaited from efscout or any other source. Removed the "waiting for the efscout file" notes from CLAUDE_HANDOFF.md. The current catalogue stays as is; no catalogue task is blocked on an external file.
