@@ -828,3 +828,10 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 - coach-assistant v2 deployed: new intents (todo, offers, window, pace, leader, market, rule, squad, compare, message) mapped to the same local executors.
 - Browser check with 28 phrases: all answered locally, follow-up and disambiguation work, no page errors.
 
+## Assistant with a face: moods, resignation, the intern · efel-prod99 · 30 November 2026 (Athens)
+
+- Owner idea: tablet-style hub, an assistant with a face and humour; after many requests he teases the manager by first name, then resigns and a trainee (no API) takes over until the next day.
+- Each manager gets their own assistant name (default picked from a list by user id, e.g. «Μήτσος ο Έτσι», «Τάκης ο Μπαμπέσης»; rename with «σε λένε …», saved on the device) and their own trainee («Στελάκης/Μπαμπάκης… ο πρακτικάριος»).
+- Moods by messages that day: happy → bored (8+) → angry (70% of 30); quips appear beside the real answer, never instead of it. Resignation at 30 messages or when the API daily limit is hit: resignation letter + board memo; trainee answers local skills only, never calls the API; next day a «new» assistant is hired with a welcome-back line.
+- Original SVG faces (coach with cap and whistle, 3 moods; nervous trainee with glasses), patience meter, tablet bezel. 🎨 ChatGPT may restyle the tablet.
+

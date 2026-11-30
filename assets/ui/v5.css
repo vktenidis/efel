@@ -1632,3 +1632,19 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 #view[data-route="paper"] .paper .psign .pinfo{flex:1;display:grid;line-height:1.25}
 #view[data-route="paper"] .paper .psign .pval{white-space:nowrap}
 @media (max-width:640px){#view[data-route="paper"] .paper .pheadrow .crest{display:none}}
+/* prod99: ταμπλετάκι και πρόσωπα βοηθού (🎨 το ChatGPT μπορεί να ντύσει το tablet) */
+.coach-ast.tablet{border:10px solid #0a1626;border-radius:28px;box-shadow:0 0 0 2px #2c4a6e,0 18px 40px rgba(0,0,0,.45);position:relative}
+.coach-ast.tablet::before{content:"";position:absolute;top:-7px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#1e3350}
+.ast-head{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:8px 10px;border:1px solid #2c4a6e;border-radius:14px;background:#0f2238}
+.ast-head>div{display:grid;gap:2px;min-width:0}
+.ast-head small{color:#9fb3d1;font-size:12px}
+.ast-face{width:64px;height:64px;flex:0 0 64px}
+.ast-head.angry .ast-face{animation:astShake .5s ease-in-out 2}
+.ast-head.stelakis{border-color:#ffcf4c55}
+@keyframes astShake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.ast-meter{display:block;height:6px;width:140px;border-radius:3px;background:#1e3350;overflow:hidden}
+.ast-meter i{display:block;height:100%;background:linear-gradient(90deg,#e5484d,#ffcf4c,#4cd28a)}
+.ast-quip{margin-top:8px;padding-top:6px;border-top:1px dashed #405970;font-style:italic;color:#ffd56a}
+.ast-letter{margin:4px 0;padding:10px 12px;border-radius:8px;background:#f4eedf;color:#172739;font-family:Georgia,serif;line-height:1.45}
+.ast-letter.memo{background:#e8eef6}
+@media (prefers-reduced-motion:reduce){.ast-head.angry .ast-face{animation:none}}
