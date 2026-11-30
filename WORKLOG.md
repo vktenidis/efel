@@ -722,3 +722,10 @@ Transitions (CSS in v5.css, disabled under prefers-reduced-motion): view fade/sl
 Notifications: one entry per incoming proposal (goOffer → Transfers, «Για απάντηση» tab, scrolls to and highlights that deal card via #deal-<id>), one entry per expiring contract (opens that player's card with the contract panel). Office alerts keep a single grouped row; with one item they open it directly, with several they open the list. A deferred-render hook (S._afterRender) runs after navigation.
 
 Checks: syntax, gp-display, economy and service-worker tests. History behaviour reviewed by hand; needs a real phone check by the owner.
+
+
+## Home as the root of navigation · efel-prod86 · 30 November 2026 (Athens)
+
+Owner request (30/11): rename «Γραφείο» to «Αρχική» and make it the home: back, back, back from anywhere ends at Αρχική; a quick double back there shows an exit message and leaves.
+
+The nav label and the logo's aria-label are now «Αρχική» (route #home unchanged; the «Γραφείο manager» panel inside the page keeps its name). History model: on load the entry is replaced by a base #home and a guard #home is pushed (deep links push the page on top). appNav(): Αρχική → page pushes; page → page replaces (location.replace); page → Αρχική goes back. All in-app #links and goHash() use it. Back at the guard lands on the base: a toast «Πάτα ξανά «πίσω» για έξοδο από την εφαρμογή» appears and the guard is restored; a second back within 2 s leaves. Window and popover layers from prod85 stay on top of this.

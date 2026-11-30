@@ -158,7 +158,10 @@ function closeM(opt){
 addEventListener('popstate',()=>{
   if(popSkip){popSkip=false;if(popNav){const h=popNav;popNav=null;goHash(h)}return}
   const pop=document.querySelector('[popover]:popover-open');if(pop){popoverHist=false;try{pop.hidePopover()}catch{}}
-  if(!$('#ov').hidden)closeM({fromPop:true});
+  if(!$('#ov').hidden){closeM({fromPop:true});return}
+  if(history.state?.efelRoot==='base'){const now=Date.now();
+    if(now-exitTry<2000){exitTry=0;history.back();return}
+    exitTry=now;toast('Πάτα ξανά «πίσω» για έξοδο από την εφαρμογή');try{history.pushState({efelRoot:'guard'},'',location.href)}catch{}}
 });
 // Τα αναδυόμενα βοήθειας (popover) κλείνουν κι αυτά με το «πίσω».
 let popoverHist=false;
@@ -169,7 +172,23 @@ document.addEventListener('toggle',e=>{const t=e.target;if(!(t instanceof HTMLEl
 document.addEventListener('click',e=>{const a=e.target.closest?.('#ov a[href^="#"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey)return;
   const h=a.getAttribute('href');if(!h||h==='#')return;e.preventDefault();closeM();goHash(h)},true);
 // Μετάβαση σε σελίδα· αν κλείνει ακόμα παράθυρο (history.back σε εξέλιξη), περιμένει να ολοκληρωθεί.
-function goHash(h){if(popSkip){popNav=h;return}if(location.hash!==h)location.hash=h;else{render(true);runAfterRender()}}
+function goHash(h){if(popSkip){popNav=h;return}if(location.hash===h){render(true);runAfterRender();return}appNav(h)}
+// Ιστορικό σαν εφαρμογή (efel-prod86): η Αρχική είναι η ρίζα. Αρχική → σελίδα = νέα εγγραφή,
+// σελίδα → σελίδα = αντικατάσταση, σελίδα → Αρχική = πίσω. Άρα το «πίσω» από οπουδήποτε φέρνει στην Αρχική,
+// και στην Αρχική δύο γρήγορα «πίσω» βγάζουν από την εφαρμογή.
+const HOME='#home';let exitTry=0;
+function curRoute(){return location.hash||HOME}
+function appNav(h){const cur=curRoute();
+  if(h===HOME){if(history.state?.efelPage){history.back()}else{location.replace(location.href.split('#')[0]+HOME)}return}
+  if(cur===HOME&&history.state?.efelRoot==='guard'){location.hash=h;return}
+  location.replace(location.href.split('#')[0]+h)}
+function initAppHistory(){try{const base=location.href.split('#')[0];const start=curRoute();
+  history.replaceState({efelRoot:'base'},'',base+HOME);history.pushState({efelRoot:'guard'},'',base+HOME);
+  if(start!==HOME)history.pushState({efelPage:1},'',base+start)}catch{}}
+initAppHistory();
+// Κάθε σύνδεσμος σελίδας (#…) περνά από την appNav.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||a.closest('#ov')||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const h=a.getAttribute('href');if(!h||h==='#'||h.length<2)return;e.preventDefault();goHash(h)});
 function runAfterRender(){const f=S._afterRender;S._afterRender=null;if(f)requestAnimationFrame(()=>requestAnimationFrame(f))}
 document.addEventListener('keydown',event=>{
   const tab=event.target.closest?.('.seg.club [role="tab"]');
@@ -943,7 +962,7 @@ document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.
 document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches('.market-filters'))S.mf.filters=event.target.open;if(event.target.matches('.scout-drawer'))S.scoutOpen=event.target.open},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.office-bubble:popover-open')&&!$('#ov').hidden)closeM()});
-addEventListener('hashchange',()=>{if(S.lu&&!S.lu.dirty&&!S.lu.saving)S.lu=null;S.sel=null;closeM({keepHist:true});S.offerFor=S._keep||null;S._keep=null;render(true);scrollTo(0,0);routeEnter();runAfterRender()});
+addEventListener('hashchange',()=>{if(curRoute()!==HOME&&!history.state){try{history.replaceState({efelPage:1},'',location.href)}catch{}}if(S.lu&&!S.lu.dirty&&!S.lu.saving)S.lu=null;S.sel=null;closeM({keepHist:true});S.offerFor=S._keep||null;S._keep=null;render(true);scrollTo(0,0);routeEnter();runAfterRender()});
 function routeEnter(){const v=$('#view');if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;v.classList.remove('route-enter');void v.offsetWidth;v.classList.add('route-enter')}
 $('#view')?.addEventListener('animationend',e=>{if(e.target.id==='view')e.target.classList.remove('route-enter')});
 /* ================= ΕΜΠΕΙΡΙΑ: εφημερίδα, στιγμές, shortlist, ιστορία ================= */
