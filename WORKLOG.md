@@ -859,3 +859,8 @@ Owner request: if everyone is keen, play a whole season in a day and move straig
 Refined the shared assistant/chat window with a restrained tablet frame and a larger portrait in the assistant header. The coach and intern moods, messaging, tab controls, and commands are unchanged. The mobile full-screen layout keeps the input and message area available; no database or assistant settings changed. GP prices for the 326 missing cards remain unverified and were not invented or imported.
 
 Validation: GitHub Actions run 46500950288 passed Playwright checks at 375, 390 and 1280 px for the portrait, composer, tabs, suggestions and sending a local message with a stubbed backend. Browser screenshot inspection was unavailable; no visual verification is claimed.
+
+
+## Phone frame for coach/chat · efel-prod103 · 30 November 2026
+
+Owner provided a phone messenger reference: the assistant and chat now appear inside a visible rounded device frame with speaker/camera and home indicator. The existing message layout, portrait, tabs, composer and actions are unchanged. The frame uses dynamic viewport height on phones.
