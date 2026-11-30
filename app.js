@@ -172,7 +172,7 @@ function ask(o){S.pend=o.run;const p=pl(o.pid);const amount=n=>n!=null&&Number.i
 const SN={speed:'Speed',acceleration:'Acceleration',finishing:'Finishing',lowPass:'Low Pass',dribbling:'Dribbling',physicalContact:'Physical Contact',defensiveAwareness:'Defensive Awareness',stamina:'Stamina',gkAwareness:'GK Awareness',gkCatching:'GK Catching',gkParrying:'GK Parrying',gkReflexes:'GK Reflexes',gkReach:'GK Reach',jump:'Jump'};
 const plink=pid=>`<button class="lnk" data-act="pinfo" data-id="${esc(pid)}">${esc(pl(pid).name)}${dupTag(pid)}</button>`;
 function pcardHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid);
-  return `<div class="pcard">${efelCard(pid,130)}<div class="o">${p.ovr}<small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${p.disc?` <span class="tag t" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
+  return `<div class="pcard">${efelCard(pid,130)}<div class="o">${p.ovr}<small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${p.disc?` <span class="discovery-badge" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
 function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),mt=myTeam(),r=o&&(o.roster||[]).find(x=>x.pid===pid);
   const season=cfg().phase==='season'&&cfg().windowOpen;let act='';
   if(mt&&cfg().phase==='season'&&!o&&cfg().biddingOpen)act=`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο από τη λίστα της Αγοράς.</span>`;
@@ -867,12 +867,12 @@ const A={
   async resolve(){await w(async()=>{const n=await rpc('efel_close_round');toast(`Ο γύρος έκλεισε: ${n} μεταγραφές`)})},
   async sim(n){const hum=$('#simHuman')?.checked!==false;S.simHuman=hum;let k=+n;if(n==='half'){const open=S.allMatches.filter(m=>m.status!=='final').map(m=>m.md),done=Math.min(...(open.length?open:[1]))-1,tot=Math.max(...S.allMatches.map(m=>m.md));k=Math.max(1,Math.ceil(tot/2)-done)}
     await w(async()=>{const r=await rpc('efel_admin_sim',{p_mds:k,p_human:hum});toast(`Παίχτηκαν ${r.simulated} αγώνες · ${r.market} κινήσεις αγοράς`)})},
-  async scoutSend(){const link=($('#scLink')?.value||'').trim(),file=$('#scFile')?.files?.[0],note=($('#scNote')?.value||'').trim();S.scoutOpen=true;
+  async scoutSend(){const link=($('#scLink')?.value||'').trim(),file=$('#scFile')?.files?.[0],note=($('#scNote')?.value||'').trim();S.discOpen=true;
     if(!link&&!file)return toast('Βάλε link ή screenshot της κάρτας.');if(link&&!/^https:\/\//i.test(link))return toast('Το link πρέπει να ξεκινά με https://');
     if(file&&(file.size>4e6||!/^image\/(png|jpeg|webp)$/.test(file.type)))return toast('Η εικόνα πρέπει να είναι PNG, JPG ή WEBP έως 4 MB.');
     await w(async()=>{let proof=null;if(file){const path=`${S.me}/scout-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(error)throw error;proof=sb.storage.from('proofs').getPublicUrl(path).data.publicUrl}
       await rpc('efel_scout_request',{p_link:link||null,p_proof:proof,p_note:note||null})},'Το αίτημα στάλθηκε στη διοργάνωση')},
-  async scoutWithdraw(id){S.scoutOpen=true;await w(()=>rpc('efel_scout_withdraw',{p_id:+id}),'Το αίτημα αποσύρθηκε')},
+  async scoutWithdraw(id){S.discOpen=true;await w(()=>rpc('efel_scout_withdraw',{p_id:+id}),'Το αίτημα αποσύρθηκε')},
   async scoutApprove(id){const raw=($('#scPid_'+id)?.value||'').trim().replace(/^s/i,'');if(!/^\d+$/.test(raw))return toast('Γράψε το ID της κάρτας.');
     await w(()=>rpc('efel_admin_scout_decide',{p_id:+id,p_approve:true,p_player:Number(raw),p_note:($('#scDn_'+id)?.value||'').trim()||null}),'Εγκρίθηκε · η κάρτα εμφανίζεται σε όλους')},
   async scoutReject(id){await w(()=>rpc('efel_admin_scout_decide',{p_id:+id,p_approve:false,p_player:null,p_note:($('#scDn_'+id)?.value||'').trim()||null}),'Το αίτημα απορρίφθηκε')},
@@ -1389,7 +1389,7 @@ function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
 function ownTag(p){const o=ownerOf(p.id);return o?`<span class="own">${crest(o,16)} ${esc(o.abbr||o.name)}</span>`:'<span class="own fr">Ελεύθερος</span>'}
 function scoutRow(p){return `<div class="srow">${starBtn(p.id)}<button class="cbtn sface" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${faceImg(p,52)}</button>
-  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${p.disc?`<span class="tag t" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>${p.maxRating?'MAX':'OVR'}</small><b>${p.maxRating??p.ovr}</b></span></div>${ownTag(p)}</div>
+  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${p.disc?`<span class="discovery-badge" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>${p.maxRating?'MAX':'OVR'}</small><b>${p.maxRating??p.ovr}</b></span></div>${ownTag(p)}</div>
   <div class="s-v"><div class="v1">${ico('coins')}<span><small>EFEL</small>${leagueMoney(p.price)}</span></div></div>
   <div class="s-a">${scoutAct(p)}</div></div>`}
 function topTarget(rows){const mt=myTeam(),saved=shortSet();const eligible=rows.filter(p=>p.ovr&&!(mt&&ownerOf(p.id)?.id===mt.id));return eligible.filter(p=>saved.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||eligible[0]}
@@ -1448,18 +1448,19 @@ function vTransfers(){
    ${scoutReqHTML()}
    <div class="transfer-links"><button class="lnk" data-act="help" data-id="offers">Βοήθεια για προτάσεις</button><a href="#market">Κατάλογος παικτών ›</a></div></div>`}
 
-/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod82) ---- */
+/* ---- Scouting: αιτήματα ανακάλυψης καρτών (efel-prod83) ---- */
 const SCOUT_ST={pending:['Σε αναμονή','#ff9a1f'],approved:['Εγκρίθηκε','#2fd05a'],rejected:['Απορρίφθηκε','#e5484d'],withdrawn:['Αποσύρθηκε','#8a96a8']};
-function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const mine=(S.scoutReq||[]).filter(r=>String(r.club_id)===String(mt.id)).slice(0,10),open=mine.filter(r=>r.status==='pending').length;
-  const st=r=>{const [l,c]=SCOUT_ST[r.status]||[r.status,'#8a96a8'];return `<span class="tag" style="border-color:${c};color:${c}">${l}</span>`};
-  return `<details class="scout-request card" ${S.scoutOpen?'open':''}><summary><b>Ανακάλυψη κάρτας</b> <span class="small muted">· κάρτες κάτω από ${cfg().minOvr||70} OVR · ${open}/3 ανοιχτά</span></summary>
-  <p class="small">Βρήκες κάρτα κάτω από ${cfg().minOvr||70} OVR που δεν φαίνεται στην αναζήτηση; Στείλε link (π.χ. eFootBase) ή screenshot. Αν την εγκρίνει η διοργάνωση, εμφανίζεται σε όλους με σήμα «Ανακάλυψη» και το όνομα του συλλόγου σου, και αγοράζεται με τους κανονικούς κανόνες.</p>
-  ${open<3?`<label class="small">Link κάρτας<br><input id="scLink" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
-  <label class="small">ή screenshot<br><input id="scFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-  <label class="small">Σημείωση (προαιρετικά)<br><input id="scNote" maxlength="300" placeholder="Όνομα, θέση, έκδοση κάρτας"></label>
-  <div class="row" style="justify-content:flex-end;margin-top:8px"><button data-act="scoutSend">Αποστολή αιτήματος</button></div>`:'<p class="small muted">Έχεις 3 ανοιχτά αιτήματα. Περίμενε απάντηση ή απόσυρε ένα.</p>'}
-  ${mine.length?`<div class="scout-mine">${mine.map(r=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0;gap:8px;align-items:center">${st(r)}<span class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${r.player_id?`<button class="lnk" data-act="pinfo" data-id="s${r.player_id}">${esc(pl('s'+r.player_id).name)}</button>`:esc(r.note||r.link||'Screenshot')}${r.decision_note?` · <i>${esc(r.decision_note)}</i>`:''}</span><span class="small muted">${ago(Date.parse(r.created_at))}</span>${r.status==='pending'?`<button class="ghost" data-act="scoutWithdraw" data-id="${r.id}">Απόσυρση</button>`:''}</div>`).join('')}</div>`:''}
-  </details>`}
+function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const mine=(S.scoutReq||[]).filter(r=>String(r.club_id)===String(mt.id)).slice(0,10),open=mine.filter(r=>r.status==='pending').length,min=cfg().minOvr||70;
+  const st=r=>{const [l]=SCOUT_ST[r.status]||[r.status];return `<span class="discovery-status is-${esc(r.status)}">${l}</span>`};
+  const help=helpBubble('Ανακάλυψη κάρτας',`<p>Οι ελεύθερες κάρτες κάτω από ${min} OVR δεν φαίνονται στην αναζήτηση. Αν βρεις μία που θέλεις, στείλε link (π.χ. eFootBase) ή screenshot.</p><p>Αν την εγκρίνει η διοργάνωση, εμφανίζεται σε όλους με σήμα «Ανακάλυψη» και το όνομα του συλλόγου σου, και αγοράζεται με τους κανονικούς κανόνες. Έως 3 ανοιχτά αιτήματα κάθε φορά.</p>`,null,true);
+  return `<details class="scout-drawer discovery-drawer" ${S.discOpen?'open':''}><summary>Ανακάλυψη κάρτας<span class="market-filter-summary"><span>κάτω από ${min} OVR</span><span>${open}/3 ανοιχτά</span></span></summary>
+  <div class="discovery-panel"><div class="context-heading"><h3>Στείλε αίτημα</h3>${help}</div>
+  ${open<3?`<div class="fgrid discovery-form"><label>Link κάρτας<input id="scLink" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+  <label>ή screenshot<input id="scFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label class="discovery-note">Σημείωση (προαιρετικά)<input id="scNote" maxlength="300" placeholder="Όνομα, θέση, έκδοση κάρτας"></label></div>
+  <div class="row discovery-actions"><button data-act="scoutSend">Αποστολή αιτήματος</button></div>`:'<p class="small muted">Έχεις 3 ανοιχτά αιτήματα. Περίμενε απάντηση ή απόσυρε ένα.</p>'}
+  ${mine.length?`<div class="context-heading"><h3>Τα αιτήματά σου</h3></div><div class="discovery-list">${mine.map(r=>`<div class="discovery-item">${st(r)}<span class="discovery-what">${r.player_id?`<button class="lnk" data-act="pinfo" data-id="s${r.player_id}">${esc(pl('s'+r.player_id).name)}</button>`:esc(r.note||r.link||'Screenshot')}${r.decision_note?`<small>${esc(r.decision_note)}</small>`:''}</span><span class="small muted">${ago(Date.parse(r.created_at))}</span>${r.status==='pending'?`<button class="ghost" data-act="scoutWithdraw" data-id="${r.id}">Απόσυρση</button>`:''}</div>`).join('')}</div>`:''}
+  </div></details>`}
 function adminScoutHTML(){const pend=(S.scoutReq||[]).filter(r=>r.status==='pending');
   return `<section class="card"><h2>Scouting · αιτήματα ανακάλυψης (${pend.length})</h2>${pend.length?pend.map(r=>`<div style="border-top:1px solid var(--line);padding:10px 0">
    <p class="small" style="margin:0 0 6px"><b>${esc(tname(String(r.club_id)))}</b> · ${esc(fmtDT(r.created_at))}${r.note?` · ${esc(r.note)}`:''}</p>

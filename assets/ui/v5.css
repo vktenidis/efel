@@ -1463,3 +1463,24 @@ input.euro-input {width:clamp(114px,12ch,100%);max-width:100%;font-variant-numer
 /* Keep fixtures legible when their date belongs to the adjacent month. */
 #view[data-route="calendar"] .cday.out.md { opacity:1; }
 #view[data-route="calendar"] .cday.out.md .d { color:#91a8b9; }
+
+/* efel-prod83 · Ανακάλυψη κάρτας (scouting) — ίδια γλώσσα με .scout-drawer / .market-filter-summary */
+.discovery-drawer>summary{flex-wrap:wrap;gap:8px}
+.discovery-drawer>summary .market-filter-summary{margin-top:0;font-weight:600}
+.discovery-panel{display:grid;gap:12px;margin-top:10px;padding:12px 14px;border:1px solid #405970;border-radius:9px;background:#0e1d2f}
+.discovery-form{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.discovery-form label{color:#d6e3ed;font-weight:600;font-size:13px}
+.discovery-form input{min-height:44px}
+.discovery-form input[type=file]{padding:9px 8px;color:#d6e3ed}
+.discovery-note{grid-column:1/-1}
+.discovery-actions{justify-content:flex-end}
+.discovery-list{display:grid;gap:0}
+.discovery-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 0;border-top:1px solid #29425a}
+.discovery-what{flex:1;min-width:0;overflow-wrap:anywhere;color:#eaf4ff}
+.discovery-what small{display:block;color:#9fb3d1}
+.discovery-status{flex:none;border:1px solid #648296;border-radius:999px;padding:3px 9px;font-size:.8125rem;font-weight:700;color:#eaf4ff;background:#0e1d2f}
+.discovery-status.is-pending{border-color:#ff9a1f;color:#ffc27a}
+.discovery-status.is-approved{border-color:#2fd05a;color:#7fe39b}
+.discovery-status.is-rejected{border-color:#e5484d;color:#ff9a9d}
+.discovery-badge{display:inline-flex;align-items:center;margin-left:6px;border:1px solid #ffdb87;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700;color:#ffdb87;background:rgba(255,219,135,.08);vertical-align:middle;white-space:nowrap}
+@media (max-width:520px){.discovery-item{flex-wrap:wrap}.discovery-what{flex-basis:100%;order:2}}

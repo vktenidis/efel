@@ -699,3 +699,8 @@ UI: Transfers → scouting list → «Ανακάλυψη κάρτας» panel (l
 ## Bidding UI when a round is open during the season · efel-prod82 · 30 November 2026 (Athens)
 
 efel_place_bid and efel_close_round_internal do not depend on the phase, so a round opened during the season was valid server-side but the market only offered bidding in the draft. vMarket now uses bid mode whenever the phase is draft or a round is open: round status, rules, the "your bids" panel and per-player bid inputs appear for free agents; Buy is hidden (the server lock from prod78 still applies). Proposals to other clubs during the season are unchanged. The quick action and player card point to the market's bid list. No database change. gp-display, economy and service-worker tests passed.
+
+
+## Discovery panel restyled with the existing design language · efel-prod83 · 30 November 2026 (Athens)
+
+Owner feedback from a live check: the prod81 «Ανακάλυψη κάρτας» panel did not match the site (barely visible title, cramped fields). It now reuses ChatGPT's existing components: the .scout-drawer disclosure (same as «Αναζήτηση παικτών»), .market-filter-summary chips in the summary, .context-heading with a helpBubble for the rules, and an .fgrid form. New scoped CSS in assets/ui/v5.css (discovery-*) uses the existing palette, 44 px targets and a mobile wrap. The discovery badge on cards is now a gold pill (.discovery-badge). The panel keeps its own open state (S.discOpen). No logic or database change.
