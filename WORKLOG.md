@@ -1013,3 +1013,8 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 - Owner request (1/12): Billy's two extra accounts (Vasilis Ktenidis → Paris Saint-Germain, Vasileios Ktenidis → Manchester City) removed from their clubs (club_managers ended, clubs seeking_manager; rosters were empty, no open offers). Snapshot first: efel_backup.*_20261201_2330 (clubs, club_managers, club_requests, profiles, roster, config, offers, notifications). Only Billy (Real Madrid) manages a club now.
 - App: Περισσότερα → Ρυθμίσεις λογαριασμού → «Αποχώρηση από τη <σύλλογο>»: explains the consequences (spectator, club keeps roster and money, open offers cancelled, re-entry needs a new request) and asks to type ΑΠΟΧΩΡΗΣΗ (accents ignored) before efel_end_manager. Checked in Playwright at 390.
 - Backups: the Supabase project is on the Free plan → no automatic Supabase backups. Existing safety nets: efel_backup tables from the reset (30/11 22:45) and from 1/12 23:30; all code and migrations in git. Prepared supabase/33_daily_snapshots.sql (daily jsonb snapshot of the league tables in efel_backup.snapshots, 7 days kept, cron 03:20 UTC, tested locally) — **not applied: the automatic tool blocked it; waits for Billy's explicit OK.**
+
+
+## Football photography and crests · efel-prod125 · 2 December 2026
+
+Reused the EFEL stadium and press-room photographs for the newspaper, pitch and dressing-room photographs for the menu, and the tunnel for the site background. Match and friendly crests increased from 36 to 42 px and picker crests from 56 to 64 px. Reviewed the newspaper and menu at 390 and 1280 px with showcase data. Text check passed.
