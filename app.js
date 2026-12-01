@@ -131,7 +131,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod115').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod116').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -264,7 +264,7 @@ function matchHTML(id){const m=S.allMatches.find(x=>x.id===id);if(!m)return '';c
   const mid=fin?`<div class="score" style="font-size:34px">${m.hs} - ${m.as}</div>`:`<div class="x">VS</div>`;
   const mt=myTeam(),mine=mt&&(m.home===mt.id||m.away===mt.id),opM=mine?team(m.home===mt.id?m.away:m.home)?.manager:null,opP=opM?S.prof?.[opM]||{}:null;
   return `<div class="box match-detail"><div class="bh">${esc(leagueName(m.league_id))} · ${m.md}η<small>${fin?(m.sim?'Προσομοίωση':'Τελικό αποτέλεσμα'):m.status==='reported'?'Περιμένει επιβεβαίωση':m.status==='disputed'?'Υπό διαφωνία':m.tagreed?'Ώρα: '+fmtDT(m.tagreed):'Δεν έχει παιχτεί'}</small></div>
-  ${derbyTag(m)}${isLive(m)?'<div class="livebadge">🔴 Παίζεται τώρα</div>':''}<div class="vs"><div class="t">${crest(team(m.home),58)}${tlink(m.home)}</div>${mid}<div class="t">${crest(team(m.away),58)}${tlink(m.away)}</div></div>${scorersLine(m)}${mine&&(m.status==='reported'||fin)&&!m.sim&&((S.scorOK&&!scorersOf(m.id,mt.id).length&&+(m.home===mt.id?m.hs:m.as)>0)||(S.stmtsOK&&!stmtFor(m.id,mt.id)))?`<div class="row" style="justify-content:center"><button class="ghost sm" data-act="postMatch" data-id="${m.id}">Σκόρερ & δηλώσεις</button></div>`:''}
+  ${derbyTag(m)}${isLive(m)?'<div class="livebadge">🔴 Παίζεται τώρα</div>':''}<div class="vs"><div class="t">${crest(team(m.home),58)}${tlink(m.home)}</div>${mid}<div class="t">${crest(team(m.away),58)}${tlink(m.away)}</div></div>${scorersLine(m)}${liveBox('m',m.id,fin,mine)}${mine&&(m.status==='reported'||fin)&&!m.sim&&((S.scorOK&&!scorersOf(m.id,mt.id).length&&+(m.home===mt.id?m.hs:m.as)>0)||(S.stmtsOK&&!stmtFor(m.id,mt.id)))?`<div class="row" style="justify-content:center"><button class="ghost sm" data-act="postMatch" data-id="${m.id}">Σκόρερ & δηλώσεις</button></div>`:''}
   <div class="match-managers" aria-label="Προπονητές αγώνα">${[m.home,m.away].map((id,i)=>{
     const club=team(id),uid=club?.manager;
     return `<div class="match-manager"><small>${i?'Φιλοξενούμενος':'Γηπεδούχος'}</small>${uid?mgrLine(uid):`<span>${club?.is_auto?'Αυτόματος σύλλογος':'Χωρίς manager'}</span>`}</div>`;
@@ -415,7 +415,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   const configReady=Promise.resolve(config);
   const catalogue=loadCatalogue();
   const [cf,lg,cl,cm,pf,ro,ma,of,ne,br,bi,pr,ar,,sr]=await Promise.all([configReady,q('leagues').order('sort'),q('clubs').order('id'),
-    sb.from('club_managers').select('*'),sb.from('profiles').select('id,display_name,is_admin,avatar_url,efootball_name,platform,contact,last_seen'),q('roster'),
+    sb.from('club_managers').select('*'),sb.from('profiles').select('id,display_name,is_admin,avatar_url,efootball_name,platform,contact,last_seen,stream_url'),q('roster'),
     configReady.then(({data,error})=>error?{error}:q('matches').eq('season_no',Number(data.find(r=>r.key==='season_no')?.value)||1).order('md')),sb.from('offers').select('*').order('created_at',{ascending:false}).limit(300),
     Promise.all([sb.from('news').select('*').neq('scope','world').order('ts',{ascending:false}).limit(80),sb.from('news').select('*').eq('scope','world').order('ts',{ascending:false}).limit(60)]).then(([a,b])=>a.error?a:{data:[...(a.data||[]),...(b.data||[])].sort((x,y)=>Date.parse(y.ts)-Date.parse(x.ts))}),sb.from('bid_rounds').select('*').order('id',{ascending:false}).limit(5),
     q('bids'),configReady.then(({data,error})=>error?{error}:loadPrices(user,data)),sb.from('season_archive').select('*'),catalogue,sb.from('scout_requests').select('*').order('id',{ascending:false}).limit(100)]);
@@ -428,7 +428,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   S.cfg={name:'eFootball Evolution League',budget:+C.budget,winBonus:+C.win_bonus,drawBonus:+C.draw_bonus,prizes:C.prizes,
     bidsPerRound:+C.bids_per_round,phase:C.phase,windowOpen:!!C.window_open,biddingOpen:!!openR,round:openR?openR.no:(rd?rd.no+1:1),
     roundClosesAt:openR?.closes_at,deadline:openR?.closes_at?fmtDT(openR.closes_at):'',seasonStart:C.season_start,mdEvery:+C.md_every_days,
-    seasonNo,transferMin:+C.transfer_min_pct||0,transferMax:+C.transfer_max_pct||0,activationHours:+C.activation_hours,coverMax:+C.cover_max_ovr,minOvr:Number(C.catalog_min_ovr??70),catalog:'standard',windowAuto:!!C.window_auto,contractSeasons:+C.contract_seasons||2,renewPct:+C.renew_pct||30,counterRounds:+C.counter_rounds||4,windowMid:+C.window_mid_after_md||9,pace:C.pace||{},paceOn:C.pace_enabled!==false,windowDays:+C.window_days||7,efb:C.efb_gp||{},ratio:+C.efel_ratio||3,homeGate:+C.home_gate||0,frFee:Number(C.friendly_fee??1500),frWin:Number(C.friendly_win??500),frWeek:Number(C.friendly_week_max??8),frPair:Number(C.friendly_pair_week_max??3),reserveTo:+C.reserve_to||+C.squad_target||25,minZone:C.min_zone||null,reportDays:+C.report_days||4,forfeitDays:+C.forfeit_days||3,npcPay:+C.npc_pay_pct||120,npcCool:+C.npc_cooldown_days||21,npcWeek:+C.npc_offers_week||2,forfeitMode:C.forfeit_mode||'sim',fanBase:Number(C.fan_gate_base??0),fanPer10:Number(C.fan_gate_per10??0),fanMax:Number(C.fan_gate_max??0),boardBonus:Number(C.board_bonus??0),goldenBall:Number(C.golden_ball_bonus??25000),mostPlayed:Number(C.most_played_bonus??15000)};
+    seasonNo,transferMin:+C.transfer_min_pct||0,transferMax:+C.transfer_max_pct||0,activationHours:+C.activation_hours,coverMax:+C.cover_max_ovr,minOvr:Number(C.catalog_min_ovr??70),catalog:'standard',windowAuto:!!C.window_auto,contractSeasons:+C.contract_seasons||2,renewPct:+C.renew_pct||30,counterRounds:+C.counter_rounds||4,windowMid:+C.window_mid_after_md||9,pace:C.pace||{},paceOn:C.pace_enabled!==false,windowDays:+C.window_days||7,efb:C.efb_gp||{},ratio:+C.efel_ratio||3,homeGate:+C.home_gate||0,frFee:Number(C.friendly_fee??1500),frWin:Number(C.friendly_win??500),frWeek:Number(C.friendly_week_max??8),frPair:Number(C.friendly_pair_week_max??3),reserveTo:+C.reserve_to||+C.squad_target||25,minZone:C.min_zone||null,reportDays:+C.report_days||4,forfeitDays:+C.forfeit_days||3,npcPay:+C.npc_pay_pct||120,npcCool:+C.npc_cooldown_days||21,npcWeek:+C.npc_offers_week||2,forfeitMode:C.forfeit_mode||'sim',fanBase:Number(C.fan_gate_base??0),fanPer10:Number(C.fan_gate_per10??0),fanMax:Number(C.fan_gate_max??0),boardBonus:Number(C.board_bonus??0),goldenBall:Number(C.golden_ball_bonus??25000),mostPlayed:Number(C.most_played_bonus??15000),liveMatch:Number(C.live_match_bonus??2000),liveFriendly:Number(C.live_friendly_bonus??1000)};
   MAXR=+C.max_roster||30;SQT=+C.squad_target||25;if(C.quota)Object.assign(QUOTA,C.quota);
   try{S.windows=await rpc('efel_window_dates')}catch(e){S.windows=[]}
   if(S.me!==user)return;
@@ -462,6 +462,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
     try{const {data}=await sb.from('club_requests').select('id,user_id,club_id,note,status,reason,created_at').order('id',{ascending:false}).limit(40);
       const R=(data||[]).map(r=>({...r,club:sid(r.club_id)}));S.myReq=R.find(r=>r.user_id===user)||null;S.reqs=R.filter(r=>r.status==='pending')}catch(e){S.myReq=null;S.reqs=[]}
     loadStatements();loadHonours();
+    try{const {data}=await sb.from('live_streams').select('match_id,friendly_id,club_id,url,started_at').gt('started_at',new Date(Date.now()-21*864e5).toISOString()).order('id',{ascending:false}).limit(300);S.lives=data||[]}catch(e){}
     try{const {data}=await sb.from('feedback').select('id,user_id,club_id,body,page,status,admin_note,created_at').order('id',{ascending:false}).limit(60);S.fb=data||[]}catch(e){S.fb=[]}}
   if(S.me!==user)return;
   try{await loadExtras(user)}catch(e){}
@@ -508,6 +509,8 @@ function adminFeedback(){const L=S.fb||[],open=L.filter(f=>f.status==='open'||f.
   const row=f=>`<div class="req-row"><div><b>${esc(S.names[f.user_id]||'Manager')}</b>${f.club_id?' · '+tlink(sid(f.club_id)):''} · <span class="muted small">${ago(Date.parse(f.created_at))}${f.page?' · '+esc(f.page):''}</span> <span class="tag n">${FB_ST[f.status]||f.status}</span><p class="small">«${esc(f.body)}»</p>${f.admin_note?`<p class="small muted">Σημείωση: ${esc(f.admin_note)}</p>`:''}</div>
    ${f.status==='open'||f.status==='seen'?`<div class="row">${f.status==='open'?`<button class="ghost" data-act="fbSet" data-id="${f.id}|seen">Το είδα</button>`:''}<input id="fb_note_${f.id}" maxlength="300" placeholder="Σημείωση προς τον manager (προαιρετικά)"><button data-act="fbSet" data-id="${f.id}|fixed">Διορθώθηκε</button><button class="ghost" data-act="fbSet" data-id="${f.id}|wontfix">Δεν αλλάζει</button></div>`:''}</div>`;
   return `<section class="card"><h2>Προβλήματα από managers <span class="tag n">${open.length}</span></h2>${open.length?open.map(row).join(''):'<p class="small muted">Κανένα ανοιχτό πρόβλημα.</p>'}${L.length>open.length?`<details><summary class="small">Κλεισμένα (${L.length-open.length})</summary>${L.filter(f=>!open.includes(f)).slice(0,20).map(row).join('')}</details>`:''}</section>`}
+function adminLives(){const L=(S.lives||[]).slice(0,15);if(!L.length)return '';
+  return `<details class="card"><summary><b>Live μεταδόσεις (έλεγχος)</b> <span class="tag n">${L.length}</span></summary><p class="small muted">Πριμ μπαίνει όταν ο αγώνας γίνει τελικός. Αν μια μετάδοση δεν έγινε, άνοιξε το κανάλι (βίντεο της ημέρας) και χρησιμοποίησε τις κυρώσεις.</p>${L.map(x=>`<div class="req-row"><div>${tlink(sid(x.club_id))} · ${x.match_id?'αγώνας':'φιλικό'} · <span class="muted small">${esc(fmtDT(x.started_at))}</span></div><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace(/^https:\/\//,'').slice(0,40))}</a></div>`).join('')}</details>`}
 function adminRequests(){const R=S.reqs||[];if(!R.length)return '';
   return `<section class="card"><h2>Αιτήματα για ομάδες <span class="tag n">${R.length}</span></h2>${R.map(r=>`<div class="req-row"><div><b>${esc(S.names[r.user_id]||'Χρήστης')}</b> ζητά την ${tlink(r.club)} · <span class="muted small">${ago(Date.parse(r.created_at))}</span>${r.note?`<p class="small">«${esc(r.note)}»</p>`:''}${S.prof?.[r.user_id]?.efootball_name?`<p class="small muted">eFootball: ${esc(S.prof[r.user_id].efootball_name)}${S.prof[r.user_id].platform?' · '+esc(S.prof[r.user_id].platform):''}</p>`:''}</div>
    <div class="row"><button data-act="reqDecide" data-id="${r.id}|1">Έγκριση</button><input id="rq_reason_${r.id}" maxlength="300" placeholder="Λόγος απόρριψης (προαιρετικά)"><button class="ghost" data-act="reqDecide" data-id="${r.id}|0">Απόρριψη</button></div></div>`).join('')}</section>`}
@@ -549,7 +552,7 @@ function vAdmin(){
   if(!S.owner)return '<section class="card empty">Μόνο για τη διοργάνωση.</section>';
   const c=cfg(),human=S.all.filter(t=>!t.is_auto),pend=S.allMatches.filter(m=>m.status!=='final').length;
   const dl=new Date(Date.now()+2*DAYMS);dl.setMinutes(0,0,0);const dlv=new Date(dl.getTime()-dl.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  return adminFeedback()+adminRequests()+ADMIN_GUIDE()+adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
+  return adminFeedback()+adminRequests()+adminLives()+ADMIN_GUIDE()+adminDash()+`<section class="card"><h2>Οικονομία τριών σεζόν</h2><button class="ghost" data-act="economyLab">Προσομοίωση σε ευρώ</button></section><section class="card"><h2>Ρυθμίσεις</h2><div class="row">
    <label class="small">Αρχικό budget (€)<br>${euroInput('a_budget',c.budget)}</label>
    <label class="small">Ευρώ ανά νίκη<br>${euroInput('a_wb',c.winBonus)}</label>
    <label class="small">Ευρώ ανά ισοπαλία<br>${euroInput('a_db',c.drawBonus)}</label>
@@ -596,7 +599,7 @@ function vRules(){const c=cfg(),B=c.budget||ECON.budget,T=S.all.length||24,pz=c.
   ${sec('Ενστάσεις και αποδεικτικά',RULE_COMPLAINTS)}
   ${sec('Επικοινωνία και ειδοποιήσεις',`<ul><li><b>Συνομιλία λίγκας:</b> όλοι οι managers σε ένα κανάλι, για να κανονίζετε αγώνες, φιλικά και ανταλλαγές. Φαίνεται ποιος είναι συνδεδεμένος και πότε μπήκε ο καθένας τελευταία φορά.</li><li><b>Ιδιωτικά μηνύματα</b> από τη σελίδα Ομάδες.</li><li><b>Ειδοποιήσεις</b> για προτάσεις, σκορ, ώρες αγώνων, φιλικά, μηνύματα, μεταγραφική και προθεσμίες ενεργοποίησης. Στο κινητό έρχονται και με κλειστή εφαρμογή, αν τις ενεργοποιήσεις από το καμπανάκι.</li><li>Στη συνομιλία ισχύουν οι κανόνες συμπεριφοράς της ενότητας 10. Η διοργάνωση μπορεί να σβήσει μηνύματα.</li></ul>`)}
   ${sec('10. Συμπεριφορά',`<ul><li>Παίζουμε τους αγώνες μας στην ώρα τους και ενημερώνουμε αν κάτι μας εμποδίζει.</li><li>Σεβασμός σε αντιπάλους και διοργάνωση. Η διοργάνωση μπορεί να διορθώσει αποτελέσματα ή να αφαιρέσει μάνατζερ που δεν συμμετέχει.</li></ul>`)}
-  ${sec('11. Βραβεία σεζόν',`<ul><li><b>Χρυσή Μπάλα:</b> μετά από κάθε αγώνα μπορείς να δηλώσεις τους σκόρερ σου (προαιρετικά). Ο πρώτος σκόρερ της λίγκας στο τέλος της σεζόν παίρνει τη Χρυσή Μπάλα και ο σύλλογός του ${exactMoney(c.goldenBall||25000)}. Ισοβαθμία: το ποσό μοιράζεται.</li><li><b>Οι πιο δραστήριοι:</b> ο σύλλογος με τα περισσότερα ματς στη σεζόν (αγώνες πρωταθλήματος και φιλικά, πληρωμένα ή όχι) παίρνει ${exactMoney(c.mostPlayed||15000)}, badge, επιστροφή της συμμετοχής και δωρεάν είσοδο στο επόμενο τουρνουά. Ισοβαθμία: μοιράζεται.</li><li><b>Club legend:</b> όποιος μείνει 3 σεζόν στον ίδιο σύλλογο ή πάρει τη Χρυσή Μπάλα. Η κάρτα του αποκτά ειδική εμφάνιση και μπαίνει στο Hall of Fame.</li></ul>`)}
+  ${sec('11. Βραβεία σεζόν',`<ul><li><b>Χρυσή Μπάλα:</b> μετά από κάθε αγώνα μπορείς να δηλώσεις τους σκόρερ σου (προαιρετικά). Ο πρώτος σκόρερ της λίγκας στο τέλος της σεζόν παίρνει τη Χρυσή Μπάλα και ο σύλλογός του ${exactMoney(c.goldenBall||25000)}. Ισοβαθμία: το ποσό μοιράζεται.</li><li><b>Οι πιο δραστήριοι:</b> ο σύλλογος με τα περισσότερα ματς στη σεζόν (αγώνες πρωταθλήματος και φιλικά, πληρωμένα ή όχι) παίρνει ${exactMoney(c.mostPlayed||15000)}, badge, επιστροφή της συμμετοχής και δωρεάν είσοδο στο επόμενο τουρνουά. Ισοβαθμία: μοιράζεται.</li><li><b>Live:</b> αν ένας από τους δύο μεταδώσει τον αγώνα ζωντανά («Παίζω live» με το κανάλι του προφίλ), όταν ο αγώνας γίνει τελικός παίρνουν και οι δύο ${exactMoney(c.liveMatch||2000)} (φιλικό ${exactMoney(c.liveFriendly||1000)}, έως 3 φιλικά τη βδομάδα). Το link κρατιέται και η διοργάνωση μπορεί να ελέγξει το βίντεο.</li><li><b>Club legend:</b> όποιος μείνει 3 σεζόν στον ίδιο σύλλογο ή πάρει τη Χρυσή Μπάλα. Η κάρτα του αποκτά ειδική εμφάνιση και μπαίνει στο Hall of Fame.</li></ul>`)}
   </div>`}
 /* ---------- render ---------- */
 function route(){return (location.hash||'#home').slice(1)}
@@ -928,9 +931,16 @@ const A={
     <label class="small">Όνομα στο eFootball<br><input id="pf_e" maxlength="40" value="${esc(p.efootball_name||'')}"></label>
     <label class="small">Πλατφόρμα<br><select id="pf_p"><option value="">—</option><option value="console" ${p.platform==='console'?'selected':''}>Κονσόλα</option><option value="mobile" ${p.platform==='mobile'?'selected':''}>Κινητό</option></select></label>
     <label class="small">Επικοινωνία (ορατή στα μέλη της λίγκας)<br><input id="pf_c" maxlength="80" value="${esc(p.contact||'')}" placeholder="π.χ. Discord: billy#1234"></label>
+    <label class="small">Κανάλι για live (προαιρετικά)<br><input id="pf_s" type="url" inputmode="url" maxlength="300" value="${esc(p.stream_url||'')}" placeholder="https://www.twitch.tv/… ή YouTube"></label>
+    <p class="small muted">Με το κανάλι σου πατάς «Παίζω live» στον αγώνα· αν ένας από τους δύο μεταδώσει, παίρνετε και οι δύο πριμ ${exactMoney(cfg().liveMatch||2000)} (φιλικό ${exactMoney(cfg().liveFriendly||1000)}).</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-act="logout2" style="margin-right:auto">Έξοδος</button><button class="ghost" data-act="closeM">Άκυρο</button><button data-act="saveProfile">Αποθήκευση</button></div></div>`)},
   async saveProfile(){const v=id=>$(id)?.value||'';const a=[v('#pf_n'),v('#pf_e'),v('#pf_p'),v('#pf_c')];closeM();
-    await w(()=>rpc('efel_update_profile',{p_name:a[0],p_efname:a[1],p_platform:a[2],p_contact:a[3],p_avatar:null}),'Το προφίλ αποθηκεύτηκε')},
+    const su=($('#pf_s')?.value||'').trim(),old=S.prof?.[S.me]?.stream_url||'';
+    await w(async()=>{await rpc('efel_update_profile',{p_name:a[0],p_efname:a[1],p_platform:a[2],p_contact:a[3],p_avatar:null});if(su!==old)await rpc('efel_set_stream',{p_url:su})},'Το προφίλ αποθηκεύτηκε')},
+  async goLive(v){const [k,id]=String(v).split('|');if(!S.prof?.[S.me]?.stream_url){toast('Βάλε πρώτα το link του καναλιού σου στο προφίλ');return A.profile()}
+    await w(()=>rpc('efel_go_live',k==='f'?{p_match:null,p_friendly:+String(id).replace(/^s/,'')}:{p_match:+String(id).replace(/^s/,''),p_friendly:null}),'🔴 Είσαι live· οι υπόλοιποι το βλέπουν στον αγώνα')},
+  watch(v){const [k,id,c]=String(v).split('|'),x=liveOf(k,id).find(y=>String(y.club_id)===String(c));if(!x)return;const e=liveEmbed(x.url);
+    openM(`<div class="box live-view"><div class="bh">🔴 Live · ${esc(tname(sid(x.club_id)))}<small>από ${esc(fmtDT(x.started_at))}</small></div>${e?`<div class="live-frame"><iframe src="${esc(e)}" allow="autoplay; fullscreen" allowfullscreen title="Live μετάδοση"></iframe></div>`:'<p class="small muted">Αυτό το κανάλι δεν παίζει μέσα στην εφαρμογή.</p>'}<div class="row" style="justify-content:flex-end"><a class="btnlike" href="${esc(x.url)}" target="_blank" rel="noopener">Άνοιγμα στο κανάλι</a><button class="ghost" data-act="closeM">Κλείσιμο</button></div></div>`)},
   accept(id){const of=S.offers.find(o=>o.id===id);if(!of)return;const mt=myTeam();if(of.from===mt.id){const f=S.fin||{};
     return ask({title:'Αποδοχή όρων',pid:of.pid,pay:of.gp,label:'Budget',before:mt.budget,after:mt.budget-of.gp,note:`Αγοράζεις τον <b>${esc(pl(of.pid).name)}</b> από την ${tname(of.to)} για <b>${offerTerms(of)}</b>.${TERMS}`,ok:'Αποδοχή',
       run:()=>w(()=>rpc('efel_respond_offer',{p_offer:+id,p_accept:true,p_terms:true}),cfg().windowOpen?'Η μεταγραφή ολοκληρώθηκε!':'Προσυμφωνία! Ολοκληρώνεται με το άνοιγμα της μεταγραφικής')})}
@@ -1075,7 +1085,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('efel_'+k);return v==null?d:
 function toastAct(m,label,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span> <button class="ghost sm" id="toastBtn">${esc(label)}</button>`;t.classList.add('on');clearTimeout(tt);
   $('#toastBtn').onclick=()=>{t.classList.remove('on');fn()};tt=setTimeout(()=>t.classList.remove('on'),10000)}
 const fmtShort=d=>d.toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'});
-const isLive=m=>m.tagreed&&m.status!=='final'&&Date.now()>Date.parse(m.tagreed)-15*6e4&&Date.now()<Date.parse(m.tagreed)+2*36e5;
+const isLive=m=>m.status!=='final'&&liveOf('m',m.id).length>0||m.tagreed&&m.status!=='final'&&Date.now()>Date.parse(m.tagreed)-15*6e4&&Date.now()<Date.parse(m.tagreed)+2*36e5;
 
 /* ---------- shortlist και σύγκριση ---------- */
 const shortSet=()=>new Set(LS.get('short_'+S.me,[]));
@@ -1518,7 +1528,18 @@ function renderHeader(){const mt=myTeam(),c=cfg();
   $('#gpchip').textContent=mt?euroLabel(S.fin?.free??mt.budget):'—';
   updateBell();}
 /* prod115: σκόρερ, Χρυσή Μπάλα, πιο δραστήριοι, club legends, Hall of Fame */
-S.mscor=[];S.top=[];S.awards=[];S.legends=[];
+S.mscor=[];S.top=[];S.awards=[];S.legends=[];S.lives=[];
+/* prod116: live μετάδοση — «Παίζω live», σήμα LIVE, προβολή μέσα στην εφαρμογή */
+function liveOf(kind,id){return (S.lives||[]).filter(x=>String(kind==='f'?x.friendly_id:x.match_id)===String(id).replace(/^s/,''))}
+function liveEmbed(url){try{const u=new URL(url),h=u.hostname.replace(/^www\.|^m\./,''),parts=u.pathname.split('/').filter(Boolean),host=location.hostname||'localhost';
+  if(h==='twitch.tv'&&parts[0])return `https://player.twitch.tv/?channel=${encodeURIComponent(parts[0])}&parent=${encodeURIComponent(host)}&autoplay=true`;
+  if(h==='kick.com'&&parts[0])return `https://player.kick.com/${encodeURIComponent(parts[0])}`;
+  if(h==='youtu.be'&&parts[0])return `https://www.youtube.com/embed/${encodeURIComponent(parts[0])}?autoplay=1`;
+  if(h==='youtube.com'){const v=u.searchParams.get('v')||(parts[0]==='live'||parts[0]==='embed'?parts[1]:null);if(v)return `https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1`}}catch(e){}return null}
+function liveBox(kind,id,fin,mine){const L=liveOf(kind,id);let h='';
+  if(L.length&&!fin)h+=`<div class="live-row"><span class="livebadge">🔴 LIVE</span>${L.map(x=>`<button data-act="watch" data-id="${esc(kind+'|'+id+'|'+x.club_id)}">Παρακολούθησε ζωντανά · ${esc(tname(sid(x.club_id)))}</button>`).join('')}</div>`;
+  if(mine&&!fin&&!L.some(x=>String(x.club_id)===String(myTeam()?.id).replace(/^s/,'')))h+=`<div class="live-row"><button class="ghost sm" data-act="goLive" data-id="${esc(kind+'|'+id)}">🔴 Παίζω live</button></div>`;
+  return h}
 async function loadHonours(){if(!sb)return;
   try{const {data,error}=await sb.from('match_scorers').select('match_id,club_id,player_id,goals').limit(2000);S.scorOK=!error;if(!error)S.mscor=data||[]}catch(e){S.scorOK=false}
   try{S.top=(await rpc('efel_top_scorers'))||[]}catch(e){S.top=[]}
@@ -1545,7 +1566,7 @@ function stmtAsk(id){const m=S.allMatches.find(x=>String(x.id)===String(id)),mt=
    ${!doneG?`<h4>Ποιοι σκόραραν; <small class="muted">(προαιρετικό)</small></h4><p class="small muted">Τα γκολ γράφονται στους παίκτες σου και μετράνε για τη Χρυσή Μπάλα όταν το σκορ γίνει τελικό.</p><div class="fgrid">${Array.from({length:goals},(_,i)=>sel(i)).join('')}</div>`:''}
    ${!doneS?`<h4>Δηλώσεις στον Τύπο <small class="muted">(προαιρετικό)</small></h4><p class="small muted">Ό,τι πεις μπαίνει στην εφημερίδα. Αν δεν μιλήσεις, γράφουμε μια ουδέτερη δήλωση.</p><textarea id="stmt_${m.id}" maxlength="280" rows="3" placeholder="π.χ. Δίκαιο αποτέλεσμα, τα παιδιά έδωσαν τα πάντα."></textarea>`:''}
    <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Όχι τώρα</button><button data-act="stmtSend" data-id="${m.id}|${goals}">Αποθήκευση</button></div></div>`)}
-const NOTE_MGR=new Set(['friendly','offer','match','message']);
+const NOTE_MGR=new Set(['friendly','offer','match','message','live']);
 function updateBell(){const mt=myTeam(),b=$('#bell');if(!b)return;const n=(mt?myTodoItems(mt).length:0)+(S.notes||[]).filter(x=>!x.read_at).length;
   b.classList.toggle('on',n>0);b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n}`:'Ειδοποιήσεις');const em=b.querySelector('em');if(em)em.textContent=n?(n>9?'9+':n):''}
 /* prod97: push στο κινητό */
@@ -2094,7 +2115,7 @@ function friendlyRow(f,mt){const id=mt?.id,mine=id&&(f.home===id||f.away===id),m
   if(S.owner&&['reported','disputed','scheduled'].includes(f.status))act+=`<button class="ghost" data-act="frAdmin" data-id="${f.id}|${f.hg??0}|${f.ag??0}">Επικύρωση (admin)</button><button class="ghost" data-act="frAdmin" data-id="${f.id}||">Ακύρωση (admin)</button>`;
   if(f.proof_url&&httpsURL(f.proof_url))act+=`<a class="small" href="${esc(httpsURL(f.proof_url))}" target="_blank" rel="noopener">📷</a>`;
   const lab={proposed:'Πρόσκληση',scheduled:'Κλεισμένο',reported:'Σκορ προς επιβεβαίωση',final:'Ολοκληρώθηκε',declined:'Απορρίφθηκε',cancelled:'Ακυρώθηκε',disputed:'Διαφωνία'}[f.status];
-  return `<div class="match fr"><div class="h">${tlink(f.home)} ${tdot(f.home)}</div><div class="score">${sc}</div><div class="a">${tdot(f.away)}${tlink(f.away)}</div><div class="mact"><span class="tag">${lab}</span>${f.note?`<span class="small muted">«${esc(f.note)}»</span>`:''}${act}</div></div>`}
+  return `<div class="match fr"><div class="h">${tlink(f.home)} ${tdot(f.home)}</div><div class="score">${sc}</div><div class="a">${tdot(f.away)}${tlink(f.away)}</div><div class="mact"><span class="tag">${lab}</span>${f.note?`<span class="small muted">«${esc(f.note)}»</span>`:''}${act}${['scheduled','reported','disputed'].includes(f.status)?liveBox('f',f.id,false,mine):''}</div></div>`}
 function friendliesHTML(){const mt=myTeam(),c=cfg(),L=(S.friendlies||[]).filter(f=>!['declined','cancelled'].includes(f.status)||(mt&&(f.home===mt.id||f.away===mt.id)&&Date.now()-Date.parse(f.updated_at)<3*864e5));
   const mine=mt?L.filter(f=>f.home===mt.id||f.away===mt.id):[],other=L.filter(f=>!mine.includes(f)&&f.status==='final').slice(0,6);
   return `<section class="pnl frs"><div class="ph">${ico('cal','gold')}<b>Φιλικά</b><button class="lnk" data-act="help" data-id="friendly" aria-label="Βοήθεια για τα φιλικά">?</button>${mt?`<button class="pbtn sm" style="margin-left:auto" data-act="frNew">+ Νέο φιλικό</button>`:''}</div>
