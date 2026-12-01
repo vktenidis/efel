@@ -5,7 +5,8 @@
     "slug": "afc-bournemouth",
     "color": "#d01010",
     "file": "assets/crests/premier-league/afc-bournemouth.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/AFC%20Bournemouth.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/AFC%20Bournemouth.png",
+    "abbr": "BOU"
   },
   {
     "league": "Premier League",
@@ -13,7 +14,8 @@
     "slug": "arsenal-fc",
     "color": "#d01010",
     "file": "assets/crests/premier-league/arsenal-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Arsenal%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Arsenal%20FC.png",
+    "abbr": "ARS"
   },
   {
     "league": "Premier League",
@@ -21,7 +23,8 @@
     "slug": "aston-villa",
     "color": "#90b0f0",
     "file": "assets/crests/premier-league/aston-villa.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Aston%20Villa.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Aston%20Villa.png",
+    "abbr": "AVL"
   },
   {
     "league": "Premier League",
@@ -29,7 +32,8 @@
     "slug": "brentford-fc",
     "color": "#f01010",
     "file": "assets/crests/premier-league/brentford-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Brentford%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Brentford%20FC.png",
+    "abbr": "BRE"
   },
   {
     "league": "Premier League",
@@ -37,7 +41,8 @@
     "slug": "brighton-hove-albion",
     "color": "#1050b0",
     "file": "assets/crests/premier-league/brighton-hove-albion.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Brighton%20%26%20Hove%20Albion.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Brighton%20%26%20Hove%20Albion.png",
+    "abbr": "BHA"
   },
   {
     "league": "Premier League",
@@ -45,7 +50,8 @@
     "slug": "chelsea-fc",
     "color": "#101090",
     "file": "assets/crests/premier-league/chelsea-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Chelsea%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Chelsea%20FC.png",
+    "abbr": "CHE"
   },
   {
     "league": "Premier League",
@@ -53,7 +59,8 @@
     "slug": "coventry-city",
     "color": "#d03030",
     "file": "assets/crests/premier-league/coventry-city.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Coventry%20City.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Coventry%20City.png",
+    "abbr": "COV"
   },
   {
     "league": "Premier League",
@@ -61,7 +68,8 @@
     "slug": "crystal-palace",
     "color": "#105090",
     "file": "assets/crests/premier-league/crystal-palace.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Crystal%20Palace.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Crystal%20Palace.png",
+    "abbr": "CRY"
   },
   {
     "league": "Premier League",
@@ -69,7 +77,8 @@
     "slug": "everton-fc",
     "color": "#305090",
     "file": "assets/crests/premier-league/everton-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Everton%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Everton%20FC.png",
+    "abbr": "EVE"
   },
   {
     "league": "Premier League",
@@ -77,7 +86,8 @@
     "slug": "fulham-fc",
     "color": "#d01010",
     "file": "assets/crests/premier-league/fulham-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Fulham%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Fulham%20FC.png",
+    "abbr": "FUL"
   },
   {
     "league": "Premier League",
@@ -85,7 +95,8 @@
     "slug": "hull-city",
     "color": "#f09010",
     "file": "assets/crests/premier-league/hull-city.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Hull%20City.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Hull%20City.png",
+    "abbr": "HUL"
   },
   {
     "league": "Premier League",
@@ -93,7 +104,8 @@
     "slug": "ipswich-town",
     "color": "#3070b0",
     "file": "assets/crests/premier-league/ipswich-town.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Ipswich%20Town.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Ipswich%20Town.png",
+    "abbr": "IPS"
   },
   {
     "league": "Premier League",
@@ -101,7 +113,8 @@
     "slug": "leeds-united",
     "color": "#f0d010",
     "file": "assets/crests/premier-league/leeds-united.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Leeds%20United.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Leeds%20United.png",
+    "abbr": "LEE"
   },
   {
     "league": "Premier League",
@@ -109,7 +122,8 @@
     "slug": "liverpool-fc",
     "color": "#f01030",
     "file": "assets/crests/premier-league/liverpool-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Liverpool%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Liverpool%20FC.png",
+    "abbr": "LIV"
   },
   {
     "league": "Premier League",
@@ -117,7 +131,8 @@
     "slug": "manchester-city",
     "color": "#103070",
     "file": "assets/crests/premier-league/manchester-city.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Manchester%20City.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Manchester%20City.png",
+    "abbr": "MCI"
   },
   {
     "league": "Premier League",
@@ -125,7 +140,8 @@
     "slug": "manchester-united",
     "color": "#d01010",
     "file": "assets/crests/premier-league/manchester-united.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Manchester%20United.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Manchester%20United.png",
+    "abbr": "MUN"
   },
   {
     "league": "Premier League",
@@ -133,7 +149,8 @@
     "slug": "newcastle-united",
     "color": "#10b0f0",
     "file": "assets/crests/premier-league/newcastle-united.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Newcastle%20United.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Newcastle%20United.png",
+    "abbr": "NEW"
   },
   {
     "league": "Premier League",
@@ -141,7 +158,8 @@
     "slug": "nottingham-forest",
     "color": "#f01010",
     "file": "assets/crests/premier-league/nottingham-forest.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Nottingham%20Forest.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Nottingham%20Forest.png",
+    "abbr": "NFO"
   },
   {
     "league": "Premier League",
@@ -149,7 +167,8 @@
     "slug": "sunderland-afc",
     "color": "#f01030",
     "file": "assets/crests/premier-league/sunderland-afc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Sunderland%20AFC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Sunderland%20AFC.png",
+    "abbr": "SUN"
   },
   {
     "league": "Premier League",
@@ -157,7 +176,8 @@
     "slug": "tottenham-hotspur",
     "color": "#555555",
     "file": "assets/crests/premier-league/tottenham-hotspur.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Tottenham%20Hotspur.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/England%20-%20Premier%20League/Tottenham%20Hotspur.png",
+    "abbr": "TOT"
   },
   {
     "league": "LaLiga",
@@ -165,7 +185,8 @@
     "slug": "athletic-bilbao",
     "color": "#f01010",
     "file": "assets/crests/laliga/athletic-bilbao.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Athletic%20Bilbao.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Athletic%20Bilbao.png",
+    "abbr": "ATH"
   },
   {
     "league": "LaLiga",
@@ -173,7 +194,8 @@
     "slug": "atletico-de-madrid",
     "color": "#101070",
     "file": "assets/crests/laliga/atletico-de-madrid.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Atl%C3%A9tico%20de%20Madrid.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Atl%C3%A9tico%20de%20Madrid.png",
+    "abbr": "ATM"
   },
   {
     "league": "LaLiga",
@@ -181,7 +203,8 @@
     "slug": "ca-osasuna",
     "color": "#909010",
     "file": "assets/crests/laliga/ca-osasuna.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/CA%20Osasuna.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/CA%20Osasuna.png",
+    "abbr": "OSA"
   },
   {
     "league": "LaLiga",
@@ -189,7 +212,8 @@
     "slug": "celta-de-vigo",
     "color": "#f03050",
     "file": "assets/crests/laliga/celta-de-vigo.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Celta%20de%20Vigo.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Celta%20de%20Vigo.png",
+    "abbr": "CEL"
   },
   {
     "league": "LaLiga",
@@ -197,7 +221,8 @@
     "slug": "deportivo-a-coruna",
     "color": "#901070",
     "file": "assets/crests/laliga/deportivo-a-coruna.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20A%20Coru%C3%B1a.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20A%20Coru%C3%B1a.png",
+    "abbr": "DEP"
   },
   {
     "league": "LaLiga",
@@ -205,7 +230,8 @@
     "slug": "deportivo-alaves",
     "color": "#1030b0",
     "file": "assets/crests/laliga/deportivo-alaves.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20Alav%C3%A9s.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20Alav%C3%A9s.png",
+    "abbr": "ALA"
   },
   {
     "league": "LaLiga",
@@ -213,7 +239,8 @@
     "slug": "elche-cf",
     "color": "#f0d070",
     "file": "assets/crests/laliga/elche-cf.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Elche%20CF.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Elche%20CF.png",
+    "abbr": "ELC"
   },
   {
     "league": "LaLiga",
@@ -221,7 +248,8 @@
     "slug": "fc-barcelona",
     "color": "#f0b010",
     "file": "assets/crests/laliga/fc-barcelona.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/FC%20Barcelona.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/FC%20Barcelona.png",
+    "abbr": "BAR"
   },
   {
     "league": "LaLiga",
@@ -229,7 +257,8 @@
     "slug": "getafe-cf",
     "color": "#105090",
     "file": "assets/crests/laliga/getafe-cf.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Getafe%20CF.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Getafe%20CF.png",
+    "abbr": "GET"
   },
   {
     "league": "LaLiga",
@@ -237,7 +266,8 @@
     "slug": "levante-ud",
     "color": "#b01030",
     "file": "assets/crests/laliga/levante-ud.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Levante%20UD.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Levante%20UD.png",
+    "abbr": "LEV"
   },
   {
     "league": "LaLiga",
@@ -245,7 +275,8 @@
     "slug": "malaga-cf",
     "color": "#3070b0",
     "file": "assets/crests/laliga/malaga-cf.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/M%C3%A1laga%20CF.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/M%C3%A1laga%20CF.png",
+    "abbr": "MAL"
   },
   {
     "league": "LaLiga",
@@ -253,7 +284,8 @@
     "slug": "racing-santander",
     "color": "#309030",
     "file": "assets/crests/laliga/racing-santander.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Racing%20Santander.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Racing%20Santander.png",
+    "abbr": "RAC"
   },
   {
     "league": "LaLiga",
@@ -261,7 +293,8 @@
     "slug": "rayo-vallecano",
     "color": "#f0b030",
     "file": "assets/crests/laliga/rayo-vallecano.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Rayo%20Vallecano.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Rayo%20Vallecano.png",
+    "abbr": "RAY"
   },
   {
     "league": "LaLiga",
@@ -269,7 +302,8 @@
     "slug": "rcd-espanyol-barcelona",
     "color": "#f01010",
     "file": "assets/crests/laliga/rcd-espanyol-barcelona.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/RCD%20Espanyol%20Barcelona.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/RCD%20Espanyol%20Barcelona.png",
+    "abbr": "ESP"
   },
   {
     "league": "LaLiga",
@@ -277,7 +311,8 @@
     "slug": "real-betis-balompie",
     "color": "#109030",
     "file": "assets/crests/laliga/real-betis-balompie.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Betis%20Balompi%C3%A9.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Betis%20Balompi%C3%A9.png",
+    "abbr": "BET"
   },
   {
     "league": "LaLiga",
@@ -285,7 +320,8 @@
     "slug": "real-madrid",
     "color": "#f0b010",
     "file": "assets/crests/laliga/real-madrid.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Madrid.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Madrid.png",
+    "abbr": "RMA"
   },
   {
     "league": "LaLiga",
@@ -293,7 +329,8 @@
     "slug": "real-sociedad",
     "color": "#1070b0",
     "file": "assets/crests/laliga/real-sociedad.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Sociedad.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Sociedad.png",
+    "abbr": "RSO"
   },
   {
     "league": "LaLiga",
@@ -301,7 +338,8 @@
     "slug": "sevilla-fc",
     "color": "#d01030",
     "file": "assets/crests/laliga/sevilla-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Sevilla%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Sevilla%20FC.png",
+    "abbr": "SEV"
   },
   {
     "league": "LaLiga",
@@ -309,7 +347,8 @@
     "slug": "valencia-cf",
     "color": "#f0d010",
     "file": "assets/crests/laliga/valencia-cf.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Valencia%20CF.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Valencia%20CF.png",
+    "abbr": "VAL"
   },
   {
     "league": "LaLiga",
@@ -317,7 +356,8 @@
     "slug": "villarreal-cf",
     "color": "#105090",
     "file": "assets/crests/laliga/villarreal-cf.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Villarreal%20CF.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Villarreal%20CF.png",
+    "abbr": "VIL"
   },
   {
     "league": "Serie A",
@@ -325,7 +365,8 @@
     "slug": "ac-milan",
     "color": "#f01030",
     "file": "assets/crests/serie-a/ac-milan.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AC%20Milan.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AC%20Milan.png",
+    "abbr": "MIL"
   },
   {
     "league": "Serie A",
@@ -333,7 +374,8 @@
     "slug": "ac-monza",
     "color": "#f01030",
     "file": "assets/crests/serie-a/ac-monza.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AC%20Monza.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AC%20Monza.png",
+    "abbr": "MON"
   },
   {
     "league": "Serie A",
@@ -341,7 +383,8 @@
     "slug": "acf-fiorentina",
     "color": "#703090",
     "file": "assets/crests/serie-a/acf-fiorentina.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/ACF%20Fiorentina.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/ACF%20Fiorentina.png",
+    "abbr": "FIO"
   },
   {
     "league": "Serie A",
@@ -349,7 +392,8 @@
     "slug": "as-roma",
     "color": "#901030",
     "file": "assets/crests/serie-a/as-roma.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AS%20Roma.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/AS%20Roma.png",
+    "abbr": "ROM"
   },
   {
     "league": "Serie A",
@@ -357,7 +401,8 @@
     "slug": "atalanta-bc",
     "color": "#1070b0",
     "file": "assets/crests/serie-a/atalanta-bc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Atalanta%20BC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Atalanta%20BC.png",
+    "abbr": "ATA"
   },
   {
     "league": "Serie A",
@@ -365,7 +410,8 @@
     "slug": "bologna-fc-1909",
     "color": "#b01030",
     "file": "assets/crests/serie-a/bologna-fc-1909.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Bologna%20FC%201909.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Bologna%20FC%201909.png",
+    "abbr": "BOL"
   },
   {
     "league": "Serie A",
@@ -373,7 +419,8 @@
     "slug": "cagliari-calcio",
     "color": "#b01030",
     "file": "assets/crests/serie-a/cagliari-calcio.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Cagliari%20Calcio.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Cagliari%20Calcio.png",
+    "abbr": "CAG"
   },
   {
     "league": "Serie A",
@@ -381,7 +428,8 @@
     "slug": "como-1907",
     "color": "#105070",
     "file": "assets/crests/serie-a/como-1907.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Como%201907.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Como%201907.png",
+    "abbr": "COM"
   },
   {
     "league": "Serie A",
@@ -389,7 +437,8 @@
     "slug": "frosinone-calcio",
     "color": "#105090",
     "file": "assets/crests/serie-a/frosinone-calcio.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Frosinone%20Calcio.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Frosinone%20Calcio.png",
+    "abbr": "FRO"
   },
   {
     "league": "Serie A",
@@ -397,7 +446,8 @@
     "slug": "genoa-cfc",
     "color": "#b01010",
     "file": "assets/crests/serie-a/genoa-cfc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Genoa%20CFC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Genoa%20CFC.png",
+    "abbr": "GEN"
   },
   {
     "league": "Serie A",
@@ -405,7 +455,8 @@
     "slug": "inter-milan",
     "color": "#1010b0",
     "file": "assets/crests/serie-a/inter-milan.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Inter%20Milan.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Inter%20Milan.png",
+    "abbr": "INT"
   },
   {
     "league": "Serie A",
@@ -413,7 +464,8 @@
     "slug": "juventus-fc",
     "color": "#555555",
     "file": "assets/crests/serie-a/juventus-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Juventus%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Juventus%20FC.png",
+    "abbr": "JUV"
   },
   {
     "league": "Serie A",
@@ -421,7 +473,8 @@
     "slug": "parma-calcio-1913",
     "color": "#305090",
     "file": "assets/crests/serie-a/parma-calcio-1913.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Parma%20Calcio%201913.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Parma%20Calcio%201913.png",
+    "abbr": "PAR"
   },
   {
     "league": "Serie A",
@@ -429,7 +482,8 @@
     "slug": "ss-lazio",
     "color": "#d0b030",
     "file": "assets/crests/serie-a/ss-lazio.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/SS%20Lazio.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/SS%20Lazio.png",
+    "abbr": "LAZ"
   },
   {
     "league": "Serie A",
@@ -437,7 +491,8 @@
     "slug": "ssc-napoli",
     "color": "#10b0f0",
     "file": "assets/crests/serie-a/ssc-napoli.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/SSC%20Napoli.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/SSC%20Napoli.png",
+    "abbr": "NAP"
   },
   {
     "league": "Serie A",
@@ -445,7 +500,8 @@
     "slug": "torino-fc",
     "color": "#901010",
     "file": "assets/crests/serie-a/torino-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Torino%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Torino%20FC.png",
+    "abbr": "TOR"
   },
   {
     "league": "Serie A",
@@ -453,7 +509,8 @@
     "slug": "udinese-calcio",
     "color": "#b09050",
     "file": "assets/crests/serie-a/udinese-calcio.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Udinese%20Calcio.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Udinese%20Calcio.png",
+    "abbr": "UDI"
   },
   {
     "league": "Serie A",
@@ -461,7 +518,8 @@
     "slug": "us-lecce",
     "color": "#d09070",
     "file": "assets/crests/serie-a/us-lecce.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Lecce.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Lecce.png",
+    "abbr": "LEC"
   },
   {
     "league": "Serie A",
@@ -469,7 +527,8 @@
     "slug": "us-sassuolo",
     "color": "#10b050",
     "file": "assets/crests/serie-a/us-sassuolo.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Sassuolo.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Sassuolo.png",
+    "abbr": "SAS"
   },
   {
     "league": "Serie A",
@@ -477,7 +536,8 @@
     "slug": "venezia-fc",
     "color": "#f07010",
     "file": "assets/crests/serie-a/venezia-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Venezia%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Venezia%20FC.png",
+    "abbr": "VEN"
   },
   {
     "league": "Bundesliga",
@@ -485,7 +545,8 @@
     "slug": "1-fc-koln",
     "color": "#f01030",
     "file": "assets/crests/bundesliga/1-fc-koln.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FC%20K%C3%B6ln.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FC%20K%C3%B6ln.png",
+    "abbr": "KOE"
   },
   {
     "league": "Bundesliga",
@@ -493,7 +554,8 @@
     "slug": "1-fc-union-berlin",
     "color": "#d01010",
     "file": "assets/crests/bundesliga/1-fc-union-berlin.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FC%20Union%20Berlin.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FC%20Union%20Berlin.png",
+    "abbr": "FCU"
   },
   {
     "league": "Bundesliga",
@@ -501,7 +563,8 @@
     "slug": "1-fsv-mainz-05",
     "color": "#d01010",
     "file": "assets/crests/bundesliga/1-fsv-mainz-05.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FSV%20Mainz%2005.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FSV%20Mainz%2005.png",
+    "abbr": "M05"
   },
   {
     "league": "Bundesliga",
@@ -509,7 +572,8 @@
     "slug": "bayer-04-leverkusen",
     "color": "#f01010",
     "file": "assets/crests/bundesliga/bayer-04-leverkusen.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png",
+    "abbr": "B04"
   },
   {
     "league": "Bundesliga",
@@ -517,7 +581,8 @@
     "slug": "bayern-munich",
     "color": "#f01030",
     "file": "assets/crests/bundesliga/bayern-munich.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Bayern%20Munich.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Bayern%20Munich.png",
+    "abbr": "FCB"
   },
   {
     "league": "Bundesliga",
@@ -525,7 +590,8 @@
     "slug": "borussia-dortmund",
     "color": "#f0f010",
     "file": "assets/crests/bundesliga/borussia-dortmund.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Borussia%20Dortmund.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Borussia%20Dortmund.png",
+    "abbr": "BVB"
   },
   {
     "league": "Bundesliga",
@@ -533,7 +599,8 @@
     "slug": "borussia-monchengladbach",
     "color": "#555555",
     "file": "assets/crests/bundesliga/borussia-monchengladbach.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Borussia%20M%C3%B6nchengladbach.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Borussia%20M%C3%B6nchengladbach.png",
+    "abbr": "BMG"
   },
   {
     "league": "Bundesliga",
@@ -541,7 +608,8 @@
     "slug": "eintracht-frankfurt",
     "color": "#d01010",
     "file": "assets/crests/bundesliga/eintracht-frankfurt.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Eintracht%20Frankfurt.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Eintracht%20Frankfurt.png",
+    "abbr": "SGE"
   },
   {
     "league": "Bundesliga",
@@ -549,7 +617,8 @@
     "slug": "fc-augsburg",
     "color": "#d01010",
     "file": "assets/crests/bundesliga/fc-augsburg.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/FC%20Augsburg.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/FC%20Augsburg.png",
+    "abbr": "FCA"
   },
   {
     "league": "Bundesliga",
@@ -557,7 +626,8 @@
     "slug": "fc-schalke-04",
     "color": "#105090",
     "file": "assets/crests/bundesliga/fc-schalke-04.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/FC%20Schalke%2004.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/FC%20Schalke%2004.png",
+    "abbr": "S04"
   },
   {
     "league": "Bundesliga",
@@ -565,7 +635,8 @@
     "slug": "hamburger-sv",
     "color": "#1050b0",
     "file": "assets/crests/bundesliga/hamburger-sv.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Hamburger%20SV.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Hamburger%20SV.png",
+    "abbr": "HSV"
   },
   {
     "league": "Bundesliga",
@@ -573,7 +644,8 @@
     "slug": "rb-leipzig",
     "color": "#d01050",
     "file": "assets/crests/bundesliga/rb-leipzig.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/RB%20Leipzig.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/RB%20Leipzig.png",
+    "abbr": "RBL"
   },
   {
     "league": "Bundesliga",
@@ -581,7 +653,8 @@
     "slug": "sc-freiburg",
     "color": "#555555",
     "file": "assets/crests/bundesliga/sc-freiburg.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SC%20Freiburg.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SC%20Freiburg.png",
+    "abbr": "SCF"
   },
   {
     "league": "Bundesliga",
@@ -589,7 +662,8 @@
     "slug": "sc-paderborn-07",
     "color": "#1050b0",
     "file": "assets/crests/bundesliga/sc-paderborn-07.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SC%20Paderborn%2007.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SC%20Paderborn%2007.png",
+    "abbr": "SCP"
   },
   {
     "league": "Bundesliga",
@@ -597,7 +671,8 @@
     "slug": "sv-07-elversberg",
     "color": "#d0b090",
     "file": "assets/crests/bundesliga/sv-07-elversberg.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SV%2007%20Elversberg.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SV%2007%20Elversberg.png",
+    "abbr": "SVE"
   },
   {
     "league": "Bundesliga",
@@ -605,7 +680,8 @@
     "slug": "sv-werder-bremen",
     "color": "#109050",
     "file": "assets/crests/bundesliga/sv-werder-bremen.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SV%20Werder%20Bremen.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SV%20Werder%20Bremen.png",
+    "abbr": "SVW"
   },
   {
     "league": "Bundesliga",
@@ -613,7 +689,8 @@
     "slug": "tsg-1899-hoffenheim",
     "color": "#1050b0",
     "file": "assets/crests/bundesliga/tsg-1899-hoffenheim.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/TSG%201899%20Hoffenheim.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/TSG%201899%20Hoffenheim.png",
+    "abbr": "TSG"
   },
   {
     "league": "Bundesliga",
@@ -621,7 +698,8 @@
     "slug": "vfb-stuttgart",
     "color": "#d01030",
     "file": "assets/crests/bundesliga/vfb-stuttgart.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/VfB%20Stuttgart.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/VfB%20Stuttgart.png",
+    "abbr": "VFB"
   },
   {
     "league": "Super League Ελλάδας",
@@ -629,7 +707,8 @@
     "slug": "ae-kifisia",
     "color": "#303070",
     "file": "assets/crests/super-league-greece/ae-kifisia.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/AE%20Kifisia.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/AE%20Kifisia.png",
+    "abbr": "KIF"
   },
   {
     "league": "Super League Ελλάδας",
@@ -637,7 +716,8 @@
     "slug": "aek-athens",
     "color": "#f0d010",
     "file": "assets/crests/super-league-greece/aek-athens.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/AEK%20Athens.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/AEK%20Athens.png",
+    "abbr": "AEK"
   },
   {
     "league": "Super League Ελλάδας",
@@ -645,7 +725,8 @@
     "slug": "aris-thessaloniki",
     "color": "#f0d010",
     "file": "assets/crests/super-league-greece/aris-thessaloniki.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Aris%20Thessaloniki.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Aris%20Thessaloniki.png",
+    "abbr": "ARI"
   },
   {
     "league": "Super League Ελλάδας",
@@ -653,7 +734,8 @@
     "slug": "asteras-aktor",
     "color": "#103090",
     "file": "assets/crests/super-league-greece/asteras-aktor.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Asteras%20Aktor.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Asteras%20Aktor.png",
+    "abbr": "AST"
   },
   {
     "league": "Super League Ελλάδας",
@@ -661,7 +743,8 @@
     "slug": "atromitos-athens",
     "color": "#103070",
     "file": "assets/crests/super-league-greece/atromitos-athens.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Atromitos%20Athens.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Atromitos%20Athens.png",
+    "abbr": "ATR"
   },
   {
     "league": "Super League Ελλάδας",
@@ -669,7 +752,8 @@
     "slug": "iraklis-thessaloniki",
     "color": "#103070",
     "file": "assets/crests/super-league-greece/iraklis-thessaloniki.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Iraklis%20Thessaloniki.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Iraklis%20Thessaloniki.png",
+    "abbr": "IRA"
   },
   {
     "league": "Super League Ελλάδας",
@@ -677,7 +761,8 @@
     "slug": "kalamata-fc",
     "color": "#b0b070",
     "file": "assets/crests/super-league-greece/kalamata-fc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Kalamata%20FC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Kalamata%20FC.png",
+    "abbr": "KAL"
   },
   {
     "league": "Super League Ελλάδας",
@@ -685,7 +770,8 @@
     "slug": "levadiakos",
     "color": "#70b070",
     "file": "assets/crests/super-league-greece/levadiakos.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Levadiakos.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Levadiakos.png",
+    "abbr": "LVD"
   },
   {
     "league": "Super League Ελλάδας",
@@ -693,7 +779,8 @@
     "slug": "ofi-crete",
     "color": "#555555",
     "file": "assets/crests/super-league-greece/ofi-crete.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/OFI%20Crete.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/OFI%20Crete.png",
+    "abbr": "OFI"
   },
   {
     "league": "Super League Ελλάδας",
@@ -701,7 +788,8 @@
     "slug": "olympiacos-piraeus",
     "color": "#f01030",
     "file": "assets/crests/super-league-greece/olympiacos-piraeus.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Olympiacos%20Piraeus.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Olympiacos%20Piraeus.png",
+    "abbr": "OLY"
   },
   {
     "league": "Super League Ελλάδας",
@@ -709,7 +797,8 @@
     "slug": "panathinaikos",
     "color": "#107030",
     "file": "assets/crests/super-league-greece/panathinaikos.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Panathinaikos.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Panathinaikos.png",
+    "abbr": "PAO"
   },
   {
     "league": "Super League Ελλάδας",
@@ -717,7 +806,8 @@
     "slug": "panetolikos",
     "color": "#f0d010",
     "file": "assets/crests/super-league-greece/panetolikos.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Panetolikos.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Panetolikos.png",
+    "abbr": "PNE"
   },
   {
     "league": "Super League Ελλάδας",
@@ -725,7 +815,8 @@
     "slug": "paok-thessaloniki",
     "color": "#555555",
     "file": "assets/crests/super-league-greece/paok-thessaloniki.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/PAOK%20Thessaloniki.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/PAOK%20Thessaloniki.png",
+    "abbr": "PAOK"
   },
   {
     "league": "Super League Ελλάδας",
@@ -733,6 +824,7 @@
     "slug": "volos-nfc",
     "color": "#d01010",
     "file": "assets/crests/super-league-greece/volos-nfc.png",
-    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Volos%20NFC.png"
+    "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Volos%20NFC.png",
+    "abbr": "VOL"
   }
 ]
