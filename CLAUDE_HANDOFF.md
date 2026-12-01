@@ -9,6 +9,7 @@
 ## Εκκρεμότητες (1/12, μετά το efel-prod111)
 
 ### Για το ChatGPT: σήματα συλλόγων (απόφαση Billy 1/12)
+✓ ωραιοποιήθηκε (efel-prod119) — 92 σήματα και κατάλογος για τα πέντε πρωταθλήματα.
 - Μάζεψε σήματα για τους πιο δυνατούς συλλόγους των 4 μεγάλων πρωταθλημάτων (Premier League, LaLiga, Serie A, Bundesliga) και της Super League Ελλάδας, ώστε ο νέος manager να διαλέγει Πρωτάθλημα → Ομάδα.
 - Αρχεία στο `assets/crests/<league>/<slug>.png` (ή .svg), τετράγωνα, διάφανο φόντο, ~256 px. Κατάλογος `assets/crests/clubs.json`: `[{"league":"Premier League","name":"Arsenal","slug":"arsenal","color":"#ef0107","file":"assets/crests/premier-league/arsenal.png","source":"<url>"}]`.
 - Γράψε την πηγή κάθε εικόνας στο `media-credits.html`. Μην αλλάξεις τη βάση· ο Claude φτιάχνει την επιλογή και τη μοιρασιά στους αυτόματους συλλόγους όταν υπάρχει το `clubs.json`.

@@ -971,3 +971,9 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 - tests/browser.cjs brought up to date and passing end to end (was stopping at the old `.scout-drawer` assertion): two drawers → `.scout-drawer:not(.discovery-drawer)`; fixture cards from standard.json with GP prices; 1 GP = €1.000 amounts (prices, renewals, counters in €1.000 steps, admin units, purchase previews, watchlist plan); mandatory screenshot on score report (stub storage); «Περισσότερα» contents; new lineup model (starters only on the pitch, tap opens card, long press on touch, drag swaps); removed cards (Son old id, Samu Costa); offline face photos tolerated. Result: «Passed sign-in wiring, search, pagination, player dialog, isolated bid, transfer and score submissions, and admin gating.»
 - Assistant: «πότε (θα) παίζουμε με την X;» → that league match, agreed time or a «Πρόταση ώρας» button; last result if none left.
 - Leaked password protection: not needed. All 13 users sign in with Google; the feature is Pro-plan only. Recommended: turn off the Email provider in Supabase Auth (steps in CLAUDE_HANDOFF). Reminder scheduled for Billy.
+
+
+## Club crests · efel-prod119 · 1 December 2026
+
+- Added 92 transparent 256 px club crests for five leagues, with clubs.json and individual source links in media-credits.html. The images are from Football Logos and were resized and padded.
+- Fixed credits page width on narrow screens. Checked the credits page at 390 and 1280 px; no horizontal overflow or page errors. The local file preview cannot load the separately fetched player-photo credits. Checked image contact sheet and text validation. No database or application logic changed.

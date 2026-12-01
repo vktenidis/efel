@@ -162,6 +162,7 @@ body.sign-in .site-footer { padding-bottom: 20px; }
   .site-footer { padding-bottom: 20px; }
 }
 .credits-page {
+  box-sizing: border-box;
   max-width: 48rem;
   margin-inline: auto;
   padding: clamp(18px, 5vw, 56px) 18px;
