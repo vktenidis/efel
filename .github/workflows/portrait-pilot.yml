@@ -1,22 +1,20 @@
-name: Portrait pilot
+name: Review collected portraits
 on:
   pull_request:
     branches: [main]
 permissions:
+  actions: read
   contents: read
 jobs:
-  pilot:
+  report:
     if: github.head_ref == 'data/portrait-pilot'
     runs-on: ubuntu-latest
-    timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node tools/portrait-pilot.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/download-artifact@v4
         with:
           name: portrait-pilot
-          path: portrait-pilot.json
+          run-id: 46516276032
+          github-token: ${{ github.token }}
+      - name: Summarize candidates
+        run: |
+          node -e "const a=require('./portrait-pilot.json'); console.log(JSON.stringify(a.filter(x=>x.status==='candidate')));console.log('REVIEW-SAMPLE',JSON.stringify(a.filter(x=>x.status==='candidate_needs_identity_review').slice(0,20)))"
