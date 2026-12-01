@@ -900,3 +900,8 @@ Added 1782 Wikidata/Commons name-matched portrait candidates with attribution pe
 - Docs artifact «EFEL · Σενάριο ηχογράφησης OBS»: preparation, OBS scenes, the whole spoken text, steps and voice lines for the 6 demo clips, and the list of things left for players to discover (bid-round reveal, assistant character, newspaper story types, auto clubs, player growth, fans).
 - App fix: manager platform tag showed «undefined» for values outside PLAT; now falls back to the stored text. Cache efel-prod109.
 - Not checked: the deck in the Slides viewer itself (checked in Chromium with the same CSS); fonts there are Fira Sans / Fira Sans Condensed.
+
+
+## Missing face portraits · efel-prod110 · 1 December 2026
+
+Added 912 automatically matched Wikimedia images for cards with neither artwork nor same-identity variant artwork. Per owner direction, these candidates are not individually reviewed for identity or watermarks. Existing portraits and eFootball faces remain in place.
