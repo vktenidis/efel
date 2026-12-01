@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+ <defs>
+  <linearGradient id="cloth" x2=".95" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#93d5c9"/><stop offset=".5" stop-color="#3b847f"/><stop offset="1" stop-color="#18414b"/></linearGradient>
+  <pattern id="rib" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 0v7" stroke="#fff" opacity=".14"/></pattern>
+  <path id="shirt" d="M56 19 29 28 8 57 29 74 42 61 39 139Q80 149 121 139L118 61 131 74 152 57 131 28 104 19Q80 34 56 19Z"/>
+ </defs>
+ <use href="#shirt" fill="url(#cloth)" stroke="#bce2d5" stroke-width="2"/><use href="#shirt" fill="url(#rib)"/>
+ <path d="M56 19Q80 48 104 19Q80 31 56 19Z" fill="#192d39" stroke="#e5c597" stroke-width="2"/>
+ <path d="m11 54 21 16m96 0 21-16M41 135q39 9 78 0" fill="none" stroke="#ebc796" stroke-width="4"/>
+</svg>

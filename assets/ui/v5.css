@@ -1853,3 +1853,15 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 /* prod125: αναζήτηση αγοράς με κουμπί */
 .msearch-row{display:flex;gap:8px}.msearch-row input{flex:1;min-width:0}.msearch.pending{box-shadow:0 0 0 2px #f6b81c}
 .pager+p.small{margin-top:6px}
+
+/* Dressing-room palette and collectible shirt for cards without artwork. */
+.ecard.e5 .e5-face .noimg { position:relative; background:transparent url(player-shirt.svg) center/contain no-repeat; border:0; border-radius:0; box-shadow:none; }
+.ecard.e5 .e5-face .noimg svg { visibility:hidden; }
+.ecard.e5 .e5-face .noimg b { position:absolute; inset:38% 0 auto; text-align:center; color:#fff4d8; text-shadow:0 2px 3px #18353f; }
+.ecard.e5 .e5-face.is-fallback { opacity:1; mask-image:none; }
+.menu-directory .morebtn { border-color:#4b6c71; background:linear-gradient(145deg,#294951,#182e3c 72%); box-shadow:inset 0 1px #bde3d32c,0 3px #0a1922,0 5px 12px #07141c66; }
+.menu-directory .morebtn > svg { color:#b8dcd0; }
+.menu-directory > h2:first-child { padding-right:86px; background:#192e3c url(../../logo.jpg) right 14px center / auto 80% no-repeat; }
+#view .pbtn:not(.ghost):not(:disabled) { background:linear-gradient(#f7d49e,#dfab68); color:#2a221c; border:1px solid #e6bd84; box-shadow:inset 0 1px #fff5dd99,0 2px #815732,0 4px 9px #07141c55; }
+#view .pbtn:not(.ghost):not(:disabled):active { box-shadow:inset 0 2px 3px #6b481f55; }
+@media(min-width:900px) { .pending-matches { grid-template-columns:repeat(2,minmax(0,1fr)); } }

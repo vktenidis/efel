@@ -1028,3 +1028,8 @@ Reused the EFEL stadium and press-room photographs for the newspaper, pitch and 
   - Assistant: shows the typing dots and answers after a random 1–2,75 s (in 0,25 s steps); never instantly.
   - Names in vocative: PERS.voc (Βασίλης→Βασίλη, Κώστας→Κώστα, Γιώργος→Γιώργο, Νίκος→Νίκο, Αλέξανδρος/Στέφανος/Άγγελος→-ε, Ηρακλής→Ηρακλή, Latin Vasilis→Vasili); used in every assistant line. DB: supabase/34_nudge_vocative.sql (applied): efel_vocative + the inactivity call uses it («Κώστα, πού είσαι ρε φίλε;»).
 - tests/browser.cjs updated (search with Enter / Αναζήτηση, top pager); full suite passes. Playwright 390/1280: typed name does not filter until Enter; bottom «Επόμενη» lands on the results start with the search box off-screen; top «Επόμενη» keeps the scroll; assistant replies after ~1,8–2 s with the dots shown.
+
+
+## Club palette and card illustration · efel-prod126 · 2 December 2026
+
+Added an original local shirt illustration for player cards without artwork, keeping the player initials. Updated menu surfaces, EFEL panel logo, primary button depth and the desktop pending-match grid in CSS. Reviewed More at 390 and 1280 px using fixture data.
