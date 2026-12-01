@@ -1750,3 +1750,6 @@ button.chat-person:disabled{cursor:default}
 .mgrcard .mc-gear{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #2c4a6e;border-radius:50%;background:#14263f;color:#ffd56a;cursor:pointer}
 .mgrcard .mc-gear svg{width:20px;height:20px}
 .mgrcard .mc-gear:hover{background:#1c3454}
+
+/* prod117: λειτουργικό μέγεθος για το live (το ChatGPT μπορεί να το ντύσει) */
+.live-frame{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden;margin:8px 0}.live-frame iframe{width:100%;height:100%;border:0;display:block}
