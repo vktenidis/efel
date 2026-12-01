@@ -131,7 +131,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod123').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod124').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -715,7 +715,8 @@ function vMore(){
     <details class="menu-settings"><summary>Ρυθμίσεις λογαριασμού</summary><div class="moregrid">${[
       `<button class="morebtn" data-act="profile">${IC.user}<span>Επεξεργασία προφίλ</span></button>`,
       '<button class="morebtn" data-act="installInfo">'+IC.chev+'<span>Εγκατάσταση EFEL</span><small>Προσθήκη στην αρχική οθόνη</small></button>',
-      '<button class="morebtn" data-act="logout">'+IC.chev+'<span>Αποσύνδεση</span></button>'].join('')}</div></details></section>`;
+      '<button class="morebtn" data-act="logout">'+IC.chev+'<span>Αποσύνδεση</span></button>',
+      myTeam()?`<button class="morebtn danger" data-act="leaveAsk">${IC.user}<span>Αποχώρηση από τη ${esc(myTeam().name)}</span><small>Γίνεσαι θεατής· ο σύλλογος μένει στη λίγκα</small></button>`:''].join('')}</div></details></section>`;
 }
 function vTable(){return leagueBar()+`<section class="card"><h2>Βαθμολογία</h2><div class="small muted" style="margin-bottom:10px">Νίκη 3, ισοπαλία 1. Ισοβαθμία: διαφορά τερμάτων, μετά γκολ υπέρ. Μετράνε μόνο επιβεβαιωμένα αποτελέσματα.${isAutoLg()?' Οι αγώνες αυτής της λίγκας προσομοιώνονται και δεν αναμειγνύονται με την ανθρώπινη.':''}</div>${tableHTML(true)}</section>`+archiveHTML()}
 
@@ -1028,7 +1029,12 @@ const A={
     <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Άκυρο</button><button data-act="actDo" data-id="${esc(pid)}">Ενεργοποίηση</button></div></div>`)},
   async actDo(pid){if(!$('#actTerms')?.checked)return toast('Τσέκαρε τη δήλωση');closeM();await w(()=>rpc('efel_confirm_activation',{p_player:npid(pid),p_terms:true}),'Ο παίκτης ενεργοποιήθηκε')},
   async actUnable(pid){await w(()=>rpc('efel_declare_unable',{p_player:npid(pid)}),'Καταγράφηκε. Επίλεξε άλλον ενεργό παίκτη από το ρόστερ σου.')},
-  async leaveClub(){const mt=myTeam();if(!mt)return;await w(()=>rpc('efel_end_manager',{p_club:+mt.id,p_reason:'Αποχώρηση'}),'Αποχώρησες. Ο σύλλογος συνεχίζει και περιμένει νέο manager.')},
+  leaveAsk(){const mt=myTeam();if(!mt)return;const o=(S.offers||[]).filter(x=>x.status==='open'&&x.from===mt.id).length;
+    openM(`<div class="box"><div class="bh">Αποχώρηση από τη ${esc(mt.name)}<small>Δεν αναιρείται από εσένα</small></div>
+     <ul class="small"><li>Γίνεσαι <b>θεατής</b>: βλέπεις τη λίγκα, αλλά δεν παίζεις και δεν κάνεις μεταγραφές.</li><li>Ο σύλλογος μένει με το ρόστερ και τα χρήματά του και περιμένει νέο manager.</li>${o?`<li>Ακυρώνονται ${o} ${o>1?'ανοιχτές προτάσεις σου':'ανοιχτή πρότασή σου'}.</li>`:''}<li>Για να ξαναμπείς χρειάζεται νέο αίτημα και έγκριση από τη διοργάνωση.</li></ul>
+     <label class="small">Γράψε <b>ΑΠΟΧΩΡΗΣΗ</b> για επιβεβαίωση<input id="leave_ok" autocomplete="off"></label>
+     <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Άκυρο</button><button class="danger" data-act="leaveClub">Αποχώρηση</button></div></div>`)},
+  async leaveClub(){const mt=myTeam();if(!mt)return;if(($('#leave_ok')?.value||'').trim().normalize('NFD').replace(/\p{M}/gu,'').toUpperCase()!=='ΑΠΟΧΩΡΗΣΗ')return toast('Γράψε ΑΠΟΧΩΡΗΣΗ για επιβεβαίωση');closeM();await w(()=>rpc('efel_end_manager',{p_club:+mt.id,p_reason:'Αποχώρηση'}),'Αποχώρησες. Ο σύλλογος συνεχίζει και περιμένει νέο manager.')},
   calNav(d){const m=S.calM||new Date();S.calM=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+(+d),1,12));render(true)},
   calday(md){md=+md;const ms=S.matches.filter(m=>m.md===md);openM(`<div class="box"><div class="bh">${md}η αγωνιστική<small>${fmtD(mdDate(md))}</small></div>${ms.map(m=>`<div class="match"><div class="h">${tlink(m.home)} ${tdot(m.home)}</div><div class="score">${m.status==='final'||m.status==='reported'?`${m.hs} - ${m.as}`:'–'}</div><div class="a">${tdot(m.away)}${tlink(m.away)}</div><div class="mact">${m.status==='reported'?'<span class="small muted">Περιμένει επιβεβαίωση</span>':''}<button class="ghost" data-act="mcard" data-id="${m.id}">Καρτέλα</button></div></div>`).join('')}</div>`)},
   /* διοργάνωση */
