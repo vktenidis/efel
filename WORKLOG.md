@@ -916,3 +916,13 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 - Notifications: two tabs in the bell, «Ομάδα & διοίκηση» and «Από managers» (kinds friendly, offer, match, message, plus to-dos for offers and match scores/times). Each tab has its own count; opening a tab marks only its notifications read. The bell now also opens for users without a club.
 - Menu → «Περισσότερα» with only what the bottom bar lacks: Εφημερίδα, Βαθμολογία, Ομάδες, Κανονισμός, Οικονομικά, Μηνύματα, Καρτέλα προπονητή, Αναφορά προβλήματος, Διαχείριση, ρυθμίσεις.
 - Checked: node --check, UTF-8; migration 26 on a local Postgres 16 with all migrations 01–25 replayed (Supabase stubs): send, admin notification, fixed → user notification, non-admin refused, empty text refused, rerun idempotent. Playwright with the showcase fixture at 390 and 1280: 30 assistant phrases, bell tabs, feedback send flow, Περισσότερα; no page errors. Not checked on a real phone.
+
+
+## Assistant in «Μάκης» voice: results, scouting, next match · efel-prod112 · 1 December 2026 (Athens)
+
+- Owner phrase templates (1/12): warmer replies by first name. Money: «Κάτσε να σου ανοίξω τα οικονομικά…». Next match: «Για να δω… Α, με την X παίζεις… δεν έχετε κανονίσει ώρα ακόμα. Αν θες, στέλνω πρόταση ώρας στον <manager>» with a button to the match card. First message of the day without a greeting: «Έλα <όνομα>, πες και μια καλησπέρα ρε φίλε…». Unknown phrase without API: «Δεν σε κατάλαβα ρε <όνομα>…».
+- «Παίξαμε/κερδίσαμε/χάσαμε … (φιλικό) με την X [3-1]»: finds the scheduled friendly or the open league match with X, asks for screenshot and score, button opens the existing report form; a score in the phrase is pre-filled (our goals first, mapped to home/away). Already reported by the opponent → points to confirmation.
+- «Βρήκα τον Robertinho και δεν είναι στη λίστα»: «Μπράβο ρε …, πού το βρήκες αυτό το φυντάνι;» and a button that opens Μεταγραφές → Ανακάλυψη κάρτας with the name pre-filled (existing scouting request, no new rules).
+- «Βρες μου παίκτη 75 στο CB» now filters OVR 75+.
+- coach-assistant: new intents feedback, scout, result; free replies («other») in the same friendly voice, with the manager's first name and the assistant's name in the context. Pending owner answer: whether the assistant may tease again after many messages («με έχεις τεντώσει»); not implemented.
+- Checked: node --check, UTF-8, Playwright 390/1280 with the showcase fixture (greeting tease, money, result with 3-1 pre-filled as 1-3 for an away match, scouting drawer opens with the name), no page errors.

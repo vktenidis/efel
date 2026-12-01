@@ -11,20 +11,21 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "todo", "offers", "window", "pace", "leader", "market", "rule", "squad", "compare", "message", "other"];
+const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "todo", "offers", "window", "pace", "leader", "market", "rule", "squad", "compare", "message", "feedback", "scout", "result", "other"];
 const TOPICS = ["score", "friendly", "pace", "window", "talk", "activation", "offers", "tiers", "reserve", "complaints"];
 const SQUAD = ["best", "priciest", "count", "inactive", "contracts"];
 const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:history", "club:stats", "transfers", "market", "calendar", "matches", "table", "rules", "paper", "teams", "home", "more"];
 const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "SS", "CF"];
 
-const SYSTEM = `Είσαι ο βοηθός πλοήγησης της ιστοσελίδας μιας λίγκας eFootball. Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
+const SYSTEM = `Είσαι ο βοηθός προπονητή σε μια λίγκα eFootball (ιστοσελίδα). Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
 Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"player2":string|null,"max_price":number|null,"min_ovr":number|null,"topic":one of ${JSON.stringify(TOPICS)}|null,"squad":one of ${JSON.stringify(SQUAD)}|null,"reply":string|null}
 friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
 money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
 todo=τι εκκρεμεί. offers=οι προτάσεις μεταγραφών μου. window=αν/πότε είναι ανοιχτή η μεταγραφική. pace=ψηφοφορία ρυθμού λίγκας. leader=ποιος είναι πρώτος.
 market=αναζήτηση παικτών στην αγορά (position, max_price σε εκατ. €, min_ovr). rule=ερώτηση κανονισμού (topic). squad=ερώτηση για το ρόστερ μου (squad).
 compare=σύγκριση δύο παικτών (player, player2). message=ιδιωτικό μήνυμα στον manager ενός συλλόγου (club).
-other=τίποτα από αυτά: γράψε στο reply μία σύντομη φράση στα ελληνικά για το τι μπορεί να κάνει ο βοηθός. Ποτέ μην επινοείς αριθμούς ή δεδομένα.
+feedback=παράπονο ή πρόβλημα με την εφαρμογή (κουμπί που δεν δουλεύει, σφάλμα): βάλε στο reply τη φράση του όπως την έγραψε. scout=βρήκε παίκτη που δεν υπάρχει στη λίστα (player=το όνομα). result=λέει ότι έπαιξε ήδη αγώνα ή φιλικό (club=αντίπαλος).
+other=τίποτα από αυτά: γράψε στο reply 1-2 σύντομες φράσεις στα ελληνικά με ύφος φιλικού, πειραχτικού βοηθού προπονητή που μιλά στον manager με το μικρό του όνομα ("ρε φίλε"), χωρίς βρισιές, και πες τι μπορείς να κάνεις. Ποτέ μην επινοείς αριθμούς, αποτελέσματα ή δεδομένα της λίγκας.
 Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
 
 function clean(raw: any) {
@@ -44,7 +45,7 @@ function clean(raw: any) {
     min_ovr: Number.isInteger(raw?.min_ovr) && raw.min_ovr >= 40 && raw.min_ovr <= 99 ? raw.min_ovr : null,
     topic: TOPICS.includes(raw?.topic) ? raw.topic : null,
     squad: SQUAD.includes(raw?.squad) ? raw.squad : null,
-    reply: s(raw?.reply, 200),
+    reply: s(raw?.reply, 300),
   };
 }
 
@@ -107,6 +108,7 @@ Deno.serve(async (req) => {
   const user = [
     `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)}`,
     `Ο σύλλογός μου: ${String(ctx.club ?? "—").slice(0, 60)} · σχηματισμός ${String(ctx.formation ?? "—").slice(0, 10)}`,
+    `Το όνομά μου: ${String(ctx.me ?? "—").slice(0, 30)} · ο βοηθός λέγεται ${String(ctx.ast ?? "—").slice(0, 40)}`,
     `Σύλλογοι: ${list(ctx.clubs, 40).join(", ")}`,
     `Ρόστερ: ${list(ctx.roster, 40).join(", ")}`,
     `Φράση: ${text}`,
