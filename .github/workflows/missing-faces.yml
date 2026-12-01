@@ -1,0 +1,19 @@
+name: Export missing face results
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  report:
+    if: github.head_ref == 'data/missing-faces-batch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: missing-face-candidates
+          run-id: 46584622723
+          github-token: ${{ github.token }}
+      - run: |
+          node -e "const a=require('./portrait-pilot.json').filter(x=>x.status==='candidate'||x.status==='candidate_needs_identity_review');for(let i=0;i<a.length;i+=100)console.log('BATCH',i,JSON.stringify(a.slice(i,i+100).map(({id,name,wikidata,file,source,license,author,status})=>({id,name,wikidata,file,source,license,author,status}))))"
