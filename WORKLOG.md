@@ -885,3 +885,8 @@ Added 13 watermark-free Wikimedia Commons portraits for high-rated cards that pr
 ## Bulk portrait matches · efel-prod106 · 1 December 2026
 
 Added 76 automatically matched Wikimedia portraits from the 3,000-card pilot where name and age matched. Per owner direction, visual identity and absence of watermarks have not been individually verified and remain open to corrections. Credits and source are retained; existing entries are not overwritten. Remaining candidates require review.
+
+
+## Bulk portrait candidates · efel-prod107 · 1 December 2026
+
+Added 1782 Wikidata/Commons name-matched portrait candidates with attribution per owner request. These are unverified by age or visually, including for watermarks; they may need correction. Existing portraits remain intact and missing images fall back to the original display.
