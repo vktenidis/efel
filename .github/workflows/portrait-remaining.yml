@@ -1,0 +1,29 @@
+name: Collect remaining missing faces
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  collect:
+    if: github.head_ref == 'data/remaining-missing-faces'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: missing-face-candidates
+          run-id: 46584622723
+          path: previous
+          github-token: ${{ github.token }}
+      - run: node tools/portrait-remaining.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remaining-face-candidates
+          path: portrait-pilot.json
