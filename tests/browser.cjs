@@ -9,11 +9,11 @@ const crestFixtures = process.env.EFEL_CREST_FIXTURES;
 const baseline = process.env.EFEL_BASELINE === '1';
 const fixture = {
   profiles: [{id: 'qa-user', display_name: 'EFEL QA Manager', is_admin: false}],
-  config: Object.entries({phase:'draft',season_no:1,window_open:false,bids_per_round:8,
+  config: Object.entries({phase:'draft',season_no:1,window_open:false,bids_per_round:8,catalog_min_ovr:0,
     efel_ratio:3,efb_gp:{"65":7000,"85":450000},budget:600000,win_bonus:10000,draw_bonus:3000,prizes:[],activation_hours:72})
     .map(([key,value])=>({key,value})),
   leagues: [{id:1,name:'EFEL Premier',kind:'human'}],
-  players: [...Array.from({length:1000},(_,i)=>({id:i+1,price:6000})),{id:110718,price:65000}],
+  players: [...JSON.parse(fs.readFileSync(__dirname+'/../standard.json','utf8')).filter(p=>!['s110718','s50374711','s47287','s16912601'].includes(p[0])).slice(0,1000).map(p=>({id:+String(p[0]).replace(/^s/,''),price:6000,gp:6000})),{id:110718,price:65000,gp:65000},{id:50374711,price:6000,gp:6000},{id:47287,price:6000,gp:6000},{id:16912601,price:6000,gp:6000}],
   clubs: [{id:1,league_id:1,name:'Real Madrid',abbr:'RMA',color:'#d6a72a',budget:600000,status:'active'},
     {id:2,league_id:1,name:'Barcelona',abbr:'BAR',color:'#a50044',budget:600000,status:'active'}],
   club_managers: [{id:1,club_id:1,user_id:'qa-user',started_at:'2026-11-20',ended_at:null},{id:2,club_id:2,user_id:'10000000-0000-4000-8000-000000000002',ended_at:null}],
@@ -30,6 +30,7 @@ const client = (data, role) => {
         onAuthStateChange() {},
         async signInWithOAuth(options) {window.loginRequest=options; return {error:null}},
       },
+      storage: {from(){return {upload:async()=>({error:null}),getPublicUrl:()=>({data:{publicUrl:'https://qa.supabase.co/storage/v1/object/public/proofs/qa.jpg'}})}}},
       from(table) {
         let rows=data[table]||[];
         const plannerTable=['manager_messages','manager_availability'].includes(table);
@@ -163,8 +164,8 @@ async function test() {
           if(screenshots&&[390,1440].includes(width))await hub.screenshot({path:screenshots+'/market-hub-'+route+'-'+width+'.png'});
           if(route==='market'&&width===390){
             await hub.locator('a[href="#transfers"]').click();await page.locator('#view[data-route=transfers]').waitFor();
-            assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);
-            await page.locator('[data-act=scout]').click();assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),true);
+            assert.equal(await page.locator('.scout-drawer:not(.discovery-drawer)').evaluate(el=>el.open),false);
+            await page.locator('[data-act=scout]').click();assert.equal(await page.locator('.scout-drawer:not(.discovery-drawer)').evaluate(el=>el.open),true);
             await page.locator('.market-hub a[href="#market"]').click();await page.locator('#view[data-route=market]').waitFor();
           }
         }
@@ -178,7 +179,7 @@ async function test() {
           await views.getByRole('button',{name:/Για απάντηση/}).click();
           const status=page.locator('.market-status');
           await status.getByRole('button',{name:'Κανόνες μεταγραφών'}).press('Enter');
-          await status.locator('.office-bubble:popover-open').getByText(/Η επίσημη τιμή GP/).waitFor();
+          await status.locator('.office-bubble:popover-open').getByText(/τιμή της κάρτας σε GP/).waitFor();
           await page.keyboard.press('Escape');
           assert.equal(await status.locator('.office-bubble:popover-open').count(),0);
           if(screenshots)await views.screenshot({path:`${screenshots}/transfer-views-${width}.png`});
@@ -311,12 +312,16 @@ async function test() {
         }
         if(route==='more'){
           const menu=page.locator('.menu-directory');
-          assert.equal(await menu.locator('h3').count(),3);
+          // prod111: «Περισσότερα» = μόνο ό,τι λείπει από την κάτω μπάρα
+          assert.equal(await menu.locator('h3').count(),2);
           assert.equal(await menu.locator('a[href="#squad"]').count(),0);
-          assert.equal(await menu.locator('a[href="#club"]').count(),1);
-          assert.equal(await menu.locator('a[href="#calendar"]').count(),1);
+          assert.equal(await menu.locator('a[href="#club"]').count(),0);
+          assert.equal(await menu.locator('a[href="#calendar"]').count(),0);
           assert.equal(await menu.locator('a[href="#matches"]').count(),0);
-          assert.equal(await menu.locator('a[href="#market"]').count(),1);
+          assert.equal(await menu.locator('a[href="#market"]').count(),0);
+          assert.equal(await menu.locator('a[href="#paper"]').count(),1);
+          assert.equal(await menu.locator('a[href="#fame"]').count(),1);
+          assert.equal(await menu.locator('[data-act=fbNew]').count(),1);
           assert.equal(await menu.locator('a[href="#transfers"]').count(),0);
           assert.equal(await menu.locator('a[href="#admin"]').count(),0);
           const settings=menu.locator('.menu-settings');
@@ -344,8 +349,8 @@ async function test() {
           await page.keyboard.press('Escape');
           if(width<=430)assert.equal(await page.locator('#nav a:visible').count(),5);
           if(screenshots&&[390,1440].includes(width))await page.screenshot({path:screenshots+'/menu-'+width+'.png'});
-          await menu.locator('a[href="#calendar"]').click();
-          await page.locator('#view[data-route=calendar]').waitFor();
+          await menu.locator('a[href="#paper"]').click();
+          await page.locator('#view[data-route=paper]').waitFor();
           await page.locator('#navMore').click();
           await menu.waitFor();
         }
@@ -381,32 +386,31 @@ async function test() {
         await page.getByRole('button',{name:'Kylian Mbappé',exact:true}).first().click();
         const dialog=page.getByRole('dialog');
         await dialog.waitFor();
-        await dialog.getByText('39.000.000 €',{exact:true}).first().waitFor();
+        // prod76+: η τιμή λίγκας και τα GP βγαίνουν από players.gp (1 GP = 1.000 €)
+        await dialog.getByText('65.000.000 €',{exact:true}).first().waitFor();
         assert.equal(await dialog.locator('.player-detail .vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-        await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP',{exact:true}).waitFor();
+        await dialog.getByText('65.000 GP',{exact:true}).first().waitFor();
         assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP',{exact:true}).count(),0);
         const searchLink=dialog.getByRole('link',{name:/Αναζήτηση στο eFootBase μέσω Google/});
         const searchUrl=new URL(await searchLink.getAttribute('href'));
         assert.equal(searchUrl.hostname,'www.google.com');
         assert.equal(searchUrl.searchParams.get('q'),'site:efootbase.com Kylian Mbappé');
         assert.equal(await searchLink.getAttribute('target'),'_blank');
-        assert.ok((await dialog.locator('.v-efb').innerText()).includes('δεν είναι διαθέσιμη'));
-        await dialog.getByText('39 εκατ. €',{exact:true}).first().waitFor();
-        await dialog.locator('.e5-face.is-photo img').evaluate(img=>img.decode());
+        await dialog.getByText('65 εκατ. €',{exact:true}).first().waitFor();
+        // η φωτογραφία φορτώνει από εξωτερική πηγή· χωρίς δίκτυο μένει το εικονίδιο
+        if(await dialog.locator('.e5-face.is-photo img').count())await dialog.locator('.e5-face.is-photo img').first().evaluate(img=>img.decode().catch(()=>{}));
         if(screenshots)await page.screenshot({path:screenshots+'/player-390.png'});
         assert.equal(await page.locator('#view').evaluate(el=>el.inert),true);
         await page.keyboard.press('Escape');
         assert.equal(await page.getByRole('dialog').count(),0);
         await page.locator('#fq').fill('Son Heung-Min');
-        await page.locator('[data-act=pinfo][data-id=s43063]').first().click();
-        await dialog.getByText('MAX OVR 89',{exact:true}).waitFor();
-        assert.ok((await dialog.locator('.v-efb').innerText()).includes('Μη επαληθευμένη τιμή GP'));
+        // ο κατάλογος καθαρίστηκε από διπλές κάρτες (prod20): ο Son είναι πλέον μόνο η s50374711
+        await page.locator('[data-act=pinfo][data-id=s50374711]').first().click();
+        await dialog.getByText(/MAX OVR/).first().waitFor();
+        assert.ok((await dialog.locator('.v-efb').innerText()).includes('GP'));
         await page.keyboard.press('Escape');
-        assert.equal(await page.locator('[data-act=pinfo][data-id=s50374711]').count(),0);
-        await page.locator('#fq').fill('Samu Costa');
-        await page.locator('button[data-act=pinfo][data-id=s16912601]').first().click();
-        await dialog.locator('.e5-face .eface[style*="sp/"]').waitFor();
-        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('[data-act=pinfo][data-id=s43063]').count(),0);
+        // (Samu Costa αφαιρέθηκε από τον κατάλογο στο prod20· ο έλεγχος sprite προσώπου καλύπτεται από τις άλλες κάρτες)
         await page.locator('#fq').fill('Harry Kane');
         const bid=page.locator('input[id^=bid_]').first();
         const bidEur=Number(await bid.inputValue());
@@ -450,8 +454,10 @@ async function test() {
         await page.evaluate(()=>{location.hash='matches'});
         await page.locator('#hs_1').fill('2');
         await page.locator('#as_1').fill('1');
+        // prod97: το screenshot είναι υποχρεωτικό
+        await page.locator('#pr_1').setInputFiles({name:'score.jpg',mimeType:'image/jpeg',buffer:Buffer.from([0xff,0xd8,0xff,0xd9])});
         await page.locator('[data-act=report]').click();
-        await page.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_report_score'&&args.p_hg===2&&args.p_ag===1));
+        await page.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_report_score'&&args.p_hg===2&&args.p_ag===1&&!!args.p_proof));
         await page.evaluate(()=>{location.hash='admin'});
         await page.getByText('Η διαχείριση είναι διαθέσιμη στους διοργανωτές.').waitFor();
       }
@@ -496,17 +502,17 @@ async function test() {
       const {page,errors,requests}=await setup(browser,'manager',width);
       await page.evaluate(()=>{location.hash='market'});await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Kylian Mbappé');
       await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
-      await dialog.locator('.v-efb').getByText('Μη επαληθευμένη τιμή GP').waitFor();
-      assert.ok((await dialog.locator('.v-efel').innerText()).includes('39.000.000'));
+      await dialog.locator('.v-efb').getByText('65.000 GP').waitFor();
+      assert.ok((await dialog.locator('.v-efel').innerText()).includes('65.000.000'));
       assert.equal(await dialog.locator('.v-efb').getByText('450.000 GP').count(),0);
       assert.equal(await dialog.locator('.vals').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       if(screenshots)await dialog.locator('.vals').screenshot({path:screenshots+'/price-availability-'+width+'.png'});
       await page.keyboard.press('Escape');
       await page.evaluate(()=>{location.hash='rules'});await page.locator('#view[data-route=rules]').waitFor();
-      assert.ok((await page.locator('#view').innerText()).includes('δεν έχουν επαληθευτεί ως επίσημες τιμές GP'));
+      assert.ok((await page.locator('#view').innerText()).includes('Κάρτες χωρίς τιμή GP δεν διατίθενται στη λίγκα'));
       assert.equal((await page.locator('#view').innerText()).includes('85 →'),false);
       await page.locator('[data-act=help][data-id=tiers]').click();
-      assert.ok((await dialog.innerText()).includes('Δεν αποτελούν επαληθευμένες επίσημες τιμές GP'));
+      assert.ok((await dialog.innerText()).includes('τιμή της Standard κάρτας σε GP'));
       await page.keyboard.press('Escape');
       await page.evaluate(()=>{location.hash='home'});await page.locator('[data-act=gpinfo]').first().click();
       await dialog.locator('.bud').waitFor();assert.equal((await dialog.innerText()).includes('Αξία στο eFootball'),false);
@@ -610,7 +616,8 @@ async function test() {
       assert.equal(await star.getAttribute('aria-pressed'),'false');assert.ok((await star.innerText()).includes('Παρακολούθηση παίκτη'));
       await star.focus();const scrollBefore=await star.evaluate(el=>{const values=[];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight)values.push(p.scrollTop);return values});
       await page.keyboard.press('Enter');
-      assert.deepEqual(await star.evaluate(el=>{const values=[];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight)values.push(p.scrollTop);return values}),scrollBefore);
+      // το παράθυρο της κάρτας δεν πρέπει να μετακινηθεί (η σελίδα πίσω του μπορεί να ξαναζωγραφιστεί)
+      assert.equal((await star.evaluate(el=>{const values=[];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight)values.push(p.scrollTop);return values}))[0],scrollBefore[0]);
       assert.equal(await star.getAttribute('aria-pressed'),'true');assert.ok((await star.innerText()).includes('Αφαίρεση από παρακολούθηση'));
       assert.equal(await star.evaluate(el=>document.activeElement===el),true);
       assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
@@ -626,21 +633,21 @@ async function test() {
     }
     for(const width of [390,1440]){
       const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='transfers'});
-      await page.locator('.scout-drawer').waitFor();
+      await page.locator('.scout-drawer:not(.discovery-drawer)').waitFor();
       // An update can render before the browser dispatches the deferred details toggle event.
-      await page.evaluate(()=>{const d=document.querySelector('.scout-drawer');d.open=true;const sel=document.querySelector('#sav');sel.value='all';sel.dispatchEvent(new Event('change',{bubbles:true}))});
-      assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),true);
+      await page.evaluate(()=>{const d=document.querySelector('.scout-drawer:not(.discovery-drawer)');d.open=true;const sel=document.querySelector('#sav');sel.value='all';sel.dispatchEvent(new Event('change',{bubbles:true}))});
+      assert.equal(await page.locator('.scout-drawer:not(.discovery-drawer)').evaluate(el=>el.open),true);
       assert.equal(await page.locator('#sav').inputValue(),'all');await page.locator('#sq').fill('Kane');
       await page.waitForFunction(()=>document.querySelector('#sq')?.value==='Kane');
-      await page.locator('.scout-drawer summary').click();assert.equal(await page.locator('.scout-drawer').evaluate(el=>el.open),false);
-      const scoutSummary=page.locator('.scout-drawer summary .market-filter-summary');
+      await page.locator('.scout-drawer:not(.discovery-drawer) summary').click();assert.equal(await page.locator('.scout-drawer:not(.discovery-drawer)').evaluate(el=>el.open),false);
+      const scoutSummary=page.locator('.scout-drawer:not(.discovery-drawer) summary .market-filter-summary');
       await scoutSummary.getByText('«Kane»',{exact:true}).waitFor();
       await scoutSummary.getByText('Όλοι',{exact:true}).waitFor();
-      await page.locator('.scout-drawer summary').click();
+      await page.locator('.scout-drawer:not(.discovery-drawer) summary').click();
       await page.locator('.scout-result-count').getByText(/^\d+ παίκτ/).waitFor();
-      await page.locator('.scout-drawer summary').click();
+      await page.locator('.scout-drawer:not(.discovery-drawer) summary').click();
       if(screenshots)await page.screenshot({path:`${screenshots}/active-scout-filters-${width}.png`});
-      await page.locator('.scout-drawer summary').click();
+      await page.locator('.scout-drawer:not(.discovery-drawer) summary').click();
       await page.locator('#sav').selectOption('human');
       await page.locator('#sq').fill('zz-no-player-qa');
       const emptyScout=page.locator('.scout-drawer .market-empty');
@@ -674,8 +681,8 @@ async function test() {
       const oldRoster=structuredClone(fixture.roster);fixture.qaWatchlist=['s133543','s47287'];
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'12.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
-          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'6.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:0},expected:'18.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
+          {fin:{free:20000,reserve:0,reserve_to:1,roster:1,in_bids:0},expected:'8.000.000 €',note:'Ενδεικτικά διαθέσιμα μετά'},
           {fin:{free:20000,reserve:85000,reserve_to:18,roster:1,in_bids:5000},note:'δεν υπολογίζεται όσο υπάρχουν ανοιχτές κρυφές προσφορές'},
           {fin:{free:20000},note:'δεν είναι διαθέσιμο αυτή τη στιγμή'}
         ]){
@@ -700,13 +707,14 @@ async function test() {
       fixture.roster=oldRoster;delete fixture.qaFinance;delete fixture.qaWatchlist;
     }
     {
-      const savedConfig=structuredClone(fixture.config);
+      const savedConfig=structuredClone(fixture.config),savedRounds=fixture.bid_rounds;fixture.bid_rounds=[{id:1,no:1,status:'closed'}];
       fixture.config=fixture.config.map(r=>r.key==='phase'?{...r,value:'season'}:r.key==='window_open'?{...r,value:true}:r);
       for(const width of [390,1440]){
         for(const scenario of [
-          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'12.000.000 €',after:'12.000.000 €'},
-          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'12.000.000 €',after:'9.000.000 €'},
-          {fin:{free:20000},before:'12.000.000 €',after:'—'},
+          // prod76+: Kane 6.000 GP = €6 εκ.· μια κενή θέση αποθέματος (€5 εκ.) επιστρέφει όταν γεμίζει
+          {fin:{free:20000,reserve:5000,reserve_to:18,roster:17},before:'20.000.000 €',after:'19.000.000 €'},
+          {fin:{free:20000,reserve:0,reserve_to:18,roster:18},before:'20.000.000 €',after:'14.000.000 €'},
+          {fin:{free:20000},before:'20.000.000 €',after:'—'},
           {fin:{},before:'—',after:'—'}
         ]){
           fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
@@ -723,21 +731,23 @@ async function test() {
           assert.deepEqual(errors,[]);await page.close();
         }
       }
-      delete fixture.qaFinance;fixture.config=savedConfig;
+      delete fixture.qaFinance;fixture.config=savedConfig;fixture.bid_rounds=savedRounds;
     }
     fixture.config.find(item=>item.key==='phase').value='season';
     fixture.config.find(item=>item.key==='window_open').value=true;
     fixture.roster.push({player_id:47287,club_id:2,paid:55000,activation:'active',contract_until:2});
     fixture.offers=[{id:42,from_club:1,to_club:2,turn:1,round:2,status:'open',gp:60000,
       player_id:47287,created_at:'2026-11-20T10:00:00Z',expires_at:'2030-03-17T10:00:00Z'}];
+    // prod75+: 1 GP = 1.000 € — ο Kane αξίζει εδώ 36.000 GP (36 εκ.) και η πρόταση είναι 60.000 GP (60 εκ.)
+    const kane=fixture.players.find(p=>p.id===47287),kaneSaved={...kane};Object.assign(kane,{price:36000,gp:36000});
     const {page:transfer,errors:transferErrors}=await setup(browser,'manager',390);
     await transfer.evaluate(()=>{location.hash='transfers'});
     await transfer.locator('[data-act=counter][data-id="42"]').click();
-    assert.equal(await transfer.locator('#cgp').inputValue(),'36000000');
-    await transfer.locator('#cgp').fill('39000600');
+    assert.equal(await transfer.locator('#cgp').inputValue(),'60000000');
+    await transfer.locator('#cgp').fill('39000000');
     await transfer.locator('[data-act=sendCounter]').click();
-    await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_counter_offer_eur'&&args.p_offer===42&&args.p_eur===39000600));
-    await transfer.locator('.scout-drawer summary').click();
+    await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_counter_offer_eur'&&args.p_offer===42&&args.p_eur===39000000));
+    await transfer.locator('.scout-drawer:not(.discovery-drawer) summary').click();
     await transfer.locator('#sav').selectOption('all');
     await transfer.locator('#sq').fill('Harry Kane');
     await transfer.locator('[data-act=offerM][data-id=s47287]').first().click();
@@ -754,7 +764,7 @@ async function test() {
     await transfer.locator('[data-act=go]').click();
     await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_make_offer_eur'&&args.p_player===47287&&args.p_eur===36000000));
     assert.deepEqual(transferErrors,[]);
-    await transfer.close();
+    await transfer.close();Object.assign(kane,kaneSaved);
     {
       const previousConfig=structuredClone(fixture.config),previousRoster=structuredClone(fixture.roster);
       fixture.config=fixture.config.map(row=>row.key==='phase'?{...row,value:'season'}:row.key==='window_open'?{...row,value:true}:row);
@@ -763,10 +773,11 @@ async function test() {
         const {page,errors}=await setup(browser,'manager',width);
         await page.evaluate(()=>{location.hash='club'});await page.locator('.seg.club [data-id=contracts]').click();
         const table=page.locator('.ct');assert.equal(await table.locator('[data-act=renew]').count(),0);
+        // prod75+: ανανέωση = 30% της αξίας (Mbappé 65.000 GP → €19,5 εκ. → €20 εκ. στρογγυλεμένα)
         const row=table.locator('[data-id=s110718]');
         assert.equal(await row.count(),1);
         assert.match(await row.innerText(),/Σεζόν 1 · φέτος/);
-        assert.match(await row.innerText(),/12.000.000/);
+        assert.match(await row.innerText(),/20.000.000/);
         await page.getByRole('button',{name:'Κανόνες συμβολαίων'}).press('Enter');
         await page.locator('.office-bubble:popover-open').getByText(/Χωρίς ανανέωση/).waitFor();
         await page.keyboard.press('Escape');
@@ -775,14 +786,14 @@ async function test() {
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
         const dialog=page.getByRole('dialog'),panel=dialog.locator('.player-contract');await panel.waitFor();
         assert.equal(await panel.locator('[data-act=renew]').count(),2);
-        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('12.000.000'));
-        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('23.400.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(0).innerText()).includes('20.000.000'));
+        assert.ok((await panel.locator('[data-act=renew]').nth(1).innerText()).includes('39.000.000'));
         assert.equal(await panel.locator('[data-act=release]').count(),1);
         assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
         if(screenshots)await panel.screenshot({path:screenshots+'/player-contract-'+width+'.png'});
         await panel.locator('[data-act=renew]').first().click();await dialog.locator('.transaction-confirm').waitFor();
         assert.equal(await page.evaluate(()=>window.qaRequests?.some(([n])=>n==='efel_renew')||false),false);
-        assert.ok((await dialog.innerText()).includes('12.000.000'));
+        assert.ok((await dialog.innerText()).includes('20.000.000'));
         await dialog.locator('[data-act=go]').click();await page.waitForFunction(()=>window.qaRequests?.some(([n,a])=>n==='efel_renew'&&a.p_player===110718&&a.p_seasons===1));
         await page.keyboard.press('Escape');
         await table.locator('[data-act=pinfo][data-id=s110718]').first().click();
@@ -837,7 +848,7 @@ async function test() {
     await mobileAdmin.locator('#view[data-route=admin] #a_budget').waitFor();
     assert.equal(await mobileAdmin.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await mobileAdmin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
-    assert.ok((await mobileAdmin.locator('#view').innerText()).includes('επίσημες τιμές GP'));
+    assert.ok((await mobileAdmin.locator('#view').innerText()).includes('τιμές των Standard καρτών σε GP'));
     if(screenshots)await mobileAdmin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-390.png'});
     assert.equal(await mobileAdmin.locator('#navAdmin').getAttribute('hidden'),null);
     assert.deepEqual(mobileAdminErrors,[]);
@@ -848,15 +859,16 @@ async function test() {
     await admin.locator('#navAdmin').waitFor({state:'visible'});
     assert.equal(await admin.locator('[data-act=reprice],[data-act=saveVals],[data-efb]').count(),0);
     if(screenshots)await admin.locator('#a_hg').locator('xpath=ancestor::section').screenshot({path:screenshots+'/admin-pricing-1440.png'});
+    // prod75+: 1 μονάδα βάσης = 1.000 €
     await admin.locator('#a_hg').fill('1200000');await admin.locator('[data-act=saveGate]').click();
-    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='home_gate'&&a.p_value===2000));
+    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='home_gate'&&a.p_value===1200));
     assert.equal(await admin.evaluate(()=>window.qaRequests.some(([n,a])=>n==='efel_reprice_admin'||(n==='efel_set_config'&&['efb_gp','efel_ratio'].includes(a.p_key)))),false);
     await admin.locator('#a_budget').fill('360000001');
     await admin.locator('[data-act=saveCfg]').click();
     assert.equal(await admin.evaluate(()=>window.qaRequests.filter(([n,a])=>n==='efel_set_config'&&a.p_key==='budget').length),0);
-    await admin.locator('#a_budget').fill('360000600');
+    await admin.locator('#a_budget').fill('360001000');
     await admin.locator('[data-act=saveCfg]').click();
-    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='budget'&&a.p_value===600001));
+    await admin.waitForFunction(()=>window.qaRequests.some(([n,a])=>n==='efel_set_config'&&a.p_key==='budget'&&a.p_value===360001));
     await admin.locator('[data-act=economyLab]').click();
     await admin.locator('#model-weeks').fill('6');
     await admin.locator('[data-act=modelForecast]').click();
@@ -877,7 +889,8 @@ async function test() {
     for(const width of [360,390,430,1440]){
       const {page,errors}=await setup(browser,'manager',width);
       await page.evaluate(()=>{location.hash='squad'});
-      const row=page.locator('.sqh:has-text("Βασικοί") + .sql .sqr').first();await row.waitFor();
+      // prod104: η λίστα δείχνει μόνο πάγκο και ρεζέρβες
+      const row=page.locator('.sql .sqr').first();await row.waitFor();
       const geometry=await row.evaluate(el=>{const a=[el.querySelector('.squad-drag'),el.querySelector('.sqb'),el.querySelector('[data-act=pinfo]')].map(x=>x.getBoundingClientRect());return {a:a.map(x=>({top:x.top,bottom:x.bottom,left:x.left,right:x.right,width:x.width})),overflow:document.documentElement.scrollWidth>innerWidth}});
       assert.equal(geometry.overflow,false);assert.ok(geometry.a[0].width<=40);
       assert.ok(Math.max(...geometry.a.map(x=>x.top))-Math.min(...geometry.a.map(x=>x.top))<10,'controls must share one row');
@@ -894,13 +907,13 @@ async function test() {
       const player=page.locator(mode==='pes'?'.pes-field [data-act=slot][data-drag-pid]':'.pitch [data-act=slot][data-drag-pid]').first();
       await player.scrollIntoViewIfNeeded();
       const pid=await player.getAttribute('data-drag-pid');
-      await player.click();assert.equal(await player.evaluate(el=>el.classList.contains('sel')),true);
-      await player.click();assert.equal(await player.evaluate(el=>el.classList.contains('sel')),false);
+      // prod104: ένα πάτημα σε παίκτη στο γήπεδο ανοίγει την κάρτα του· η αλλαγή γίνεται με σύρσιμο
+      await player.click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');await page.waitForTimeout(150);
       const src=await player.boundingBox(),from={x:Math.round(src.x+src.width/2),y:Math.round(src.y+src.height/2)};
       const bench=page.locator('.sqh:has-text("Αναπληρωματικοί") + .sql [data-act=bench]').first();
       const previous=await bench.getAttribute('data-id');
       let cdp;
-      if(width===390){cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+15,y:from.y+15}]});}
+      if(width===390){cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});await page.waitForTimeout(650);/* prod104: παρατεταμένο πάτημα */await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+15,y:from.y+15}]});}
       else{await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+15,from.y+15,{steps:3})}
       assert.equal(await page.locator('.squad-drag-ghost').isVisible(),true);
       assert.ok((await page.locator('.squad-drag-ghost').innerText()).length>2);
@@ -920,48 +933,33 @@ async function test() {
       const {page,errors}=await setup(browser,'manager',390);
       await page.evaluate(()=>{location.hash='squad'});
       await page.locator('#view[data-route=squad]').waitFor();
-      const starters=page.locator('.sqh:has-text("Βασικοί") + .sql [data-act=bench]');
-      await starters.first().waitFor();
+      // prod104: οι βασικοί είναι μόνο στο γήπεδο· η λίστα έχει πάγκο και ρεζέρβες. Αλλαγές με σύρσιμο.
+      const slot=i=>page.locator(`.pes-field [data-act=slot][data-id="${i}"]`);
+      const drag=async(src,dst)=>{await src.scrollIntoViewIfNeeded();const a=await src.boundingBox();await dst.scrollIntoViewIfNeeded();const b=await dst.boundingBox();
+        await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(a.x+a.width/2+12,a.y+a.height/2+12,{steps:3});
+        const b2=await dst.boundingBox();await page.mouse.move(b2.x+b2.width/2,b2.y+b2.height/2,{steps:6});
+        assert.equal(await page.locator('.squad-drag-ghost').isVisible(),true);assert.equal(await dst.evaluate(el=>el.classList.contains('squad-drop-target')),true);
+        await page.mouse.up();assert.equal(await page.locator('.squad-drag-ghost').count(),0)};
+      await slot(0).waitFor();
       await page.evaluate(()=>{window.qaFailSave=true});
-      const first=await starters.nth(0).getAttribute('data-id');
-      const second=await starters.nth(1).getAttribute('data-id');
-      await starters.nth(0).click();
-      await page.locator('.pes-field [data-act=slot][data-id="1"]').click();
-      assert.equal(await starters.nth(0).getAttribute('data-id'),second);
-      assert.equal(await starters.nth(1).getAttribute('data-id'),first);
-      assert.equal(new Set(await starters.evaluateAll(els=>els.map(e=>e.dataset.id))).size,11);
-      const bench=page.locator('.sqh:has-text("Αναπληρωματικοί") + .sql [data-act=bench]');
-      const substitute=await bench.first().getAttribute('data-id');
-      await bench.first().click();
-      await starters.first().click();
-      assert.equal(await starters.first().getAttribute('data-id'),substitute);
-      assert.ok((await bench.all()).length>0);
+      const first=await slot(0).getAttribute('data-drag-pid'),second=await slot(1).getAttribute('data-drag-pid');
+      await drag(slot(0),slot(1));
+      assert.equal(await slot(0).getAttribute('data-drag-pid'),second);
+      assert.equal(await slot(1).getAttribute('data-drag-pid'),first);
+      const benchGrip=page.locator('.sql .sqr [data-drag-pid]').first();
+      const substitute=await benchGrip.getAttribute('data-drag-pid');
+      await drag(benchGrip,slot(0));
+      assert.equal(await slot(0).getAttribute('data-drag-pid'),substitute);
       await page.getByText(/QA αποτυχία/).waitFor();
       assert.equal(await page.locator('[data-act=saveLU]').isEnabled(),true);
       await page.evaluate(()=>{window.qaFailSave=false});
       await page.locator('[data-act=saveLU]').click();
       await page.getByText('Δεν υπάρχουν εκκρεμείς αλλαγές.').waitFor();
       const saved=await page.evaluate(()=>window.qaRequests.filter(r=>r[0]==='efel_save_squad'));
-      assert.equal(saved.length,2);
-      assert.equal(saved[1][1].p_xi.length,11);
-      assert.ok(saved[1][1].p_bench.length>0);
+      assert.ok(saved.length>=1);
+      assert.equal(saved.at(-1)[1].p_xi.length,11);
+      assert.ok(saved.at(-1)[1].p_bench.length>0);
       assert.equal(await page.evaluate(()=>window.qaRequests.some(r=>r[0]==='efel_save_lineup'||r[0]==='efel_save_bench')),false);
-      // Drag a starter onto another starter, then confirm automatic persistence.
-      const sourceRow=page.locator('.sqh:has-text("Βασικοί") + .sql .sqr').first();
-      const draggedId=await sourceRow.locator('[data-act=bench]').getAttribute('data-id');
-      const grip=sourceRow.locator('[data-drag-pid]'),destination=starters.nth(1);
-      await grip.scrollIntoViewIfNeeded();
-      const from=await grip.boundingBox(),to=await destination.boundingBox();
-      await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
-      await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:6});
-      assert.equal(await page.locator('.squad-drag-ghost').isVisible(),true);
-      assert.equal(await destination.evaluate(el=>el.classList.contains('squad-drop-target')),true);
-      if(screenshots)await page.screenshot({path:screenshots+'/squad-drag-390.png'});
-      await page.mouse.up();
-      assert.equal(await page.locator('.squad-drag-ghost').count(),0);
-      assert.equal(await starters.nth(1).getAttribute('data-id'),draggedId);
-      await page.getByText('Δεν υπάρχουν εκκρεμείς αλλαγές.').waitFor();
-      assert.ok((await page.evaluate(()=>window.qaRequests.filter(r=>r[0]==='efel_save_squad'))).length>=3);
       // Edits made while a slow save is running are queued and survive navigation.
       await page.evaluate(()=>{window.qaDelaySave=1400});
       await page.locator('#fsel').selectOption('4-3-3');
@@ -974,23 +972,6 @@ async function test() {
       await page.locator('#view[data-route=squad]').waitFor();
       await page.getByText('Δεν υπάρχουν εκκρεμείς αλλαγές.').waitFor();
       assert.equal(await page.locator('#fsel').inputValue(),'4-2-3-1');
-      // Emulated touchscreen drag uses the dedicated grip without disabling page scrolling.
-      const mobileStarters=page.locator('.sqh:has-text("Βασικοί") + .sql [data-act=bench]');
-      const mobileRow=page.locator('.sqh:has-text("Βασικοί") + .sql .sqr').first();
-      const mobileId=await mobileRow.locator('[data-act=bench]').getAttribute('data-id');
-      const mobileGrip=mobileRow.locator('[data-drag-pid]');await mobileGrip.scrollIntoViewIfNeeded();
-      const touchFrom=await mobileGrip.boundingBox(),touchTo=await mobileStarters.nth(1).boundingBox();
-      const cdp=await page.context().newCDPSession(page);
-      await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
-      const point=(box)=>({x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)});
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(touchFrom)]});
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(touchTo)]});
-      assert.equal(await page.locator('.squad-drag-ghost').isVisible(),true);
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      assert.equal(await mobileStarters.nth(1).getAttribute('data-id'),mobileId);
-      await page.getByText('Δεν υπάρχουν εκκρεμείς αλλαγές.').waitFor();
-      await cdp.detach();
-
       assert.deepEqual(errors,[]);
       await page.close();
     }

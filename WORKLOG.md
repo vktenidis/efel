@@ -962,3 +962,12 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 ## Live player size · efel-prod117 · 1 December 2026
 
 - Functional CSS only: `.live-frame` 16:9, full width, iframe fills it (without it the browser default 300x150 player was tiny). Styling left to ChatGPT.
+
+
+## Offseason offers, drag fix, test suite green, «πότε παίζουμε με…» · efel-prod118 · 1 December 2026 (Athens)
+
+- Owner (1/12): offers between managers allowed also after the season ends → supabase/31_offseason_offers_grants.sql (applied): efel_make_offer accepts phase season or offseason (deals still execute only with the window open); app shows «Πρόταση» buttons in offseason; transfer help text says so. Same migration: trigger functions no longer callable through the API (EXECUTE revoked; triggers unaffected), efel_board_target/efel_fan_gate signed-in only (Supabase advisor).
+- Bug found by the test suite: dragging with the mouse from the pitch to the bench (or between slots) did nothing since prod104 (tap now opens the card, but the mouse drop still used tap-select). Mouse drop now uses the same swap as touch (squadDropTouch). Checked by hand in the browser: slot and bench swap.
+- tests/browser.cjs brought up to date and passing end to end (was stopping at the old `.scout-drawer` assertion): two drawers → `.scout-drawer:not(.discovery-drawer)`; fixture cards from standard.json with GP prices; 1 GP = €1.000 amounts (prices, renewals, counters in €1.000 steps, admin units, purchase previews, watchlist plan); mandatory screenshot on score report (stub storage); «Περισσότερα» contents; new lineup model (starters only on the pitch, tap opens card, long press on touch, drag swaps); removed cards (Son old id, Samu Costa); offline face photos tolerated. Result: «Passed sign-in wiring, search, pagination, player dialog, isolated bid, transfer and score submissions, and admin gating.»
+- Assistant: «πότε (θα) παίζουμε με την X;» → that league match, agreed time or a «Πρόταση ώρας» button; last result if none left.
+- Leaked password protection: not needed. All 13 users sign in with Google; the feature is Pro-plan only. Recommended: turn off the Email provider in Supabase Auth (steps in CLAUDE_HANDOFF). Reminder scheduled for Billy.

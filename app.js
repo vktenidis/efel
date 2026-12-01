@@ -131,7 +131,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod117').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod118').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -234,7 +234,7 @@ function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),
   const season=cfg().phase==='season'&&buyOpen();let act='';
   if(mt&&cfg().phase==='season'&&!o&&cfg().biddingOpen)act=`<span class="small muted">Τρέχει γύρος κρυφών προσφορών: κάνε προσφορά στον γύρο από τη λίστα της Αγοράς.</span>`;
   else if(mt&&season&&!o)act=`<button data-act="buy" data-id="${esc(pid)}">Αγορά · ${exactMoney(p.price)}</button>`;
-  else if(mt&&cfg().phase==='season'&&o&&o.id!==mt.id)act=`<button data-act="offer" data-id="${esc(pid)}">Πρόταση στην ${esc(o.name)}</button>`;
+  else if(mt&&['season','offseason'].includes(cfg().phase)&&o&&o.id!==mt.id)act=`<button data-act="offer" data-id="${esc(pid)}">Πρόταση στην ${esc(o.name)}</button>`;
   else if(mt&&cfg().phase!=='season'&&cfg().biddingOpen&&!o)act=`<span class="small muted">Κάνε κρυφή προσφορά από τη λίστα της Αγοράς.</span>`;
   const mine=!!(mt&&o&&o.id===mt.id&&r);
   const renewalCost=n=>Math.ceil(p.price*(cfg().renewPct||30)/100*n/1000)*1000;
@@ -1694,10 +1694,10 @@ function scoutRows(f){const mt=myTeam(),q=searchName(f.q),SL=shortSet();
     if(f.afford&&!o&&p.price>free)return false;return true});
   const so={ovr:(a,b)=>(b.maxRating??b.ovr)-(a.maxRating??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort];
   return so?rows.sort(so):rows}
-function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='season';
+function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='season',offersOK=['season','offseason'].includes(c.phase);
   if(!mt)return `<button class="pbtn sm" data-act="pinfo" data-id="${esc(p.id)}">Κάρτα ${ico('chev')}</button>`;
   if(o&&o.id===mt.id)return '<span class="tag">Δικός σου</span>';
-  if(o&&!draft)return `<button class="pbtn sm" data-act="offerM" data-id="${esc(p.id)}">Πρόταση ${ico('chev')}</button>`;
+  if(o&&offersOK)return `<button class="pbtn sm" data-act="offerM" data-id="${esc(p.id)}">Πρόταση ${ico('chev')}</button>`;
   if(!o&&c.biddingOpen)return `<button class="pbtn sm" data-act="gomkt" data-id="${esc(p.id)}">Προσφορά ${ico('chev')}</button>`;
   if(!o&&!draft&&buyOpen()&&!c.biddingOpen)return `<button class="pbtn sm" data-act="buy" data-id="${esc(p.id)}">Αγορά ${ico('chev')}</button>`;
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
@@ -1717,7 +1717,7 @@ function vTransfers(){
   const banner=`<section class="market-status">${ico(open?'unlock':'lock')}<div><b>${open?'Ανοιχτή μεταγραφική':'Κλειστή μεταγραφική'}</b>
     ${wn?`<small>${open?'Κλείνει':'Ανοίγει'} ${esc(wdate)}</small>`:''}
     ${open?'':'<small>Οι συμφωνίες καταχωρούνται ως προσυμφωνίες.</small>'}</div>
-    ${helpBubble('Κανόνες μεταγραφών',`<p>Μπορείς να στείλεις πρόταση σε σύλλογο όλη τη σεζόν. Με ανοιχτή μεταγραφική, οι συμφωνίες ολοκληρώνονται άμεσα και οι ελεύθεροι αγοράζονται στη βασική τιμή.</p><p>Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. Η τιμή EFEL ξεκινά από την τιμή της κάρτας σε GP (1 GP = 1.000 €). Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>`,null,true)}</section>`;
+    ${helpBubble('Κανόνες μεταγραφών',`<p>Μπορείς να στείλεις πρόταση σε σύλλογο όλη τη σεζόν και στο διάστημα μετά τη λήξη της. Με ανοιχτή μεταγραφική, οι συμφωνίες ολοκληρώνονται άμεσα και οι ελεύθεροι αγοράζονται στη βασική τιμή.</p><p>Κάθε πρόταση έχει έως ${maxR} γύρους αντιπροτάσεων. Η τιμή EFEL ξεκινά από την τιμή της κάρτας σε GP (1 GP = 1.000 €). Στο παιχνίδι πληρώνεις πάντα τα ίδια GP.</p>`,null,true)}</section>`;
   const actsFor=o=>{if(!mt||o.status!=='open')return '';const b=o.from===mt.id;
     if(o.turn===mt.id)return `<button data-act="accept" data-id="${o.id}">${open?'Αποδοχή':'Αποδοχή (προσυμφωνία)'}</button>${o.round<maxR?`<button class="ghost" data-act="counter" data-id="${o.id}">↔ Αντιπρόταση</button>`:''}<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση':'Απόρριψη'}</button>`;
     return `<button class="ghost" data-act="reject" data-id="${o.id}">${b?'Απόσυρση πρότασης':'Ακύρωση'}</button>`};
@@ -1887,7 +1887,7 @@ function scrollSquadDrag(){const d=squadDrag;if(!d||!d.moved)return;const edge=7
 document.addEventListener('dragstart',e=>{if(e.target.closest('[data-drag-pid]'))e.preventDefault()});
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag-pid]');if(!h||e.button!==0||e.pointerType==='touch')return;clearSquadDrag();const row=h.closest('.sqr');squadDrag={id:e.pointerId,pid:h.dataset.dragPid,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,source:row||h,name:h.dataset.dragName||row?.querySelector('.sqm')?.textContent||'Παίκτης'}});
 document.addEventListener('pointermove',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;d.cx=e.clientX;d.cy=e.clientY;if(!d.moved&&Math.hypot(d.cx-d.x,d.cy-d.y)>8){d.moved=true;document.documentElement.setPointerCapture(e.pointerId);d.source?.classList.add('squad-drag-source');d.ghost=document.createElement('div');d.ghost.className='squad-drag-ghost';d.ghost.textContent=d.name;document.body.appendChild(d.ghost);d.scrollFrame=requestAnimationFrame(scrollSquadDrag)}if(d.moved){e.preventDefault();paintSquadDrag(d)}});
-document.addEventListener('pointerup',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;const target=d.moved?squadDragTarget(e.clientX,e.clientY):null,pid=d.pid;if(d.moved){squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},0)}clearSquadDrag();if(!target)return;e.preventDefault();const act=target.dataset.act,id=target.dataset.id;S.sel=null;A.benchBase(pid);if(act==='slot')A.slotBase(id);else A.benchBase(id)});
+document.addEventListener('pointerup',e=>{const d=squadDrag;if(!d||e.pointerId!==d.id)return;const target=d.moved?squadDragTarget(e.clientX,e.clientY):null,pid=d.pid;if(d.moved){squadSuppressClick=true;setTimeout(()=>{squadSuppressClick=false},0)}clearSquadDrag();if(!target)return;e.preventDefault();const act=target.dataset.act,id=target.dataset.id;S.sel=null;squadDropTouch(pid,act,id)});/* prod118: το σύρσιμο με ποντίκι κάνει την ίδια αλλαγή με την αφή (μετά το prod104 το απλό πάτημα ανοίγει κάρτα) */
 document.addEventListener('pointercancel',()=>{if(squadDrag?.touch)return;clearSquadDrag()});
 // efel-prod91 · σύρσιμο με αφή: κράτα πατημένο ~0,35 δλ (χωρίς να κινηθείς) και σύρε από/προς λίστα και γήπεδο.
 // Κανονικό σύρσιμο του δαχτύλου κάνει scroll, απλό πάτημα κάνει επιλογή όπως στο prod90.
@@ -2577,6 +2577,13 @@ const ASTX=(()=>{
     const tw=esc(fmtDT(n.tagreed||0)),when=n.tagreed?` Είναι κλεισμένο για <b>${tw}</b>${tw.endsWith('.')?'':'.'}`:` Δεν έχετε κανονίσει ώρα ακόμα${om?`. Αν θες, στέλνω πρόταση ώρας στον ${esc(om)}`:''}.`;
     const B=[];if(!n.tagreed&&om)B.push([`Πρόταση ώρας στον ${om}`,()=>A.gomd(n.id),1]);B.push(['Αγώνες',()=>go('matches')]);if(opp?.manager)B.push(['Φιλικό με '+opp.name,()=>A.frNew(opp.id),0,'m']);
     return say(`Για να δω… Α, με την <b>${esc(opp?.name||'—')}</b> παίζεις (${n.md}η αγωνιστική, ${n.home===mt.id?'εντός':'εκτός'}), σύμφωνα με το πρόγραμμα.${when}${xa&&xb?` Ενδεκάδες: εσύ ${xa}, αυτοί ${xb}${xb-xa>=3?' · φαβορί αυτοί':xa-xb>=3?' · φαβορί εμείς':''}.`:''}`,B)}
+  /* prod118: «πότε παίζουμε με την Arsenal;» */
+  function matchWith(c){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const L=S.allMatches.filter(m=>(m.home===mt.id&&m.away===c.id||m.away===mt.id&&m.home===c.id));
+    const n=L.filter(m=>m.status!=='final').sort((a,b)=>a.md-b.md)[0];
+    if(!n){const f=L.filter(m=>m.status==='final').sort((a,b)=>b.md-a.md)[0];return say(f?`Με την <b>${esc(c.name)}</b> δεν έχουμε άλλο αγώνα πρωταθλήματος, ${nm()}. Τελευταίος: ${esc(tname(f.home))} ${f.hs}-${f.as} ${esc(tname(f.away))}.`:`Δεν βρίσκω αγώνα πρωταθλήματος με την <b>${esc(c.name)}</b>, ${nm()}.`,c.manager?[['Φιλικό με '+c.name,()=>A.frNew(c.id),0,'m']]:[])}
+    const om=c.manager?String(S.names[c.manager]||'').trim().split(/\s+/)[0]:'',tw=n.tagreed?esc(fmtDT(n.tagreed)):'';
+    return say(`Με την <b>${esc(c.name)}</b> παίζουμε στην ${n.md}η αγωνιστική (${n.home===mt.id?'εντός':'εκτός'})${n.tagreed?`, κλεισμένο για <b>${tw}</b>${tw.endsWith('.')?'':'.'}`:`. Δεν έχετε κανονίσει ώρα ακόμα${om?`· αν θες, στέλνω πρόταση ώρας στον ${esc(om)}`:''}.`}`,
+      [!n.tagreed&&om?[`Πρόταση ώρας στον ${om}`,()=>A.gomd(n.id),1]:['Ο αγώνας',()=>A.gomd(n.id),1]])}
   /* prod111: «παίξαμε φιλικό με την Arsenal» → δήλωση σκορ με screenshot */
   function resultQ(club,friendlyWord,t='',raw=''){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const id=mt.id,vs=x=>!club||x.home===club.id&&x.away===id||x.away===club.id&&x.home===id;
     const F=(S.friendlies||[]).filter(f=>(f.home===id||f.away===id)&&vs(f)&&['scheduled','reported','disputed'].includes(f.status));
@@ -2718,6 +2725,7 @@ const ASTX=(()=>{
     if(hasF(t,K('μεταγραφικ','παραθυρο','window','metagrafik'))&&hasF(t,K('ανοιχτ','ανοιγει','κλεινει','ποτε','ειναι','open','πότε')))return windowQ();
     const sq=squadQ(t);if(sq)return sq;
     if(hasF(t,K('χρημα','λεφτα','ταμειο','μπατζετ','budget','διαθεσιμ','xrimata','lefta','money','κεφαλαιο','προυπολογισμ')))return money();
+    if(has(t,K('ποτε','pote','when'))&&has(t,K('παιζουμε','παιζω','παιξουμε','παιξω','αγων','ματς','paizoume','paizo','mats'))&&!hasF(t,K('φιλικ'))){const c=findClub(t,{exclude:mt?.id});if(c)return matchWith(c)}
     if(has(t,K('επομεν','ποτε παιζουμε','ποιον παιζουμε','ποιον παιζω','next','epomen'))&&has(t,K('αγων','ματς','αντιπαλ','παιζουμε','παιζω','match','agon','mats')))return nextMatch();
     if(hasF(t,K('πρωτος','πρωτη','κορυφη','ποιος ηγειται','leader','protos'))&&!hasF(t,K('σκορερ')))return leaderQ(t);
     if(has(t,K('θεση','σε ποια','vathmo','βαθμους','ποσους βαθμους'))&&has(t,K('βαθμολογ','θεση μας','θεση μου','βαθμους','ειμαστε','vathmolog')))return table();
