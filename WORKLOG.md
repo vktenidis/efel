@@ -977,3 +977,9 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 
 - Added 92 transparent 256 px club crests for five leagues, with clubs.json and individual source links in media-credits.html. The images are from Football Logos and were resized and padded.
 - Fixed credits page width on narrow screens. Checked the credits page at 390 and 1280 px; no horizontal overflow or page errors. The local file preview cannot load the separately fetched player-photo credits. Checked image contact sheet and text validation. No database or application logic changed.
+
+
+## Match and friendly cards · efel-prod120 · 1 December 2026
+
+- Restyled pending matches, match rows and friendly rows with club crests, labels, score panels and responsive actions; preserved existing actions and rules. Added reusable pending-match styles in v5.css.
+- Checked showcase at 390 and 1280 px: match cards and detail dialog render without page errors or horizontal overflow, friendly score increment works, and Greek text remains readable. Ran tools/check-text.py. No database or application logic changes.
