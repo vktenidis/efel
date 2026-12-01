@@ -983,3 +983,9 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 
 - Restyled pending matches, match rows and friendly rows with club crests, labels, score panels and responsive actions; preserved existing actions and rules. Added reusable pending-match styles in v5.css.
 - Checked showcase at 390 and 1280 px: match cards and detail dialog render without page errors or horizontal overflow, friendly score increment works, and Greek text remains readable. Ran tools/check-text.py. No database or application logic changes.
+
+
+## Hall of Fame and match moments · efel-prod121 · 1 December 2026
+
+- Styled the Hall of Fame, honour rows and legend cards, live viewer and badge, post-match form, scorers, newspaper statements, notification tabs and feedback cards. The current v5 player card now displays the existing club-legend indicator; its eligibility check is unchanged. Refined the More directory and narrow-screen navigation.
+- Checked with showcase data at 320, 390 and 1280 px: populated honours and legend ribbons, live iframe with local placeholder, post-match form, newspaper quotes and scorers, notification tabs, More and admin feedback; no page errors or horizontal page overflow on checked screens. External stream playback and real devices were not tested. No database or business-rule changes.

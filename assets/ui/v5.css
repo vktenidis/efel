@@ -1786,3 +1786,50 @@ button.chat-person:disabled{cursor:default}
 
 /* prod117: λειτουργικό μέγεθος για το live (το ChatGPT μπορεί να το ντύσει) */
 .live-frame{aspect-ratio:16/9;width:100%;background:#000;border-radius:10px;overflow:hidden;margin:8px 0}.live-frame iframe{width:100%;height:100%;border:0;display:block}
+
+/* Hall of Fame and match moments */
+.fame-head { position:relative; overflow:hidden; padding:clamp(22px,4vw,42px); border:1px solid #a68a51; background:linear-gradient(100deg,#111b2af5,#1e3040dd 65%,#302817cc),url(club.webp) center/cover; }
+.fame-head::before { content:"★"; position:absolute; right:4%; top:-.4em; font-size:clamp(100px,18vw,220px); color:#f1c569; opacity:.1; pointer-events:none; }
+#view .fame-head > h2:first-child { position:relative; display:block; margin:0 0 8px; padding:0; border:0; background:none; color:#ffe2a1; font:800 clamp(26px,4vw,42px)/1.1 "Fira Sans Condensed",sans-serif; letter-spacing:.02em; }
+#view .fame-head > h2:first-child::before { display:none; }
+.fame-head p { position:relative; max-width:42rem; color:#d5e0e5; }
+.fame-sec { margin-top:14px; border:1px solid #53677a; background:linear-gradient(145deg,#1d3041,#0d1b2b); }
+.fame-sec h2 { margin:0 0 12px; color:#f6dfa9; font-size:clamp(18px,2.4vw,22px); }
+.fame-row { display:flex; align-items:center; gap:14px; padding:12px; margin:7px 0; border:1px solid #425a69; border-radius:11px; background:#0b1c2b; }
+.fame-row > div:last-child { min-width:0; overflow-wrap:anywhere; }
+.fame-row small { display:block; margin-top:4px; color:#bcd1d9; }
+.fame-legends { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,200px)); gap:12px; }
+.fame-legend { display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 10px; border:1px solid #9a7a3d; border-radius:12px; text-align:center; background:radial-gradient(circle at 50% 20%,#745a2a88,transparent 58%),#0c1a28; }
+.fame-legend small { color:#e4d8b8; line-height:1.4; }
+.ecard.legend { --a:#ffe09a; --b:#805d20; --g:rgba(255,199,83,.4); filter:drop-shadow(0 6px 12px #dca84b55); }
+.ecard.legend .ec-in { background:radial-gradient(ellipse at 50% 28%,#805d3299,transparent 65%),linear-gradient(160deg,#2c2a30,#101925 75%); }
+.ecard.e5.legend { --trim:#e7bf6b; animation:none; background:linear-gradient(135deg,#fff1bc,#a36f25,#f7d88a); }
+.ecard.e5.legend .e5-in { background:linear-gradient(0deg,#181d27 30%,#5b402caa 70%,#1d2735bb),url(matches.webp) 57% 38% / cover; }
+.ec-legend { position:absolute; z-index:5; top:calc(4px*var(--s)); left:50%; transform:translateX(-50%); white-space:nowrap; padding:calc(3px*var(--s)) calc(8px*var(--s)); border:1px solid #fff0bd; background:#e7bf6b; color:#201506; font:900 calc(10px*var(--s))/1 "Fira Sans",sans-serif; letter-spacing:.05em; }
+.legend-tag,.gb-tag { border:1px solid #bd9852; background:#483718; color:#ffe4a0; }
+.gb-tag { background:#554118; color:#fff0bd; }
+.live-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:10px 0; }
+.livebadge { display:inline-flex; align-items:center; padding:5px 9px; border:1px solid #ef7c7c; border-radius:99px; background:#521f2b; color:#ffe4e4; font-weight:800; font-size:12px; }
+.live-view,.post-match { border:1px solid #587488; background:linear-gradient(145deg,#20374a,#0d1c2c); }
+.live-frame { border:1px solid #536879; box-shadow:0 8px 20px #0008; }
+.post-match h4 { margin:18px 0 6px; color:#ffe09a; }
+.post-match textarea { width:100%; box-sizing:border-box; margin:4px 0 12px; }
+.post-match .fgrid { gap:8px; }
+.post-match label { display:grid; gap:5px; }
+.match-scorers { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:10px; margin:8px 0; border-block:1px solid #526b7a; color:#d8e6e9; }
+.match-scorers span:last-child { text-align:right; }
+#view[data-route="paper"] .match-scorers { color:#403526; border-color:#a99877; }
+.pquote { padding:12px 14px; border-left:3px solid #a47730; border-radius:0 8px 8px 0; background:#e2d5bc; color:#292319; line-height:1.5; }
+.pquote small { display:block; margin-top:5px; color:#554733; }
+.notes-tabs { gap:6px; padding:5px; border:1px solid #4d667a; border-radius:12px; background:#0c1b2a; }
+.notes-tabs button { flex:1; min-width:0; min-height:44px; white-space:normal; line-height:1.2; }
+.req-row { padding:12px; margin-top:8px; border:1px solid #405e70; border-radius:10px; background:#0d1e2d; }
+.req-row .row input { flex:1 1 180px; min-width:0; }
+#view[data-route="admin"] details.card > summary { color:#e7f2f7; cursor:pointer; }
+.menu-directory .menu-group h3 { color:#f0d7a1; }
+@media(max-width:380px) { #nav a[data-m] span { font-size:clamp(8px,2.6vw,10px); letter-spacing:-.4px; } .fame-legends { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:380px) {
+  .pace-act button, .live-row button { max-width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
+  .pending-info { overflow-wrap:anywhere; }
+  .live-row { min-width:0; max-width:100%; }
+}
