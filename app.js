@@ -616,7 +616,7 @@ function render(force){
   if(route().startsWith('msg:')){const u=route().slice(4);history.replaceState(null,'','#home');if(/^[0-9a-f-]{36}$/.test(u)&&S.me)setTimeout(()=>dmOpen(u),300)}
   scheduleSquadSave();
   const ae=document.activeElement;
-  if(!force&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.id!=='fq'&&$('#view').contains(ae)){S.dirty=true;return}
+  if(!force&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&$('#view').contains(ae)){S.dirty=true;return}
   S.dirty=false;
   // Preserve the live disclosure state even before the deferred toggle event fires.
   const scoutDrawer=$('#view .scout-drawer'),marketFilters=$('#view .market-filters');
@@ -806,7 +806,7 @@ function vMarket(){
     return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
   return (S.pace?.stage&&!S.pace.stage.startsWith('play')?paceCard():'')+`<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button><button class="hbtn" data-act="help" data-id="window">? Μεταγραφική</button></h2></div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
   <div class="filters">
-   <input type="search" id="fq" placeholder="Αναζήτηση παίκτη" value="${esc(f.q)}" aria-label="Αναζήτηση">
+   <div class="msearch-row"><input type="search" id="fq" enterkeyhint="search" placeholder="Όνομα παίκτη" value="${esc(f.q)}" aria-label="Όνομα παίκτη"><button data-act="fsearch" class="msearch${S.mfPending?' pending':''}">Αναζήτηση</button></div>
    <div class="fchips">${[['','Όλες οι κατηγορίες'],...TIERS.map(t=>[t[0],t[1]])].map(([k,l])=>`<button class="fchip ${f.tier===k?'on':''} ${k?'t-'+k:''}" data-act="ftier" data-id="${k}">${l}</button>`).join('')}</div>
    <details class="market-filters" ${f.filters?'open':''}>
     <summary>Φίλτρα θέσης, τιμής και OVR${advancedFilters.length?`<span class="market-filter-summary">${advancedFilters.map(filter=>`<span>${esc(filter)}</span>`).join('')}</span>`:''}</summary>
@@ -824,9 +824,9 @@ function vMarket(){
     <label>Ταξινόμηση<select id="fsort">${[['ovr','OVR ↓'],['pdesc','Τιμή ↓'],['pasc','Τιμή ↑'],['value','Αξία για τα λεφτά'],['name','Όνομα']].map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
    </div>
    <div class="row" style="justify-content:space-between">${mt?`<label class="small"><input type="checkbox" id="faff" ${f.afford?'checked':''}> Μόνο όσοι χωράνε στο διαθέσιμο budget μου (${exactMoney(free)})</label>`:'<span></span>'}
-    <span class="row" style="gap:6px"><button class="ghost sm ${f.view==='list'?'on':''}" aria-pressed="${f.view==='list'}" data-act="fview" data-id="list">Λίστα</button><button class="ghost sm ${f.view==='cards'?'on':''}" aria-pressed="${f.view==='cards'}" data-act="fview" data-id="cards">Κάρτες</button><button class="ghost sm" data-act="freset">Καθαρισμός</button></span></div>
+    <span class="row" style="gap:6px"><button class="ghost sm ${f.view==='list'?'on':''}" aria-pressed="${f.view==='list'}" data-act="fview" data-id="list">Λίστα</button><button class="ghost sm ${f.view==='cards'?'on':''}" aria-pressed="${f.view==='cards'}" data-act="fview" data-id="cards">Κάρτες</button><button class="ghost sm" data-act="freset">Καθαρισμός</button><button class="sm msearch${S.mfPending?' pending':''}" data-act="fsearch">Αναζήτηση</button></span></div>
   </div>
-  ${S.cat.length?`<p class="small muted">${rows.length.toLocaleString('el-GR')} παίκτες${rows.length>shown.length?` · βλέπεις ${offset+1}–${offset+shown.length}`:''}. Οι προσφορές καταχωρίζονται σε ευρώ, ανά 1.000 €. 1 GP = 1.000 €.</p>${!rows.length?'<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b><span>Δοκίμασε διαφορετική αναζήτηση ή καθάρισε τα φίλτρα.</span><button class="ghost" data-act="freset">Καθαρισμός φίλτρων</button></div>':f.view==='cards'?`<div class="cgrid">${shown.map(p=>`<div class="cwrap"><button class="cbtn" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${efelCard(p.id,150)}</button>${starBtn(p.id)}</div>`).join('')}</div>`:`<table class="mk"><thead><tr><th>Θέση</th><th>Παίκτης</th><th class="num">OVR</th><th class="num">Αξία EFEL</th><th>Ομάδα</th><th></th></tr></thead><tbody>${rowsH}</tbody></table>`}${pager(rows.length,offset,60,'fpage')}`:'<p class="empty">Ο κατάλογος είναι άδειος.</p>'}</section>`;
+  <div id="mres"></div>${S.cat.length?`${pager(rows.length,offset,60,'fpage')}<p class="small muted">${rows.length.toLocaleString('el-GR')} παίκτες${rows.length>shown.length?` · βλέπεις ${offset+1}–${offset+shown.length}`:''}. Οι προσφορές καταχωρίζονται σε ευρώ, ανά 1.000 €. 1 GP = 1.000 €.</p>${!rows.length?'<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b><span>Δοκίμασε διαφορετική αναζήτηση ή καθάρισε τα φίλτρα.</span><button class="ghost" data-act="freset">Καθαρισμός φίλτρων</button></div>':f.view==='cards'?`<div class="cgrid">${shown.map(p=>`<div class="cwrap"><button class="cbtn" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${efelCard(p.id,150)}</button>${starBtn(p.id)}</div>`).join('')}</div>`:`<table class="mk"><thead><tr><th>Θέση</th><th>Παίκτης</th><th class="num">OVR</th><th class="num">Αξία EFEL</th><th>Ομάδα</th><th></th></tr></thead><tbody>${rowsH}</tbody></table>`}${pager(rows.length,offset,60,'fpage').replace('class="pager"','class="pager pager-bottom"')}`:'<p class="empty">Ο κατάλογος είναι άδειος.</p>'}</section>`;
 }
 function offerBox(){
   const p=pl(S.offerFor),o=ownerOf(p.id),mt=myTeam();if(!o||!mt)return '';
@@ -925,8 +925,10 @@ const A={
   ftier(k){S.mf.tier=k||'';S.mf.offset=0;render(true)},
   fview(v){S.mf.view=v;render(true)},
   retryLoad(){return loadAll()},
-  fpage(i){pageResults(S.mf,i,'#fq')},
-  freset(){S.mf={...S.mf,q:'',g:'',pos:'',tier:'',pmin:'',pmax:'',omin:'',omax:'',av:'free',sort:'ovr',afford:false,offset:0};render(true)},
+  /* prod125: η σελίδα αλλάζει χωρίς να σε πετάει στην αναζήτηση· από την κάτω μπάρα πας στην αρχή των αποτελεσμάτων */
+  fpage(i,el){const bottom=!!el?.closest('.pager-bottom');S.mf.offset=Math.max(0,Number(i)||0);render(true);if(bottom)$('#mres')?.scrollIntoView({block:'start'})},
+  fsearch(){const q=$('#fq');if(q)S.mf.q=q.value;S.mf.offset=0;S.mfPending=false;render(true);$('#fq')?.blur();$('#mres')?.scrollIntoView({block:'start',behavior:'smooth'})},
+  freset(){S.mf={...S.mf,q:'',g:'',pos:'',tier:'',pmin:'',pmax:'',omin:'',omax:'',av:'free',sort:'ovr',afford:false,offset:0};S.mfPending=false;render(true)},
   closeOffer(){S.offerFor=null;render(true)},
   sendOffer(){const mt=myTeam(),pid=S.offerFor,o=ownerOf(pid),eur=readEuros('ogp'),swap=$('#oswap').value||null;
     if(!o||eur===null)return;const g=eur/EUR_PER_UNIT;if(!g&&!swap)return toast('Βάλε ποσό ή παίκτη σε ανταλλαγή');
@@ -1098,11 +1100,13 @@ document.addEventListener('click',async e=>{if(e.target.id==='ov'){closeM();retu
 });
 document.addEventListener('input',e=>{if(e.target.matches('.euro-input'))e.target.setCustomValidity('');if(['ogp','cgp'].includes(e.target.id)){
   const preview=e.target.parentElement.querySelector('output');if(preview)preview.textContent=e.target.value===''?'':validEuros(e.target.valueAsNumber)?euroLabel(e.target.valueAsNumber/EUR_PER_UNIT):'Βήμα ποσού 1.000 €';
-  return}if(e.target.id==='rq'){const q=e.target.value.trim().toLowerCase();for(const c of document.querySelectorAll('.rules section.card')){const hit=!q||c.textContent.toLowerCase().includes(q);c.hidden=!hit;for(const li of c.querySelectorAll('li'))li.classList.toggle('hit',!!q&&li.textContent.toLowerCase().includes(q))}return}if(e.target.id==='fq'){S.mf.q=e.target.value;S.mf.offset=0;clearTimeout(S._q);S._q=setTimeout(()=>{render();const i=$('#fq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+  return}if(e.target.id==='rq'){const q=e.target.value.trim().toLowerCase();for(const c of document.querySelectorAll('.rules section.card')){const hit=!q||c.textContent.toLowerCase().includes(q);c.hidden=!hit;for(const li of c.querySelectorAll('li'))li.classList.toggle('hit',!!q&&li.textContent.toLowerCase().includes(q))}return}if(e.target.id==='fq'){S.mf.q=e.target.value;S.mf.offset=0;mfPend()}});
+function mfPend(){S.mfPending=true;document.querySelectorAll('.msearch').forEach(b=>b.classList.add('pending'))}
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='fq'){e.preventDefault();A.fsearch()}});
 document.addEventListener('change',e=>{const t=e.target;if(/^(pr|fp)_/.test(t.id||'')&&t.closest('.proofbtn')){const f=t.files?.[0],sp=t.closest('.proofbtn').querySelector('span');t.closest('.proofbtn').classList.toggle('ok',!!f);if(sp)sp.innerHTML=f?'📷 ✓ Έτοιμο':'📷 Screenshot <b>*</b>'}});
 document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.target.checked;if(e.target.id==='avf'){const f=e.target.files[0];if(!f)return;if(f.size>2e6)return toast('Η φωτογραφία πρέπει να είναι έως 2MB');const P=S.prof?.[S.me]||{},path=`${S.me}/avatar-${Date.now()}.${f.type.split('/')[1]||'jpg'}`;toast('Ανέβασμα…');
     sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type}).then(({error})=>{if(error)return toast('Δεν ανέβηκε: '+error.message);const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;closeM();
-      w(()=>rpc('efel_update_profile',{p_name:'',p_efname:P.efootball_name||'',p_platform:P.platform||'',p_contact:P.contact||'',p_avatar:url}),'Η φωτογραφία σου ανέβηκε')})}if(e.target.id==='fsel'&&S.lu){S.lu.f=e.target.value;S.lu.dirty=1;S.sel=null;render(true)}{const M={fg:'g',fpos:'pos',fpmin:'pmin',fpmax:'pmax',fomin:'omin',fomax:'omax',fsort:'sort',fav:'av'};if(M[e.target.id]){S.mf[M[e.target.id]]=e.target.value;S.mf.offset=0;render(true)}if(e.target.id==='faff'){S.mf.afford=e.target.checked;render(true)}}});
+      w(()=>rpc('efel_update_profile',{p_name:'',p_efname:P.efootball_name||'',p_platform:P.platform||'',p_contact:P.contact||'',p_avatar:url}),'Η φωτογραφία σου ανέβηκε')})}if(e.target.id==='fsel'&&S.lu){S.lu.f=e.target.value;S.lu.dirty=1;S.sel=null;render(true)}{const M={fg:'g',fpos:'pos',fpmin:'pmin',fpmax:'pmax',fomin:'omin',fomax:'omax',fsort:'sort',fav:'av'};if(M[e.target.id]){S.mf[M[e.target.id]]=e.target.value;S.mf.offset=0;mfPend()}if(e.target.id==='faff'){S.mf.afford=e.target.checked;mfPend()}}});
 document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches('.market-filters'))S.mf.filters=event.target.open;if(event.target.matches('.scout-drawer'))S.scoutOpen=event.target.open},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.office-bubble:popover-open')&&!$('#ov').hidden)closeM()});
@@ -2733,8 +2737,8 @@ const ASTX=(()=>{
     [K('αντιπροτασ','πως κανω προταση','προτασεις','offer'),'offers','Προτάσεις'],[K('αξια','τιμες','τιμη παικτη','tier'),'tiers','Αξία παίκτη'],[K('αποθεμα','reserve'),'reserve','Απόθεμα ρόστερ'],[K('ενσταση','καταγγελ','complaint'),'complaints','Ενστάσεις']];
   function rulesQ(t){for(const [ws,k,l] of RULES)if(hasF(t,ws))return {...say(`Ανοίγω τη βοήθεια: ${l}.`),run:()=>A.help(k)};return null}
   function astPush(o){if(!o)return;S.ast.log.push(o);if(o.run){if(astShown())closeM();o.run();return}astOpen(true)}
-  const SMALL=[[K('γεια','καλησπερα','καλημερα','καλησπερα σου','hello','hi','geia','kalispera','kalimera'),()=>say(`Γεια σου${S.names[S.me]?', '+esc(S.names[S.me].split(' ')[0]):''}! Τι να κάνουμε;`)],
-    [K('τι κανεις','τι κανετε','τι λεει','τι λες','τι γινεται','πως εισαι','πως παει','ολα καλα'),()=>say(PERS.pick([`Τι να κάνω${S.names[S.me]?', '+esc(S.names[S.me].split(' ')[0]):''}, τρέχω με τις εκκρεμότητες της ομάδας. Θες κάτι;`,'Όλα καλά εδώ, δουλεύουμε. Πες μου τι χρειάζεσαι.','Μια χαρά, με τα χαρτιά της ομάδας μέχρι το λαιμό. Τι να κοιτάξω;']))],
+  const SMALL=[[K('γεια','καλησπερα','καλημερα','καλησπερα σου','hello','hi','geia','kalispera','kalimera'),()=>say(`Γεια σου${S.names[S.me]?', '+esc(PERS.name()):''}! Τι να κάνουμε;`)],
+    [K('τι κανεις','τι κανετε','τι λεει','τι λες','τι γινεται','πως εισαι','πως παει','ολα καλα'),()=>say(PERS.pick([`Τι να κάνω${S.names[S.me]?', '+esc(PERS.name()):''}, τρέχω με τις εκκρεμότητες της ομάδας. Θες κάτι;`,'Όλα καλά εδώ, δουλεύουμε. Πες μου τι χρειάζεσαι.','Μια χαρά, με τα χαρτιά της ομάδας μέχρι το λαιμό. Τι να κοιτάξω;']))],
     [K('ευχαριστω','thanks','thank you','efxaristo','ευχαριστουμε','merci'),()=>say('Να ’σαι καλά! Ό,τι άλλο χρειαστείς, εδώ είμαι.')],[K('μπραβο','τελειο','ωραιος','bravo'),()=>say('😊')]];
 
   /* ---------- τοπικός αναλυτής ---------- */
@@ -2890,7 +2894,14 @@ const PERS={limit:30,
   who(){return PERS.st().resigned?'stelakis':'mitsos'},
   /* prod113: ξανά χαβαλές (απόφαση Billy 1/12: η δοκιμή γίνεται με φίλους που σηκώνουν πείραγμα) */
   mood(){const s=PERS.st();return s.resigned?'intern':s.n>=Math.ceil(PERS.limit*.7)?'angry':s.n>=3?'bored':'happy'},
-  name(){const n=(S.names[S.me]||'').trim().split(/\s+/)[0];return n||'προπονητή'},
+  name(){const n=(S.names[S.me]||'').trim().split(/\s+/)[0];return n?PERS.voc(n):'προπονητή'},
+  /* prod125: κλητική ελληνικών ονομάτων: Βασίλης→Βασίλη, Κώστας→Κώστα, Γιώργος→Γιώργο, Αλέξανδρος→Αλέξανδρε (και Vasilis→Vasili) */
+  voc(n){const w=String(n);
+    if(/[ηή]ς$/.test(w)||/[αά]ς$/.test(w)||/[ώ]ς$/.test(w))return w.slice(0,-1);
+    if(/ος$|ός$/.test(w)){const v=(w.normalize('NFD').match(/[αεηιουω](?:\u0301)?/gi)||[]);const acc=v.findIndex(x=>/\u0301/.test(x));
+      return acc>=0&&v.length>=3&&acc===v.length-3?w.slice(0,-2)+'ε':w.slice(0,-1)}
+    if(/^[A-Za-z]+(is|as|os)$/i.test(w)&&w.length>3)return w.slice(0,-1);
+    return w},
   pick(a){return a[Math.floor(Math.random()*a.length)]},
   Q:{bored:[n=>`Ρε ${n}, και αυτό εγώ θα το κάνω; Με έχεις τεντώσει ρε φίλε.`,n=>`Ρε ${n}, άλλη δουλειά δεν έχεις από το να με βάζεις σε αγγαρείες;`,n=>`Πάλι εσύ, ${n}; Ούτε καφέ δεν πρόλαβα να πιω.`,n=>`Το κάνω, ${n}, το κάνω… αλλά να ξέρεις ότι το σημειώνω.`,n=>`Στα χρόνια μου, ${n}, οι προπονητές τα έβρισκαν μόνοι τους.`,n=>`Μισό να τελειώσω το κουλούρι μου και είμαι όλος δικός σου, ${n}.`],
      angry:[n=>`${n}, σου το λέω με αγάπη: άλλη μία και παραιτούμαι.`,n=>`Έχω κάνει περισσότερες δουλειές σήμερα από τον μάγειρα της αποστολής, ${n}.`,n=>`Θα πάω στη διοίκηση, ${n}. Σοβαρά τώρα.`,n=>`Το σωματείο βοηθών προπονητή θα ενημερωθεί, ${n}.`],
@@ -2920,10 +2931,12 @@ function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
+  /* prod125: ο βοηθός «γράφει» 1–2,7 δευτ. (τυχαία) πριν απαντήσει */const t0=Date.now(),think=1000+Math.round(Math.random()*7)*250;
   let res=null;try{res=await ASTX.local(text);if(!res){if(intern)res=PERS.internFail();else if(!sb||!S.me||!ASTX.worthRemote(text))res={...ASTX.HELP,text:`Δεν σε κατάλαβα ρε ${esc(PERS.name())}. Πες το μου πιο απλά. `+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.left===0)resignNow=true}}}
   catch(e){const msg=String(e?.message||'');if(/όριο|limit|429/i.test(msg)){resignNow=true;res=PERS.internFail()}else res={text:esc(msg||'Κάτι πήγε στραβά.'),btns:[]}}
   if(!intern&&st.n>=PERS.limit)resignNow=true;
   if(st.n===1&&!intern&&res&&!res.run&&!res.system&&!/(γει|καλημ|καλησπ|καλησπέ|χαίρ|χαιρ|hello|hi\b|yo\b|έλα|ελα|καλώς|καλως|τι κάνεις|τι κανεις|τι λέει|τι λεει)/i.test(text))res={...res,text:`Έλα ${esc(PERS.name())}, πες και μια καλησπέρα ρε φίλε… `+res.text};
+  {const left=think-(Date.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left))}
   res=PERS.quip(res);S.ast.busy=false;S.ast.log.push(res);if(resignNow){const r=PERS.resign();if(r)S.ast.log.push(r)}if(S.ast.log.length>40)S.ast.log.splice(0,S.ast.log.length-40);
   if(res.run){if(astShown())closeM();res.run();return}astOpen(true)}
 Object.assign(A,{

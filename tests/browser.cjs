@@ -372,9 +372,9 @@ async function test() {
         await page.evaluate(()=>{location.hash='market'});
         await page.locator('#fq').waitFor();
         await page.locator('[data-act=fpage]:not(:disabled)').first().click();
-        assert.ok((await page.locator('.pager').innerText()).includes('61–120'));
+        assert.ok((await page.locator('.pager:not(.pager-bottom)').innerText()).includes('61–120'));
         await page.locator('#fav').selectOption('all');
-        await page.locator('#fq').fill('zzzz-no-player-987');
+        await page.locator('#fq').fill('zzzz-no-player-987');await page.locator('#fq').press('Enter');
         await page.locator('.market-empty').getByText('Δεν βρέθηκαν παίκτες').waitFor();
         await page.locator('.market-empty [data-act=freset]').click();
         await page.locator('[data-act=fview][data-id=cards]').click();
@@ -382,7 +382,7 @@ async function test() {
         await page.locator('.cgrid .ecard').first().waitFor();
         await page.locator('[data-act=fview][data-id=list]').click();
         await page.locator('#fav').selectOption('all');
-        await page.locator('#fq').fill('Mbappe');
+        await page.locator('#fq').fill('Mbappe');await page.locator('#fq').press('Enter');
         await page.getByRole('button',{name:'Kylian Mbappé',exact:true}).first().click();
         const dialog=page.getByRole('dialog');
         await dialog.waitFor();
@@ -403,7 +403,7 @@ async function test() {
         assert.equal(await page.locator('#view').evaluate(el=>el.inert),true);
         await page.keyboard.press('Escape');
         assert.equal(await page.getByRole('dialog').count(),0);
-        await page.locator('#fq').fill('Son Heung-Min');
+        await page.locator('#fq').fill('Son Heung-Min');await page.locator('#fq').press('Enter');
         // ο κατάλογος καθαρίστηκε από διπλές κάρτες (prod20): ο Son είναι πλέον μόνο η s50374711
         await page.locator('[data-act=pinfo][data-id=s50374711]').first().click();
         await dialog.getByText(/MAX OVR/).first().waitFor();
@@ -411,7 +411,7 @@ async function test() {
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('[data-act=pinfo][data-id=s43063]').count(),0);
         // (Samu Costa αφαιρέθηκε από τον κατάλογο στο prod20· ο έλεγχος sprite προσώπου καλύπτεται από τις άλλες κάρτες)
-        await page.locator('#fq').fill('Harry Kane');
+        await page.locator('#fq').fill('Harry Kane');await page.locator('#fq').press('Enter');
         const bid=page.locator('input[id^=bid_]').first();
         const bidEur=Number(await bid.inputValue());
         await page.locator('[data-act=bid]').first().click();
@@ -500,7 +500,7 @@ async function test() {
     }
     for(const width of [390,1440]){
       const {page,errors,requests}=await setup(browser,'manager',width);
-      await page.evaluate(()=>{location.hash='market'});await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Kylian Mbappé');
+      await page.evaluate(()=>{location.hash='market'});await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Kylian Mbappé');await page.locator('#fq').press('Enter');
       await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
       await dialog.locator('.v-efb').getByText('65.000 GP').waitFor();
       assert.ok((await dialog.locator('.v-efel').innerText()).includes('65.000.000'));
@@ -610,7 +610,7 @@ async function test() {
     }
     for(const width of [390,1440]){
       const {page,errors}=await setup(browser,'manager',width);await page.evaluate(()=>{location.hash='market'});
-      await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Mbappe');
+      await page.locator('#fav').selectOption('all');await page.locator('#fq').fill('Mbappe');await page.locator('#fq').press('Enter');
       await page.locator('[data-act=pinfo][data-id=s110718]').first().click();const dialog=page.getByRole('dialog');
       let star=dialog.locator('.star-detail');await star.waitFor();
       assert.equal(await star.getAttribute('aria-pressed'),'false');assert.ok((await star.innerText()).includes('Παρακολούθηση παίκτη'));
@@ -668,6 +668,9 @@ async function test() {
       await page.evaluate(()=>{const d=document.querySelector('.market-filters');d.open=true;const sel=document.querySelector('#fg');sel.value='DEF';sel.dispatchEvent(new Event('change',{bubbles:true}))});
       assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);
       assert.equal(await page.locator('#fg').inputValue(),'DEF');
+      // prod125: τα φίλτρα εφαρμόζονται με «Αναζήτηση»
+      await page.locator('.filters [data-act=fsearch]').last().click();
+      assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),true);
       await page.locator('.market-filters summary').click();assert.equal(await page.locator('.market-filters').evaluate(el=>el.open),false);
       const activeFilters=page.locator('.market-filter-summary');
       assert.match(await activeFilters.innerText(),/Αμυν/);
@@ -718,7 +721,7 @@ async function test() {
           {fin:{},before:'—',after:'—'}
         ]){
           fixture.qaFinance=scenario.fin;const {page,errors}=await setup(browser,'manager',width);
-          await page.evaluate(()=>{location.hash='market'});await page.locator('#fq').fill('Kane');
+          await page.evaluate(()=>{location.hash='market'});await page.locator('#fq').fill('Kane');await page.locator('#fq').press('Enter');
           await page.locator('[data-act=pinfo][data-id=s47287]').first().click();const dialog=page.getByRole('dialog');
           await dialog.locator('[data-act=buy]').click();const confirm=dialog.locator('.transaction-confirm');await confirm.waitFor();
           assert.equal(await confirm.locator('.flow b').nth(0).innerText(),scenario.before);

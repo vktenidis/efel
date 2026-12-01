@@ -1849,3 +1849,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .menu-directory .menu-group h3 { padding:18px 14px; border-radius:8px; background:linear-gradient(90deg,#091624ee,transparent),url(home.webp) center 55%/cover; color:#fff; }
 .menu-directory .menu-group + .menu-group h3 { background-image:linear-gradient(90deg,#091624ee,transparent),url(club.webp); }
 .pick-team img { width:min(64px,100%); height:64px; }
+
+/* prod125: αναζήτηση αγοράς με κουμπί */
+.msearch-row{display:flex;gap:8px}.msearch-row input{flex:1;min-width:0}.msearch.pending{box-shadow:0 0 0 2px #f6b81c}
+.pager+p.small{margin-top:6px}

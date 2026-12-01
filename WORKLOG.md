@@ -1018,3 +1018,13 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 ## Football photography and crests · efel-prod125 · 2 December 2026
 
 Reused the EFEL stadium and press-room photographs for the newspaper, pitch and dressing-room photographs for the menu, and the tunnel for the site background. Match and friendly crests increased from 36 to 42 px and picker crests from 56 to 64 px. Reviewed the newspaper and menu at 390 and 1280 px with showcase data. Text check passed.
+
+
+## Market search button and paging, assistant «typing», Greek vocative · efel-prod125 · 2 December 2026 (Athens)
+
+- Owner feedback (2/12):
+  - Market: filters no longer re-render on every change. Name field + «Αναζήτηση» button (also Enter, and a second button next to «Καθαρισμός»); the button is outlined while there are unapplied changes. Quick tier chips, view and reset still apply at once. Background refreshes no longer steal focus from the name field.
+  - Paging: the pager is shown above and below the results. Top pager changes the page in place; bottom pager changes the page and takes you to the start of the results (not to the search box).
+  - Assistant: shows the typing dots and answers after a random 1–2,75 s (in 0,25 s steps); never instantly.
+  - Names in vocative: PERS.voc (Βασίλης→Βασίλη, Κώστας→Κώστα, Γιώργος→Γιώργο, Νίκος→Νίκο, Αλέξανδρος/Στέφανος/Άγγελος→-ε, Ηρακλής→Ηρακλή, Latin Vasilis→Vasili); used in every assistant line. DB: supabase/34_nudge_vocative.sql (applied): efel_vocative + the inactivity call uses it («Κώστα, πού είσαι ρε φίλε;»).
+- tests/browser.cjs updated (search with Enter / Αναζήτηση, top pager); full suite passes. Playwright 390/1280: typed name does not filter until Enter; bottom «Επόμενη» lands on the results start with the search box off-screen; top «Επόμενη» keeps the scroll; assistant replies after ~1,8–2 s with the dots shown.
