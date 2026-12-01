@@ -880,3 +880,8 @@ Validation: GitHub Actions run 46503330024 passed fixture-based Chromium checks 
 ## More player portraits · efel-prod105 · 30 November 2026
 
 Added 13 watermark-free Wikimedia Commons portraits for high-rated cards that previously showed a fallback: Virgil van Dijk, Nuno Mendes, Cole Palmer, Luis Díaz, Victor Osimhen, Alexis Mac Allister, Bremer, Dayot Upamecano, Diogo Costa, Éder Militão, Florian Wirtz, Julián Álvarez and Kai Havertz. These are size-limited remote Commons thumbnails because the execution environment could not resolve/download image binaries. Media metadata records creator, source, licence and display change; cards preserve the fallback if an external thumbnail fails.
+
+
+## Bulk portrait matches · efel-prod106 · 1 December 2026
+
+Added 76 automatically matched Wikimedia portraits from the 3,000-card pilot where name and age matched. Per owner direction, visual identity and absence of watermarks have not been individually verified and remain open to corrections. Credits and source are retained; existing entries are not overwritten. Remaining candidates require review.
