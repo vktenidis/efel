@@ -890,3 +890,13 @@ Added 76 automatically matched Wikimedia portraits from the 3,000-card pilot whe
 ## Bulk portrait candidates · efel-prod107 · 1 December 2026
 
 Added 1782 Wikidata/Commons name-matched portrait candidates with attribution per owner request. These are unverified by age or visually, including for watermarks; they may need correction. Existing portraits remain intact and missing images fall back to the original display.
+
+
+## Presentation for the 8 testers, cinematic edition · efel-prod109 · 1 December 2026 (Athens)
+
+- Owner request: beautify the presentation with phone and desktop screenshots, EFEL cards, explanation symbols, motion, logo, cinematic zoom; write the narration for the OBS recording; full player coverage without spoilers.
+- Screenshots: tools/showcase/build_fixture.py (demo league, not the DB) + tools/showcase/shots.cjs (stubbed backend, fixed clock, 2x DPR, 390x844 and 1440x900). Fixture prices now follow the rule (base price = Standard GP, 1 GP = 1.000 €), auto league renamed EFEL Europa. Added shots: m_card, m_confirm (reported match awaiting confirmation), m_matchcard, roster tab.
+- Deck artifact (Slides type) «EFEL · Παρουσίαση στους 8 της δοκιμής», 20 slides + hidden run-of-show: device frames, Ken Burns zoom, staged rise, numbered markers with legends, zoom lens on the card's GP price, LIVE DEMO badges, logo intro with light sweep. Full narration in every slide's speaker notes. Source in tools/showcase/deck (build.py writes project/ from slides_*.py; blobs.json maps uploaded screenshots).
+- Docs artifact «EFEL · Σενάριο ηχογράφησης OBS»: preparation, OBS scenes, the whole spoken text, steps and voice lines for the 6 demo clips, and the list of things left for players to discover (bid-round reveal, assistant character, newspaper story types, auto clubs, player growth, fans).
+- App fix: manager platform tag showed «undefined» for values outside PLAT; now falls back to the stored text. Cache efel-prod109.
+- Not checked: the deck in the Slides viewer itself (checked in Chromium with the same CSS); fonts there are Fira Sans / Fira Sans Condensed.
