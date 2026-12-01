@@ -926,3 +926,11 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 - «Βρες μου παίκτη 75 στο CB» now filters OVR 75+.
 - coach-assistant: new intents feedback, scout, result; free replies («other») in the same friendly voice, with the manager's first name and the assistant's name in the context. Pending owner answer: whether the assistant may tease again after many messages («με έχεις τεντώσει»); not implemented.
 - Checked: node --check, UTF-8, Playwright 390/1280 with the showcase fixture (greeting tease, money, result with 3-1 pre-filled as 1-3 for an away match, scouting drawer opens with the name), no page errors.
+
+
+## Inactivity call, board finance report, press statements, teasing back · efel-prod113 · 1 December 2026 (Athens)
+
+- Owner answers (1/12): a) the test group are friends, the assistant may tease («χαβαλές») → moods/quips back on: from the 3rd message of the day he adds a quip beside the answer (never instead), e.g. «Ρε Κώστα, και αυτό εγώ θα το κάνω; Με έχεις τεντώσει ρε φίλε», angrier near the daily limit; resignation and trainee unchanged.
+- DB supabase/27_nudge_report_statements.sql (**not applied, waits for «πέρασέ τη»**): match_statements + efel_match_statement (only the two coaches, after the score is reported, 280 chars, editable); efel_nudge_inactive (2 days without visit → «Ο βοηθός σου: «Κώστας, πού είσαι ρε φίλε;»», once per 2 days, cron efel-nudge 16:05 UTC); efel_finance_report/efel_finance_reports (weekly board report, cron efel-finance-report Monday 08:10 UTC: free money and warnings for negative/low free money, missing roster places and the reserve kept, money in offers, cards without activation, contracts ending). No new amounts or rules.
+- App: after reporting or confirming a league score, an optional «Δηλώσεις μετά τον αγώνα» box (shown only once the table exists). Newspaper: both coaches' quotes under the main story (their statement or a neutral automatic one), and a clean-sheets line beside best attack/defence (which already existed). Notification kinds nudge and board go to «Ομάδα & διοίκηση».
+- Checked: migration 27 on local Postgres (nudge once, not twice; reports for two clubs; statement insert/update; refused before the score; nudge not callable by users); Playwright 390/1280: paper quotes and clean sheets, statement box after confirm; no page errors.

@@ -130,7 +130,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod112').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod113').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -460,6 +460,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
     rpc('efel_seen').catch(()=>{})
     try{const {data}=await sb.from('club_requests').select('id,user_id,club_id,note,status,reason,created_at').order('id',{ascending:false}).limit(40);
       const R=(data||[]).map(r=>({...r,club:sid(r.club_id)}));S.myReq=R.find(r=>r.user_id===user)||null;S.reqs=R.filter(r=>r.status==='pending')}catch(e){S.myReq=null;S.reqs=[]}
+    loadStatements();
     try{const {data}=await sb.from('feedback').select('id,user_id,club_id,body,page,status,admin_note,created_at').order('id',{ascending:false}).limit(60);S.fb=data||[]}catch(e){S.fb=[]}}
   if(S.me!==user)return;
   try{await loadExtras(user)}catch(e){}
@@ -945,7 +946,7 @@ const A={
     const m=S.allMatches.find(x=>x.id===id),mt=myTeam(),mine=mt&&(m.home===mt.id||m.away===mt.id),file=$('#pr_'+id)?.files?.[0];
     if(S.owner&&!mine)return w(()=>rpc('efel_admin_set_score',{p_match:+id,p_hg:+hs,p_ag:+as}),'Καταχωρήθηκε');
     if(!file&&!m.proof)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
-    await w(async()=>{const proof=await uploadProof(file,'m'+id);await rpc('efel_report_score',{p_match:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο')},
+    if(await w(async()=>{const proof=await uploadProof(file,'m'+id);await rpc('efel_report_score',{p_match:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο'))stmtAsk(id)},
   stp(v){const [id,d]=v.split('|'),i=$('#'+id);if(!i)return;i.value=Math.max(0,Math.min(30,(+i.value||0)+(+d)))},
   star(pid){const s=shortSet();if(s.has(pid))s.delete(pid);else s.add(pid);LS.set('short_'+S.me,[...s]);const on=s.has(pid);toast(on?'★ Στη λίστα παρακολούθησης':'Βγήκε από τη λίστα');const button=$('#mb .player-detail [data-act=star]');if(button&&button.dataset.id===pid)updateStarButton(button,on);render(true)},
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},
@@ -965,7 +966,9 @@ const A={
   shareRes(id){shareResult(id)},shareSign(pid){shareSign(pid)},
   onbGo(k){onboarding(k)},onbEnd(){closeM()},
   rq(){},mgr(uid){openM(mgrCard(uid))},clubTab(k){S.clubTab=k;render(true);$(`#club-tab-${k}`)?.focus({preventScroll:true})},
-  async confirm(id){await w(()=>rpc('efel_confirm_score',{p_match:+id}),'Το αποτέλεσμα μπήκε στη βαθμολογία')},
+  async confirm(id){if(await w(()=>rpc('efel_confirm_score',{p_match:+id}),'Το αποτέλεσμα μπήκε στη βαθμολογία'))stmtAsk(id)},
+  async stmtSend(id){const v=($('#stmt_'+id)?.value||'').trim();if(v.length<3)return toast('Γράψε λίγα λόγια ή πάτα «Όχι τώρα»');
+    try{await rpc('efel_match_statement',{p_match:+id,p_body:v});closeM();toast('Η δήλωση πήγε στην εφημερίδα');loadStatements().then(()=>render(true))}catch(e){toast(e?.message||'Δεν στάλθηκε')}},
   async dispute(id){await w(()=>rpc('efel_dispute_score',{p_match:+id}),'Σημειώθηκε διαφωνία. Δηλώστε ξανά το σωστό σκορ.')},
   async reopen(id){await w(()=>rpc('efel_admin_reopen',{p_match:+id}),'Ο αγώνας άνοιξε ξανά και τα χρήματα αφαιρέθηκαν')},
   async proposeTime(id){const v=$('#tp_'+id)?.value;if(!v)return toast('Διάλεξε μέρα και ώρα');await w(()=>rpc('efel_propose_time',{p_match:+id,p_time:new Date(v).toISOString()}),'Η πρόταση ώρας στάλθηκε')},
@@ -1162,6 +1165,13 @@ function paperWelcome(hl){const md1=S.allMatches.filter(m=>m.league_id===hl&&m.m
   <div class="pcols pwel"><div class="particle">${PAPER_WELCOME.body.map((x,i)=>`<p${i?'':' class="lead"'}>${esc(x)}</p>`).join('')}</div>
    <div>${PAPER.signingsBox(5)}${md1.length?`<h4>Η πρώτη αγωνιστική</h4>${md1.map(m=>`<div class="pres">${crest(team(m.home),18)} ${tlink(m.home)} <b>–</b> ${tlink(m.away)} ${crest(team(m.away),18)}</div>`).join('')}`:''}</div></div>
   <p class="small muted">Το επόμενο φύλλο κυκλοφορεί με το πρώτο αποτέλεσμα.</p></section>`}
+// prod113: δηλώσεις των προπονητών· αν κάποιος δεν μίλησε, ουδέτερη αυτόματη δήλωση
+const PRESS_AUTO={w:['«Πήραμε αυτό που ήρθαμε να πάρουμε. Συνεχίζουμε.»','«Σημαντική νίκη, αλλά έχουμε ακόμα δουλειά.»','«Συγχαρητήρια στα παιδιά, έπαιξαν σαν ομάδα.»'],
+  l:['«Δεν ήταν η μέρα μας. Κοιτάμε τον επόμενο αγώνα.»','«Θα δούμε τι φταίξαμε και θα επιστρέψουμε.»','«Συγχαρητήρια στον αντίπαλο. Εμείς έχουμε δουλειά.»'],
+  d:['«Δίκαιο αποτέλεσμα, σεβόμαστε τον αντίπαλο.»','«Ένας βαθμός είναι ένας βαθμός. Πάμε παρακάτω.»']};
+function pressQuotes(m){if(!m)return '';const q=c=>{const s=stmtFor(m.id,c),k=m.hs===m.as?'d':((m.hs>m.as)===(c===m.home)?'w':'l');
+  return `<p class="pquote">${s?'«'+esc(s.body.replace(/^[«"]|[»"]$/g,''))+'»':PRESS_AUTO[k][(m.id|0)%PRESS_AUTO[k].length]} <small>— ο προπονητής της ${tlink(c)}</small></p>`};
+  return q(m.home)+q(m.away)}
 function vPaper(){const hl=S.leagues.find(l=>l.kind==='human')?.id;if(!hl)return '<section class="card empty">Δεν υπάρχει λίγκα ακόμα.</section>';
   const ms=S.allMatches.filter(m=>m.league_id===hl&&m.status==='final');if(!ms.length)return paperWelcome(hl);
   const md=Math.max(...ms.map(m=>m.md)),cur=ms.filter(m=>m.md===md),st=standings(hl),pos=id=>st.findIndex(s=>s.id===id)+1;
@@ -1177,10 +1187,10 @@ function vPaper(){const hl=S.leagues.find(l=>l.kind==='human')?.id;if(!hl)return
   const goals=cur.reduce((a,m)=>a+m.hs+m.as,0),att=st.slice().sort((a,b)=>b.gf-a.gf)[0],def=st.slice().sort((a,b)=>a.ga-b.ga)[0];
   const others=S.leagues.filter(l=>l.kind==='auto').map(l=>{const s=standings(l.id)[0];return s?`<li><b>${esc(l.name)}:</b> πρώτη η ${tlink(s.id)} με ${s.pts} βαθμούς</li>`:''}).join('');
   return `<section class="card paper"><a class="pclose" href="#home" aria-label="Κλείσιμο εφημερίδας">✕ Κλείσιμο</a><div class="mast">Η ΕΦΗΜΕΡΙΔΑ ΤΗΣ EFEL</div><div class="edition">Φύλλο ${md} · ${fmtD(mdDate(md))} · ${md}η αγωνιστική EFEL Premier</div>
-  ${(()=>{const a=PAPER.article(big,hl,md,st);return `<div class="pkicker">${a.kicker}</div><div class="pheadrow">${crest(team(a.crests[0]),46)}<h1 class="headline">${a.head}</h1>${crest(team(a.crests[1]),46)}</div><div class="particle">${a.body.map((x,i)=>`<p${i?'':' class="lead"'}>${x}</p>`).join('')}</div>`})()}<p class="lead psum">${lead?`Στην κορυφή η ${tlink(lead.id)} με ${lead.pts} βαθμούς${gap?`, ${gap} μπροστά από τη ${tlink(st[1].id)}`:', ισόβαθμη με τη '+tlink(st[1]?.id)}.`:''}</p>
+  ${(()=>{const a=PAPER.article(big,hl,md,st);return `<div class="pkicker">${a.kicker}</div><div class="pheadrow">${crest(team(a.crests[0]),46)}<h1 class="headline">${a.head}</h1>${crest(team(a.crests[1]),46)}</div><div class="particle">${a.body.map((x,i)=>`<p${i?'':' class="lead"'}>${x}</p>`).join('')}${pressQuotes(big)}</div>`})()}<p class="lead psum">${lead?`Στην κορυφή η ${tlink(lead.id)} με ${lead.pts} βαθμούς${gap?`, ${gap} μπροστά από τη ${tlink(st[1].id)}`:', ισόβαθμη με τη '+tlink(st[1]?.id)}.`:''}</p>
   <div class="pcols">
    <div><h4>Αποτελέσματα ${md}ης</h4>${cur.map(m=>`<div class="pres">${tlink(m.home)} <b>${m.hs}-${m.as}</b> ${tlink(m.away)}</div>`).join('')}<p class="small muted">${goals} γκολ στην αγωνιστική.</p></div>
-   <div><h4>Σε φόρμα</h4>${hot&&hot.n>=2?`<p>🔥 Η <b>${tlink(hot.id)}</b> μετράει ${hot.n} συνεχόμενες νίκες.</p>`:''}${unb&&unb.u>=3?`<p>🛡️ Η <b>${tlink(unb.id)}</b> έχει να χάσει ${unb.u} αγώνες.</p>`:''}${ups?`<p>😮 <b>Έκπληξη:</b> η ${tlink(ups.w)} νίκησε την ${tlink(ups.l)}, που στα χαρτιά έχει ${ups.d} μονάδες πιο δυνατή ενδεκάδα.</p>`:''}<p>⚔️ Καλύτερη επίθεση: <b>${tlink(att.id)}</b> (${att.gf}). Καλύτερη άμυνα: <b>${tlink(def.id)}</b> (${def.ga}).</p></div>
+   <div><h4>Σε φόρμα</h4>${hot&&hot.n>=2?`<p>🔥 Η <b>${tlink(hot.id)}</b> μετράει ${hot.n} συνεχόμενες νίκες.</p>`:''}${unb&&unb.u>=3?`<p>🛡️ Η <b>${tlink(unb.id)}</b> έχει να χάσει ${unb.u} αγώνες.</p>`:''}${ups?`<p>😮 <b>Έκπληξη:</b> η ${tlink(ups.w)} νίκησε την ${tlink(ups.l)}, που στα χαρτιά έχει ${ups.d} μονάδες πιο δυνατή ενδεκάδα.</p>`:''}<p>⚔️ Καλύτερη επίθεση: <b>${tlink(att.id)}</b> (${att.gf}). Καλύτερη άμυνα: <b>${tlink(def.id)}</b> (${def.ga}).</p>${(()=>{const cs={};for(const m of ms){if(m.as===0)cs[m.home]=(cs[m.home]||0)+1;if(m.hs===0)cs[m.away]=(cs[m.away]||0)+1}const top=Object.entries(cs).sort((a,b)=>b[1]-a[1])[0];return top?`<p>🧤 Clean sheets: <b>${tlink(sid(top[0]))}</b> με ${top[1]} ${top[1]>1?'αγώνες':'αγώνα'} χωρίς γκολ παθητικό.</p>`:''})()}</div>
    <div>${PAPER.signingsBox(5)}<h4>Αγορά</h4>${topTr?`<p>💰 Μεταγραφή της εβδομάδας: ο <b>${esc(pl(topTr.pid).name)}</b> στην ${tlink(topTr.to)} για ${exactMoney(topTr.v)}.</p>`:'<p class="muted">Ήσυχη εβδομάδα στην αγορά.</p>'}<p class="small">Μεταγραφική: ${windowText()}.</p><h4>Στις άλλες λίγκες</h4><ul>${others}</ul></div>
   </div><p class="small muted">Η εφημερίδα γράφεται αυτόματα μόνο από πραγματικά αποτελέσματα και κινήσεις της λίγκας.</p></section>`}
 
@@ -1490,6 +1500,14 @@ function renderHeader(){const mt=myTeam(),c=cfg();
   $('#authBtn').innerHTML=S.me?`<button class="hprof" data-act="mgr" data-id="${esc(S.me)}" title="Η καρτέλα μου">${avatar(S.me,40)}<span>Προφίλ</span></button>`:'';
   $('#gpchip').textContent=mt?euroLabel(S.fin?.free??mt.budget):'—';
   updateBell();}
+/* prod113: δηλώσεις προπονητή (προαιρετικές) για την εφημερίδα */
+S.stmts=[];
+async function loadStatements(){if(!sb)return;try{const {data,error}=await sb.from('match_statements').select('match_id,club_id,body,created_at').order('id',{ascending:false}).limit(200);S.stmtsOK=!error;if(!error)S.stmts=data||[]}catch(e){S.stmtsOK=false}}
+function stmtFor(mid,cid){return (S.stmts||[]).find(x=>String(x.match_id)===String(mid)&&String(x.club_id)===String(cid))}
+function stmtAsk(id){if(!S.stmtsOK)return;const m=S.allMatches.find(x=>String(x.id)===String(id)),mt=myTeam();if(!m||!mt||![m.home,m.away].includes(mt.id)||stmtFor(m.id,mt.id))return;
+  openM(`<div class="box"><div class="bh">Δηλώσεις μετά τον αγώνα<small>${esc(tname(m.home))} - ${esc(tname(m.away))}</small></div><p class="small muted">Οι δημοσιογράφοι σε περιμένουν. Ό,τι πεις μπαίνει στην εφημερίδα. Προαιρετικό: αν δεν μιλήσεις, γράφουμε μια ουδέτερη δήλωση.</p>
+   <textarea id="stmt_${m.id}" maxlength="280" rows="3" placeholder="π.χ. Δίκαιο αποτέλεσμα, τα παιδιά έδωσαν τα πάντα."></textarea>
+   <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Όχι τώρα</button><button data-act="stmtSend" data-id="${m.id}">Στείλε στον Τύπο</button></div></div>`)}
 const NOTE_MGR=new Set(['friendly','offer','match','message']);
 function updateBell(){const mt=myTeam(),b=$('#bell');if(!b)return;const n=(mt?myTodoItems(mt).length:0)+(S.notes||[]).filter(x=>!x.read_at).length;
   b.classList.toggle('on',n>0);b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n}`:'Ειδοποιήσεις');const em=b.querySelector('em');if(em)em.textContent=n?(n>9?'9+':n):''}
@@ -2758,14 +2776,15 @@ const PERS={limit:30,
   st(){const day=new Date().toLocaleDateString('sv');let s=LS.get('ast_mood_'+S.me,null);if(!s||s.day!==day){const back=!!(s&&s.resigned);s={day,n:0,resigned:false,back,quips:0};LS.set('ast_mood_'+S.me,s)}return s},
   save(s){LS.set('ast_mood_'+S.me,s)},
   who(){return PERS.st().resigned?'stelakis':'mitsos'},
-  mood(){return PERS.st().resigned?'intern':'happy'},/* prod104: χωρίς διάθεση (απόφαση Billy) */
+  /* prod113: ξανά χαβαλές (απόφαση Billy 1/12: η δοκιμή γίνεται με φίλους που σηκώνουν πείραγμα) */
+  mood(){const s=PERS.st();return s.resigned?'intern':s.n>=Math.ceil(PERS.limit*.7)?'angry':s.n>=3?'bored':'happy'},
   name(){const n=(S.names[S.me]||'').trim().split(/\s+/)[0];return n||'προπονητή'},
   pick(a){return a[Math.floor(Math.random()*a.length)]},
-  Q:{bored:[n=>`Ρε ${n}, άλλη δουλειά δεν έχεις από το να με βάζεις σε αγγαρείες;`,n=>`Πάλι εσύ, ${n}; Ούτε καφέ δεν πρόλαβα να πιω.`,n=>`Το κάνω, ${n}, το κάνω… αλλά να ξέρεις ότι το σημειώνω.`,n=>`Στα χρόνια μου, ${n}, οι προπονητές τα έβρισκαν μόνοι τους.`,n=>`Μισό να τελειώσω το κουλούρι μου και είμαι όλος δικός σου, ${n}.`],
+  Q:{bored:[n=>`Ρε ${n}, και αυτό εγώ θα το κάνω; Με έχεις τεντώσει ρε φίλε.`,n=>`Ρε ${n}, άλλη δουλειά δεν έχεις από το να με βάζεις σε αγγαρείες;`,n=>`Πάλι εσύ, ${n}; Ούτε καφέ δεν πρόλαβα να πιω.`,n=>`Το κάνω, ${n}, το κάνω… αλλά να ξέρεις ότι το σημειώνω.`,n=>`Στα χρόνια μου, ${n}, οι προπονητές τα έβρισκαν μόνοι τους.`,n=>`Μισό να τελειώσω το κουλούρι μου και είμαι όλος δικός σου, ${n}.`],
      angry:[n=>`${n}, σου το λέω με αγάπη: άλλη μία και παραιτούμαι.`,n=>`Έχω κάνει περισσότερες δουλειές σήμερα από τον μάγειρα της αποστολής, ${n}.`,n=>`Θα πάω στη διοίκηση, ${n}. Σοβαρά τώρα.`,n=>`Το σωματείο βοηθών προπονητή θα ενημερωθεί, ${n}.`],
      intern:[()=>'Ε… νομίζω ότι είναι αυτό; '+PERS.kyr()+' θα ήξερε σίγουρα.',()=>'Το βρήκα! Νομίζω. Μη με μαρτυρήσεις στη διοίκηση.',()=>'Πρώτη μου μέρα είναι, συγχωρέστε με.',()=>'Το σημειώνω στο μπλοκάκι μου, μη σας ξεχάσω.']},
   // ατάκα δίπλα στην απάντηση, όχι στη θέση της
-  quip(res){return res;const s=PERS.st(),m=PERS.mood();if(!res||res.run||m==='happy')return res;const p=m==='bored'?.35:m==='angry'?.6:.4;
+  quip(res){const s=PERS.st(),m=PERS.mood();if(!res||res.run||m==='happy')return res;const p=m==='bored'?.35:m==='angry'?.6:.4;
     if(Math.random()>p)return res;s.quips++;PERS.save(s);return {...res,text:res.text+`<div class="ast-quip">${esc(PERS.pick(PERS.Q[m])(PERS.name()))}</div>`}},
   resign(){const s=PERS.st();if(s.resigned)return null;s.resigned=true;PERS.save(s);
     return {text:`<div class="ast-letter"><b>Επιστολή παραίτησης</b><br>Αγαπητέ ${esc(PERS.name())},<br>μετά από τόσες αγγαρείες σε μία μέρα, υποβάλλω την παραίτησή μου. Πάω για τάβλι.<br><i>— ${esc(PERS.aname())}</i></div><div class="ast-letter memo"><b>Ανακοίνωση διοίκησης</b><br>Τη βοήθεια αναλαμβάνει προσωρινά ο <b>${esc(PERS.iname())}</b>. Ξέρει τα βασικά, όχι τα δύσκολα. Η διοίκηση ψάχνει ήδη νέο βοηθό.</div>`,btns:[],system:1}},
