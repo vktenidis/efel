@@ -4,6 +4,8 @@
 
 Κανόνας συνεργασίας: δουλεύει ένας τη φορά στο repo και στη βάση. Ο Billy λέει ποιος.
 
+**ChatGPT: διάβασε πρώτα το [`docs/CHATGPT_RULES.md`](docs/CHATGPT_RULES.md)** (ρόλος, τι δεν αγγίζεις, UTF-8/CRLF, και `python3 tools/check-text.py` πριν από κάθε commit).
+
 ## Εκκρεμότητες (1/12, μετά το efel-prod111)
 
 ### Για το ChatGPT (ωραιοποίηση, απόφαση Billy 1/12)
