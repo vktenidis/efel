@@ -1,4 +1,4 @@
-name: Review collected portraits
+name: Export portrait candidates
 on:
   pull_request:
     branches: [main]
@@ -15,6 +15,5 @@ jobs:
           name: portrait-pilot
           run-id: 46516276032
           github-token: ${{ github.token }}
-      - name: Summarize candidates
-        run: |
-          node -e "const a=require('./portrait-pilot.json'); console.log(JSON.stringify(a.filter(x=>x.status==='candidate')));console.log('REVIEW-SAMPLE',JSON.stringify(a.filter(x=>x.status==='candidate_needs_identity_review').slice(0,20)))"
+      - run: |
+          node -e "const a=require('./portrait-pilot.json').filter(x=>x.status==='candidate_needs_identity_review');for(let i=0;i<a.length;i+=100)console.log('BATCH',i,JSON.stringify(a.slice(i,i+100).map(({id,name,wikidata,file,source,license,author})=>({id,name,wikidata,file,source,license,author}))))"
