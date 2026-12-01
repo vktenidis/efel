@@ -905,3 +905,14 @@ Added 1782 Wikidata/Commons name-matched portrait candidates with attribution pe
 ## Missing face portraits · efel-prod110 · 1 December 2026
 
 Added 912 automatically matched Wikimedia images for cards with neither artwork nor same-identity variant artwork. Per owner direction, these candidates are not individually reviewed for identity or watermarks. Existing portraits and eFootball faces remain in place.
+
+
+## Assistant fixes, problem reports, split notifications, «Περισσότερα» · efel-prod111 · 1 December 2026 (Athens)
+
+- Owner list of 1/12 (Billy): categorised in chat; amounts/rules items wait for his answers. Beautification items go to ChatGPT (CLAUDE_HANDOFF).
+- Bug: the assistant showed an unrelated player card for chat phrases («Έλα Μάκη τι κάνεις» → Kitahara Maki, «τι λέει ρε φίλε» → Wu Lei, «φέρε μου καφέ» → a goalkeeper, «σήμερα βρέχει πολύ» → Olympiacos). Fix: chat-word list (CHAT), the assistant's own name is removed from the text, every remaining word must be covered by the player's name (covered), the catalogue fallback skips cards under catalog_min_ovr, fuzzy club matching needs words of 4+ letters with similar length, small talk («τι κάνεις», «τι λέει») gets a reply.
+- Problem reports: phrases like «δεν δουλεύει», «κόλλησε», «bug», «Πρόβλημα: …» → the assistant offers «Στείλε στη διοργάνωση» → efel_feedback_send → push notification to admins (kind feedback). Admin page: «Προβλήματα από managers» with «Το είδα / Διορθώθηκε / Δεν αλλάζει»; «Διορθώθηκε» notifies the manager. «Αναφορά προβλήματος» in Περισσότερα opens the assistant with «Πρόβλημα: ».
+- DB: supabase/26_feedback.sql (table feedback with RLS, efel_feedback_send with 15/24h limit, efel_admin_feedback). **Not applied: waits for Billy's «πέρασέ τη».** Until then the app shows a friendly «ενεργοποιείται σε λίγο».
+- Notifications: two tabs in the bell, «Ομάδα & διοίκηση» and «Από managers» (kinds friendly, offer, match, message, plus to-dos for offers and match scores/times). Each tab has its own count; opening a tab marks only its notifications read. The bell now also opens for users without a club.
+- Menu → «Περισσότερα» with only what the bottom bar lacks: Εφημερίδα, Βαθμολογία, Ομάδες, Κανονισμός, Οικονομικά, Μηνύματα, Καρτέλα προπονητή, Αναφορά προβλήματος, Διαχείριση, ρυθμίσεις.
+- Checked: node --check, UTF-8; migration 26 on a local Postgres 16 with all migrations 01–25 replayed (Supabase stubs): send, admin notification, fixed → user notification, non-admin refused, empty text refused, rerun idempotent. Playwright with the showcase fixture at 390 and 1280: 30 assistant phrases, bell tabs, feedback send flow, Περισσότερα; no page errors. Not checked on a real phone.
