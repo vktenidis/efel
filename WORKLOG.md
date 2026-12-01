@@ -999,3 +999,10 @@ Added 912 automatically matched Wikimedia images for cards with neither artwork 
 - Real Madrid (Billy) got the catalogue crest/slug directly.
 - Functional CSS only for the picker (`.pick-grid`, `.pick-team`, `.pick-confirm`, `.pick-mini`) → 🎨 ChatGPT.
 - Checked: local Postgres (request with pick → approval renames the slot, invalid crest URL refused, duplicate slug refused); Playwright 390/1280 picker (5 leagues, 20 clubs per league, taken marked, request payload), admin auto identities (8 unique picks, no human clubs), crest image rendering; full tests/browser.cjs passes after ChatGPT's prod119–121 work; check-text OK.
+
+
+## Matches page: «Χρειάζονται εσένα» instead of a duplicate list · efel-prod123 · 1 December 2026 (Athens)
+
+- Owner report (1/12): on Αγώνες the top list repeated every match of the season, and «Άνοιγμα» seemed to do nothing (it only switched the matchday of the list below, without moving or showing anything).
+- Top panel is now «Χρειάζονται εσένα»: only matches that need the manager (confirm the opponent's score, dispute, answer a time proposal, waiting for the opponent) plus the next unplayed match, at most 5. Each row says why («Επιβεβαίωσε το σκορ», «Απάντησε στην ώρα», «Επόμενος · κλείσε ώρα»). Button «Πήγαινε» (action needed) or «Δες τον»: switches to that matchday, scrolls to the match and highlights it for 2 s (`.match.flash`, functional CSS → 🎨 ChatGPT may restyle). Match rows have id `mrow_<id>`. The same jump is used from the bell and the assistant.
+- Checked: Playwright 390/1280 (3 rows: confirm score, answer time, next match; jump lands on the right matchday, row in view and highlighted), full tests/browser.cjs passes, check-text OK.

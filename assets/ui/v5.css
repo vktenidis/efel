@@ -1838,3 +1838,7 @@ button.chat-person:disabled{cursor:default}
 .pick-leagues{flex-wrap:wrap;margin:6px 0 10px}.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:60vh;overflow:auto}
 .pick-team{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.2}.pick-team img{width:56px;height:56px;object-fit:contain}
 .pick-team.taken{opacity:.35}.pick-team small{font-size:10px}.pick-confirm{display:flex;gap:14px;align-items:center}.pick-confirm img{width:96px;height:96px;object-fit:contain}.pick-mini{vertical-align:middle;object-fit:contain}
+
+/* prod123: φωτίζει τον αγώνα όταν έρχεσαι από τη λίστα «Χρειάζονται εσένα» */
+.match.flash{outline:2px solid #f6b81c;outline-offset:3px;border-radius:12px;animation:mflash 2s ease-out}
+@keyframes mflash{0%{box-shadow:0 0 0 6px rgba(246,184,28,.45)}100%{box-shadow:0 0 0 0 rgba(246,184,28,0)}}

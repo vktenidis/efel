@@ -131,7 +131,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod122').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod123').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -481,8 +481,14 @@ function timeUI(m,mt){if(m.status!=='open')return '';if(m.tagreed)return `<span 
   else if(m.tprop)h+=`<span class="small muted">Πρότεινες ${m.slots.map(x=>fmtDT(x)).join(' / ')} · περιμένεις απάντηση</span><button class="ghost" data-act="slotEdit" data-id="${m.id}">Αλλαγή</button>`;
   else h+=`<button class="ghost" data-act="slotEdit" data-id="${m.id}">Πρότεινε ώρα</button>`;
   return h}
-function myPending(){const mt=myTeam();const ms=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id));
-  return ms.length?`<div class="pending-matches">${ms.map(m=>{const hm=m.home===mt.id,op=hm?m.away:m.home;return `<div class="pending-match">${crest(team(op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}${m.tagreed?'<small>'+fmtDT(m.tagreed)+'</small>':''}</div><button class="ghost" data-act="gomd" data-id="${m.id}">Άνοιγμα</button></div>`}).join('')}</div>`:'<p class="small muted">Κανένας εκκρεμής αγώνας.</p>'}
+/* prod123: πάνω λίστα = μόνο ό,τι χρειάζεται εσένα (όχι όλο το πρόγραμμα, που είναι από κάτω).
+   Το κουμπί πάει στη σωστή αγωνιστική, κυλά στον αγώνα και τον φωτίζει. */
+function myPending(){const mt=myTeam();const mine=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md);
+  const need=m=>m.status==='reported'&&m.by!==mt.id?['Επιβεβαίωσε το σκορ',1]:m.status==='disputed'?['Διαφωνία: δηλώστε ξανά',1]:m.tprop&&m.tpropBy&&m.tpropBy!==mt.id&&!m.tagreed?['Απάντησε στην ώρα',1]:m.status==='reported'?['Περιμένει τον αντίπαλο',0]:null;
+  const act=mine.filter(m=>need(m)),next=mine.find(m=>!need(m)&&m.status==='open');const L=[...act];if(next&&!L.includes(next))L.push(next);
+  if(!L.length)return '<p class="small muted">Κανένας εκκρεμής αγώνας.</p>';
+  return `<div class="pending-matches">${L.slice(0,5).map(m=>{const hm=m.home===mt.id,op=hm?m.away:m.home,n=need(m),lab=n?n[0]:m.tagreed?'Επόμενος αγώνας':'Επόμενος · κλείσε ώρα';
+    return `<div class="pending-match">${crest(team(op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}<small>${esc(lab)}${m.tagreed?' · '+fmtDT(m.tagreed):''}</small></div><button class="${n&&n[1]?'':'ghost'}" data-act="gomd" data-id="${m.id}">${n&&n[1]?'Πήγαινε':'Δες τον'}</button></div>`}).join('')}</div>`}
 function avatar(uid,sz){sz=sz||28;const p=S.prof?.[uid],n=p?.display_name||S.names[uid]||'?';const ini=esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
   const placeholder=`<span class="av avi" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px">${ini}</span>`;
   const url=httpsURL(p?.avatar_url);
@@ -735,8 +741,8 @@ function vMatches(){
     if(m.status==='final'&&!m.sim)act+=`<button class="ghost" data-act="shareRes" data-id="${m.id}" title="Κοινοποίηση">📤</button>`;
     if(m.proof)act+=`<a class="small" href="${esc(m.proof)}" target="_blank" rel="noopener">📷</a>`;
     if(S.owner&&m.status==='final'&&!m.sim)act=`<button class="ghost" data-act="reopen" data-id="${m.id}">Άνοιγμα ξανά</button>`;
-    return `${derbyTag(m)}<div class="match ${isLive(m)?'live':''}"><div class="h">${tlink(m.home)} ${crest(team(m.home),36)}</div><div class="score">${sc}</div><div class="a">${crest(team(m.away),36)}${tlink(m.away)}</div><div class="mact">${act}<button class="ghost" data-act="mcard" data-id="${m.id}">Καρτέλα</button></div></div>`}).join('');
-  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες <button class="lnk" data-act="help" data-id="score" style="font-size:14px">Πώς δηλώνω σκορ</button></h2><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel"><b>Οι εκκρεμείς αγώνες σου</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
+    return `${derbyTag(m)}<div class="match ${isLive(m)?'live':''}" id="mrow_${esc(m.id)}"><div class="h">${tlink(m.home)} ${crest(team(m.home),36)}</div><div class="score">${sc}</div><div class="a">${crest(team(m.away),36)}${tlink(m.away)}</div><div class="mact">${act}<button class="ghost" data-act="mcard" data-id="${m.id}">Καρτέλα</button></div></div>`}).join('');
+  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες <button class="lnk" data-act="help" data-id="score" style="font-size:14px">Πώς δηλώνω σκορ</button></h2><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel"><b>Χρειάζονται εσένα</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
 }
 
 function myBids(){const mt=myTeam();return mt?S.bids.filter(b=>b.round===cfg().round&&b.tid===mt.id):[]}
@@ -970,7 +976,8 @@ const A={
   pinfo(pid){openM(playerHTML(pid))},
   tinfo(id){openM(teamHTML(id))},
   mcard(id){openM(matchHTML(id))},
-  gomd(id){const m=S.allMatches.find(x=>x.id===id);closeM();if(m){S.lg=m.league_id;applyLeague();S.md=m.md}goHash('#matches');render(true)},
+  gomd(id){const m=S.allMatches.find(x=>x.id===id);closeM();if(m){S.lg=m.league_id;applyLeague();S.md=m.md}goHash('#matches');render(true);
+    setTimeout(()=>{const r=document.getElementById('mrow_'+id);if(!r)return;r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2200)},80)},
   league(id){S.lg=id;applyLeague();S.md=null;S.calM=null;render(true)},
   slot(i){i=+i;const L=S.lu;if(!L)return;const s=S.sel;
     if(!s)S.sel={k:'x',i};else if(s.k==='x'){if(s.i!==i){const t=L.xi[i];L.xi[i]=L.xi[s.i];L.xi[s.i]=t;L.dirty=1}S.sel=null}else{L.xi[i]=s.pid;L.dirty=1;S.sel=null}render(true)},
