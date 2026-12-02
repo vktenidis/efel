@@ -25,6 +25,9 @@
 - 🎨 **Hall of Fame** (`vFame`, `#fame`, κλάσεις `.fame-sec`, `.fame-row`, `.fame-legends`): ο Billy θέλει να είναι «πανέμορφα παρουσιασμένο». **Κάρτα legend:** `.ecard.legend` + `.ec-legend` (κορδέλα CLUB LEGEND) χρειάζεται ειδικό σχεδιασμό· ετικέτες `.legend-tag`, `.gb-tag`. Live: `.live-row`, `.livebadge`, παράθυρο `.live-view` + `.live-frame` (iframe 16:9). Κουτί «Μετά τον αγώνα» (`.post-match`), σκόρερ `.match-scorers` (κάρτα αγώνα και εφημερίδα). ✓ ωραιοποιήθηκε (efel-prod121)
 - 🎨 Νέα στοιχεία prod111–113: `.pquote` (δηλώσεις στην εφημερίδα), κουτί «Δηλώσεις μετά τον αγώνα» (stmtAsk)· καρτέλες ειδοποιήσεων `.notes-tabs` (χρησιμοποιεί `.seg`, `.hub-badge`)· κάρτα διαχείρισης «Προβλήματα από managers» (`adminFeedback`, `.req-row`)· η κάτω μπάρα γράφει «Περισσότερα» (πιο μακρύ από «Μενού», έλεγξε πλάτος στα 320–390 px)· σελίδα `vMore` με ομάδες «Λίγκα» και «Ο σύλλογός μου». ✓ ωραιοποιήθηκε (efel-prod121)
 
+### efel-prod143–145 (Claude, 2/12): καμπανάκι, εφημερίδα φύλλο 2, levels
+- 🎨 Λειτουργικό CSS μόνο: `.paper-tabs`, `.paper2`, `.pfront` (πρωτοσέλιδο manager), `.lvf .lvf-b/.lvf-s/.lvf-g` (περιγράμματα avatar), `.lv-box`, `.lv-t`, `.opp-report`, `.bell em.hub-badge`. Η κάρτα παίκτη δεν δείχνει πια OVR (απόφαση Billy): η θέση πήρε τη θέση του (`.e5-pos-main`, `.ec-pos-only`).
+
 ### efel-prod142 (Claude, 2/12): διόρθωση σκορ, επιλογή αντιπάλου, μεγαλύτερα σήματα
 - 🎨 Παράθυρο «Διόρθωση σκορ» (`editScore`, `.match.edit-score`), επιλογή `.opp-pick` / `.opp-sel` / `#mOpp` στους Αγώνες. Σήματα καταλόγου: `img.club-media.cat-crest` με scale 1.32 (αν το ωραιοποιήσεις, κράτα τα σήματα-εικόνες στο ίδιο οπτικό μέγεθος με τις ασπίδες).
 

@@ -1890,3 +1890,15 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .e5-l .e5-pos-main{font-size:1.5em;font-weight:800;line-height:1}
 /* prod144: καρτέλες φύλλων εφημερίδας */
 .paper .paper-tabs{margin:8px 0 14px}
+/* prod145: levels manager (λειτουργικό CSS · 🎨 ChatGPT) */
+.lvf{display:inline-grid;border-radius:10px;padding:2px;line-height:0}
+.lvf-b{background:linear-gradient(135deg,#b87333,#e0a46b)}
+.lvf-s{background:linear-gradient(135deg,#9aa6b2,#eef3f8)}
+.lvf-g{background:linear-gradient(135deg,#c99a2e,#ffe08a)}
+.lv-box{margin:10px 0;padding:10px 12px;border-radius:10px;background:#0a1426;border:1px solid #2a3d60}
+.lv-box .lv-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.lv-box .lv-head span{color:#9fb3cf;font-size:13px}
+.lv-t{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.lv-t td,.lv-t th{padding:4px 6px;border-bottom:1px solid #22324d;text-align:left}
+.pfront{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px;border:2px solid #111;background:#fff8e6}
+.pfront h2{margin:2px 0 0;font:800 22px/1.15 Georgia,serif;color:#111}.pfront small{color:#6b4e16;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.opp-report{margin:10px 0;padding:10px;border-radius:10px;background:#0a1426;border:1px solid #2a3d60}
