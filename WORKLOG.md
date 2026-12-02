@@ -1156,3 +1156,8 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Billy (2/12, live test): «Πρόταση στην X» on a player card sent him to the market list. A.offer now opens the existing offer form (offerM) as a window over the card, with the player shown; back returns to the card.
 - Friendly invite: to-do, «Το επόμενο βήμα σου» and the bell notification «Πρόσκληση σε φιλικό» open `frGo`, a window with the inviter's note, the proposed times as buttons (one tap closes the friendly), «Άλλες ώρες» and «Απόρριψη». Previously they pointed to #matches / #calendar.
 - Checked: Playwright 390 (offer form from the card, invite window from the bell), check-text, tests.
+
+
+## League-pace to-do opens the vote · efel-prod150 · 2 December 2026 (Athens)
+
+- Billy (2/12): «Δες την εκκρεμότητα» on «Προχώρα στη μεταγραφική μεσοπεριόδου» pointed to #home, where he already was, so nothing happened. The to-do now opens `paceGo`, a window with the pace card (who is ready, the vote button, undo); the window refreshes after voting.

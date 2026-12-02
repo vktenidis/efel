@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod149').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod150').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod149').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod149').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod150').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod150').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -1620,7 +1620,8 @@ const A={
   async saveTeam(id){await w(()=>rpc('efel_admin_club',{p_club:+id,p_name:$('#tn_'+id).value.trim(),p_abbr:$('#ta_'+id).value.trim(),p_color:$('#tc_'+id).value}),'Αποθηκεύτηκε')},
   async freeTeam(id){await w(()=>rpc('efel_end_manager',{p_club:+id,p_reason:'Απόφαση διοργάνωσης'}),'Ο σύλλογος ψάχνει manager')},
   async saveGate(){const gate=readEuros('a_hg');if(gate===null)return;await w(async()=>{await rpc('efel_set_config',{p_key:'home_gate',p_value:gate/EUR_PER_UNIT})},'Τα έσοδα έδρας αποθηκεύτηκαν')},
-  async paceVote(on){await w(async()=>{S.pace=await rpc('efel_pace_vote',{p_on:on==='1'})},on==='1'?'Καταγράφηκε: είσαι έτοιμος':'Το πάτημα αναιρέθηκε')},
+  paceGo(){const h=paceCard();if(!h)return goHash('#home');openM(`<div class="box pace-box"><div class="bh">Ρυθμός λίγκας</div>${h}</div>`)},
+  async paceVote(on){const inM=!!$('#mb .pace-box');await w(async()=>{S.pace=await rpc('efel_pace_vote',{p_on:on==='1'})},on==='1'?'Καταγράφηκε: είσαι έτοιμος':'Το πάτημα αναιρέθηκε');if(inM&&$('#mb .pace-box'))$('#mb .pace-box').innerHTML=`<div class="bh">Ρυθμός λίγκας</div>${paceCard()}`},
   async note(){const t=$('#a_note').value.trim();if(!t)return;await w(()=>rpc('efel_admin_note',{p_text:t}),'Δημοσιεύτηκε')}
 };
 
@@ -2096,7 +2097,7 @@ function officeAlert(icon,title,detail,action,{count,club,warning=false}={}){
   return action.startsWith('#')?`<a class="office-alert" href="${action}">${inside}</a>`:`<button type="button" class="office-alert" ${action}>${inside}</button>`;
 }
 function myTodoItems(mt){const L=[],B='style="min-height:34px;padding:0 10px"';
-  if(S.pace?.stage&&!S.pace.my_voted&&!S.pace.my_why&&(S.pace.clubs||[]).some(c=>sid(c.club)===mt.id))L.push({t:S.pace.label,s:`${S.pace.votes}/${S.pace.need} managers έτοιμοι · ρυθμός λίγκας`,a:'#home'});
+  if(S.pace?.stage&&!S.pace.my_voted&&!S.pace.my_why&&(S.pace.clubs||[]).some(c=>sid(c.club)===mt.id))L.push({t:S.pace.label,s:`${S.pace.votes}/${S.pace.need} managers έτοιμοι · ρυθμός λίγκας`,a:'data-act="paceGo"'});
   for(const r of mt.roster||[])if(r.activation==='pending')L.push({t:`Ενεργοποίησε τον ${esc(pl(r.pid).name)}`,s:r.deadline?'Επιβεβαίωσε ως '+fmtD(new Date(r.deadline)):'Επιβεβαίωσε ότι έχεις την κάρτα',a:`data-act="pinfo" data-id="${esc(r.pid)}"`,
     row:`<div><span>${actChip(r)} Ενεργοποίησε τον <b>${plink(r.pid)}</b> <button class="qm" data-act="help" data-id="activation" aria-label="Τι είναι">?</button>${r.deadline?' ως '+fmtDT(r.deadline):''}</span><span class="row" style="gap:6px"><button ${B} data-act="actConfirm" data-id="${r.pid}">Έχω την κάρτα</button><button class="ghost" ${B} data-act="actUnable" data-id="${r.pid}">Δεν μπορώ</button></span></div>`});
   const inc=S.offers.filter(o=>o.status==='open'&&o.turn===mt.id);
