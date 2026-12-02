@@ -32283,6 +32283,28 @@
       "changes": "Μικρογραφία από Wikimedia Commons.",
       "identity": "Harvey Elliott",
       "restrictions": "personality"
+    },
+    "s101617": {
+      "name": "Àlex Moreno",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Real_Valladolid_-_Rayo_Vallecano_2019-01-05_20_%28cropped%29.jpg?width=320",
+      "commonsFile": "Real_Valladolid_-_Rayo_Vallecano_2019-01-05_20_(cropped).jpg",
+      "author": "www.realvalladolid.es",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Real_Valladolid_-_Rayo_Vallecano_2019-01-05_20_(cropped).jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Àlex Moreno",
+      "restrictions": ""
+    },
+    "s123117": {
+      "name": "Arthur Cabral",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Arthur_Cabral%2C_atacante_do_Benfica%2C_em_promo%C3%A7%C3%A3o_ao_EAFC_24_%28cropped%29.jpg?width=320",
+      "commonsFile": "Arthur_Cabral,_atacante_do_Benfica,_em_promoção_ao_EAFC_24_(cropped).jpg",
+      "author": "Sport Lisboa e Benfica",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Arthur_Cabral,_atacante_do_Benfica,_em_promo%C3%A7%C3%A3o_ao_EAFC_24_(cropped).jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Arthur Cabral",
+      "restrictions": ""
     }
   },
   "clubs": {
