@@ -1056,3 +1056,8 @@ Added 94 image records with a Commons attribution, supported licence, unique cat
 ## Commons round 3 · efel-prod132
 
 Added nine manually screened matches using Commons file metadata and football context. The live manifest retains all previous records. 2,926 eligible cards remain without a portrait entry.
+
+
+## EFHub base OVR display · efel-prod136
+
+Compared 18,145 exact EFHub card IDs. The 252 differences were all one point lower at EFHub. The two retried records matched the catalogue. The display uses the EFHub base value for those 252 cards. The league catalogue, database, eligibility and pricing retain the existing rule values.
