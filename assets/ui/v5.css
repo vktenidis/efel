@@ -1912,3 +1912,33 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .clause-box{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border-radius:8px;background:#0a1426;border:1px dashed #6b5a22}
 /* prod148: υποβιβασμός */
 .relpick{margin:12px 0}
+
+/* Ημερολόγιο · «Ποιος παίζει» */
+#view[data-route="calendar"] .who-plays { margin-bottom:14px; }
+#view[data-route="calendar"] .who-plays h2 { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+#view[data-route="calendar"] .who-tz { color:#a9bfd0; font:600 12px "Fira Sans",system-ui,sans-serif; letter-spacing:.04em; }
+#view[data-route="calendar"] .who-body { display:grid; gap:14px; }
+#view[data-route="calendar"] .who-declare { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:4px 8px; width:100%; min-height:48px; font-weight:800; }
+#view[data-route="calendar"] .who-declare small { font-weight:600; opacity:.8; }
+#view[data-route="calendar"] .who-day h3 { margin:0 0 8px; color:#f6f8ff; font-size:16px; }
+#view[data-route="calendar"] .who-day h3 small { color:#a9bfd0; font-weight:600; font-size:13px; margin-left:4px; }
+#view[data-route="calendar"] .who-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+#view[data-route="calendar"] .who-club { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:9px 12px; text-align:left; color:#eaf3fb; border:1px solid #38516a; border-radius:11px; background:#0c1b2e; box-shadow:none; }
+#view[data-route="calendar"] .who-club:hover { border-color:#78aabc; background:#122640; }
+#view[data-route="calendar"] .who-club > :first-child { flex-shrink:0; }
+#view[data-route="calendar"] .who-name { display:grid; gap:2px; flex:1; min-width:0; }
+#view[data-route="calendar"] .who-name b { color:#fff; overflow-wrap:anywhere; }
+#view[data-route="calendar"] .who-name small { color:#bdcfe0; font-size:13px; font-weight:500; overflow-wrap:anywhere; }
+#view[data-route="calendar"] .who-time { color:#a4f0df; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; }
+#view[data-route="calendar"] .who-empty { margin:0; color:#c0d0df; line-height:1.45; }
+@media(max-width:480px){
+  #view[data-route="calendar"] .who-club { flex-wrap:wrap; }
+  #view[data-route="calendar"] .who-time { flex:1 0 100%; padding-left:46px; text-align:left; }
+}
+#mb .who-actions { display:grid; gap:12px; }
+#mb .who-card { display:flex; align-items:center; gap:12px; }
+#mb .who-card div { display:grid; gap:2px; }
+#mb .who-card span { color:#bdcfe0; font-size:14px; }
+#mb .who-quick { display:grid; gap:8px; }
+#mb .who-quick button { display:grid; gap:2px; justify-items:center; min-height:52px; font-weight:800; }
+#mb .who-quick button small { font-weight:600; opacity:.85; }

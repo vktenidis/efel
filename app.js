@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod150').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod151').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod150').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod150').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod151').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod151').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -815,7 +815,7 @@ function vCalendar(){const mt=myTeam(),mds=[...new Set(S.matches.map(m=>m.md))].
   <section class="card"><h2>Προσομοίωση (δοκιμές)</h2><div class="simbar"><label class="small"><input type="checkbox" id="simHuman" ${S.simHuman!==false?'checked':''}> Και η ανθρώπινη λίγκα</label>
    <button data-act="sim" data-id="1">Επόμενη αγωνιστική ▶</button><button class="ghost" data-act="sim" data-id="3">+3</button><button class="ghost" data-act="sim" data-id="half" data-confirm="1">Ως τη μέση</button><button class="ghost" data-act="sim" data-id="30" data-confirm="1">Ως το τέλος</button></div>
    <p class="small muted" style="margin:8px 0 0">Παίζει αμέσως τις επόμενες αγωνιστικές, χωρίς να περιμένει ημερομηνίες, και οι αυτόματοι σύλλογοι κάνουν κινήσεις αγοράς σε κάθε βήμα. Τα αποτελέσματα σημειώνονται «Προσομοίωση». Πριν την κανονική έναρξη, τα σβήνεις όλα από τη Διαχείριση με «Μηδενισμός αποτελεσμάτων».</p></section></div></details>`:'');
-  return `${sim}<div class="calwrap">
+  return `${sim}${whoPlaysShell()}<div class="calwrap">
   <section class="card"><h2><span>Ημερολόγιο σεζόν</span><span class="row" style="gap:6px"><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Προηγούμενος μήνας" data-act="calNav" data-id="-1">‹</button><span style="font:700 15px Fira Sans;color:#cfe3ff;text-transform:capitalize;min-width:130px;text-align:center">${mn}</span><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Επόμενος μήνας" data-act="calNav" data-id="1">›</button></span></h2>
    <div class="calg">${['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ'].map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div><p class="small muted" style="margin:10px 0 0"><span aria-hidden="true" style="color:#f5c542;font-size:1.15em">⇄</span> Μεταγραφική περίοδος</p></section>
   <section class="card"><h2>Επόμενα</h2><button class="ghost" data-act="inbox">Μηνύματα managers</button>${ev?`<div class="evl">${ev}</div>`:'<p class="muted">Η σεζόν ολοκληρώθηκε.</p>'}
@@ -3135,14 +3135,14 @@ Object.assign(A,{
     const panel=$('#availability-list');
     const {error}=await sb.from('manager_availability').insert({club_id:+myTeam().id,starts_at:start.toISOString(),ends_at:end.toISOString()});
     if(error)return toast(error.code==='23505'?'Το διάστημα υπάρχει ήδη':error.message);
-    monthAvailability=null;render(true);
+    monthAvailability=null;whoPlaysCache=null;render(true);
     if(panel.isConnected&&!$('#ov').hidden){S.modalReplace=true;await calendarDay(day)}
   },
   async removeAvailability(value){
     const [id,day]=value.split('|'),panel=$('#availability-list');
     const {error}=await sb.from('manager_availability').delete().eq('id',+id);
     if(error)return toast(error.message);
-    monthAvailability=null;render(true);
+    monthAvailability=null;whoPlaysCache=null;render(true);
     if(panel.isConnected&&!$('#ov').hidden){S.modalReplace=true;await calendarDay(day)}
   },
   async sendMessage(id){
@@ -3150,6 +3150,115 @@ Object.assign(A,{
     const {error}=await sb.from('manager_messages').insert({recipient:id,body});
     if(error)return toast(error.message);
     if(field.isConnected){field.value='';await refreshThread(id)}
+  }
+});
+
+/* ---------- «Ποιος παίζει»: διαθεσιμότητες σήμερα και αύριο (ώρα Ελλάδας) ----------
+   Πηγή: ο πίνακας manager_availability που γράφει η «Δήλωση διαθεσιμότητας» του Ημερολογίου.
+   Το ίδιο αποτέλεσμα (whoPlaysData) το χρησιμοποιούν το πλαίσιο του Ημερολογίου και ο Μάκης. */
+const ATH='Europe/Athens';
+function athParts(v){const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:ATH,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(v)))p[x.type]=x.value;return p}
+const athDay=v=>{const p=athParts(v);return `${p.year}-${p.month}-${p.day}`};
+const athTime=v=>{const p=athParts(v);return `${p.hour}:${p.minute}`};
+const athAddDay=(day,n)=>{const [y,m,d]=day.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+/* η στιγμή (ms) που στην Αθήνα δείχνει day hh:mm, με σωστή θερινή/χειμερινή ώρα */
+function athAt(day,hh=0,mm=0){const [y,m,d]=day.split('-').map(Number),want=Date.UTC(y,m-1,d,hh,mm);let g=want;
+  for(let i=0;i<3;i++){const p=athParts(g),shown=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);if(shown===want)break;g+=want-shown}return g}
+const athDayLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const dtLocalValue=ms=>{const d=new Date(ms);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+/* Καθαρή συνάρτηση: από τις γραμμές διαθεσιμότητας → λίστες σήμερα/αύριο χωρίς τον δικό μου σύλλογο */
+function whoPlaysLists(rows,now,myId){
+  const today=athDay(now),tomorrow=athAddDay(today,1),mine={today:false,tomorrow:false};
+  const build=(key,which)=>{const s=athAt(key),e=athAt(athAddDay(key,1)),by=new Map();
+    for(const r of rows||[]){const a=Date.parse(r.starts_at),b=Date.parse(r.ends_at),cid=String(r.club_id);
+      if(!(a<e&&b>s&&b>now))continue;
+      if(myId&&cid===myId){mine[which]=true;continue}
+      const club=team(cid);if(!club||club.is_auto)continue;
+      if(!by.has(cid))by.set(cid,{cid,club,slots:[]});
+      by.get(cid).slots.push({a,b,from:Math.max(a,s),to:Math.min(b,e),id:r.id})}
+    const list=[...by.values()];for(const x of list)x.slots.sort((p,q)=>p.from-q.from||p.b-q.b);
+    return list.sort((p,q)=>p.slots[0].from-q.slots[0].from||p.club.name.localeCompare(q.club.name))};
+  return {now,today,tomorrow,lists:{today:build(today,'today'),tomorrow:build(tomorrow,'tomorrow')},mine};
+}
+/* «19:00 – 23:00», με σημείωση όταν το διάστημα περνά τα μεσάνυχτα */
+function whoSlotLabel(slot,key,today){
+  const da=athDay(slot.a),endMid=slot.b===athAt(athAddDay(key,1)),db=endMid?key:athDay(slot.b);
+  const start=da<key?`από ${da===today?'απόψε':'χθες'} ${athTime(slot.a)}`:athTime(slot.a);
+  return `${start} – ${endMid?'24:00':athTime(slot.b)}${db>key?' (μετά τα μεσάνυχτα)':''}`;
+}
+/* προτεινόμενη ώρα μέσα στο διάστημα: η αρχή του, ή το επόμενο τέταρτο αν έχει ήδη ξεκινήσει· τουλάχιστον 30' πριν το τέλος */
+function whoSuggest(slots,now,after=0){
+  const soon=Math.ceil((now+10*6e4)/9e5)*9e5;
+  const order=[...slots.filter(s=>s.a>=s.from),...slots.filter(s=>s.a<s.from)];   // πρώτα όσα ξεκινούν μέσα στη μέρα
+  for(const s of order){const t=Math.max(s.from,soon,after?Math.ceil(after/9e5)*9e5:0);if(t+30*6e4<=s.b)return t}
+  return null;
+}
+/* ο αγώνας πρωταθλήματος με αυτόν τον σύλλογο που δεν έχει ακόμα συμφωνημένη ώρα */
+function whoLeagueMatch(mt,cid){
+  if(!mt)return null;
+  return S.allMatches.filter(m=>m.status==='open'&&!m.tagreed&&(m.home===mt.id&&m.away===cid||m.away===mt.id&&m.home===cid)).sort((a,b)=>a.md-b.md)[0]||null;
+}
+let whoPlaysCache=null,whoPlaysTimer=null;
+async function whoPlaysData(force){
+  if(!sb||!S.me)throw Error('Χρειάζεται σύνδεση.');
+  const now=Date.now(),today=athDay(now),key=S.me+'|'+today;
+  if(force||!whoPlaysCache||whoPlaysCache.key!==key||whoPlaysCache.until<now){
+    const end=new Date(athAt(athAddDay(today,2))).toISOString();
+    whoPlaysCache={key,until:now+30000,load:Promise.resolve(sb.from('manager_availability').select('id,manager_id,club_id,starts_at,ends_at')
+      .gt('ends_at',new Date(now).toISOString()).lt('starts_at',end).order('starts_at'))};
+  }
+  const {data,error}=await whoPlaysCache.load.catch(e=>({error:e}));
+  if(error){whoPlaysCache=null;throw error}
+  return whoPlaysLists(data||[],Date.now(),myTeam()?.id||null);
+}
+function whoPlaysShell(){
+  if(!S.me)return '';
+  queueMicrotask(fillWhoPlays);
+  return `<section class="card who-plays" id="who-plays" aria-labelledby="who-plays-title"><h2 id="who-plays-title"><span>Ποιος παίζει</span><small class="who-tz">ώρα Ελλάδας</small></h2><div class="who-body" aria-live="polite"><p class="who-empty">Φόρτωση…</p></div></section>`;
+}
+function whoListHTML(R,which){
+  const key=R[which],L=R.lists[which],title=which==='today'?'Διαθέσιμοι σήμερα':'Διαθέσιμοι αύριο';
+  const rows=L.map(x=>{const times=x.slots.map(s=>whoSlotLabel(s,key,R.today)).join(' · '),mgr=x.club.manager?S.names[x.club.manager]||'':'';
+    return `<li><button type="button" class="who-club" data-act="whoPlaysClub" data-id="${which}|${esc(x.cid)}" aria-label="${esc(x.club.name)}, ${esc(times)}. Γρήγορες ενέργειες">${crest(x.club,36)}<span class="who-name"><b>${esc(x.club.name)}</b>${mgr?`<small>${esc(mgr)}</small>`:''}</span><span class="who-time">${esc(times)}</span></button></li>`}).join('');
+  return `<div class="who-day" data-day="${which}"><h3>${title} <small>${esc(athDayLabel(key))}</small></h3>${rows?`<ul class="who-list">${rows}</ul>`:`<p class="who-empty">Κανείς δεν έχει δηλώσει ακόμα για ${which==='today'?'σήμερα':'αύριο'}.</p>`}</div>`;
+}
+async function fillWhoPlays(){
+  const box=$('#who-plays .who-body');if(!box)return;
+  clearTimeout(whoPlaysTimer);
+  let R;try{R=await whoPlaysData()}catch(e){if(box.isConnected)box.innerHTML=`<p class="who-empty">${esc(e?.message||'Η φόρτωση απέτυχε.')}</p>`;return}
+  if(!box.isConnected)return;
+  const mt=myTeam(),need=mt&&(!R.mine.today?'today':!R.mine.tomorrow?'tomorrow':null);
+  box.innerHTML=(need?`<button type="button" class="pbtn who-declare" data-act="whoDeclare" data-id="${R[need]}">Δήλωσε τη διαθεσιμότητά σου<small>${need==='today'?'για σήμερα':'για αύριο'}</small></button>`:'')
+    +whoListHTML(R,'today')+whoListHTML(R,'tomorrow');
+  /* ανανέωση: στα μεσάνυχτα Ελλάδας το «αύριο» γίνεται «σήμερα» και τα διαστήματα που έληξαν φεύγουν */
+  const ends=[...R.lists.today,...R.lists.tomorrow].flatMap(x=>x.slots.map(s=>s.b)).filter(b=>b>Date.now());
+  const next=Math.min(athAt(R.tomorrow),...ends,Date.now()+5*6e4);
+  whoPlaysTimer=setTimeout(()=>{if($('#who-plays'))fillWhoPlays()},Math.max(1000,next-Date.now()+500));
+}
+function whoFind(R,which,cid){return R.lists[which]?.find(x=>x.cid===cid)||null}
+Object.assign(A,{
+  async whoPlaysClub(v){
+    const [which,cid]=String(v).split('|');let R;try{R=await whoPlaysData()}catch(e){return toast(e?.message||'Η φόρτωση απέτυχε.')}
+    const x=whoFind(R,which,cid),mt=myTeam();if(!x)return toast('Η διαθεσιμότητα δεν ισχύει πια'),fillWhoPlays();
+    const key=R[which],times=x.slots.map(s=>whoSlotLabel(s,key,R.today)).join(' · '),t=whoSuggest(x.slots,Date.now()),m=whoLeagueMatch(mt,cid);
+    const when=t?`${athDay(t)===R.today?'σήμερα':athDay(t)===R.tomorrow?'αύριο':athDayLabel(athDay(t))} στις ${athTime(t)}`:'';
+    openM(`<div class="box who-actions"><div class="bh">${esc(x.club.name)}<small>${which==='today'?'Διαθέσιμος σήμερα':'Διαθέσιμος αύριο'} · ${esc(times)}</small></div>
+      <div class="who-card">${crest(x.club,52)}<div><b>${esc(x.club.name)}</b>${x.club.manager?`<span>${esc(S.names[x.club.manager]||'')}</span>`:''}</div></div>
+      ${mt?`<div class="who-quick">
+        <button class="pbtn" data-act="whoFriendly" data-id="${esc(cid)}|${t||''}">Πρόσκληση σε φιλικό${when?`<small>${esc(when)}</small>`:''}</button>
+        ${m?`<button data-act="whoLeague" data-id="${esc(m.id)}|${t||''}">Κανόνισε τον αγώνα<small>${m.md}η αγωνιστική${when?' · '+esc(when):''}</small></button>`:''}
+      </div><p class="small muted">Ανοίγει η φόρμα με την ώρα συμπληρωμένη. Τίποτα δεν στέλνεται πριν πατήσεις «Αποστολή».</p>`:'<p class="small muted">Οι γρήγορες ενέργειες είναι για managers με σύλλογο.</p>'}
+      ${mt&&x.club.manager?`<button class="ghost" data-act="thread" data-id="${esc(x.club.manager)}">Μήνυμα στον manager</button>`:''}</div>`);
+  },
+  whoFriendly(v){const [cid,t]=String(v).split('|');A.frNew(cid);const i=$('#fr_t0');if(i&&+t>Date.now())i.value=dtLocalValue(+t)},
+  whoLeague(v){const [id,t]=String(v).split('|');leagueTimeForm(id);const i=$('#league-time');if(i&&+t>Date.now())i.value=dtLocalValue(+t)},
+  async whoDeclare(day){
+    await calendarDay(day);
+    const d=$('#mb .day-own-availability');if(!d)return;d.open=true;
+    const from=$('#available-from'),now=Date.now();
+    if(from&&day===athDay(now)){const soon=Math.ceil((now+10*6e4)/9e5)*9e5,to=$('#available-to');
+      if(athDay(soon)===day&&athTime(soon)>=from.value){from.value=dtLocalValue(soon).slice(11);if(to&&to.value<=from.value)to.value='23:59'}}
+    d.scrollIntoView({block:'nearest'});from?.focus({preventScroll:true});
   }
 });
 
@@ -3317,6 +3426,47 @@ const ASTX=(()=>{
     const late=when&&when<=new Date();const desc=`${club?'με <b>'+esc(club.name)+'</b>':miss?'(δεν αναγνώρισα τον αντίπαλο, διάλεξέ τον στη φόρμα)':'(διάλεξε αντίπαλο)'}${when?', '+esc(fmtDT(when)):''}`;
     const open=()=>{A.frNew(club?.id);const i=$('#fr_t0');if(i&&when&&!late)i.value=lv(when)};
     return say(`Φιλικό ${desc}${late?'. Η ώρα έχει ήδη περάσει, διάλεξε άλλη':''}. Ανοίγω τη φόρμα συμπληρωμένη· η πρόσκληση φεύγει όταν πατήσεις «Αποστολή πρόσκλησης».`,[['Άνοιγμα φόρμας',open,1,'m']])}
+  /* «ποιος είναι διαθέσιμος σήμερα;», «ποιος παίζει αύριο;», «ποιος είναι ελεύθερος απόψε μετά τις 21:00;»
+     Ίδια δεδομένα με το πλαίσιο «Ποιος παίζει» του Ημερολογίου (whoPlaysData). Προτείνει μία ενέργεια και στέλνει μόνο μετά από «Ναι». */
+  const isAvailQ=t=>has(t,K('ποιος','ποιοι','ποια','ποιον','ποιους','ποιες','ειναι κανεις','εχει κανεις','υπαρχει κανεις','who','anyone'))&&
+    has(t,K('διαθεσιμ','ελευθερ','παιζει','παιζουν','παιξει','παιξουν','δηλωσε','δηλωσει','available','free','online'))&&
+    !findPos(t)&&!words(t).some(w=>AVAIL_NOT.some(g=>w.startsWith(g)));
+  const AVAIL_NOT=K('ενδεκαδ','θεση','θεσεις','ροστερ','βασικ','παγκο','σκορ','γκολ','αγορα','παικτ','παιχτ','μεταγραφ','καρτα','λεφτα','χρηματα','budget','market','player');
+  function availHour(t,words){const re=new RegExp('(?:^|\\s)(?:'+words.join('|')+')\\s+(?:(?:tis|tin|ta|to|the)\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?(?=\\s|$)');const m=t.match(re);if(!m)return null;
+    let hh=+m[1];const mm=+(m[2]||0);if(hh>=1&&hh<=11&&!has(t,K('πρωι','πμ','am')))hh+=12;return hh<=24&&mm<=59?{hh,mm}:null}
+  const plainArt=n=>/^[aeiouαεηιουωάέήίόύώ]/i.test(n)?'στην':'στη';
+  async function availQ(t){
+    if(has(t,K('μεθαυριο','methavrio')))return say(`Ξέρω μόνο για σήμερα και αύριο, ${nm()}. Για άλλες μέρες άνοιξε το Ημερολόγιο.`,[['Ημερολόγιο',()=>go('calendar')]]);
+    let R;try{R=await whoPlaysData()}catch(e){return say(`Δεν μπόρεσα να φέρω τις διαθεσιμότητες, ${nm()}. ${esc(e?.message||'')}`)}
+    const wantT=has(t,K('σημερα','αποψε','τωρα','today','tonight','now')),wantA=has(t,K('αυριο','tomorrow'));
+    const days=wantA&&!wantT?['tomorrow']:wantT&&!wantA?['today']:['today','tomorrow'];
+    const after=availHour(t,['meta','apo','after','from']),before=availHour(t,['prin','mehri','eos','before','until']);
+    const mt=myTeam(),cands=[];
+    const parts=days.map(which=>{const key=R[which],lo=after?athAt(key,after.hh,after.mm):0,hi=before?athAt(key,before.hh,before.mm):Infinity;
+      const L=R.lists[which].map(x=>({...x,slots:x.slots.filter(s=>s.b>lo+15*6e4&&s.a<hi)})).filter(x=>x.slots.length);
+      for(const x of L){const tm=whoSuggest(x.slots,Date.now(),lo);if(tm&&tm<hi)cands.push({x,tm,which})}
+      const label=(which==='today'?(has(t,K('αποψε','tonight'))?'Απόψε':'Σήμερα'):'Αύριο')+(after?` μετά τις ${String(after.hh).padStart(2,'0')}:${String(after.mm).padStart(2,'0')}`:'')+(before?` πριν τις ${String(before.hh).padStart(2,'0')}:${String(before.mm).padStart(2,'0')}`:'');
+      return L.length?`${label}: ${L.map(x=>`<b>${esc(x.club.name)}</b> ${esc(x.slots.map(s=>whoSlotLabel(s,key,R.today)).join(' · '))}`).join(', ')}.`
+        :`${label}: κανείς δεν έχει δηλώσει ακόμα.`});
+    const B=[];let text=`Για να δω το Ημερολόγιο… ${parts.join('<br>')}`;
+    const c=mt&&cands[0];
+    if(c){const m=whoLeagueMatch(mt,c.x.cid),art=plainArt(c.x.club.name),at=`${c.which==='tomorrow'?'αύριο ':''}στις ${athTime(c.tm)}`,atFor=`για ${c.which==='tomorrow'?'αύριο στις':'τις'} ${athTime(c.tm)}`;
+      const ask=m?`Θες να στείλω πρόταση ώρας για τον αγώνα της ${m.md}ης με την <b>${esc(c.x.club.name)}</b> ${at};`:`Θες να στείλω πρόσκληση για φιλικό ${art} <b>${esc(c.x.club.name)}</b> ${at};`;
+      const doSend=async()=>{M.pending=null;
+        if(c.tm<=Date.now())return say('Η ώρα πέρασε, δεν έστειλα τίποτα. Ρώτα με ξανά.');
+        try{if(m)await rpc('efel_calendar_propose',{p_match:+m.id,p_time:new Date(c.tm).toISOString(),p_note:''});
+          else await rpc('efel_calendar_friendly',{p_opp:+c.x.cid,p_home:true,p_time:new Date(c.tm).toISOString(),p_note:''});
+          loadAll().catch(()=>{});
+          return say(m?`Έστειλα την πρόταση ώρας ${atFor}. Περιμένουμε απάντηση από την ${esc(c.x.club.name)}.`:`Έστειλα την πρόσκληση ${art} ${esc(c.x.club.name)} ${atFor}. Θα σου πω όταν απαντήσει.`)}
+        catch(e){return say(`Δεν στάλθηκε: ${esc(e?.message||'κάτι πήγε στραβά')}.`)}};
+      const send=async()=>{S.ast.log.push(await doSend());astOpen(true)};
+      const form=()=>{M.pending=null;if(m){leagueTimeForm(m.id);const i=$('#league-time');if(i)i.value=dtLocalValue(c.tm)}else{A.frNew(c.x.cid);const i=$('#fr_t0');if(i)i.value=dtLocalValue(c.tm)}};
+      const doNo=()=>{M.pending=null;return say('Εντάξει, δεν στέλνω τίποτα.')},no=()=>{S.ast.log.push(doNo());astOpen(true)};
+      M.pending={yes:doSend,no:doNo};
+      text+=`<br>${ask}`;B.push(['Ναι, στείλε',send,1,'m'],['Άλλαξε ώρα',form,0,'m'],['Όχι',no,0,'m']);
+    }else if(mt&&!days.some(d=>R.mine[d]))B.push(['Δήλωσε τη διαθεσιμότητά σου',()=>A.whoDeclare(R[days[0]]),1]);
+    if(!c)B.push(['Ημερολόγιο',()=>go('calendar')]);
+    return say(text,B)}
   function ensureLU(mt){if(!S.lu||S.lu.t!==mt.id){S.lu={...getLU(mt),t:mt.id,dirty:0};S.sel=null}if(!S.lu.bench)S.lu.bench=benchInit(mt);return S.lu}
   function lineup({player,pos}){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');if(!player)return say('Ποιον παίκτη να βάλω; Γράψε το όνομά του όπως φαίνεται στο ρόστερ.');
     if(!(mt.roster||[]).some(r=>r.pid===player.id))return say(`Ο ${esc(player.name)} δεν είναι στο ρόστερ σου.`,[['Κάρτα παίκτη',()=>A.pinfo(player.id),0,'m']]);
@@ -3339,7 +3489,7 @@ const ASTX=(()=>{
   const words=t=>t.split(' ').filter(Boolean);
   // ανεκτικό στα ορθογραφικά: ακριβές κομμάτι ή λέξη ≥6 γραμμάτων με ομοιότητα ≥ .8
   const hasF=(t,ws)=>{if(has(t,ws))return true;const tw=words(t).filter(w=>w.length>=5);return ws.some(w=>w.length>=6&&tw.some(x=>dice(x,w)>=.8||x.length>=6&&w.startsWith(x.slice(0,6))&&dice(x,w)>=.7))};
-  const M={intent:null,club:null,player:null,when:null};   // μνήμη συζήτησης για «και με την Arsenal;», «βάλ' τον αριστερά»
+  const M={intent:null,club:null,player:null,when:null,pending:null};   // μνήμη συζήτησης για «και με την Arsenal;», «βάλ' τον αριστερά»
   const remember=(intent,o={})=>{M.intent=intent;if(o.club!==undefined)M.club=o.club;if(o.player!==undefined)M.player=o.player;if(o.when!==undefined)M.when=o.when};
   function rankPlayers(ws,pool){return pool.map(p=>({p,s:scoreName(p.name,ws)+(p.ovr||0)/10000})).sort((a,b)=>b.s-a.s)}
   // αν δύο παίκτες ταιριάζουν σχεδόν το ίδιο, ρωτά με κουμπιά αντί να μαντέψει ή να καλέσει το API
@@ -3401,9 +3551,11 @@ const ASTX=(()=>{
   /* ---------- τοπικός αναλυτής ---------- */
   async function local(raw){const ns=astNames();const t=words(T(raw)).filter(w=>!isAstName(w,ns)).join(' ');if(!t)return null;const mt=myTeam();const n=words(t).length;
     // ό,τι έχει ήδη απαντήσει το API για την ίδια φράση
+    if(M.pending){const p=M.pending;M.pending=null;if(n<=3&&has(t,K('ναι','ναι στειλε','στειλε','οκ','ok','yes','βεβαιως','φυσικα','nai')))return await p.yes();if(n<=3&&has(t,K('οχι','οχι ευχαριστω','ασ το','no','ohi')))return p.no()}
     const learned=LS.get('ast_learn',{})[t];if(learned)return fromIntent(learned);
     if(/^(help|voithia|ti mporis|ti kanis|\?)/.test(t)||has(t,K('βοηθεια','τι μπορεις','τι ξερεις')))return HELP;
     for(const [ws,f] of SMALL)if(n<=4&&ws.some(w=>(' '+t+' ').includes(' '+w+' ')||t===w))return f();
+    if(isAvailQ(t))return availQ(t);
     if(isFeedback(t))return feedbackQ(String(raw).replace(/^\s*(πρόβλημα|προβλημα|παράπονο|παραπονο)\s*:\s*/i,'')||raw);
     // συνέχεια συζήτησης: «και με την Arsenal;», «και ο Vinicius;», «βάλ' τον αριστερό μπακ»
     const follow=/^(kai|ke|ki|and|ok ke|me|with) /.test(t)||n<=2&&/ (me|with) /.test(' '+t);
