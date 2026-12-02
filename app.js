@@ -66,7 +66,7 @@ function mediaPath(entry){const path=entry?.path;if(typeof path!=='string')retur
 function mediaCredits(entry){if(!entry?.author||!entry?.source||!entry?.license)return '';let source,license;try{source=new URL(entry.source);license=new URL(entry.license)}catch{return ''}if(source.protocol!=='https:'||source.hostname!=='commons.wikimedia.org'||license.protocol!=='https:'||license.hostname!=='creativecommons.org')return '';return `<details class="media-credit"><summary>Πηγή φωτογραφίας</summary><small>Φωτογραφία: ${esc(entry.author)} · <a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Πηγή</a> · <a href="${esc(license.href)}" target="_blank" rel="noopener noreferrer">Άδεια χρήσης</a> · ${esc(entry.changes||'Εικόνα από τη Wikimedia Commons.')}</small></details>`}
 function playerPortrait(p){if(p.img||p.variantFace)return null;const entry=MEDIA.players?.[p.id];if(entry?.name===p.name)return mediaPath(entry);return EFHUB_IDS.has(p.id)?'https://efimg.com/efootballhub22/images/player_cards/'+p.id.slice(1)+'_l.png':null}
 function clubPortrait(t){const entry=MEDIA.clubs?.[t.id];if(entry?.name!==t.name)return null;const url=entry.crestUrl;if(typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/luukhopman\/football-logos\/(?:master|[0-9a-f]{40})\/logos\/[A-Za-z0-9_%.-]+\/[A-Za-z0-9_%.-]+\.png$/.test(url))return url;return mediaPath(entry)}
-function mediaImage(path,alt,cls,w,h,fallback){return `<span class="media-wrap" style="width:${w}px;height:${h}px"><span class="media-fallback">${fallback}</span><img class="${cls}" src="${esc(path)}" alt="${esc(alt)}" width="${w}" height="${h}" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-ready="false" onload="this.previousElementSibling.hidden=true;this.dataset.ready='true'" onerror="this.remove()"></span>`}
+function mediaImage(path,alt,cls,w,h,fallback){return `<span class="media-wrap${path.startsWith('https://efimg.com/efootballhub22/images/player_cards/')?' efhub-crop':''}" style="width:${w}px;height:${h}px"><span class="media-fallback">${fallback}</span><img class="${cls}" src="${esc(path)}" alt="${esc(alt)}" width="${w}" height="${h}" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-ready="false" onload="this.previousElementSibling.hidden=true;this.dataset.ready='true'" onerror="this.remove()"></span>`}
 
 function crest(t,s=40,skipMedia=false){if(!t)return '';const path=skipMedia?null:(/^assets\/crests\/[a-z0-9-]+\/[a-z0-9-]+\.(png|svg|webp)$/.test(t.crestFile||'')?t.crestFile:clubPortrait(t));if(path)return mediaImage(path,t.name,'club-media'+(['9','16','22'].includes(String(t.id))?' dark-crest':''),s,Math.round(s*1.15),crest(t,s,true));const c=/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#888',k=(t.order||0)%5,id='cp'+esc(t.id);
   const ini=esc(t.abbr||(t.name||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase());
@@ -132,8 +132,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod134').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod134').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod135').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod135').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
