@@ -1149,3 +1149,10 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - App: «Πάρε μαζί σου από την X» panel on Home in the offseason, career line «υποβιβασμός · απόλυση», Hall of Fame «Υποβιβασμοί», news line, rules section 9.
 - Open from the design: no minimum strength top-up for a weak promoted club yet (proposed as «ανοιχτό» in the doc).
 - Checked: local DB (season end without manager → swap only; with manager → swap, new manager row, budget 200000, pick at 50%), Playwright 390, check-text, tests.
+
+
+## Offer form in place, friendly invite opens the time picker · efel-prod149 · 2 December 2026 (Athens)
+
+- Billy (2/12, live test): «Πρόταση στην X» on a player card sent him to the market list. A.offer now opens the existing offer form (offerM) as a window over the card, with the player shown; back returns to the card.
+- Friendly invite: to-do, «Το επόμενο βήμα σου» and the bell notification «Πρόσκληση σε φιλικό» open `frGo`, a window with the inviter's note, the proposed times as buttons (one tap closes the friendly), «Άλλες ώρες» and «Απόρριψη». Previously they pointed to #matches / #calendar.
+- Checked: Playwright 390 (offer form from the card, invite window from the bell), check-text, tests.

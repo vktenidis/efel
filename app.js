@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod148').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod149').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod148').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod148').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod149').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod149').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -1450,7 +1450,7 @@ const A={
   release(pid){const mt=myTeam(),r=(mt.roster||[]).find(x=>x.pid===pid);if(!r)return;const refund=Math.floor(r.paid/2000)*1000;
     ask({title:'Αποδέσμευση παίκτη',pid,before:mt.budget,after:mt.budget+refund,note:`Παίρνεις πίσω το μισό από τα ${exactMoney(r.paid)} που πλήρωσες και ο παίκτης γίνεται ελεύθερος.`,ok:'Αποδέσμευση',warn:1,
       run:()=>w(()=>rpc('efel_release',{p_player:npid(pid)}),'Αποδεσμεύτηκε')})},
-  offer(pid){closeM();if(location.hash!=='#market'){S._keep=pid;goHash('#market')}S.offerFor=pid;S.mf.av='all';render(true);$('#offerBox')?.scrollIntoView({behavior:'smooth',block:'center'})},
+  offer(pid){A.offerM(pid)},
   ftier(k){S.mf.tier=k||'';S.mf.offset=0;render(true)},
   fview(v){S.mf.view=v;render(true)},
   retryLoad(){return loadAll()},
@@ -2192,6 +2192,9 @@ function stmtAsk(id){const m=S.allMatches.find(x=>String(x.id)===String(id)),mt=
    ${!doneS?`<h4>Δηλώσεις στον Τύπο <small class="muted">(προαιρετικό)</small></h4><p class="small muted">Ό,τι πεις μπαίνει στην εφημερίδα· αν δεν μιλήσεις, δεν γράφεται δήλωση.</p><textarea id="stmt_${m.id}" maxlength="280" rows="3" placeholder="π.χ. Δίκαιο αποτέλεσμα, τα παιδιά έδωσαν τα πάντα."></textarea>`:''}
    <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Όχι τώρα</button><button data-act="stmtSend" data-id="${m.id}|${goals}">Αποθήκευση</button></div></div>`)}
 const NOTE_MGR=new Set(['friendly','offer','match','message','live']);
+function noteTarget(n){const mt=myTeam(),u=n.url&&n.url.startsWith('#')?n.url:'#home';if(!mt||n.kind!=='friendly')return u;
+  const inv=(S.friendlies||[]).filter(f=>f.status==='proposed'&&f.proposed_by!==mt.id&&(f.home===mt.id||f.away===mt.id)).sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0))[0];
+  if(/Πρόσκληση/.test(n.title||'')&&inv)return `data-act="frGo" data-id="${inv.id}"`;return u}
 function bellSum(t,u){const a=[];if(u)a.push(u+(u>1?' νέες':' νέα'));if(t)a.push(t+(t>1?' εκκρεμότητες':' εκκρεμότητα'));return a.length?a.join(' · '):'Όλα εντάξει'}
 function updateBell(){const mt=myTeam(),b=$('#bell');if(!b)return;const n=(mt?myTodoItems(mt).length:0)+(S.notes||[]).filter(x=>!x.read_at).length;
   b.classList.toggle('on',n>0);b.setAttribute('aria-label',n?`Ειδοποιήσεις: ${n}`:'Ειδοποιήσεις');const em=b.querySelector('em');if(em){em.textContent=n?(n>9?'9+':n):'';em.className=n?'hub-badge':''}}
@@ -2505,7 +2508,7 @@ Object.assign(A,{
     openM(`<div class="box notification-detail"><div class="bh">Ειδοποιήσεις<small>${bellSum(TD.length,all.filter(n=>!n.read_at).length)}</small></div>
      <div class="seg notes-tabs" role="tablist">${tb('team','Ομάδα & διοίκηση')}${tb('mgr','Από managers')}</div>
      ${L.length?`<div class="small muted bl-h">Εκκρεμότητες</div><div class="bl">${L.map(x=>goTo(x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span>${ico('chev','chv')}`,'ns-row')).join('')}</div>`:''}
-     ${list.length?`<div class="small muted bl-h">Ειδοποιήσεις</div><div class="bl notes">${list.slice(0,15).map(n=>goTo(n.url&&n.url.startsWith('#')?n.url:'#home',`${ico('bell')}<span class="ns-t"><b>${esc(n.title)}</b><small>${esc(n.body||'')} · ${ago(Date.parse(n.created_at))}</small></span>${ico('chev','chv')}`,'ns-row'+(n.read_at?'':' unread'))).join('')}</div>`:''}
+     ${list.length?`<div class="small muted bl-h">Ειδοποιήσεις</div><div class="bl notes">${list.slice(0,15).map(n=>goTo(noteTarget(n),`${ico('bell')}<span class="ns-t"><b>${esc(n.title)}</b><small>${esc(n.body||'')} · ${ago(Date.parse(n.created_at))}</small></span>${ico('chev','chv')}`,'ns-row'+(n.read_at?'':' unread'))).join('')}</div>`:''}
      ${!L.length&&!list.length?`<p class="small muted">${tab==='mgr'?'Τίποτα από άλλους managers: προσκλήσεις φιλικών, προτάσεις μεταγραφών, ώρες και σκορ αγώνων και μηνύματα έρχονται εδώ.':'Τίποτα για την ομάδα αυτή τη στιγμή.'}</p>`:''}
      ${N.length?`<div class="small muted" style="margin:12px 0 4px">Τελευταία για τον σύλλογό σου</div><ul class="feed">${N.map(n=>{const x=newsLine(n);return `<li><time>${ago(n.ts)}</time><div>${x.tag} <b>${x.h}</b></div></li>`}).join('')}</ul>`:''}
      <div class="pushbox"><div class="small muted" style="margin:12px 0 4px">Στο κινητό, και με κλειστή εφαρμογή</div><div id="pushbox" class="small">…</div></div></div>`);
@@ -2701,6 +2704,12 @@ Object.assign(A,{
     await submitCalendar(()=>rpc('efel_calendar_friendly',{p_opp:+$('#fr_opp').value,p_home:S.frHome!==false,p_time:time,p_note:$('#fr_note').value.trim()}),'Η πρόσκληση στάλθηκε')},
   frSlots(id){openM(`<div class="box"><div class="bh">Αντιπρόταση για το φιλικό</div><label>Νέα ώρα<input type="datetime-local" id="fs_time"></label><button data-act="frSlotsDo" data-id="${esc(id)}">Αποστολή</button></div>`)},
   async frSlotsDo(id){const time=readFutureTime('fs_time');if(time)await submitCalendar(()=>rpc('efel_friendly_slots',{p_id:+id,p_times:[time]}),'Η αντιπρόταση στάλθηκε')},
+  frGo(id){const mt=myTeam(),f=(S.friendlies||[]).find(x=>String(x.id)===String(id));if(!f||!mt)return goHash('#matches');const op=f.home===mt.id?f.away:f.home;
+    if(f.status!=='proposed')return openM(`<div class="box"><div class="bh">Φιλικό με ${tname(op)}</div>${friendlyRow(f,mt)}</div>`);
+    openM(`<div class="box fr-invite"><div class="bh">Πρόσκληση για φιλικό<small>${tname(op)}</small></div>${f.note?`<p class="small">«${esc(f.note)}»</p>`:''}
+      <p class="small">Πάτα μία από τις ώρες που πρότεινε για να κλείσει το φιλικό, ή στείλε άλλες ώρες.</p>
+      <div class="fr-slots">${(f.slots||[]).map(x=>`<button data-act="frPick" data-id="${f.id}|${esc(x)}">${fmtDT(x)} ✓</button>`).join('')}</div>
+      <div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" data-act="frSlots" data-id="${f.id}">Άλλες ώρες</button><button class="ghost" data-act="frCancel" data-id="${f.id}">Απόρριψη</button></div></div>`)},
   async frPick(v){const [id,t]=v.split('|');await submitCalendar(()=>rpc('efel_friendly_accept',{p_id:+id,p_time:t}),'Το φιλικό κλείστηκε!')},
   async frCancel(id){await submitCalendar(()=>rpc('efel_friendly_cancel',{p_id:+id}),'Το φιλικό ακυρώθηκε')},
   async frReport(id){const hs=$('#fh_'+id)?.value,as=$('#fa_'+id)?.value;if(hs===''||as==='')return toast('Συμπλήρωσε και τα δύο σκορ');const file=$('#fp_'+id)?.files?.[0],f=S.friendlies.find(x=>String(x.id)===String(id));
@@ -2730,7 +2739,7 @@ Object.assign(A,{
 {const base=myTodoItems;myTodoItems=function(mt){const L=base(mt).map(x=>x.a&&x.a.startsWith('data-act="pinfo"')&&/^Ενεργοποίησε/.test(x.t)?{...x,a:x.a.replace('data-act="pinfo"','data-act="actConfirm"')}:x);
   const id=mt.id;
   for(const f of S.friendlies||[]){if(f.home!==id&&f.away!==id)continue;const op=team(f.home===id?f.away:f.home)?.name||'';
-    if(f.status==='proposed'&&f.proposed_by!==id)L.push({t:`Πρόσκληση για φιλικό`,s:`Από ${esc(op)} · διάλεξε ώρα`,a:'#matches',row:`<div><span>Η ${esc(op)} σε προσκαλεί σε φιλικό</span><a href="#matches"><button class="ghost" style="min-height:34px;padding:0 10px">Απάντηση</button></a></div>`});
+    if(f.status==='proposed'&&f.proposed_by!==id)L.push({t:`Πρόσκληση για φιλικό`,s:`Από ${esc(op)} · διάλεξε ώρα`,a:`data-act="frGo" data-id="${f.id}"`,row:`<div><span>Η ${esc(op)} σε προσκαλεί σε φιλικό</span><button class="ghost" style="min-height:34px;padding:0 10px" data-act="frGo" data-id="${f.id}">Κανόνισε ώρα</button></div>`});
     if(f.status==='reported'&&f.reported_by!==id)L.push({t:`Επιβεβαίωσε το φιλικό ${f.hg}-${f.ag}`,s:`${esc(team(f.home)?.name||'')} - ${esc(team(f.away)?.name||'')}`,a:'#matches',row:`<div><span>Επιβεβαίωσε το φιλικό <b>${tname(f.home)} ${f.hg}-${f.ag} ${tname(f.away)}</b></span><button style="min-height:34px;padding:0 10px" data-act="frConfirm" data-id="${f.id}">Σωστό</button></div>`})}
   for(const k of S.complaints||[])if(k.status==='open'&&k.against_club===id&&!k.defended_at)L.unshift({t:'Ένσταση εναντίον σου',s:'Απάντησε με αποδεικτικά',a:'#matches',row:`<div><span><span class="tag n">Ένσταση</span> από ${tname(k.by_club)}: απάντησε με αποδεικτικά</span><button class="ghost" style="min-height:34px;padding:0 10px" data-act="cpDefend" data-id="${k.id}">Απάντηση</button></div>`});
   return L}}
