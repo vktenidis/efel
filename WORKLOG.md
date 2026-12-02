@@ -1033,3 +1033,16 @@ Reused the EFEL stadium and press-room photographs for the newspaper, pitch and 
 ## Club palette and card illustration · efel-prod126 · 2 December 2026
 
 Added an original local shirt illustration for player cards without artwork, keeping the player initials. Updated menu surfaces, EFEL panel logo, primary button depth and the desktop pending-match grid in CSS. Reviewed More at 390 and 1280 px using fixture data.
+
+
+## Player photo preview · 2 December 2026
+
+Added six licensed Commons thumbnails after identity, attribution and image decoding checks. Preserved all 2,927 previous player entries. The repository audit identified 3,596 eligible cards without an image. 3,590 remain pending. PESDB rate-limited the verification run. Preview branch only.
+
+
+Added verified Commons photos for Archie Gray and Harvey Elliott. Checked the rendered image files visually. 3,588 eligible cards remain pending.
+
+
+## Bulk portrait preview · 2 December 2026
+
+GitHub Actions processed 3,586 eligible cards. Added 557 Wikimedia Commons candidate records after checking identifiers, existing coverage, attribution, source and supported licences. These photos await review for identity and browser loading. Preserved all existing entries; 3,029 eligible cards remain without a candidate entry. Preview only.
