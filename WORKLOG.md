@@ -1092,3 +1092,12 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Pager: « first and » last page buttons.
 - Functional CSS only (`.rr-act`, `.schip-act`, `.pg-edge`, `.bid-money`, `.mk-can`) → 🎨 ChatGPT.
 - Checked: check-text, gp-display, economy, service-worker; Playwright 390 (draft with an open round, season): results buttons, bid dialog from the watchlist, budget breakdown, first/last page; no page errors.
+
+
+## Score correction, opponent picker, bigger crests · efel-prod142 · 2 December 2026 (Athens)
+
+- Billy (2/12): the club that reported a score may correct it while the opponent has not confirmed. DB `supabase/35_edit_score.sql` (applied with Billy's approval): `efel_edit_score(match, hg, ag, proof)` only for status reported and reported_by = caller's club; same range and screenshot checks as efel_report_score (new screenshot optional, else the old one stays); a club's scorers are removed if they exceed its new goals; notification «Διορθώθηκε το σκορ» to both clubs with the previous score; audit edit_score. Tested in production inside a rolled-back transaction: edit ok, 31 goals refused, opponent's report refused, final refused.
+- App: «Διόρθωση σκορ» next to «Περιμένει επιβεβαίωση» on my own reported score → dialog with the current score pre-filled and an optional new screenshot.
+- Matches: «Αγώνες με [σύλλογος ▾]» beside «Μπορείς να παίξεις οποιονδήποτε…»: lists opponents with pending league matches; choosing one shows only those matches in the top panel (now «Αγώνες με X») and opens the matchday of the first one below.
+- Crests: catalogue crests have transparent padding and looked smaller than the generated shields (Real Madrid most visibly). They are scaled 1.32 inside their box (`.cat-crest`); club crest on the player card 18 → 26 px.
+- Checked: check-text, gp-display, economy, service-worker; Playwright 390: opponent picker, edit dialog values, crests on Teams/header; no page errors.

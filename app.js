@@ -516,7 +516,7 @@ function playerPortrait(p){const standard=STANDARD_CARD_DISPLAY[p.id];if(standar
 function clubPortrait(t){const entry=MEDIA.clubs?.[t.id];if(entry?.name!==t.name)return null;const url=entry.crestUrl;if(typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/luukhopman\/football-logos\/(?:master|[0-9a-f]{40})\/logos\/[A-Za-z0-9_%.-]+\/[A-Za-z0-9_%.-]+\.png$/.test(url))return url;return mediaPath(entry)}
 function mediaImage(path,alt,cls,w,h,fallback){return `<span class="media-wrap${path.startsWith('https://efimg.com/efootballhub22/images/player_cards/')?' efhub-crop':''}" style="width:${w}px;height:${h}px"><span class="media-fallback">${fallback}</span><img class="${cls}" src="${esc(path)}" alt="${esc(alt)}" width="${w}" height="${h}" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-ready="false" onload="this.previousElementSibling.hidden=true;this.dataset.ready='true'" onerror="this.remove()"></span>`}
 
-function crest(t,s=40,skipMedia=false){if(!t)return '';const path=skipMedia?null:(/^assets\/crests\/[a-z0-9-]+\/[a-z0-9-]+\.(png|svg|webp)$/.test(t.crestFile||'')?t.crestFile:clubPortrait(t));if(path)return mediaImage(path,t.name,'club-media'+(['9','16','22'].includes(String(t.id))?' dark-crest':''),s,Math.round(s*1.15),crest(t,s,true));const c=/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#888',k=(t.order||0)%5,id='cp'+esc(t.id);
+function crest(t,s=40,skipMedia=false){if(!t)return '';const path=skipMedia?null:(/^assets\/crests\/[a-z0-9-]+\/[a-z0-9-]+\.(png|svg|webp)$/.test(t.crestFile||'')?t.crestFile:clubPortrait(t));if(path)return mediaImage(path,t.name,'club-media'+(path.startsWith('assets/crests/')?' cat-crest':'')+(['9','16','22'].includes(String(t.id))?' dark-crest':''),s,Math.round(s*1.15),crest(t,s,true));const c=/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#888',k=(t.order||0)%5,id='cp'+esc(t.id);
   const ini=esc(t.abbr||(t.name||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase());
   const P=['<path d="M8 0h5v46H8zM18 0h5v46h-5zM28 0h5v46h-5z" fill="rgba(255,255,255,.85)"/>','<path d="M-4 30 30-4h12L2 40z" fill="rgba(255,255,255,.85)"/>','<rect x="20" width="20" height="46" fill="rgba(255,255,255,.85)"/>','<path d="M0 14 20 26 40 14v9L20 35 0 23z" fill="rgba(255,255,255,.85)"/>','<circle cx="20" cy="22" r="11" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>'][k];
   return `<svg class="cr" width="${s}" height="${Math.round(s*1.15)}" viewBox="0 0 40 46" aria-hidden="true"><defs><clipPath id="${id}"><path d="M20 2 37 7v15c0 11-7 18-17 22C10 40 3 33 3 22V7z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="40" height="46" fill="${c}"/>${P}</g><path d="M20 2 37 7v15c0 11-7 18-17 22C10 40 3 33 3 22V7z" fill="none" stroke="#fff" stroke-width="2"/><path d="M20 2 37 7v15c0 11-7 18-17 22C10 40 3 33 3 22V7z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><text x="20" y="26.5" text-anchor="middle" font-family="Fira Sans Condensed,sans-serif" font-weight="800" font-size="${ini.length>2?10:12}" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="2.2" paint-order="stroke">${ini}</text></svg>`}
@@ -540,7 +540,7 @@ function efelCard(pid,w){const p=pl(pid),o=ownerOf(pid),tk=tierKey(p.price),T=TI
    <div class="ec-face ${p.img?'original':''}">${p.img?cardImg(p,Math.round(85*sc),'original-card'):faceImg(p,Math.round(104*sc))}</div>
    <div class="ec-name">${first?`<small>${esc(first)}</small>`:''}${esc(last)}</div>
    <div class="ec-tier">${T[1]}</div>
-   <div class="ec-foot"><span>${o?crest(o,Math.round(18*sc)):'Ελεύθερος'}</span><b>${euroLabel(p.price)}</b></div>
+   <div class="ec-foot"><span>${o?crest(o,Math.round(26*sc)):'Ελεύθερος'}</span><b>${euroLabel(p.price)}</b></div>
   </div></div>`}
 async function fetchJson(path){
   const response=await fetch(path);
@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod141').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod142').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod141').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod141').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod142').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod142').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -956,15 +956,24 @@ function mState(m,mt){const hm=m.home===mt.id,op=hm?m.away:m.home,o=team(op),c=c
   return {k:'open',op,lab:'Διαθέσιμος · κλείσε ώρα ή δήλωσε σκορ',btn:'Κλείσε ώρα',act:1}}
 function myMatchesRanked(mt){if(!mt)return [];return S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).map(m=>({m,s:mState(m,mt)}))
   .sort((a,b)=>MS_RANK[a.s.k]-MS_RANK[b.s.k]||(a.s.k==='agreed'?Date.parse(a.m.tagreed)-Date.parse(b.m.tagreed):0)||a.m.md-b.m.md)}
-function myPending(){const mt=myTeam(),R=myMatchesRanked(mt);
+function oppPick(mt){const ids=[...new Set(S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).map(m=>m.home===mt.id?m.away:m.home))]
+    .sort((a,b)=>(team(a)?.name||'').localeCompare(team(b)?.name||''));if(!ids.length)return '';
+  return `<label class="small opp-sel">Αγώνες με <select id="mOpp"><option value="">Όλους</option>${ids.map(i=>`<option value="${esc(i)}" ${S.mOpp===i?'selected':''}>${tname(i)}</option>`).join('')}</select></label>`}
+document.addEventListener('change',e=>{if(e.target.id!=='mOpp')return;S.mOpp=e.target.value||null;const mt=myTeam();
+  if(S.mOpp&&mt){const m=myMatchesRanked(mt).map(x=>x.m).find(m=>m.home===S.mOpp||m.away===S.mOpp);if(m){S.md=m.md;S._afterRender=()=>{$('#needYou')?.scrollIntoView({behavior:'smooth',block:'start'})}}}
+  render(true)});
+function myPending(){const mt=myTeam();let R=myMatchesRanked(mt);
+  if(S.mOpp){R=R.filter(x=>x.s.op===S.mOpp);if(!R.length)return '<p class="small muted">Κανένας εκκρεμής αγώνας με αυτόν τον σύλλογο.</p>';
+    return `<div class="pending-matches">${R.map(pendRow).join('')}</div><p class="small muted" style="margin:6px 0 0">Παρακάτω ανοίγει η αγωνιστική του πρώτου αγώνα.</p>`}
   if(!R.length)return '<p class="small muted">Κανένας εκκρεμής αγώνας.</p>';
   if(R[0].s.k==='pre')return `<p class="small muted">${esc(R[0].s.lab)}. Οι αγώνες ανοίγουν όταν η διοργάνωση ξεκινήσει τη σεζόν.</p>`;
   const urgent=R.filter(x=>['confirm','dispute','time','overdue'].includes(x.s.k)),rest=R.filter(x=>!urgent.includes(x)&&x.s.k!=='pre'),
     avail=rest.filter(x=>x.s.k==='agreed'||x.s.k==='open'),wait=rest.filter(x=>x.s.k==='waitScore'||x.s.k==='waitTime'),lg=rest.filter(x=>x.s.k==='league');
   const L=[...urgent,...avail.slice(0,Math.max(1,5-urgent.length)),...wait.slice(0,3),...lg.slice(0,2)];
   const more=avail.length-Math.max(1,5-urgent.length);
-  return `<div class="pending-matches">${L.map(({m,s})=>{const hm=m.home===mt.id;
-    return `<div class="pending-match ms-${s.k}">${crest(team(s.op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(s.op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}<small>${s.lab}</small></div><button class="${['confirm','dispute','time','overdue'].includes(s.k)?'':'ghost'}" data-act="gomd" data-id="${m.id}">${s.act?esc(s.btn):'Δες τον'}</button></div>`}).join('')}</div>${more>0?`<p class="small muted" style="margin:6px 0 0">Και άλλοι ${more} διαθέσιμοι αγώνες στο πρόγραμμα παρακάτω: παίξε όποιον θέλεις.</p>`:''}`}
+  return `<div class="pending-matches">${L.map(pendRow).join('')}</div>${more>0?`<p class="small muted" style="margin:6px 0 0">Και άλλοι ${more} διαθέσιμοι αγώνες στο πρόγραμμα παρακάτω: παίξε όποιον θέλεις.</p>`:''}`}
+function pendRow({m,s}){const mt=myTeam(),hm=m.home===mt.id;
+    return `<div class="pending-match ms-${s.k}">${crest(team(s.op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(s.op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}<small>${s.lab}</small></div><button class="${['confirm','dispute','time','overdue'].includes(s.k)?'':'ghost'}" data-act="gomd" data-id="${m.id}">${s.act?esc(s.btn):'Δες τον'}</button></div>`}
 function avatar(uid,sz){sz=sz||28;const p=S.prof?.[uid],n=p?.display_name||S.names[uid]||'?';const ini=esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
   const placeholder=`<span class="av avi" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px">${ini}</span>`;
   const url=httpsURL(p?.avatar_url);
@@ -1217,7 +1226,7 @@ function vMatches(){
     if(m.status==='final')sc=`${m.hs} - ${m.as}`;
     else if(m.status==='reported'){sc=`${m.hs} - ${m.as}`;
       if(mineSide&&m.by!==mt.id)act=`<span class="small muted">Το δήλωσε η ${tname(m.by)}. Είναι σωστό;</span><button data-act="confirm" data-id="${m.id}">Επιβεβαίωση</button><button class="ghost" data-act="dispute" data-id="${m.id}">Λάθος</button>`;
-      else act=`<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>`;
+      else act=`<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>${mineSide&&m.by===mt.id?`<button class="ghost" data-act="editScore" data-id="${m.id}">Διόρθωση σκορ</button>`:''}`;
       if(S.owner)act+=`<button class="ghost" data-act="confirm" data-id="${m.id}">Επικύρωση (admin)</button>`;}
     if(m.status==='disputed')act=`<span class="tag n">Υπό διαφωνία</span> `;
     const msk=mineSide&&m.status!=='final'?mState(m,mt).k:'',noMgr=msk==='league'||msk==='pre';
@@ -1231,7 +1240,7 @@ function vMatches(){
     if(m.proof)act+=`<a class="small" href="${esc(m.proof)}" target="_blank" rel="noopener">📷</a>`;
     if(S.owner&&m.status==='final'&&!m.sim)act=`<button class="ghost" data-act="reopen" data-id="${m.id}">Άνοιγμα ξανά</button>`;
     return `${derbyTag(m)}<div class="match ${isLive(m)?'live':''}" id="mrow_${esc(m.id)}"><div class="h">${tlink(m.home)} ${crest(team(m.home),42)}</div><div class="score">${sc}</div><div class="a">${crest(team(m.away),42)}${tlink(m.away)}</div><div class="mact">${act}<button class="ghost" data-act="mcard" data-id="${m.id}">Καρτέλα</button></div></div>`}).join('');
-  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες <button class="lnk" data-act="help" data-id="score" style="font-size:14px">Πώς δηλώνω σκορ</button></h2><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel"><b>Χρειάζονται εσένα</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
+  return leagueBar()+(S.pace?.stage?.startsWith('play')?paceCard():'')+`<section class="card"><h2>Αγώνες <button class="lnk" data-act="help" data-id="score" style="font-size:14px">Πώς δηλώνω σκορ</button></h2><div class="opp-pick"><p class="small"><b>Μπορείς να παίξεις οποιονδήποτε διαθέσιμο αγώνα, χωρίς υποχρεωτική σειρά αγωνιστικών.</b></p>${mt&&!isAutoLg()?oppPick(mt):''}</div><p class="small muted">Συμφωνήστε ώρα, παίξτε στο eFootball, ένας δηλώνει το σκορ και ο αντίπαλος το επιβεβαιώνει. Κρατήστε screenshot του τελικού σκορ.</p>${mt&&!isAutoLg()?`<div class="panel" id="needYou"><b>${S.mOpp&&team(S.mOpp)?'Αγώνες με '+tname(S.mOpp):'Χρειάζονται εσένα'}</b>${myPending()}</div>`:''}<div class="mds">${mds.map(d=>`<button class="${d===S.md?'':'ghost'}" data-act="md" data-md="${d}">${d}η<small>${fmtShort(mdDate(d))}</small></button>`).join('')}</div>${list}</section>`;
 }
 
 function myBids(){const mt=myTeam();return mt?S.bids.filter(b=>b.round===cfg().round&&b.tid===mt.id):[]}
@@ -1495,6 +1504,14 @@ const A={
     if(S.owner&&!mine)return w(()=>rpc('efel_admin_set_score',{p_match:+id,p_hg:+hs,p_ag:+as}),'Καταχωρήθηκε');
     if(!file&&!m.proof)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
     if(await w(async()=>{const proof=await uploadProof(file,'m'+id);await rpc('efel_report_score',{p_match:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο'))stmtAsk(id)},
+  editScore(id){const m=S.allMatches.find(x=>x.id===id);if(!m)return;
+    openM(`<div class="box"><div class="bh">Διόρθωση σκορ · ${m.md}η αγωνιστική</div><p class="small">Δήλωσες <b>${tname(m.home)} ${m.hs}-${m.as} ${tname(m.away)}</b>. Διορθώνεις όσο ο αντίπαλος δεν το έχει επιβεβαιώσει· ειδοποιείται για το νέο σκορ.</p>
+      <div class="match edit-score"><div class="h">${tname(m.home)}</div><div class="score">${stepper('ehs_'+id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('eas_'+id,'Γκολ φιλοξενούμενου')}</div><div class="a">${tname(m.away)}</div></div>
+      <label class="proofbtn" title="Νέο screenshot (προαιρετικά)"><input type="file" id="pr_e${id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Νέο screenshot (προαιρετικά)</span></label>
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button data-act="editScoreGo" data-id="${id}">Αποθήκευση</button></div></div>`);
+    $('#ehs_'+id).value=m.hs;$('#eas_'+id).value=m.as},
+  async editScoreGo(id){const hs=$('#ehs_'+id)?.value,as=$('#eas_'+id)?.value;if(hs===''||as==='')return toast('Συμπλήρωσε και τα δύο σκορ');const file=$('#pr_e'+id)?.files?.[0];
+    if(await w(async()=>{const proof=await uploadProof(file,'m'+id);await rpc('efel_edit_score',{p_match:+id,p_hg:+hs,p_ag:+as,p_proof:proof})},'Το σκορ διορθώθηκε· ο αντίπαλος ειδοποιήθηκε'))closeM()},
   stp(v){const [id,d]=v.split('|'),i=$('#'+id);if(!i)return;i.value=Math.max(0,Math.min(30,(+i.value||0)+(+d)))},
   star(pid){const s=shortSet();if(s.has(pid))s.delete(pid);else s.add(pid);LS.set('short_'+S.me,[...s]);const on=s.has(pid);toast(on?'★ Στη λίστα παρακολούθησης':'Βγήκε από τη λίστα');const button=$('#mb .player-detail [data-act=star]');if(button&&button.dataset.id===pid)updateStarButton(button,on);render(true)},
   cmp(pid){if(S.cmpA===pid){S.cmpA=null;openM(playerHTML(pid));return}if(S.cmpA&&S.cmpA!==pid){const a=S.cmpA;S.cmpA=null;openM(compareHTML(a,pid));return}S.cmpA=pid;closeM();toast('Άνοιξε έναν δεύτερο παίκτη και πάτα «Σύγκριση»')},

@@ -1876,3 +1876,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pager .pg-edge{min-width:38px;padding:0 8px}
 .bid-money{grid-template-columns:1fr 1fr;margin:6px 0 2px}
 .market-status .mk-can{display:block;margin-top:2px}
+/* prod142: τα σήματα του καταλόγου έχουν διάφανο περιθώριο· μεγαλώνουν ώστε να ταιριάζουν με τα παλιά σήματα-ασπίδες */
+.media-wrap:has(> img.cat-crest){overflow:visible}
+.media-wrap > img.club-media.cat-crest{transform:scale(1.32);transform-origin:center;background:transparent}
+.opp-pick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.opp-sel select{margin-left:6px;min-height:36px}
+.match.edit-score{margin:10px 0}
