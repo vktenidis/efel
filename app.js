@@ -806,10 +806,10 @@ function vCalendar(){const mt=myTeam(),mds=[...new Set(S.matches.map(m=>m.md))].
   const nextMd=mds.filter(md=>S.matches.some(m=>m.md===md&&m.status!=='final')).slice(0,5);
   const wl=(S.windows||[]).filter(x=>x.to>=today).map(x=>`<div class="wrow"><span><b>Μεταγραφική · ${esc(x.label)}</b></span><span>${fmtD(new Date(x.from+'T12:00:00Z'))} – ${fmtD(new Date(x.to+'T12:00:00Z'))}</span></div>`).join('');
   const ev=wl+nextMd.map(md=>{const my=mt&&S.matches.find(m=>m.md===md&&(m.home===mt.id||m.away===mt.id));return `<div><span><b>${md}η</b> · ${fmtD(mdDate(md))}</span><span>${my?`${my.home===mt.id?'vs':'@'} ${tname(my.home===mt.id?my.away:my.home)}`:'<span class="muted">—</span>'}</span></div>`}).join('');
-  const sim=leagueBar()+(S.owner?`<section class="card"><h2>Χρόνος της λίγκας</h2><div class="simbar"><span class="day">${fmtD(new Date())}</span><button class="ghost" data-act="tick">Έλεγχος τώρα</button></div><p class="small muted" style="margin:8px 0 0">Ο server τρέχει μόνος του κάθε 15 λεπτά με την πραγματική ημερομηνία: παίζει τους αγώνες των αυτόματων λιγκών όταν φτάσει η μέρα τους, κάνει κινήσεις αγοράς, λήγει προτάσεις και προθεσμίες.</p></section>
+  const sim=leagueBar()+(S.owner?`<details class="home-fold calendar-tools" data-panel-key="calendar-tools"><summary><b>Εργαλεία διοργάνωσης</b></summary><div class="calendar-tools-content"><section class="card"><h2>Χρόνος της λίγκας</h2><div class="simbar"><span class="day">${fmtD(new Date())}</span><button class="ghost" data-act="tick">Έλεγχος τώρα</button></div><p class="small muted" style="margin:8px 0 0">Ο server τρέχει μόνος του κάθε 15 λεπτά με την πραγματική ημερομηνία: παίζει τους αγώνες των αυτόματων λιγκών όταν φτάσει η μέρα τους, κάνει κινήσεις αγοράς, λήγει προτάσεις και προθεσμίες.</p></section>
   <section class="card"><h2>Προσομοίωση (δοκιμές)</h2><div class="simbar"><label class="small"><input type="checkbox" id="simHuman" ${S.simHuman!==false?'checked':''}> Και η ανθρώπινη λίγκα</label>
    <button data-act="sim" data-id="1">Επόμενη αγωνιστική ▶</button><button class="ghost" data-act="sim" data-id="3">+3</button><button class="ghost" data-act="sim" data-id="half" data-confirm="1">Ως τη μέση</button><button class="ghost" data-act="sim" data-id="30" data-confirm="1">Ως το τέλος</button></div>
-   <p class="small muted" style="margin:8px 0 0">Παίζει αμέσως τις επόμενες αγωνιστικές, χωρίς να περιμένει ημερομηνίες, και οι αυτόματοι σύλλογοι κάνουν κινήσεις αγοράς σε κάθε βήμα. Τα αποτελέσματα σημειώνονται «Προσομοίωση». Πριν την κανονική έναρξη, τα σβήνεις όλα από τη Διαχείριση με «Μηδενισμός αποτελεσμάτων».</p></section>`:'');
+   <p class="small muted" style="margin:8px 0 0">Παίζει αμέσως τις επόμενες αγωνιστικές, χωρίς να περιμένει ημερομηνίες, και οι αυτόματοι σύλλογοι κάνουν κινήσεις αγοράς σε κάθε βήμα. Τα αποτελέσματα σημειώνονται «Προσομοίωση». Πριν την κανονική έναρξη, τα σβήνεις όλα από τη Διαχείριση με «Μηδενισμός αποτελεσμάτων».</p></section></div></details>`:'');
   return `${sim}<div class="calwrap">
   <section class="card"><h2><span>Ημερολόγιο σεζόν</span><span class="row" style="gap:6px"><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Προηγούμενος μήνας" data-act="calNav" data-id="-1">‹</button><span style="font:700 15px Fira Sans;color:#cfe3ff;text-transform:capitalize;min-width:130px;text-align:center">${mn}</span><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Επόμενος μήνας" data-act="calNav" data-id="1">›</button></span></h2>
    <div class="calg">${['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ'].map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div><p class="small muted" style="margin:10px 0 0"><span aria-hidden="true" style="color:#f5c542;font-size:1.15em">⇄</span> Μεταγραφική περίοδος</p></section>
@@ -1080,7 +1080,7 @@ function render(force){
   $('#view').dataset.route=r;
   for(const a of document.querySelectorAll('#nav a')){const current=a.hash==='#'+r||(a.hash==='#calendar'&&r==='matches')||(a.hash==='#market'&&r==='transfers');a.classList.toggle('on',current);if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   $('#navAdmin').hidden=!S.owner;
-  const mt=myTeam(),ln='eFootball Evolution League';renderHeader();try{astSync()}catch{}
+  const mt=myTeam();renderHeader();try{astSync()}catch{}
   document.documentElement.style.setProperty('--accent',mt&&/^#[0-9a-f]{6}$/i.test(mt.color||'')?mt.color:'#f6b81c');
   const incomingOfferCount=mt?S.offers.filter(o=>o.status==='open'&&o.turn===mt.id).length:0;
   const marketLink=document.querySelector('#nav a[href="#market"]');
@@ -1088,9 +1088,14 @@ function render(force){
     if(incomingOfferCount)marketLink.dataset.badge=incomingOfferCount;
     else delete marketLink.dataset.badge;
   }
-  const tk=S.news.filter(n=>n.scope!=='world').slice(0,8).map(n=>{const d=document.createElement('div');d.innerHTML=newsLine(n).h;return d.textContent}).join('   ●   ');
-  const live=S.allMatches.filter(isLive).map(m=>`🔴 ΠΑΙΖΕΤΑΙ ΤΩΡΑ: ${team(m.home)?.name} - ${team(m.away)?.name}`),wE=(()=>{const w=inWindow(isoD(new Date()));return cfg().windowOpen&&w&&w.to===isoD(new Date())?['⏰ DEADLINE DAY: σήμερα κλείνει η μεταγραφική']:[]})();
-  $('#tick').textContent=[...wE,...live,tk].filter(Boolean).join('   ●   ')||ln;
+  const today=isoD(new Date()),windowToday=inWindow(today);
+  const notices=S.allMatches.filter(isLive).map(m=>`Παίζεται τώρα · ${team(m.home)?.name} – ${team(m.away)?.name}`);
+  if(cfg().windowOpen&&windowToday?.to===today)notices.unshift('Η μεταγραφική κλείνει σήμερα');
+  const noticeBar=$('#tick');
+  if(noticeBar){
+    noticeBar.textContent=notices.join('  ·  ');
+    if(noticeBar.classList.contains('league-notices'))noticeBar.hidden=!S.me||!notices.length;
+  }
   if(!sb){$('#view').innerHTML='<div class="card empty">Λείπουν οι ρυθμίσεις σύνδεσης (config.js).</div>';return}
   document.body.classList.toggle('sign-in',!S.me);
   if(!S.me){$('#view').innerHTML=`<section class="signin"><div class="signin-content"><h2>eFootball<br>Evolution League</h2><p>Ανάλαβε σύλλογο, χτίσε το ρόστερ σου και παίξε στο πρωτάθλημα της EFEL.</p><button data-act="login">Σύνδεση με Google</button></div></section>`;return}
@@ -1108,7 +1113,12 @@ function render(force){
       ])
       : '';
   if(isSpectator()&&['club','squad','transfers'].includes(r)){$('#view').innerHTML=hub+spectatorCard();return}
-  $('#view').innerHTML=hub+(Object.hasOwn(pages,r)?pages[r]:vHome)();
+  const view=$('#view');
+  const openPanels=new Set([...view.querySelectorAll('details[data-panel-key][open]')].map(d=>d.dataset.panelKey));
+  view.innerHTML=hub+(Object.hasOwn(pages,r)?pages[r]:vHome)();
+  for(const panel of view.querySelectorAll('details[data-panel-key]')){
+    if(openPanels.has(panel.dataset.panelKey))panel.open=true;
+  }
 }
 
 function sectionNav(current,kind,title,items){
@@ -1819,11 +1829,12 @@ function officeHero(mt){const S2=seasonStats(mt.id),B=boardTarget(mt.id),W=nextW
     <div class="of-c"><span>Φόρμα</span><b class="formrow">${f.slice(-5).map(x=>`<i class="fm ${x}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</i>`).join('')||'<span class="muted">—</span>'}</b><small>τελευταίοι 5 αγώνες</small></div>
     <div class="of-c ${W.open?'ok':''}"><span>Μεταγραφική περίοδος</span><b>${W.open?'🟢 Ανοιχτή':'🔒 Κλειστή'}</b>${bar(W.pct,100,W.open?'ok':'')}<small>${W.txt}</small></div>
    </div></section>`}
-function roundResults(){const r=S.lastRes;if(!r||!r.length)return '';const seen=LS.get('rr_'+S.me+'_'+r[0].round,0);
+function roundResults(){const r=S.lastRes;if(!r||!r.length)return '';
   const W=r.filter(b=>b.result==='won').length;
-  return `<section class="box rres"><div class="bh">Τα αποτελέσματα των προσφορών σου · γύρος ${r[0].no||''}<small>${W}/${r.length} κερδισμένες</small></div>
+  return `<details class="home-fold rres" data-panel-key="round-${esc(r[0].round)}">
+    <summary><span>${ico('coins')}<b>Αποτελέσματα γύρου ${r[0].no||''}</b></span><span class="home-fold-meta">${W}/${r.length} κερδισμένες</span></summary>
    <div class="rr">${r.map(b=>{const p=pl(b.pid),L={won:['Κέρδισες','ok'],lost:['Έχασες','x'],rejected:['Απέρριψε','r'],invalid:['Άκυρη','r']}[b.result]||['—',''];
-     return `<div class="rrow r-${L[1]}">${faceImg(p,40)}<div class="rr-b"><div>${plink(b.pid)} <span class="muted small">${esc(p.pos)} ${p.efhubBase??p.ovr}</span> · <b>${exactMoney(b.amt)}</b> <span class="rchip ${L[1]}">${L[0]}</span></div><div class="small">${esc(b.reason||'')}</div></div></div>`}).join('')}</div></section>`}
+     return `<div class="rrow r-${L[1]}">${faceImg(p,40)}<div class="rr-b"><div>${plink(b.pid)} <span class="muted small">${esc(p.pos)} ${p.efhubBase??p.ovr}</span> · <b>${exactMoney(b.amt)}</b> <span class="rchip ${L[1]}">${L[0]}</span></div><div class="small">${esc(b.reason||'')}</div></div></div>`}).join('')}</div></details>`}
 
 /* ---------- Η ομάδα μου ---------- */
 function vClub(){const mt=myTeam();if(!mt)return `<section class="card emptyst"><div class="eico">🏟️</div><h2 style="all:unset;font:800 20px 'Fira Sans Condensed'">Δεν έχεις σύλλογο ακόμα</h2><p>Διάλεξε έναν ελεύθερο σύλλογο και κάνε αίτημα· η διοργάνωση το εγκρίνει.</p><a href="#teams"><button>Ομάδες</button></a></section>`;
@@ -2068,14 +2079,21 @@ async function pushBox(){const el=$('#pushbox');if(!el)return;let h='';
   el.innerHTML=h}
 
 /* ---- Γραφείο ---- */
-function sumCard(mt){const S2=seasonStats(mt.id),B=boardTarget(mt.id),ppg=S2.played?(S2.s.pts/S2.played).toFixed(2):'—',ok=S2.pos&&S2.pos<=B.tgt;
-  return `<section class="sum" style="--tc:${esc(mt.color||'#456')}"><div class="sum-l"><div class="stad" aria-hidden="true"></div><button class="sum-crest" data-act="tinfo" data-id="${esc(mt.id)}" aria-label="${esc(mt.name)}">${crest(mt,120)}</button></div>
-   <div class="sum-r"><div class="lbl">${esc(mt.name)}</div>
-    <div class="sum-k"><div class="skp"><b>${S2.pos||'—'}${S2.pos?'<sup>η</sup>':''}</b><span>θέση</span></div><div><b>${S2.s.pts||0}</b><span>βαθμοί</span></div><div><b>${S2.played}</b><span>αγώνες</span></div><div><b>${ppg}</b><span>β/αγ</span></div></div>
-    <div class="sum-p"><span>Πρόοδος σεζόν</span><div class="sum-pr">${bar(S2.played,S2.total)}<b>${S2.played}/${S2.total}</b></div></div>
-    <button class="goal ${ok?'ok':''}" data-act="goal">${ico('target')}<span>Στόχος Διοίκησης: <b>${B.label}</b></span></button></div></section>`}
-function formCard(mt){const f=(seasonStats(mt.id).s.form||[]).slice(-5);
-  return `<section class="pnl"><div class="ph">${ico('wave')}<b>Φόρμα</b><small>(τελευταίοι 5)</small></div><div class="frm">${f.length?f.map(x=>`<i class="fm ${x}" title="${x==='W'?'Νίκη':x==='D'?'Ισοπαλία':'Ήττα'}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</i>`).join(''):'<span class="small muted form-empty">Κανένας αγώνας ακόμα.</span>'}</div></section>`}
+function sumCard(mt){
+  const season=seasonStats(mt.id),target=boardTarget(mt.id),form=(season.s.form||[]).slice(-5);
+  const free=S.fin?.free??mt.budget, onTrack=season.pos&&season.pos<=target.tgt;
+  return `<section class="home-club">
+   <div class="home-club-head"><button class="home-club-crest" data-act="tinfo" data-id="${esc(mt.id)}" aria-label="${esc(mt.name)}">${crest(mt,44)}</button>
+     <div><h2>${esc(mt.name)}</h2><a href="#table">${esc(leagueName(mt.league_id))}</a></div>
+     <div class="home-form" aria-label="Φόρμα τελευταίων πέντε αγώνων">${form.map(x=>`<i class="fm ${x}" title="${x==='W'?'Νίκη':x==='D'?'Ισοπαλία':'Ήττα'}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</i>`).join('')}</div>
+   </div>
+   <div class="home-club-stats"><div><b>${season.pos?season.pos+'η':'—'}</b><span>Θέση</span></div>
+     <div><b>${season.s.pts||0}</b><span>Βαθμοί</span></div>
+     <button data-act="gpinfo"><b>${euroLabel(free)}</b><span>Διαθέσιμο budget</span></button></div>
+   <div class="home-club-foot"><span>Σεζόν <b>${season.played}/${season.total}</b></span>${bar(season.played,season.total)}
+     <button class="home-goal ${onTrack?'ok':''}" data-act="goal" title="Στόχος διοίκησης">${ico('target')} <span>${target.label}</span></button></div>
+  </section>`;
+}
 /* prod96: ρυθμός λίγκας με ομοφωνία */
 function paceCard(){const P=S.pace,mt=myTeam();if(!P||!P.stage||!mt||!(P.clubs||[]).some(c=>sid(c.club)===mt.id))return '';
   const play=P.stage.startsWith('play'),clubs=P.clubs||[],last=!P.my_voted&&!P.my_why&&P.votes===P.need-1;
@@ -2090,11 +2108,11 @@ function paceCard(){const P=S.pace,mt=myTeam();if(!P||!P.stage||!mt||!(P.clubs||
   return `<section class="pnl pace"><div class="ph">${ico(play?'clip':'unlock','gold')}<b>Ρυθμός λίγκας</b><button class="lnk" data-act="help" data-id="pace" aria-label="Βοήθεια για τον ρυθμό λίγκας">?</button><span class="pace-count" aria-label="${P.votes} από ${P.need} πάτησαν">${P.votes}/${P.need}</span></div>
    <div class="pace-clubs">${chips}</div><p class="small">${what} Αν δεν πατήσουν όλοι, ισχύουν οι ημερομηνίες του ημερολογίου.</p><div class="pace-act">${btn}</div></section>`}
 function nextStepCard(mt){const L=myTodoItems(mt),x=L[0];let inner;
-  if(x)inner=goTo(x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span>${ico('chev','chv')}`,'ns-row');
+  if(x)inner=goTo(x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span><span class="home-cta">Δες την εκκρεμότητα</span>`,'ns-row');
   else{const nm=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
-    inner=nm?goTo(`data-act="mcard" data-id="${nm.id}"`,`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>Ετοίμασε την ${nm.md}η με ${esc(team(nm.home===mt.id?nm.away:nm.home)?.name||'')}</small></span>${ico('chev','chv')}`,'ns-row')
-      :goTo('#market',`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>Ψάξε ενίσχυση στην Αγορά</small></span>${ico('chev','chv')}`,'ns-row')}
-  return `<section class="pnl ns"><div class="ph">${ico('clip')}<b>Το επόμενο βήμα σου</b>${L.length>1?`<button class="lnk more" data-act="todos">+${L.length-1}</button>`:''}</div>${inner}</section>`}
+    inner=nm?goTo(`data-act="mcard" data-id="${nm.id}"`,`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>${nm.md}η αγωνιστική με ${esc(team(nm.home===mt.id?nm.away:nm.home)?.name||'')}</small></span><span class="home-cta">Καρτέλα αγώνα</span>`,'ns-row')
+      :goTo('#market',`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>Μπορείς να δεις τους διαθέσιμους παίκτες.</small></span><span class="home-cta">Δες την Αγορά</span>`,'ns-row')}
+  return `<section class="pnl ns"><div class="ph">${ico('clip')}<b>Το επόμενο βήμα σου</b>${L.length>1?`<button class="lnk more" data-act="todos">Όλες <span>${L.length}</span></button>`:''}</div>${inner}</section>`}
 function weekCard(mt){const wk=Date.now()-7*864e5,id=mt.id,ms=S.allMatches.filter(m=>m.status==='final'&&(m.home===id||m.away===id)&&m.up&&Date.parse(m.up)>=wk);
   let w=0,d=0,l=0,gf=0,ga=0,inc=0;for(const m of ms){const f=m.home===id?m.hs:m.as,a=m.home===id?m.as:m.hs;gf+=f;ga+=a;f>a?w++:f<a?l++:d++}
   for(const n of S.news)if(n.ts>=wk&&n.type==='result'&&n.pay&&n.pay[id])inc+=+n.pay[id];
@@ -2104,8 +2122,8 @@ function weekCard(mt){const wk=Date.now()-7*864e5,id=mt.id,ms=S.allMatches.filte
    <div class="wtiles"><div class="wt"><b>${ms.length}</b><span>αγώνες</span></div><div class="wt"><b class="cW">${w}</b><span>νίκες</span></div><div class="wt"><b>${d}</b><span>ισοπαλίες</span></div><div class="wt"><b class="cL">${l}</b><span>ήττες</span></div><div class="wt"><b>${gf}-${ga}</b><span>γκολ</span></div><div class="wt"><b class="${net<0?'cL':'cW'}">${net<0?'−':'+'}${euroLabel(Math.abs(net))}</b><span>καθαρά έσοδα</span></div></div><button type="button" class="tile-hit" data-act="week" aria-label="Η εβδομάδα σου · λεπτομέρειες"></button></section>`}
 function nextMatchCard(mt){const nm=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
   if(!nm)return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Επόμενος αγώνας</b></div><p class="small muted" style="text-align:center;margin:18px 0">Η σεζόν σου ολοκληρώθηκε.</p></section>`;
-  const when=nm.tagreed?fmtDT(nm.tagreed):`${fmtD(mdDate(nm.md))} · ώρα προς συμφωνία`;
-  return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Επόμενος αγώνας</b></div>
+  const when=nm.tagreed?`Συμφωνημένη ώρα · ${fmtDT(nm.tagreed)}`:`Ημερομηνία αγωνιστικής · ${fmtD(mdDate(nm.md))}`;
+  return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Εκκρεμής αγώνας</b></div>
    <div class="nm-l">${esc(leagueName(nm.league_id))} · ${nm.md}η αγωνιστική</div>${isLive(nm)?'<div class="livebadge">🔴 Παίζεται τώρα</div>':derbyTag(nm)}
    <div class="nm-vs"><button class="nm-t" data-act="tinfo" data-id="${esc(nm.home)}">${crest(team(nm.home),54)}<span>${tname(nm.home)}</span></button><i>VS</i><button class="nm-t" data-act="tinfo" data-id="${esc(nm.away)}">${crest(team(nm.away),54)}<span>${tname(nm.away)}</span></button></div>
    <div class="nm-d">${ico('cal')}<span>${when}</span></div>
@@ -2171,19 +2189,23 @@ function vHome(){
       <span class="office-fixture-date">${resultTime(info)}<span aria-hidden="true">›</span></span></button>`;
   };
   const group=(title,rows)=>rows.length?`<div class="office-fixture-group"><h3>${title}</h3><div class="office-fixture-grid">${rows.map(matchCard).join('')}</div></div>`:'';
-  const cal=my.length?`<div class="office-schedule">${group('Επόμενοι αγώνες',upcoming)}${group('Πρόσφατα αποτελέσματα',recent)}${remaining.length?`<details class="office-fixture-more"><summary>Προβολή υπόλοιπων αγώνων <span>${remaining.length}</span></summary><div class="office-fixture-grid">${remaining.map(matchCard).join('')}</div></details>`:''}</div>`:'<p class="office-fixture-empty">Δεν υπάρχει ακόμη πρόγραμμα αγώνων.</p>';
+  const cal=my.length?`<div class="office-schedule">${group('Αγώνες σε εκκρεμότητα',upcoming)}${group('Πρόσφατα αποτελέσματα',recent)}${remaining.length?`<details class="office-fixture-more"><summary>Προβολή υπόλοιπων αγώνων <span>${remaining.length}</span></summary><div class="office-fixture-grid">${remaining.map(matchCard).join('')}</div></details>`:''}</div>`:'<p class="office-fixture-empty">Δεν υπάρχει ακόμη πρόγραμμα αγώνων.</p>';
 
   const ros=mt.roster||[],c={GK:0,DEF:0,MID:0,FWD:0};for(const r of ros)c[grp(pl(r.pid).pos)]++;
-  return `<div class="home4">${sumCard(mt)}${roundResults()}${paceCard()}
-   <div class="pair">${formCard(mt)}${nextStepCard(mt)}</div>
-   <div class="pair">${weekCard(mt)}${nextMatchCard(mt)}</div>
-   <div class="pair">${xiCard(mt)}${newsCard()}</div>
+  return `<div class="home4 manager-home">
+   <div class="home-front">${nextStepCard(mt)}${sumCard(mt)}</div>
+   ${paceCard()}
+   <div class="pair home-matchday">${nextMatchCard(mt)}${weekCard(mt)}</div>
+   ${roundResults()}
    ${paperTeaser()}
+   <div class="pair home-secondary">${xiCard(mt)}${newsCard()}</div>
+   <details class="home-fold home-office" data-panel-key="manager-office">
+    <summary><span>${ico('clip')}<b>Αναλυτικά στοιχεία συλλόγου</b></span></summary>
    <div class="more4">${officeHTML(mt)}
     <section class="box budget-tile action-tile"><div class="bh">Budget<small>${ros.length}/${MAXR} παίκτες · <span class="tile-hint">Ανάλυση ›</span></small></div><div class="big">${leagueMoney(mt.budget)}</div><div class="small muted" style="margin-top:8px">${Object.keys(QUOTA).map(g=>`${GNAME[g]} ${c[g]}/${QUOTA[g]}`).join(' · ')}</div><button type="button" class="tile-hit" aria-label="Ανάλυση budget" data-act="gpinfo"></button></section>
     <section class="box"><div class="bh">${esc(leagueName(S.lg))}<small><a href="#table" style="color:#cfe0ff">Όλη</a></small></div>${n?`<table class="st"><thead><tr><th></th><th></th><th></th><th class="num" title="Αγώνες">Αγ</th><th class="num" title="Βαθμοί">Β</th></tr></thead><tbody>${tb}</tbody></table>`:''}</section>
     <section class="box"><div class="bh">Μεταγραφές-ρεκόρ</div>${rec.length?`<table class="st"><tbody>${rec.map((x,i)=>`<tr class="zm"><td class="ps">${i+1}</td><td>${crest(x.t,20)}</td><td class="n">${plink(x.r.pid)}</td><td class="num"><b>${exactMoney(x.r.paid)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Καμία μεταγραφή ακόμα.</p>'}</section>
-    <section class="box cal"><div class="bh">Πρόγραμμα<small>${esc(mt.name)}</small></div>${cal}</section></div>
+    <section class="box cal"><div class="bh">Πρόγραμμα<small>${esc(mt.name)}</small></div>${cal}</section></div></details>
    <div class="org"><img src="shield2.jpg" alt="" style="border-radius:6px"><img src="billy.jpg" alt="">eFootball Evolution League · Διοργάνωση: Billy the Professor</div></div>`}
 
 /* ---- Μεταγραφές ---- */
@@ -2710,7 +2732,7 @@ function frLeft(mt){
 /* «Το επόμενο βήμα σου»: όταν δεν εκκρεμεί τίποτα, πρόταση για φιλικό */
 {const base=nextStepCard;nextStepCard=function(mt){if(myTodoItems(mt).length)return base(mt);const left=frLeft(mt),opp=S.all.some(t=>t.id!==mt.id&&t.manager&&!t.is_auto);
   if(!left||!opp)return base(mt);const c=cfg();
-  return `<section class="pnl ns"><div class="ph">${ico('clip')}<b>Το επόμενο βήμα σου</b></div>${goTo('#matches',`${ico('clip')}<span class="ns-t"><b>Παίξε ένα φιλικό</b><small>έως +${exactMoney((c.frFee??1500)+(c.frWin??500))} για τον σύλλογό σου</small></span>${ico('chev','chv')}`,'ns-row')}</section>`}}
+  return `<section class="pnl ns"><div class="ph">${ico('clip')}<b>Το επόμενο βήμα σου</b></div>${goTo('#matches',`${ico('clip')}<span class="ns-t"><b>Παίξε ένα φιλικό</b><small>έως +${exactMoney((c.frFee??1500)+(c.frWin??500))} για τον σύλλογό σου</small></span><span class="home-cta">Δες τα φιλικά</span>`,'ns-row')}</section>`}}
 /* Διαχείριση: ποσά και όρια φιλικών */
 {const base=vAdmin;vAdmin=function(){const c=cfg();return base()+`<section class="card"><h2>Φιλικά: έσοδα και όρια</h2><p class="small muted">Τα φιλικά πληρώνονται όταν ο αντίπαλος επιβεβαιώσει το σκορ. Άλλαξε τα ποσά όποτε θέλεις· ισχύουν από το επόμενο φιλικό.</p>
   <div class="fgrid"><label class="small">Συμμετοχή (€ σε κάθε σύλλογο)${euroInput('fc_fee',c.frFee??1500)}</label><label class="small">Μπόνους νίκης (€, μισό σε ισοπαλία)${euroInput('fc_win',c.frWin??500)}</label><label class="small">Πληρωμένα φιλικά ανά σύλλογο / 7 μέρες<input id="fc_wk" type="number" min="0" max="14" value="${c.frWeek??2}"></label><label class="small">Πληρωμένα ανά ζευγάρι / 7 μέρες<input id="fc_pair" type="number" min="0" max="7" value="${c.frPair??1}"></label>
