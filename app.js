@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod151').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod152').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod151').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod151').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod152').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod152').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -815,11 +815,11 @@ function vCalendar(){const mt=myTeam(),mds=[...new Set(S.matches.map(m=>m.md))].
   <section class="card"><h2>Προσομοίωση (δοκιμές)</h2><div class="simbar"><label class="small"><input type="checkbox" id="simHuman" ${S.simHuman!==false?'checked':''}> Και η ανθρώπινη λίγκα</label>
    <button data-act="sim" data-id="1">Επόμενη αγωνιστική ▶</button><button class="ghost" data-act="sim" data-id="3">+3</button><button class="ghost" data-act="sim" data-id="half" data-confirm="1">Ως τη μέση</button><button class="ghost" data-act="sim" data-id="30" data-confirm="1">Ως το τέλος</button></div>
    <p class="small muted" style="margin:8px 0 0">Παίζει αμέσως τις επόμενες αγωνιστικές, χωρίς να περιμένει ημερομηνίες, και οι αυτόματοι σύλλογοι κάνουν κινήσεις αγοράς σε κάθε βήμα. Τα αποτελέσματα σημειώνονται «Προσομοίωση». Πριν την κανονική έναρξη, τα σβήνεις όλα από τη Διαχείριση με «Μηδενισμός αποτελεσμάτων».</p></section></div></details>`:'');
-  return `${sim}${whoPlaysShell()}<div class="calwrap">
+  return `${sim}<div class="calwrap">
   <section class="card"><h2><span>Ημερολόγιο σεζόν</span><span class="row" style="gap:6px"><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Προηγούμενος μήνας" data-act="calNav" data-id="-1">‹</button><span style="font:700 15px Fira Sans;color:#cfe3ff;text-transform:capitalize;min-width:130px;text-align:center">${mn}</span><button class="ghost" style="min-height:34px;padding:0 10px" aria-label="Επόμενος μήνας" data-act="calNav" data-id="1">›</button></span></h2>
    <div class="calg">${['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ'].map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div><p class="small muted" style="margin:10px 0 0"><span aria-hidden="true" style="color:#f5c542;font-size:1.15em">⇄</span> Μεταγραφική περίοδος</p></section>
-  <section class="card"><h2>Επόμενα</h2><button class="ghost" data-act="inbox">Μηνύματα managers</button>${ev?`<div class="evl">${ev}</div>`:'<p class="muted">Η σεζόν ολοκληρώθηκε.</p>'}
-   <p class="small muted" style="margin-top:10px">Αγωνιστική κάθε ${cfg().mdEvery||3} μέρες από ${fmtD(seasonStart())}. Οι αγώνες της ανθρώπινης λίγκας παίζονται σε όποια σειρά θέλετε.</p></section></div>`}
+  <div class="cal-side">${whoPlaysShell()}<section class="card"><h2>Επόμενα</h2><button class="ghost" data-act="inbox">Μηνύματα managers</button>${ev?`<div class="evl">${ev}</div>`:'<p class="muted">Η σεζόν ολοκληρώθηκε.</p>'}
+   <p class="small muted" style="margin-top:10px">Αγωνιστική κάθε ${cfg().mdEvery||3} μέρες από ${fmtD(seasonStart())}. Οι αγώνες της ανθρώπινης λίγκας παίζονται σε όποια σειρά θέλετε.</p></section></div></div>`}
 /* ---------- Supabase ---------- */
 const SBC=window.EFEL_CONFIG||{};
 const sb=(window.supabase&&SBC.url)?window.supabase.createClient(SBC.url,SBC.key):null;
@@ -3219,7 +3219,7 @@ function whoPlaysShell(){
 function whoListHTML(R,which){
   const key=R[which],L=R.lists[which],title=which==='today'?'Διαθέσιμοι σήμερα':'Διαθέσιμοι αύριο';
   const rows=L.map(x=>{const times=x.slots.map(s=>whoSlotLabel(s,key,R.today)).join(' · '),mgr=x.club.manager?S.names[x.club.manager]||'':'';
-    return `<li><button type="button" class="who-club" data-act="whoPlaysClub" data-id="${which}|${esc(x.cid)}" aria-label="${esc(x.club.name)}, ${esc(times)}. Γρήγορες ενέργειες">${crest(x.club,36)}<span class="who-name"><b>${esc(x.club.name)}</b>${mgr?`<small>${esc(mgr)}</small>`:''}</span><span class="who-time">${esc(times)}</span></button></li>`}).join('');
+    return `<li><button type="button" class="who-club" data-act="whoPlaysClub" data-id="${which}|${esc(x.cid)}" aria-label="${esc(x.club.name)}, ${esc(times)}. Γρήγορες ενέργειες">${crest(x.club,28)}<span class="who-name"><b>${esc(x.club.name)}</b>${mgr?`<small>${esc(mgr)}</small>`:''}</span><span class="who-time">${esc(times)}</span></button></li>`}).join('');
   return `<div class="who-day" data-day="${which}"><h3>${title} <small>${esc(athDayLabel(key))}</small></h3>${rows?`<ul class="who-list">${rows}</ul>`:`<p class="who-empty">Κανείς δεν έχει δηλώσει ακόμα για ${which==='today'?'σήμερα':'αύριο'}.</p>`}</div>`;
 }
 async function fillWhoPlays(){
@@ -3428,7 +3428,10 @@ const ASTX=(()=>{
     return say(`Φιλικό ${desc}${late?'. Η ώρα έχει ήδη περάσει, διάλεξε άλλη':''}. Ανοίγω τη φόρμα συμπληρωμένη· η πρόσκληση φεύγει όταν πατήσεις «Αποστολή πρόσκλησης».`,[['Άνοιγμα φόρμας',open,1,'m']])}
   /* «ποιος είναι διαθέσιμος σήμερα;», «ποιος παίζει αύριο;», «ποιος είναι ελεύθερος απόψε μετά τις 21:00;»
      Ίδια δεδομένα με το πλαίσιο «Ποιος παίζει» του Ημερολογίου (whoPlaysData). Προτείνει μία ενέργεια και στέλνει μόνο μετά από «Ναι». */
-  const isAvailQ=t=>has(t,K('ποιος','ποιοι','ποια','ποιον','ποιους','ποιες','ειναι κανεις','εχει κανεις','υπαρχει κανεις','who','anyone'))&&
+  const AVAIL_WHO=K('ποιος','ποιοι','ποια','ποιον','ποιους','ποιες','κανενας','κανεις','καποιος','καποιοι','κανεναν','καποιον','who','anyone','anybody','somebody','someone');
+  const AVAIL_PEOPLE=K('διαθεσιμος','διαθεσιμοι','διαθεσιμους','ελευθερος','ελευθεροι','ελευθερους','available');
+  const AVAIL_DAY=K('σημερα','αποψε','αυριο','τωρα','today','tonight','tomorrow');
+  const isAvailQ=t=>(words(t).some(w=>AVAIL_WHO.includes(w))||words(t).some(w=>AVAIL_PEOPLE.includes(w))&&has(t,AVAIL_DAY))&&
     has(t,K('διαθεσιμ','ελευθερ','παιζει','παιζουν','παιξει','παιξουν','δηλωσε','δηλωσει','available','free','online'))&&
     !findPos(t)&&!words(t).some(w=>AVAIL_NOT.some(g=>w.startsWith(g)));
   const AVAIL_NOT=K('ενδεκαδ','θεση','θεσεις','ροστερ','βασικ','παγκο','σκορ','γκολ','αγορα','παικτ','παιχτ','μεταγραφ','καρτα','λεφτα','χρηματα','budget','market','player');
@@ -3645,7 +3648,7 @@ async function chatLoad(){if(!sb||!S.me)return;const {data,error}=await sb.from(
 function chatIncoming(row){if(!row||row.deleted){S.chat.list=S.chat.list.filter(m=>m.id!==row?.id);if(astShown()&&S.hubTab==='chat')astOpen(true);return}
   if(!S.chat.list.some(m=>m.id===row.id)){S.chat.list.push(row);if(S.chat.list.length>80)S.chat.list.shift()}
   if(astShown()&&S.hubTab==='chat'){astOpen(true);chatMarkSeen()}else astSync()}
-const AST_SUGG=['Τι πρέπει να κάνω;','Πόσα χρήματα έχω;','Επόμενος αγώνας','Έχω προτάσεις;','Φιλικό αύριο στις 21:00','Θέση στη βαθμολογία'];
+const AST_SUGG=['Τι πρέπει να κάνω;','Ποιος παίζει σήμερα;','Πόσα χρήματα έχω;','Επόμενος αγώνας','Έχω προτάσεις;','Φιλικό αύριο στις 21:00','Θέση στη βαθμολογία'];
 function hubTabs(){const u=chatUnread();return `<div class="hub-tabs seg" role="tablist"><button type="button" role="tab" aria-selected="${S.hubTab==='chat'}" class="${S.hubTab==='chat'?'on':''}" data-act="hubTab" data-id="chat">Συνομιλία${u?` <em class="hub-badge">${u}</em>`:''}</button><button type="button" role="tab" aria-selected="${S.hubTab!=='chat'}" class="${S.hubTab!=='chat'?'on':''}" data-act="hubTab" data-id="ast">Βοηθός</button></div>`}
 function chatPeople(){const rows=S.all.filter(t=>t.manager).map(t=>({t,u:t.manager})).sort((a,b)=>(S.online.has(b.u)-S.online.has(a.u))||((S.prof[b.u]?.last_seen?Date.parse(S.prof[b.u].last_seen):0)-(S.prof[a.u]?.last_seen?Date.parse(S.prof[a.u].last_seen):0)));
   return `<div class="chat-people">${rows.map(({t,u})=>{const on=S.online.has(u),ls=S.prof[u]?.last_seen,me=u===S.me,tip=`${esc(t.name)} · ${esc(S.names[u]||'')} · ${on?'συνδεδεμένος τώρα':ls?'ενεργός '+ago(Date.parse(ls)):'δεν έχει μπει ακόμα'}`;
@@ -3691,7 +3694,7 @@ const PERS={limit:30,
   NAMES:['Μήτσος ο Έτσι','Τάκης ο Μπαμπέσης','Σπύρος η Σφυρίχτρα','Λάκης ο Τακτικός','Βαγγέλης ο Αγχωμένος','Σούλης ο Σκάουτερ','Μάκης ο Μαγκούφης','Θανάσης ο Θεωρητικός'],
   INTERNS:['Στελάκης ο πρακτικάριος','Μπαμπάκης ο πρακτικάριος','Νικολάκης ο πρακτικάριος','Παυλάκης ο πρακτικάριος'],
   seed(){let h=0;for(const c of String(S.me||'x'))h=(h*31+c.charCodeAt(0))>>>0;return h},
-  aname(){return LS.get('ast_name_'+S.me,null)||PERS.NAMES[PERS.seed()%PERS.NAMES.length]},
+  aname(){const name=LS.get('ast_name_'+S.me,null);return !name||name==='Μάκης ο Μαγκούφης'?'Μάκης':name},
   iname(){return PERS.INTERNS[(PERS.seed()>>3)%PERS.INTERNS.length]},
   first(n){return String(n).split(' ')[0]},
   kyr(){const n=PERS.aname();return /^κυρ/i.test(n)?'ο '+n.split(' ').slice(0,2).join(' '):'ο κυρ-'+PERS.first(n)},
@@ -3736,7 +3739,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():FACE.mitsos(m)}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod152" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
