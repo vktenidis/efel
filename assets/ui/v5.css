@@ -1914,7 +1914,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .relpick{margin:12px 0}
 
 /* Ημερολόγιο · «Ποιος παίζει» */
-#view[data-route="calendar"] .who-plays { margin-bottom:14px; }
+#view[data-route="calendar"] .cal-side { display:grid; gap:14px; align-content:start; min-width:0; }
+#view[data-route="calendar"] .who-plays { padding:14px; }
+#view[data-route="calendar"] .who-plays h2 { font-size:18px; margin-bottom:8px; }
 #view[data-route="calendar"] .who-plays h2 { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 #view[data-route="calendar"] .who-tz { color:#a9bfd0; font:600 12px "Fira Sans",system-ui,sans-serif; letter-spacing:.04em; }
 #view[data-route="calendar"] .who-body { display:grid; gap:14px; }
@@ -1942,3 +1944,15 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 #mb .who-quick { display:grid; gap:8px; }
 #mb .who-quick button { display:grid; gap:2px; justify-items:center; min-height:52px; font-weight:800; }
 #mb .who-quick button small { font-weight:600; opacity:.85; }
+
+/* «Ποιος παίζει» στη στενή δεξιά στήλη: πιο μικρές γραμμές, η ώρα κάτω από το όνομα */
+#view[data-route="calendar"] .cal-side .who-body { gap:10px; }
+#view[data-route="calendar"] .cal-side .who-day h3 { font-size:14px; margin-bottom:6px; }
+#view[data-route="calendar"] .cal-side .who-list { gap:6px; }
+#view[data-route="calendar"] .cal-side .who-club { flex-wrap:wrap; gap:4px 8px; min-height:44px; padding:7px 10px; }
+#view[data-route="calendar"] .cal-side .who-name small { font-size:12px; }
+#view[data-route="calendar"] .cal-side .who-time { flex:1 0 100%; padding-left:36px; text-align:left; font-size:13px; }
+#view[data-route="calendar"] .cal-side .who-empty { font-size:14px; }
+#view[data-route="calendar"] .cal-side .who-declare { min-height:44px; font-size:14px; }
+/* Μάκης: φωτογραφία */
+.ast-face.ast-photo { object-fit:cover; border-radius:50%; display:block; }
