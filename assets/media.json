@@ -32195,6 +32195,72 @@
       "changes": "Μικρογραφία από Wikimedia Commons.",
       "identity": "Ajdin Hrustić",
       "wikidata": "Q29109911"
+    },
+    "s132979": {
+      "name": "Ueda Ayase",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Go_Ahead_Eagles_-_Feyenoord_-_53679351240_%28Ayase_Ueda_02%29.jpg?width=320",
+      "commonsFile": "Go_Ahead_Eagles_-_Feyenoord_-_53679351240_(Ayase_Ueda_02).jpg",
+      "author": "Carlo Bruil Fotografie",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_-_Feyenoord_-_53679351240_(Ayase_Ueda_02).jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Ayase Ueda",
+      "restrictions": ""
+    },
+    "s135615": {
+      "name": "Suzuki Zion",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/ZION_SUZUKI_-_JPN_vs_THA_-_Friendly_Match_-_2024.01.01.jpg?width=320",
+      "commonsFile": "ZION_SUZUKI_-_JPN_vs_THA_-_Friendly_Match_-_2024.01.01.jpg",
+      "author": "RuinDig/Yuki Uchida",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:ZION_SUZUKI_-_JPN_vs_THA_-_Friendly_Match_-_2024.01.01.jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Zion Suzuki",
+      "restrictions": ""
+    },
+    "s151517": {
+      "name": "Vitor Roque",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Vitor-roque-palmeiras-internacional-sep2025.jpg?width=320",
+      "commonsFile": "Vitor-roque-palmeiras-internacional-sep2025.jpg",
+      "author": "NullReason",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Vitor-roque-palmeiras-internacional-sep2025.jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Vitor Roque",
+      "restrictions": ""
+    },
+    "s38655": {
+      "name": "Sergio Canales",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Real_Sociedad_-_Red_Bull_Salzburgo_52_%2839408621605%29_%28cropped%29_2.jpg?width=320",
+      "commonsFile": "Real_Sociedad_-_Red_Bull_Salzburgo_52_(39408621605)_(cropped)_2.jpg",
+      "author": "Giovanni Batista Rodriguez from San Sebastian-Donostia, España",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Real_Sociedad_-_Red_Bull_Salzburgo_52_(39408621605)_(cropped)_2.jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Sergio Canales",
+      "restrictions": ""
+    },
+    "s60763": {
+      "name": "Wendell",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Wendell.jpg?width=320",
+      "commonsFile": "Wendell.jpg",
+      "author": "Fuguito",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Wendell.jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Wendell (footballer, born 1993)",
+      "restrictions": ""
+    },
+    "s63560": {
+      "name": "Weverton",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Weverton_Brazil_V_Morocco_13_June_2026-67_%28cropped%29.jpg?width=320",
+      "commonsFile": "Weverton_Brazil_V_Morocco_13_June_2026-67_(cropped).jpg",
+      "author": "Bryan Berlin",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Weverton_Brazil_V_Morocco_13_June_2026-67_(cropped).jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Weverton (footballer, born 1987)",
+      "restrictions": "personality"
     }
   },
   "clubs": {

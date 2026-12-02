@@ -1033,3 +1033,8 @@ Reused the EFEL stadium and press-room photographs for the newspaper, pitch and 
 ## Club palette and card illustration · efel-prod126 · 2 December 2026
 
 Added an original local shirt illustration for player cards without artwork, keeping the player initials. Updated menu surfaces, EFEL panel logo, primary button depth and the desktop pending-match grid in CSS. Reviewed More at 390 and 1280 px using fixture data.
+
+
+## Player photo preview · 2 December 2026
+
+Added six licensed Commons thumbnails after identity, attribution and image decoding checks. Preserved all 2,927 previous player entries. The repository audit identified 3,596 eligible cards without an image. 3,590 remain pending. PESDB rate-limited the verification run. Preview branch only.
