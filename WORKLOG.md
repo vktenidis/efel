@@ -1051,3 +1051,8 @@ GitHub Actions processed 3,586 eligible cards. Added 557 Wikimedia Commons candi
 ## Commons portrait review · efel-prod131
 
 Added 94 image records with a Commons attribution, supported licence, unique catalogue identity by name and football context. Individual visual identity and browser loading remain unverified. Previously published entries were preserved. 2,935 eligible gaps remain.
+
+
+## Commons round 3 · efel-prod132
+
+Added nine manually screened matches using Commons file metadata and football context. The live manifest retains all previous records. 2,926 eligible cards remain without a portrait entry.
