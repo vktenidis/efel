@@ -1071,3 +1071,12 @@ Display the confirmed EFHub Standard editions for Son Heung-Min (43063, 78) and 
 ## Lower Standard editions · efel-prod138
 
 Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard editions and suppress 20 alternate IDs in market and scouting where they have no protected references. Original IDs remain addressable for roster and history.
+
+
+## One match state for Home, Matches, match card and assistant · efel-prod140 · 2 December 2026 (Athens)
+
+- From ChatGPT's notes for Claude (2/12, item 1). Live symptom: Manchester City (no manager) shown as «next match, set a time» while the form said «Εκπρόθεσμος» and the card said no manager.
+- New `mState(m, mt)` + `myMatchesRanked(mt)` in app.js, following the server rules: no score against a club without a manager (efel_report_score), overdue and no-manager decisions only in phase «season» (efel_overdue, efel_forfeits). States: confirm, dispute, time (answer a proposal), overdue, agreed, open, waitScore, waitTime, league (decided by the league), pre (before the season). Ranked by what the manager can do now, then agreed time, then matchday; the matchday number no longer decides the «next» match.
+- Used by: «Χρειάζονται εσένα» (actions first, then available matches, waiting, league-decided; «άλλοι N διαθέσιμοι»), Home «next match» card (title and button follow the state, «N διαθέσιμοι» link), «Το επόμενο βήμα σου» fallback, the assistant's «επόμενος αγώνας». Match rows and the match card hide the score form and time proposal against a club without a manager and before the season (organiser keeps them). `isOverdue` and the no-manager to-do only in season.
+- Version names back to the prodNN series (ChatGPT's last release used efel-home1).
+- Checked: check-text, gp-display, economy, service-worker; Playwright 390 with the showcase fixture in season and draft (opponent without manager, reported score, time proposal, draft), no page errors. tests/browser.cjs stops at `.skp>b` on Home: pre-existing since ChatGPT's dashboard (c3e9de4), not from this change.

@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod139').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod140').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod139').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod139').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod140').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod140').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -937,12 +937,34 @@ function timeUI(m,mt){if(m.status!=='open')return '';if(m.tagreed)return `<span 
   return h}
 /* prod123: πάνω λίστα = μόνο ό,τι χρειάζεται εσένα (όχι όλο το πρόγραμμα, που είναι από κάτω).
    Το κουμπί πάει στη σωστή αγωνιστική, κυλά στον αγώνα και τον φωτίζει. */
-function myPending(){const mt=myTeam();const mine=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md);
-  const need=m=>m.status==='reported'&&m.by!==mt.id?['Επιβεβαίωσε το σκορ',1]:m.status==='disputed'?['Διαφωνία: δηλώστε ξανά',1]:m.tprop&&m.tpropBy&&m.tpropBy!==mt.id&&!m.tagreed?['Απάντησε στην ώρα',1]:m.status==='reported'?['Περιμένει τον αντίπαλο',0]:null;
-  const act=mine.filter(m=>need(m)),next=mine.find(m=>!need(m)&&m.status==='open');const L=[...act];if(next&&!L.includes(next))L.push(next);
-  if(!L.length)return '<p class="small muted">Κανένας εκκρεμής αγώνας.</p>';
-  return `<div class="pending-matches">${L.slice(0,5).map(m=>{const hm=m.home===mt.id,op=hm?m.away:m.home,n=need(m),lab=n?n[0]:m.tagreed?'Επόμενος αγώνας':'Επόμενος · κλείσε ώρα';
-    return `<div class="pending-match">${crest(team(op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}<small>${esc(lab)}${m.tagreed?' · '+fmtDT(m.tagreed):''}</small></div><button class="${n&&n[1]?'':'ghost'}" data-act="gomd" data-id="${m.id}">${n&&n[1]?'Πήγαινε':'Δες τον'}</button></div>`}).join('')}</div>`}
+/* prod140: ενιαία κατάσταση αγώνα για Αρχική, Αγώνες, ειδοποιήσεις και βοηθό (σημειώσεις ChatGPT 2/12).
+   Ακολουθεί τους κανόνες του server: σκορ δηλώνεται μόνο απέναντι σε σύλλογο με manager, εκπρόθεσμοι κρίνονται μόνο στη σεζόν. */
+const MS_RANK={confirm:1,dispute:2,time:3,overdue:4,agreed:5,open:6,waitScore:7,waitTime:8,league:9,pre:10};
+function mState(m,mt){const hm=m.home===mt.id,op=hm?m.away:m.home,o=team(op),c=cfg(),opn=esc(o?.name||'—');
+  if(m.status==='final')return {k:'done',op};
+  if(c.phase!=='season')return {k:'pre',op,lab:c.phase==='offseason'?'Η σεζόν έχει τελειώσει':'Ξεκινά με τη σεζόν',act:0};
+  if(!o||!o.manager){const d=new Date(mdDate(m.md).getTime()+((c.forfeitDays||3)+1)*DAYMS);
+    return {k:'league',op,lab:`${opn}: χωρίς manager · τον κρίνει η λίγκα${Date.now()<d.getTime()?' από '+fmtD(d):''}`,who:'Διοργάνωση',act:0}}
+  const od=isOverdue(m);
+  if(m.status==='reported'&&m.by!==mt.id)return {k:'confirm',op,lab:'Επιβεβαίωσε το σκορ',btn:'Επιβεβαίωσε σκορ',act:1,od};
+  if(m.status==='disputed')return {k:'dispute',op,lab:'Διαφωνία στο σκορ · δηλώστε ξανά',btn:'Δήλωσε ξανά',act:1};
+  if(m.status==='reported')return {k:'waitScore',op,lab:`Περιμένει επιβεβαίωση από ${opn}`,who:opn,act:0,od};
+  if(m.tprop&&m.tpropBy&&m.tpropBy!==mt.id&&!m.tagreed)return {k:'time',op,lab:'Απάντησε στην πρόταση ώρας',btn:'Απάντησε στην ώρα',act:1,od};
+  if(od)return {k:'overdue',op,lab:'Πέρασε η προθεσμία · δήλωσε σκορ πριν κριθεί αυτόματα',btn:'Δήλωσε σκορ',act:1,od};
+  if(m.tagreed)return {k:'agreed',op,lab:`Κλεισμένος · ${fmtDT(m.tagreed)}`,btn:'Καρτέλα αγώνα',act:1};
+  if(m.tprop&&m.tpropBy===mt.id)return {k:'waitTime',op,lab:`Περιμένει απάντηση για την ώρα από ${opn}`,who:opn,act:0};
+  return {k:'open',op,lab:'Διαθέσιμος · κλείσε ώρα ή δήλωσε σκορ',btn:'Κλείσε ώρα',act:1}}
+function myMatchesRanked(mt){if(!mt)return [];return S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).map(m=>({m,s:mState(m,mt)}))
+  .sort((a,b)=>MS_RANK[a.s.k]-MS_RANK[b.s.k]||(a.s.k==='agreed'?Date.parse(a.m.tagreed)-Date.parse(b.m.tagreed):0)||a.m.md-b.m.md)}
+function myPending(){const mt=myTeam(),R=myMatchesRanked(mt);
+  if(!R.length)return '<p class="small muted">Κανένας εκκρεμής αγώνας.</p>';
+  if(R[0].s.k==='pre')return `<p class="small muted">${esc(R[0].s.lab)}. Οι αγώνες ανοίγουν όταν η διοργάνωση ξεκινήσει τη σεζόν.</p>`;
+  const urgent=R.filter(x=>['confirm','dispute','time','overdue'].includes(x.s.k)),rest=R.filter(x=>!urgent.includes(x)&&x.s.k!=='pre'),
+    avail=rest.filter(x=>x.s.k==='agreed'||x.s.k==='open'),wait=rest.filter(x=>x.s.k==='waitScore'||x.s.k==='waitTime'),lg=rest.filter(x=>x.s.k==='league');
+  const L=[...urgent,...avail.slice(0,Math.max(1,5-urgent.length)),...wait.slice(0,3),...lg.slice(0,2)];
+  const more=avail.length-Math.max(1,5-urgent.length);
+  return `<div class="pending-matches">${L.map(({m,s})=>{const hm=m.home===mt.id;
+    return `<div class="pending-match ms-${s.k}">${crest(team(s.op),36)}<div class="pending-info"><span class="tag">${m.md}η · ${hm?'vs':'@'}</span> ${tlink(s.op)}${m.status==='reported'?' <b class="pending-score">'+m.hs+'-'+m.as+'</b>':''}<small>${s.lab}</small></div><button class="${['confirm','dispute','time','overdue'].includes(s.k)?'':'ghost'}" data-act="gomd" data-id="${m.id}">${s.act?esc(s.btn):'Δες τον'}</button></div>`}).join('')}</div>${more>0?`<p class="small muted" style="margin:6px 0 0">Και άλλοι ${more} διαθέσιμοι αγώνες στο πρόγραμμα παρακάτω: παίξε όποιον θέλεις.</p>`:''}`}
 function avatar(uid,sz){sz=sz||28;const p=S.prof?.[uid],n=p?.display_name||S.names[uid]||'?';const ini=esc(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
   const placeholder=`<span class="av avi" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px">${ini}</span>`;
   const url=httpsURL(p?.avatar_url);
@@ -1198,8 +1220,10 @@ function vMatches(){
       else act=`<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>`;
       if(S.owner)act+=`<button class="ghost" data-act="confirm" data-id="${m.id}">Επικύρωση (admin)</button>`;}
     if(m.status==='disputed')act=`<span class="tag n">Υπό διαφωνία</span> `;
-    if((m.status==='open'||m.status==='disputed')&&(mineSide||(S.owner&&!isAutoLg()))){sc=`${stepper('hs_'+m.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('as_'+m.id,'Γκολ φιλοξενούμενου')}`;act+=`<label class="proofbtn" title="Screenshot τελικού σκορ"><input type="file" id="pr_${m.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="report" data-id="${m.id}">Δήλωση σκορ</button>`}
-    if(mineSide&&m.status!=='final')act+=timeUI(m,mt);
+    const msk=mineSide&&m.status!=='final'?mState(m,mt).k:'',noMgr=msk==='league'||msk==='pre';
+    if(noMgr&&!S.owner)act+=msk==='pre'?`<span class="tag">Ξεκινά με τη σεζόν</span>`:`<span class="tag n" title="Σκορ δηλώνεται μόνο με σύλλογο που έχει manager">Χωρίς manager · τον κρίνει η λίγκα</span>`;
+    if((m.status==='open'||m.status==='disputed')&&((mineSide&&!noMgr)||(S.owner&&!isAutoLg()))){sc=`${stepper('hs_'+m.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('as_'+m.id,'Γκολ φιλοξενούμενου')}`;act+=`<label class="proofbtn" title="Screenshot τελικού σκορ"><input type="file" id="pr_${m.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="report" data-id="${m.id}">Δήλωση σκορ</button>`}
+    if(mineSide&&!noMgr&&m.status!=='final')act+=timeUI(m,mt);
     if(m.sim&&m.status==='final')act+='<span class="small muted">Προσομοίωση</span>';
     if(m.decided)act+=`<span class="tag n" title="${m.decided.startsWith('overdue')||m.decided==='auto_confirm'?'Αποφασίστηκε μετά την προθεσμία δήλωσης':'Ο ένας σύλλογος δεν είχε manager'}">${({sim:'Προσομοίωση (χωρίς manager)',auto_confirm:'Επικύρωση μετά την προθεσμία',overdue_sim:'Προσομοίωση (εκπρόθεσμος)',overdue_walkover:'Κατακύρωση (δεν απάντησε)'})[m.decided]||'Κατακύρωση'}</span>`;
     if(m.status!=='final'&&!isAutoLg()&&isOverdue(m))act+=`<span class="tag n" title="Πέρασε η προθεσμία δήλωσης σκορ">Εκπρόθεσμος</span>`;
@@ -2109,8 +2133,8 @@ function paceCard(){const P=S.pace,mt=myTeam();if(!P||!P.stage||!mt||!(P.clubs||
    <div class="pace-clubs">${chips}</div><p class="small">${what} Αν δεν πατήσουν όλοι, ισχύουν οι ημερομηνίες του ημερολογίου.</p><div class="pace-act">${btn}</div></section>`}
 function nextStepCard(mt){const L=myTodoItems(mt),x=L[0];let inner;
   if(x)inner=goTo(x.a,`${ico('clip')}<span class="ns-t"><b>${x.t}</b><small>${x.s}</small></span><span class="home-cta">Δες την εκκρεμότητα</span>`,'ns-row');
-  else{const nm=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
-    inner=nm?goTo(`data-act="mcard" data-id="${nm.id}"`,`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>${nm.md}η αγωνιστική με ${esc(team(nm.home===mt.id?nm.away:nm.home)?.name||'')}</small></span><span class="home-cta">Καρτέλα αγώνα</span>`,'ns-row')
+  else{const top=myMatchesRanked(mt).find(x=>x.s.act),nm=top?.m;
+    inner=nm?goTo(`data-act="gomd" data-id="${nm.id}"`,`${ico('clip')}<span class="ns-t"><b>${esc(top.s.k==='agreed'?'Ο επόμενος αγώνας σου':'Έχεις διαθέσιμο αγώνα')}</b><small>${esc(team(top.s.op)?.name||'')} · ${top.s.lab}</small></span><span class="home-cta">${esc(top.s.btn)}</span>`,'ns-row')
       :goTo('#market',`${ico('clip')}<span class="ns-t"><b>Όλα εντάξει</b><small>Μπορείς να δεις τους διαθέσιμους παίκτες.</small></span><span class="home-cta">Δες την Αγορά</span>`,'ns-row')}
   return `<section class="pnl ns"><div class="ph">${ico('clip')}<b>Το επόμενο βήμα σου</b>${L.length>1?`<button class="lnk more" data-act="todos">Όλες <span>${L.length}</span></button>`:''}</div>${inner}</section>`}
 function weekCard(mt){const wk=Date.now()-7*864e5,id=mt.id,ms=S.allMatches.filter(m=>m.status==='final'&&(m.home===id||m.away===id)&&m.up&&Date.parse(m.up)>=wk);
@@ -2120,14 +2144,16 @@ function weekCard(mt){const wk=Date.now()-7*864e5,id=mt.id,ms=S.allMatches.filte
   const net=inc+mv;
   return `<section class="pnl wkc action-tile"><div class="ph">${ico('chart','gold')}<b>Η εβδομάδα σου</b><span class="more" aria-hidden="true">${ico('chev')}</span></div>
    <div class="wtiles"><div class="wt"><b>${ms.length}</b><span>αγώνες</span></div><div class="wt"><b class="cW">${w}</b><span>νίκες</span></div><div class="wt"><b>${d}</b><span>ισοπαλίες</span></div><div class="wt"><b class="cL">${l}</b><span>ήττες</span></div><div class="wt"><b>${gf}-${ga}</b><span>γκολ</span></div><div class="wt"><b class="${net<0?'cL':'cW'}">${net<0?'−':'+'}${euroLabel(Math.abs(net))}</b><span>καθαρά έσοδα</span></div></div><button type="button" class="tile-hit" data-act="week" aria-label="Η εβδομάδα σου · λεπτομέρειες"></button></section>`}
-function nextMatchCard(mt){const nm=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
-  if(!nm)return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Επόμενος αγώνας</b></div><p class="small muted" style="text-align:center;margin:18px 0">Η σεζόν σου ολοκληρώθηκε.</p></section>`;
-  const when=nm.tagreed?`Συμφωνημένη ώρα · ${fmtDT(nm.tagreed)}`:`Ημερομηνία αγωνιστικής · ${fmtD(mdDate(nm.md))}`;
-  return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Εκκρεμής αγώνας</b></div>
+function nextMatchCard(mt){const R=myMatchesRanked(mt),top=R[0],nm=top?.m;
+  if(!nm)return `<section class="pnl nmc"><div class="ph">${ico('cal')}<b>Επόμενος αγώνας</b></div><p class="small muted" style="text-align:center;margin:18px 0">${cfg().phase==='season'?'Έπαιξες όλους τους αγώνες σου.':'Δεν υπάρχει πρόγραμμα ακόμα.'}</p></section>`;
+  const s=top.s,avail=R.filter(x=>x.s.k==='open'||x.s.k==='agreed').length,
+    title=s.k==='pre'?'Πρώτος αγώνας':s.act&&s.k!=='agreed'&&s.k!=='open'?'Αγώνας που θέλει εσένα':s.k==='agreed'?'Επόμενος αγώνας':s.act?'Διαθέσιμος αγώνας':'Εκκρεμής αγώνας',
+    when=s.k==='pre'?`${esc(s.lab)} · ${fmtD(mdDate(nm.md))}`:s.lab;
+  return `<section class="pnl nmc ms-${s.k}"><div class="ph">${ico('cal')}<b>${title}</b>${avail>1&&s.k!=='pre'?`<a class="lnk more" href="#matches">${avail} διαθέσιμοι</a>`:''}</div>
    <div class="nm-l">${esc(leagueName(nm.league_id))} · ${nm.md}η αγωνιστική</div>${isLive(nm)?'<div class="livebadge">🔴 Παίζεται τώρα</div>':derbyTag(nm)}
-   <div class="nm-vs"><button class="nm-t" data-act="tinfo" data-id="${esc(nm.home)}">${crest(team(nm.home),54)}<span>${tname(nm.home)}</span></button><i>VS</i><button class="nm-t" data-act="tinfo" data-id="${esc(nm.away)}">${crest(team(nm.away),54)}<span>${tname(nm.away)}</span></button></div>
+   <div class="nm-vs"><button class="nm-t" data-act="tinfo" data-id="${esc(nm.home)}">${crest(team(nm.home),54)}<span>${tname(nm.home)}</span></button><i>${nm.status==='reported'?nm.hs+'-'+nm.as:'VS'}</i><button class="nm-t" data-act="tinfo" data-id="${esc(nm.away)}">${crest(team(nm.away),54)}<span>${tname(nm.away)}</span></button></div>
    <div class="nm-d">${ico('cal')}<span>${when}</span></div>
-   <button class="pbtn" data-act="mcard" data-id="${nm.id}">Καρτέλα αγώνα ${ico('chev')}</button></section>`}
+   <button class="pbtn" data-act="gomd" data-id="${nm.id}">${esc(s.act?s.btn:'Καρτέλα αγώνα')} ${ico('chev')}</button></section>`}
 function xiCard(mt){return `<section class="pnl xic"><div class="ph">${ico('shirt','gold')}<b>Ενδεκάδα</b><a class="fmt" href="#club">${esc(getLU(mt).f)}</a></div>${lineup(mt)}</section>`}
 const NTAG={renew:'Ανανέωση',transfer:'Μεταγραφή',agreed:'Προσυμφωνία',buy:'Απόκτηση',release:'Αποδέσμευση',contract_end:'Λήξη συμβολαίου',result:'Αποτέλεσμα',round:'Γύρος προσφορών',prizes:'Έπαθλα',note:'Ανακοίνωση'};
 function newsMedia(n){const pid=n.pid,club=team(n.to||n.tid||n.home);
@@ -2662,7 +2688,8 @@ function complaintsHTML(){const mt=myTeam(),L=S.complaints||[];if(!L.length&&!S.
 A.toFr=()=>$('.frs')?.scrollIntoView({behavior:'smooth',block:'start'});
 /* καρτέλα αγώνα: κανόνισε ώρα, δήλωσε σκορ, ένσταση */
 {const base=matchHTML;matchHTML=function(id){let h=base(id);const m=S.allMatches.find(x=>x.id===id),mt=myTeam();if(!m||!mt||(m.home!==mt.id&&m.away!==mt.id))return h;
-  const plan=m.status==='final'?'':`<div class="mplan"><div class="ph">${ico('cal','gold')}<b>Κανόνισε τον αγώνα</b></div><ol class="small"><li>Συμφωνήστε ώρα: ${m.tagreed?`<b>${fmtDT(m.tagreed)}</b> ✓`:'στείλε μία ώρα ή αποδέξου την πρόταση του αντιπάλου.'}</li><li>Παίξτε στο eFootball (φιλικός αγώνας με τον αντίπαλο) με τα ρόστερ της EFEL.</li><li>Ένας από τους δύο δηλώνει το σκορ με screenshot· ο άλλος το επιβεβαιώνει.</li></ol><div class="row" style="gap:6px">${timeUI(m,mt)}<button class="pbtn sm" data-act="gomd" data-id="${m.id}">Δήλωση σκορ ${ico('chev')}</button></div></div>`;
+  const st=m.status==='final'?null:mState(m,mt);
+  const plan=m.status==='final'?'':(st.k==='league'||st.k==='pre')&&!S.owner?`<div class="mplan ms-${st.k}"><div class="ph">${ico('cal','gold')}<b>${st.k==='pre'?'Πριν από τη σεζόν':'Τον κρίνει η λίγκα'}</b></div><p class="small">${st.k==='pre'?'Οι αγώνες πρωταθλήματος ανοίγουν όταν η διοργάνωση ξεκινήσει τη σεζόν.':st.lab+'. Σκορ δηλώνεται μόνο με σύλλογο που έχει manager· '+(cfg().forfeitMode==='walkover'?'ο αγώνας κατακυρώνεται 3-0 υπέρ σου.':'ο αγώνας κρίνεται με προσομοίωση από τα ρόστερ.')}</p></div>`:`<div class="mplan"><div class="ph">${ico('cal','gold')}<b>Κανόνισε τον αγώνα</b></div><ol class="small"><li>Συμφωνήστε ώρα: ${m.tagreed?`<b>${fmtDT(m.tagreed)}</b> ✓`:'στείλε μία ώρα ή αποδέξου την πρόταση του αντιπάλου.'}</li><li>Παίξτε στο eFootball (φιλικός αγώνας με τον αντίπαλο) με τα ρόστερ της EFEL.</li><li>Ένας από τους δύο δηλώνει το σκορ με screenshot· ο άλλος το επιβεβαιώνει.</li></ol><div class="row" style="gap:6px">${timeUI(m,mt)}<button class="pbtn sm" data-act="gomd" data-id="${m.id}">Δήλωση σκορ ${ico('chev')}</button></div></div>`;
   const cp=['final','reported','disputed'].includes(m.status)&&!m.sim?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-act="cpNew" data-id="m|${m.id}">Ένσταση για παράβαση κανονισμού</button></div>`:'';
   return h.replace(/<\/div>\s*$/,plan+cp+'</div>')}}
 
@@ -2739,7 +2766,7 @@ function frLeft(mt){
   <label class="small">Εισιτήρια και φανέλες: βάση (€ ανά φιλικό)${euroInput('fc_fb',c.fanBase||0)}</label><label class="small">+ ανά 10 φιλάθλους (€)${euroInput('fc_f10',c.fanPer10||0)}</label><label class="small">Ανώτατο ανά φιλικό (€)${euroInput('fc_fmax',c.fanMax||0)}</label><label class="small">Πριμ στόχου διοίκησης (€, τέλος σεζόν)${euroInput('fc_bb',c.boardBonus||0)}</label></div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button data-act="frCfg">Αποθήκευση</button></div></section>`}}
 /* ================= v7 (26/11 βράδυ): μετά τη δοκιμαστική σεζόν ================= */
-const isOverdue=m=>m.status!=='final'&&Date.now()>mdDate(m.md).getTime()+(cfg().reportDays||4)*DAYMS;
+const isOverdue=m=>cfg().phase==='season'&&m.status!=='final'&&Date.now()>mdDate(m.md).getTime()+(cfg().reportDays||4)*DAYMS;
 /* διπλά ονόματα στον κατάλογο: θέση και OVR δίπλα στο όνομα */
 function dupTag(pid){if(!S._dup||S._dupN!==S.cat.length){const by={};for(const p of S.cat)(by[p.name]=by[p.name]||[]).push(p);S._dup={};
   for(const k in by)if(by[k].length>1){const L=by[k].sort((a,b)=>b.ovr-a.ovr||a.id.localeCompare(b.id)),seen={};for(const p of L){const kk=p.pos+p.ovr;seen[kk]=(seen[kk]||0)+1;S._dup[p.id]=`${p.pos} ${p.efhubBase??p.ovr}${seen[kk]>1?' · κάρτα '+seen[kk]:''}`}}S._dupN=S.cat.length}
@@ -2765,7 +2792,7 @@ function zoneShort(mt){const mz=cfg().minZone;if(!mz||!mt)return [];const c={GK:
   for(const m of S.allMatches.filter(m=>(m.home===mt.id||m.away===mt.id)&&m.status!=='final'&&isOverdue(m))){const opp=m.home===mt.id?m.away:m.home;
     L.unshift({t:`Εκπρόθεσμος: ${m.md}η αγωνιστική`,s:`Με ${esc(team(opp)?.name||'')} · η προθεσμία ήταν ${fmtD(new Date(mdDate(m.md).getTime()+(c.reportDays||4)*DAYMS))}`,a:`data-act="gomd" data-id="${m.id}"`,
       row:officeAlert('cal','Εκπρόθεσμος αγώνας',`${tname(opp)} · δήλωση σκορ`,`data-act="gomd" data-id="${m.id}"`,{warning:true})})}
-  {const m=S.allMatches.filter(m=>(m.home===mt.id||m.away===mt.id)&&m.status!=='final').sort((a,b)=>a.md-b.md).find(m=>{const o=team(m.home===mt.id?m.away:m.home);return o&&!o.is_auto&&!o.manager});
+  {const m=c.phase!=='season'?null:S.allMatches.filter(m=>(m.home===mt.id||m.away===mt.id)&&m.status!=='final').sort((a,b)=>a.md-b.md).find(m=>{const o=team(m.home===mt.id?m.away:m.home);return o&&!o.is_auto&&!o.manager});
    if(m){const opp=m.home===mt.id?m.away:m.home,d=new Date(mdDate(m.md).getTime()+((c.forfeitDays||3)+1)*DAYMS);
     L.push({t:`Ο αντίπαλος της ${m.md}ης δεν έχει manager`,s:`Αν δεν βρεθεί ως ${fmtD(d)}, ${c.forfeitMode==='walkover'?'κατακύρωση 3-0 υπέρ σου':'ο αγώνας προσομοιώνεται από τα ρόστερ'}`,a:`data-act="gomd" data-id="${m.id}"`,
       row:officeAlert('managerOff',tname(opp),`Χωρίς manager · ${c.forfeitMode==='walkover'?'κατακύρωση':'προσομοίωση'} από ${fmtD(d)}`,`data-act="gomd" data-id="${m.id}"`,{club:team(opp)})})}}
@@ -3097,12 +3124,16 @@ const ASTX=(()=>{
   const nm=()=>esc(PERS.name()),pick=a=>a[Math.floor(Math.random()*a.length)];
   function money(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const f=S.fin||{};
     return say(`${pick([`Κάτσε να σου ανοίξω τα οικονομικά, ${nm()}, ένα λεπτό…`,`Για να δω το ταμείο… Ορίστε, ${nm()}:`,`Ένα λεπτό να βρω τα χαρτιά της διοίκησης… Λοιπόν:`])}<br>Ελεύθερα: <b>${exactMoney(f.free??mt.budget)}</b><br>Σε προσφορές: ${exactMoney(f.in_bids||0)} · Σε προτάσεις: ${exactMoney(f.in_offers||0)} · Απόθεμα ρόστερ: ${exactMoney(f.reserve||0)}`,[['Οικονομικά',()=>go('club:finance')]])}
-  function nextMatch(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const n=S.allMatches.filter(m=>m.status!=='final'&&(m.home===mt.id||m.away===mt.id)).sort((a,b)=>a.md-b.md)[0];
-    if(!n)return say(`Για να δω… Δεν βρίσκω επόμενο αγώνα πρωταθλήματος, ${nm()}.`,[['Αγώνες',()=>go('matches')]]);const opp=team(n.home===mt.id?n.away:n.home);
-    const xa=xiAvg(mt),xb=opp?xiAvg(opp):0,om=opp?.manager?String(S.names[opp.manager]||'').trim().split(/\s+/)[0]:'';
-    const tw=esc(fmtDT(n.tagreed||0)),when=n.tagreed?` Είναι κλεισμένο για <b>${tw}</b>${tw.endsWith('.')?'':'.'}`:` Δεν έχετε κανονίσει ώρα ακόμα${om?`. Αν θες, στέλνω πρόταση ώρας στον ${esc(om)}`:''}.`;
-    const B=[];if(!n.tagreed&&om)B.push([`Πρόταση ώρας στον ${om}`,()=>A.gomd(n.id),1]);B.push(['Αγώνες',()=>go('matches')]);if(opp?.manager)B.push(['Φιλικό με '+opp.name,()=>A.frNew(opp.id),0,'m']);
-    return say(`Για να δω… Α, με την <b>${esc(opp?.name||'—')}</b> παίζεις (${n.md}η αγωνιστική, ${n.home===mt.id?'εντός':'εκτός'}), σύμφωνα με το πρόγραμμα.${when}${xa&&xb?` Ενδεκάδες: εσύ ${xa}, αυτοί ${xb}${xb-xa>=3?' · φαβορί αυτοί':xa-xb>=3?' · φαβορί εμείς':''}.`:''}`,B)}
+  function nextMatch(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const R=myMatchesRanked(mt),top=R[0];
+    if(!top)return say(`Για να δω… Δεν βρίσκω άλλο αγώνα πρωταθλήματος, ${nm()}.`,[['Αγώνες',()=>go('matches')]]);
+    const n=top.m,s=top.s,opp=team(s.op),om=opp?.manager?String(S.names[opp.manager]||'').trim().split(/\s+/)[0]:'',av=R.filter(x=>x.s.k==='open'||x.s.k==='agreed').length;
+    if(s.k==='pre')return say(`Η σεζόν δεν έχει ξεκινήσει ακόμα, ${nm()}. Ο πρώτος σου αγώνας είναι με την <b>${esc(opp?.name||'—')}</b> (${n.md}η αγωνιστική).`,[['Αγώνες',()=>go('matches')]]);
+    if(s.k==='league')return say(`Οι αγώνες που σου μένουν είναι με συλλόγους χωρίς manager, ${nm()}. Αυτούς τους κρίνει η λίγκα, δεν χρειάζεται να κάνεις κάτι.`,[['Αγώνες',()=>go('matches')]]);
+    if(['confirm','dispute','time','overdue'].includes(s.k))return say(`Για να δω… Πρώτα αυτό, ${nm()}: <b>${esc(opp?.name||'—')}</b> (${n.md}η), ${s.lab.charAt(0).toLowerCase()+s.lab.slice(1)}.`,[[s.btn,()=>A.gomd(n.id),1],['Αγώνες',()=>go('matches')]]);
+    const xa=xiAvg(mt),xb=opp?xiAvg(opp):0,tw=esc(fmtDT(n.tagreed||0));
+    const when=s.k==='agreed'?` Είναι κλεισμένο για <b>${tw}</b>${tw.endsWith('.')?'':'.'}`:s.k==='waitTime'?` Περιμένουμε τον ${esc(om||'αντίπαλο')} να απαντήσει για την ώρα.`:s.k==='waitScore'?` Περιμένουμε τον ${esc(om||'αντίπαλο')} να επιβεβαιώσει το σκορ.`:` Δεν έχετε κανονίσει ώρα ακόμα${om?`. Αν θες, στέλνω πρόταση ώρας στον ${esc(om)}`:''}.`;
+    const B=[];if(s.k==='open'&&om)B.push([`Πρόταση ώρας στον ${om}`,()=>A.gomd(n.id),1]);B.push(['Αγώνες',()=>go('matches')]);if(opp?.manager)B.push(['Φιλικό με '+opp.name,()=>A.frNew(opp.id),0,'m']);
+    return say(`Για να δω… Α, με την <b>${esc(opp?.name||'—')}</b> (${n.md}η αγωνιστική, ${n.home===mt.id?'εντός':'εκτός'}).${when}${av>1?` Έχεις ${av} διαθέσιμους αγώνες, παίζεις όποιον θέλεις.`:''}${xa&&xb?` Ενδεκάδες: εσύ ${xa}, αυτοί ${xb}${xb-xa>=3?' · φαβορί αυτοί':xa-xb>=3?' · φαβορί εμείς':''}.`:''}`,B)}
   /* prod118: «πότε παίζουμε με την Arsenal;» */
   function matchWith(c){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const L=S.allMatches.filter(m=>(m.home===mt.id&&m.away===c.id||m.away===mt.id&&m.home===c.id));
     const n=L.filter(m=>m.status!=='final').sort((a,b)=>a.md-b.md)[0];

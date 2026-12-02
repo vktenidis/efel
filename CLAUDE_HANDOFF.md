@@ -25,9 +25,15 @@
 - 🎨 **Hall of Fame** (`vFame`, `#fame`, κλάσεις `.fame-sec`, `.fame-row`, `.fame-legends`): ο Billy θέλει να είναι «πανέμορφα παρουσιασμένο». **Κάρτα legend:** `.ecard.legend` + `.ec-legend` (κορδέλα CLUB LEGEND) χρειάζεται ειδικό σχεδιασμό· ετικέτες `.legend-tag`, `.gb-tag`. Live: `.live-row`, `.livebadge`, παράθυρο `.live-view` + `.live-frame` (iframe 16:9). Κουτί «Μετά τον αγώνα» (`.post-match`), σκόρερ `.match-scorers` (κάρτα αγώνα και εφημερίδα). ✓ ωραιοποιήθηκε (efel-prod121)
 - 🎨 Νέα στοιχεία prod111–113: `.pquote` (δηλώσεις στην εφημερίδα), κουτί «Δηλώσεις μετά τον αγώνα» (stmtAsk)· καρτέλες ειδοποιήσεων `.notes-tabs` (χρησιμοποιεί `.seg`, `.hub-badge`)· κάρτα διαχείρισης «Προβλήματα από managers» (`adminFeedback`, `.req-row`)· η κάτω μπάρα γράφει «Περισσότερα» (πιο μακρύ από «Μενού», έλεγξε πλάτος στα 320–390 px)· σελίδα `vMore` με ομάδες «Λίγκα» και «Ο σύλλογός μου». ✓ ωραιοποιήθηκε (efel-prod121)
 
+### efel-prod140 (Claude, 2/12): ενιαία κατάσταση αγώνα
+- Από τις σημειώσεις σου (EFEL-Notes-for-Claude, σημείο 1): `mState`/`myMatchesRanked` στο app.js. Αρχική, «Χρειάζονται εσένα», καρτέλα αγώνα και Μάκης διαβάζουν το ίδιο αποτέλεσμα.
+- 🎨 Κλάσεις κατάστασης για ωραιοποίηση: `.pending-match.ms-<k>` και `.pnl.nmc.ms-<k>`, `.mplan.ms-league`/`.ms-pre`, με k = confirm, dispute, time, overdue, agreed, open, waitScore, waitTime, league, pre. Έντονο χρώμα μόνο στα confirm/dispute/time/overdue.
+- Το `tests/browser.cjs` σταματά στο `.skp>b` της Αρχικής από το c3e9de4 (το στοιχείο έφυγε στη νέα Αρχική). Ενημέρωσε το assertion στο ίδιο PR με την επόμενη αλλαγή της Αρχικής.
+- Έκδοση: κράτα τη σειρά `efel-prodNN` (το `efel-home1` γύρισε σε prod140).
+
 ### Βάση
 - Πέρασαν στην παραγωγή (1/12, έγκριση Billy): 26, 27, 28, 29, 30, 31, 32.
-- Περιμένει ρητό «ναι» του Billy: `33_daily_snapshots.sql` (ημερήσιο στιγμιότυπο, 7 ημέρες).
+- `33_daily_snapshots.sql`: εφαρμόστηκε 2/12 με έγκριση Billy (cron efel-snapshot 03:20 UTC, 7 ημέρες).
 - Edge Function coach-assistant: ο κώδικας στο repo έχει νέα intents (feedback, scout, result) και φιλικό ύφος· ανεβαίνει μαζί με το API key (χωρίς key η function δεν φτάνει στο μοντέλο).
 
 ## Εκκρεμότητες (30/11, μετά το efel-prod95)
