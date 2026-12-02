@@ -25,6 +25,9 @@
 - 🎨 **Hall of Fame** (`vFame`, `#fame`, κλάσεις `.fame-sec`, `.fame-row`, `.fame-legends`): ο Billy θέλει να είναι «πανέμορφα παρουσιασμένο». **Κάρτα legend:** `.ecard.legend` + `.ec-legend` (κορδέλα CLUB LEGEND) χρειάζεται ειδικό σχεδιασμό· ετικέτες `.legend-tag`, `.gb-tag`. Live: `.live-row`, `.livebadge`, παράθυρο `.live-view` + `.live-frame` (iframe 16:9). Κουτί «Μετά τον αγώνα» (`.post-match`), σκόρερ `.match-scorers` (κάρτα αγώνα και εφημερίδα). ✓ ωραιοποιήθηκε (efel-prod121)
 - 🎨 Νέα στοιχεία prod111–113: `.pquote` (δηλώσεις στην εφημερίδα), κουτί «Δηλώσεις μετά τον αγώνα» (stmtAsk)· καρτέλες ειδοποιήσεων `.notes-tabs` (χρησιμοποιεί `.seg`, `.hub-badge`)· κάρτα διαχείρισης «Προβλήματα από managers» (`adminFeedback`, `.req-row`)· η κάτω μπάρα γράφει «Περισσότερα» (πιο μακρύ από «Μενού», έλεγξε πλάτος στα 320–390 px)· σελίδα `vMore` με ομάδες «Λίγκα» και «Ο σύλλογός μου». ✓ ωραιοποιήθηκε (efel-prod121)
 
+### efel-prod141 (Claude, 2/12): Αγορά, «Έχω την κάρτα», «Προσφορά», πρώτη/τελευταία σελίδα
+- 🎨 Νέα στοιχεία με λειτουργικό CSS μόνο: `.rrow .rr-act` (κουμπιά στα αποτελέσματα γύρου), `.schip .schip-act` (κουμπί στη λίστα παρακολούθησης), `.pager .pg-edge` (« »), `.bid-money` (τέσσερα ποσά στο κουτί προσφορών), `.market-status .mk-can` («Τώρα: …»). Παράθυρο `bidAsk` (κρυφή προσφορά από κάρτα/λίστα).
+
 ### efel-prod140 (Claude, 2/12): ενιαία κατάσταση αγώνα
 - Από τις σημειώσεις σου (EFEL-Notes-for-Claude, σημείο 1): `mState`/`myMatchesRanked` στο app.js. Αρχική, «Χρειάζονται εσένα», καρτέλα αγώνα και Μάκης διαβάζουν το ίδιο αποτέλεσμα.
 - 🎨 Κλάσεις κατάστασης για ωραιοποίηση: `.pending-match.ms-<k>` και `.pnl.nmc.ms-<k>`, `.mplan.ms-league`/`.ms-pre`, με k = confirm, dispute, time, overdue, agreed, open, waitScore, waitTime, league, pre. Έντονο χρώμα μόνο στα confirm/dispute/time/overdue.

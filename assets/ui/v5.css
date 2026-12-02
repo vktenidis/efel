@@ -1869,3 +1869,10 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 /* EFHub's 240 × 340 standard card places the portrait in the top-right tile. */
 .media-wrap.efhub-crop { overflow:hidden; }
 .media-wrap.efhub-crop > img.player-media { inset:auto!important; left:-64%!important; top:-8%!important; width:171.43%!important; max-width:none!important; height:auto!important; aspect-ratio:12/17; object-fit:fill; }
+
+/* prod141: λειτουργικό CSS (🎨 ChatGPT) */
+.rrow .rr-act{display:flex;flex-direction:column;gap:6px;align-items:flex-end;align-self:center}
+.schip .schip-act{min-height:24px;padding:0 8px;font-size:12px;border-radius:12px}
+.pager .pg-edge{min-width:38px;padding:0 8px}
+.bid-money{grid-template-columns:1fr 1fr;margin:6px 0 2px}
+.market-status .mk-can{display:block;margin-top:2px}

@@ -1080,3 +1080,15 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Used by: «Χρειάζονται εσένα» (actions first, then available matches, waiting, league-decided; «άλλοι N διαθέσιμοι»), Home «next match» card (title and button follow the state, «N διαθέσιμοι» link), «Το επόμενο βήμα σου» fallback, the assistant's «επόμενος αγώνας». Match rows and the match card hide the score form and time proposal against a club without a manager and before the season (organiser keeps them). `isOverdue` and the no-manager to-do only in season.
 - Version names back to the prodNN series (ChatGPT's last release used efel-home1).
 - Checked: check-text, gp-display, economy, service-worker; Playwright 390 with the showcase fixture in season and draft (opponent without manager, reported score, time proposal, draft), no page errors. tests/browser.cjs stops at `.skp>b` on Home: pre-existing since ChatGPT's dashboard (c3e9de4), not from this change.
+
+
+## Market clarity, «Έχω την κάρτα», «Προσφορά» everywhere, first/last page · efel-prod141 · 2 December 2026 (Athens)
+
+- ChatGPT notes item 2 + Billy's list (2/12). No rule or amount changed; no database change.
+- Market status says what the manager can do now (bid / buy and propose / propose with pre-agreement / wait for the next round) and, during a round in season, the transfer window state separately.
+- Bids box: budget, money in this round's bids, roster reserve and money available for a new bid shown separately (was «σύνολο X από budget»).
+- Round results: won cards show «Έχω την κάρτα» / «Δεν μπορώ» while activation is pending, «✓ Ενεργή» after (`rrAct`).
+- New `acqBtn(pid)`: the one acquisition button for the player card and each watchlist chip: «Προσφορά» (opens `bidAsk`, a small hidden-bid dialog that reuses the existing bid flow) during a round, «Αγορά» in an open window, «Πρόταση» for cards of other clubs in season/offseason. The player card no longer says «κάνε προσφορά από τη λίστα της Αγοράς».
+- Pager: « first and » last page buttons.
+- Functional CSS only (`.rr-act`, `.schip-act`, `.pg-edge`, `.bid-money`, `.mk-can`) → 🎨 ChatGPT.
+- Checked: check-text, gp-display, economy, service-worker; Playwright 390 (draft with an open round, season): results buttons, bid dialog from the watchlist, budget breakdown, first/last page; no page errors.
