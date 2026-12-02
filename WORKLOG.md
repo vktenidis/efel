@@ -1046,3 +1046,8 @@ Added verified Commons photos for Archie Gray and Harvey Elliott. Checked the re
 ## Bulk portrait preview · 2 December 2026
 
 GitHub Actions processed 3,586 eligible cards. Added 557 Wikimedia Commons candidate records after checking identifiers, existing coverage, attribution, source and supported licences. These photos await review for identity and browser loading. Preserved all existing entries; 3,029 eligible cards remain without a candidate entry. Preview only.
+
+
+## Commons portrait review · efel-prod131
+
+Added 94 image records with a Commons attribution, supported licence, unique catalogue identity by name and football context. Individual visual identity and browser loading remain unverified. Previously published entries were preserved. 2,935 eligible gaps remain.
