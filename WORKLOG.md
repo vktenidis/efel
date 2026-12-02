@@ -1061,3 +1061,8 @@ Added nine manually screened matches using Commons file metadata and football co
 ## EFHub base OVR display · efel-prod136
 
 Compared 18,145 exact EFHub card IDs. The 252 differences were all one point lower at EFHub. The two retried records matched the catalogue. The display uses the EFHub base value for those 252 cards. The league catalogue, database, eligibility and pricing retain the existing rule values.
+
+
+## Son and Salah Standard cards · efel-prod137
+
+Display the confirmed EFHub Standard editions for Son Heung-Min (43063, 78) and Mohamed Salah (57123, 80). Existing EFEL keys remain in use for rosters, history and league rules.
