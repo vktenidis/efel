@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod138').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod139').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod138').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod138').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod139').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod139').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -695,7 +695,7 @@ function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),
   const contractPanel=mine?`<section class="player-contract" aria-label="Διαχείριση συμβολαίου"><div class="context-heading"><h3>Συμβόλαιο</h3>${helpBubble('Βοήθεια συμβολαίου','<p>Η ανανέωση ανοίγει στην τελευταία σεζόν του συμβολαίου. Διάλεξε διάρκεια και δες το ακριβές κόστος πριν επιβεβαιώσεις.</p><p>Η αποδέσμευση γίνεται όταν είναι ανοιχτή η μεταγραφική και ελέγχεται αν το ρόστερ διατηρεί τις απαιτούμενες θέσεις.</p>',null,true)}</div><p>${r.cu!=null?`Έως το τέλος της σεζόν <b>${esc(r.cu)}</b>${contractEnds(r)?' · λήγει φέτος':''}`:'Η λήξη δεν είναι διαθέσιμη.'}</p>
     ${contractEnds(r)?`<div class="player-contract-actions"><button data-act="renew" data-id="${esc(pid)}|1">Ανανέωση 1 σεζόν · ${exactMoney(renewalCost(1))}</button><button class="ghost" data-act="renew" data-id="${esc(pid)}|2">Ανανέωση 2 σεζόν · ${exactMoney(renewalCost(2))}</button></div>`:'<p class="small muted">Η ανανέωση ανοίγει στην τελευταία σεζόν του συμβολαίου.</p>'}
     ${cfg().windowOpen?`<button class="ghost" data-act="release" data-id="${esc(pid)}">Αποδέσμευση παίκτη</button>`:`<p class="small muted">Η αποδέσμευση είναι διαθέσιμη όταν ανοίξει η μεταγραφική (${windowText()}).</p>`}</section>`:'';
-  return `<div class="box player-detail"><div class="bh">Στοιχεία παίκτη</div>${pcardHTML(pid)}${p.maxRating?`<p class="small">Βασικό OVR ${p.efhubBase??p.ovr} · <b>MAX OVR ${p.maxRating}</b>${p.ratingSource?` · <a href="${esc(p.ratingSource)}" target="_blank" rel="noopener">PESDB ↗</a>`:''}</p>`:''}${p.img&&!STANDARD_CARD_DISPLAY[p.id]?`<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary>${cardImg(p,180,'original-card')}</details>`:''}${playerPortrait(p)?mediaCredits(MEDIA.players?.[p.id]):''}${valueBox(p)}${contractPanel}
+  return `<div class="box player-detail"><div class="bh">Στοιχεία παίκτη</div>${pcardHTML(pid)}${p.img&&!STANDARD_CARD_DISPLAY[p.id]?`<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary>${cardImg(p,180,'original-card')}</details>`:''}${playerPortrait(p)?mediaCredits(MEDIA.players?.[p.id]):''}${valueBox(p)}${contractPanel}
   <div class="kv"><div>Ομάδα<b>${o?tlink(o.id)+(o.is_auto?' (αυτόματη)':''):'Ελεύθερος'}</b></div>${r&&r.activation!=='active'?`<div>Κατάσταση<b>${actLabel(r)}</b></div>`:''}${r?`<div>Κόστος απόκτησης<b>${exactMoney(r.paid)}</b></div><div>Συμβόλαιο<b>ως σεζόν ${r.cu??'—'}${contractEnds(r)?' · λήγει':''}</b></div>`:''}${d?`<div>Ύψος<b>${esc(d.h)} cm</b></div><div>Πόδι<b>${esc(d.f)}</b></div><div>Ηλικία<b>${d.a}</b></div><div>Weak foot<b>${esc(d.wf)}</b></div><div>Form<b>${esc(d.fm)}</b></div>`:''}</div>
   ${d?d.st.map(([k,v])=>`<div class="sbar"><span>${SN[k]||k}</span><div class="bar"><i style="width:${Math.min(100,v)}%;background:${v>=85?'var(--ok)':v>=75?'var(--sky)':'#9aa7b8'}"></i></div><b>${v}</b></div>`).join('')+`<div class="sks">${d.sk.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:'<p class="muted small">Δεν υπάρχουν αναλυτικά στοιχεία για αυτόν τον παίκτη.</p>'}
   <div class="row" style="margin-top:12px">${starBtn(pid,true)}<button class="ghost" data-act="cmp" data-id="${esc(pid)}">${S.cmpA===pid?'Ακύρωση σύγκρισης':S.cmpA?'Σύγκριση με '+esc(pl(S.cmpA).name):'⇄ Σύγκριση'}</button>${o?`<button class="ghost" data-act="tinfo" data-id="${esc(o.id)}">${crest(o,18)} ${esc(o.name)}</button>`:''}</div><div class="row" style="margin-top:12px;justify-content:space-between"><a href="https://www.google.com/search?q=${encodeURIComponent('site:efootbase.com '+p.name)}" target="_blank" rel="noopener">Αναζήτηση στο eFootBase μέσω Google ↗</a>${act}</div></div>`}
@@ -768,7 +768,7 @@ function teamHTML(id){const t=team(id);if(!t)return '';const st=standings(t.leag
   const trl=tr.map(n=>{if(n.type==='round')return n.items.filter(x=>x[0]===id).map(x=>`<div><span>Γύρος ${n.round}: ${plink(x[1])}</span><span class="muted">${exactMoney(x[2])}</span></div>`).join('');
     if(n.type==='buy')return `<div><span>Αγορά: ${plink(n.pid)}</span><span class="muted">${exactMoney(n.price)}</span></div>`;if(n.type==='release')return `<div><span>Αποδέσμευση: ${plink(n.pid)}</span><span class="muted">+${exactMoney(n.refund)}</span></div>`;
     return n.to===id?`<div><span>Από ${tname(n.from)}: ${plink(n.pid)}</span><span class="muted">${exactMoney(n.gp)}</span></div>`:`<div><span>Σε ${tname(n.to)}: ${plink(n.pid)}</span><span class="muted">+${exactMoney(n.gp)}</span></div>`}).join('');
-  const top=(t.roster||[]).map(r=>pl(r.pid)).sort((a,b)=>b.price-a.price||(b.maxRating??b.ovr)-(a.maxRating??a.ovr)||a.name.localeCompare(b.name)).slice(0,5);
+  const top=(t.roster||[]).map(r=>pl(r.pid)).sort((a,b)=>b.price-a.price||(b.efhubBase??b.ovr)-(a.efhubBase??a.ovr)||a.name.localeCompare(b.name)).slice(0,5);
   return `<div class="box tbox" style="--tc:${esc(t.color||'#456')}"><div class="bh">Καρτέλα ομάδας<small>${t.is_auto?'Αυτόματος σύλλογος':t.manager?'Manager: '+esc(S.names[t.manager]||'—'):'Ψάχνει manager'}</small></div>
   <div class="row" style="gap:14px;margin-bottom:10px">${crest(t,64)}<div><h3 style="font-size:26px">${esc(t.name)}</h3>${t.manager?`<div class="small" style="margin:2px 0">${mgrLine(t.manager)}${S.prof?.[t.manager]?.contact?` · ${esc(S.prof[t.manager].contact)}`:''}</div>`:''}<div class="muted small">${esc(leagueName(t.league_id))}${i>=0?' · '+(i+1)+'η θέση · '+(s.pts||0)+' βαθμοί':''}</div><div style="margin-top:4px">${(s.form||[]).slice(-5).map(f=>`<span class="dot ${f}"></span>`).join('')}</div></div></div>
   <div class="kv"><div>Ρεκόρ<b>${s.w||0}Ν ${s.d||0}Ι ${s.l||0}Η</b></div><div>Γκολ<b>${s.gf||0} - ${s.ga||0}</b></div><div>Budget<b>${exactMoney(t.budget)}</b></div><div>Αξία ρόστερ<b>${exactMoney(val)}</b></div><div>Έπαθλα σεζόν<b>${exactMoney(t.earned||0)}</b></div><div>Μ.Ο. OVR ενδεκάδας<b>${xiAvg(t)||'—'}</b></div></div>
@@ -1232,10 +1232,10 @@ function vMarket(){
     if(f.g&&grp(p.pos)!==f.g)return false;if(f.pos&&p.pos!==f.pos)return false;
     if(f.tier&&tierKey(p.price)!==f.tier)return false;
     if(pmin!=null&&euros(p.price)<pmin*1e6)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
-    if(omin!=null&&(p.maxRating??p.ovr)<omin)return false;if(omax!=null&&(p.maxRating??p.ovr)>omax)return false;
+    if(omin!=null&&(p.efhubBase??p.ovr)<omin)return false;if(omax!=null&&(p.efhubBase??p.ovr)>omax)return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;
     if(f.afford&&!o&&p.price>free)return false;return true});
-  const so={ovr:(a,b)=>(b.maxRating??b.ovr)-(a.maxRating??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort]||null;
+  const so={ovr:(a,b)=>(b.efhubBase??b.ovr)-(a.efhubBase??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort]||null;
   if(so)rows=rows.sort(so);
   const offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/60)-1)*60);
   const shown=rows.slice(offset,offset+60);
@@ -1257,7 +1257,7 @@ function vMarket(){
       else if(!bidMode&&!o)a=`<button data-act="buy" data-id="${p.id}">Αγορά</button>`;
       }
     if(mt&&!draft&&o&&!mine)a+=`<button class="ghost" data-act="offer" data-id="${p.id}">Πρόταση</button>`;
-    return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.maxRating??p.efhubBase??p.ovr}${p.maxRating?' <small>MAX</small>':''}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
+    return `<tr><td><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span></td><td>${starBtn(p.id)}${cardImg(p,26,'thumb')}${plink(p.id)}</td><td class="num">${p.efhubBase??p.ovr}</td><td class="num">${leagueMoney(p.price)} ${tierTag(p.price)}</td><td>${o?`${tdot(o.id)}${tname(o.id)}`:'<span class="muted">Ελεύθερος</span>'}</td><td><div class="row">${a}</div></td></tr>`}).join('');
   return (S.pace?.stage&&!S.pace.stage.startsWith('play')?paceCard():'')+`<section class="card"><div class="context-heading market-help-heading"><h2>Αγορά παικτών<button class="hbtn" data-act="help" data-id="tiers">? Τιμές</button><button class="hbtn" data-act="help" data-id="window">? Μεταγραφική</button></h2></div>${head}${bidsBox}${shortPanel()}${S.offerFor?offerBox():''}
   <div class="filters">
    <div class="msearch-row"><input type="search" id="fq" enterkeyhint="search" placeholder="Όνομα παίκτη" value="${esc(f.q)}" aria-label="Όνομα παίκτη"><button data-act="fsearch" class="msearch${S.mfPending?' pending':''}">Αναζήτηση</button></div>
@@ -2192,10 +2192,10 @@ function scoutRows(f){const mt=myTeam(),q=searchName(f.q),SL=shortSet();
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v,omin=n(f.omin),omax=n(f.omax),pmax=n(f.pmax);
   let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(!o&&!p.disc&&!(Number(p.gp)>0))return false;if((CATALOGUE_ALIASES[p.id]||p.marketAlternative)&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;if(f.pos&&p.pos!==f.pos)return false;if(f.g&&grp(p.pos)!==f.g)return false;
-    if(omin!=null&&(p.maxRating??p.ovr)<omin)return false;if(omax!=null&&(p.maxRating??p.ovr)>omax)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
+    if(omin!=null&&(p.efhubBase??p.ovr)<omin)return false;if(omax!=null&&(p.efhubBase??p.ovr)>omax)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;
     if(f.afford&&!o&&p.price>free)return false;return true});
-  const so={ovr:(a,b)=>(b.maxRating??b.ovr)-(a.maxRating??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort];
+  const so={ovr:(a,b)=>(b.efhubBase??b.ovr)-(a.efhubBase??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort];
   return so?rows.sort(so):rows}
 function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='season',offersOK=['season','offseason'].includes(c.phase);
   if(!mt)return `<button class="pbtn sm" data-act="pinfo" data-id="${esc(p.id)}">Κάρτα ${ico('chev')}</button>`;
@@ -2206,7 +2206,7 @@ function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
 function ownTag(p){const o=ownerOf(p.id);return o?`<span class="own">${crest(o,16)} ${esc(o.abbr||o.name)}</span>`:'<span class="own fr">Ελεύθερος</span>'}
 function scoutRow(p){return `<div class="srow">${starBtn(p.id)}<button class="cbtn sface" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${faceImg(p,52)}</button>
-  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${p.disc?`<span class="discovery-badge" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>${p.maxRating?'MAX':'OVR'}</small><b>${p.maxRating??p.efhubBase??p.ovr}</b></span></div>${ownTag(p)}</div>
+  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${p.disc?`<span class="discovery-badge" title="Ανακαλύφθηκε από ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:''}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>OVR</small><b>${p.efhubBase??p.ovr}</b></span></div>${ownTag(p)}</div>
   <div class="s-v"><div class="v1">${ico('coins')}<span><small>EFEL</small>${leagueMoney(p.price)}</span></div></div>
   <div class="s-a">${scoutAct(p)}</div></div>`}
 function topTarget(rows){const mt=myTeam(),saved=shortSet();const eligible=rows.filter(p=>p.ovr&&!(mt&&ownerOf(p.id)?.id===mt.id));return eligible.filter(p=>saved.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||eligible[0]}
@@ -2237,7 +2237,7 @@ function vTransfers(){
     f.afford&&'Εντός budget'
   ].filter(Boolean);
   const rows=scoutRows(f),offset=Math.min(f.offset||0,Math.max(0,Math.ceil(rows.length/30)-1)*30),shown=rows.slice(offset,offset+30),tt=offset?null:topTarget(shown),advOn=!!(f.g||f.omin||f.omax||f.pmax||f.afford),isTop=tt&&shortSet().has(tt.id);
-  const top=tt?`<section class="toptg"><div class="tt-face" style="--tc:${esc(ownerOf(tt.id)?.color||'#1b3a6b')}">${faceImg(tt,96)}</div><div class="tt-b"><span class="ribbon">${ico('star')} ${isTop?'Κορυφαίος στόχος':'Κορυφαίος στη λίστα'}</span><button class="lnk tt-n" data-act="pinfo" data-id="${esc(tt.id)}">${esc(tt.name)}</button><div class="s-m"><span class="posb ${grp(tt.pos)}">${esc(tt.pos)}</span><span class="ovrb"><small>${tt.maxRating?'MAX':'OVR'}</small><b>${tt.maxRating??tt.ovr}</b></span>${ownTag(tt)}</div></div>
+  const top=tt?`<section class="toptg"><div class="tt-face" style="--tc:${esc(ownerOf(tt.id)?.color||'#1b3a6b')}">${faceImg(tt,96)}</div><div class="tt-b"><span class="ribbon">${ico('star')} ${isTop?'Κορυφαίος στόχος':'Κορυφαίος στη λίστα'}</span><button class="lnk tt-n" data-act="pinfo" data-id="${esc(tt.id)}">${esc(tt.name)}</button><div class="s-m"><span class="posb ${grp(tt.pos)}">${esc(tt.pos)}</span><span class="ovrb"><small>OVR</small><b>${tt.efhubBase??tt.ovr}</b></span>${ownTag(tt)}</div></div>
      <div class="tt-v"><div><small>EFEL</small>${leagueMoney(tt.price)}</div></div><div class="tt-a">${scoutAct(tt)}</div></section>`:'';
   const emptyScout=`<div class="market-empty" role="status"><b>Δεν βρέθηκαν παίκτες</b>
     <span>${f.av==='short'&&!shortSet().size?'Πάτα το ☆ σε έναν παίκτη για να τον προσθέσεις στους στόχους σου.':'Δοκίμασε άλλη αναζήτηση ή καθάρισε τα φίλτρα.'}</span>
@@ -2561,7 +2561,7 @@ efelCard=function(pid,w){const p=pl(pid),o=ownerOf(pid),tk=tierKey(p.price),T=TI
   const footballInfo=bestStat?`<span><b>${esc(bestStat[1])}</b>${esc((SN[bestStat[0]]||bestStat[0]).slice(0,9))}</span>`:`<span><b>${zone}</b>ζώνη</span>`;
   const foot=`<span class="card-fee"><b>${euroLabel(p.price)}</b>Αξία EFEL</span>${footballInfo}`;
   return `<div class="ecard e5 t-${tk} ${p.ovr>=88?'holo':''}${lg?' legend':''}" style="--s:${sc}"><div class="e5-in">${lg?'<div class="ec-legend">CLUB LEGEND</div>':''}<i class="e5-foil" aria-hidden="true"></i><i class="e5-glow" aria-hidden="true"></i>
-   <div class="e5-l"><b class="e5-ovr" title="${p.maxRating?'MAX OVR':'Βασικό OVR'}">${p.maxRating??p.efhubBase??p.ovr}</b>${p.maxRating?'<small>MAX</small>':''}<span class="e5-pos">${esc(p.pos)}</span><span class="e5-crest">${o?crest(o,Math.round(22*sc)):''}</span></div>
+   <div class="e5-l"><b class="e5-ovr" title="Βασικό OVR">${p.efhubBase??p.ovr}</b><span class="e5-pos">${esc(p.pos)}</span><span class="e5-crest">${o?crest(o,Math.round(22*sc)):''}</span></div>
    <span class="e5-mark">EF<b>E</b>L</span>
    <div class="e5-face ${playerPortrait(p)?'is-photo':p.img||p.variantFace?'is-art':'is-fallback'}">${faceImg(p,Math.round(128*sc))}</div>
    <div class="e5-name">${first?`<small>${esc(first)}</small>`:''}<b>${esc(last)}</b></div>
