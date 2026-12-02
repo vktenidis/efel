@@ -131,7 +131,7 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod131').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod133').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2882,7 +2882,7 @@ const PERS={limit:30,
   NAMES:['Μήτσος ο Έτσι','Τάκης ο Μπαμπέσης','Σπύρος η Σφυρίχτρα','Λάκης ο Τακτικός','Βαγγέλης ο Αγχωμένος','Σούλης ο Σκάουτερ','Μάκης ο Μαγκούφης','Θανάσης ο Θεωρητικός'],
   INTERNS:['Στελάκης ο πρακτικάριος','Μπαμπάκης ο πρακτικάριος','Νικολάκης ο πρακτικάριος','Παυλάκης ο πρακτικάριος'],
   seed(){let h=0;for(const c of String(S.me||'x'))h=(h*31+c.charCodeAt(0))>>>0;return h},
-  aname(){return LS.get('ast_name_'+S.me,null)||PERS.NAMES[PERS.seed()%PERS.NAMES.length]},
+  aname(){const name=LS.get('ast_name_'+S.me,null);return !name||name==='Μάκης ο Μαγκούφης'?'Μάκης':name},
   iname(){return PERS.INTERNS[(PERS.seed()>>3)%PERS.INTERNS.length]},
   first(n){return String(n).split(' ')[0]},
   kyr(){const n=PERS.aname();return /^κυρ/i.test(n)?'ο '+n.split(' ').slice(0,2).join(' '):'ο κυρ-'+PERS.first(n)},
@@ -2927,7 +2927,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():FACE.mitsos(m)}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():'<img class="ast-face" src="assets/ui/makis.webp" alt="" style="object-fit:cover;border-radius:50%">'}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
