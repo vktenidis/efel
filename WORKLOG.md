@@ -1038,3 +1038,6 @@ Added an original local shirt illustration for player cards without artwork, kee
 ## Player photo preview · 2 December 2026
 
 Added six licensed Commons thumbnails after identity, attribution and image decoding checks. Preserved all 2,927 previous player entries. The repository audit identified 3,596 eligible cards without an image. 3,590 remain pending. PESDB rate-limited the verification run. Preview branch only.
+
+
+Added verified Commons photos for Archie Gray and Harvey Elliott. Checked the rendered image files visually. 3,588 eligible cards remain pending.

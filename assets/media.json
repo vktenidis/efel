@@ -32261,6 +32261,28 @@
       "changes": "Μικρογραφία από Wikimedia Commons.",
       "identity": "Weverton (footballer, born 1987)",
       "restrictions": "personality"
+    },
+    "s151830": {
+      "name": "Archie Gray",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Rangers_v_Tottenham_Hotspur_-_54202663229_%28Archie_Gray%29.jpg?width=320",
+      "commonsFile": "Rangers_v_Tottenham_Hotspur_-_54202663229_(Archie_Gray).jpg",
+      "author": "Jim Easton",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Rangers_v_Tottenham_Hotspur_-_54202663229_(Archie_Gray).jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Archie Gray",
+      "restrictions": ""
+    },
+    "s127114": {
+      "name": "Harvey Elliott",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Harvey_Elliott_in_2022.jpg?width=320",
+      "commonsFile": "Harvey_Elliott_in_2022.jpg",
+      "author": "crop by Indopug",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Harvey_Elliott_in_2022.jpg",
+      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "identity": "Harvey Elliott",
+      "restrictions": "personality"
     }
   },
   "clubs": {
