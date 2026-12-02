@@ -1141,3 +1141,11 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Note for Billy: the design said «τα χρήματα φεύγουν αμέσως»; with a closed window they are held at once and paid to the seller when the player moves, so a failed move cannot lose money.
 - App: clause line on the player card of every player at a human club (amount, multiplier, «Πλήρωσε τη ρήτρα» or «Από τη 2η σεζόν»), confirmation dialog, news line, rules section 7.
 - Checked: local DB (season 1 refused, 3× amount, transfer now, second clause in the same window refused), Playwright 390, check-text, tests.
+
+
+## Championship and relegation · efel-prod148 · 2 December 2026 (Athens)
+
+- Billy approved (2/12). DB `supabase/39_relegation.sql` (applied; tested locally): EFEL Europa renamed EFEL Championship (config second_league = 2); config relegation, promoted_budget 200000, relegation_carry 3, relegation_carry_pct 50. efel_relegate(season) runs inside efel_end_season_core after contract expiry (same core otherwise, checked identical to production before replacing; errors only warn): last of the Premier moves to the Championship as an automatic club with its roster; the Championship champion moves up; if the relegated club had a manager, his club_managers row ends with end_reason 'relegated', he takes over the promoted club (budget €200m, its cards set to pending activation) and gets a relegation_moves row: during the offseason efel_relegation_pick(player) brings up to 3 players of his old roster for 50% of their value (paid to the old club). News type relegation, notification.
+- App: «Πάρε μαζί σου από την X» panel on Home in the offseason, career line «υποβιβασμός · απόλυση», Hall of Fame «Υποβιβασμοί», news line, rules section 9.
+- Open from the design: no minimum strength top-up for a weak promoted club yet (proposed as «ανοιχτό» in the doc).
+- Checked: local DB (season end without manager → swap only; with manager → swap, new manager row, budget 200000, pick at 50%), Playwright 390, check-text, tests.

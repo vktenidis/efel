@@ -1910,3 +1910,5 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .saga-a{display:flex;gap:6px;flex-wrap:wrap}
 /* prod147: ρήτρα αποδέσμευσης */
 .clause-box{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border-radius:8px;background:#0a1426;border:1px dashed #6b5a22}
+/* prod148: υποβιβασμός */
+.relpick{margin:12px 0}
