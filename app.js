@@ -60,7 +60,454 @@ const tname=id=>esc(team(id)?.name||'—');
 // Curated media keyed by catalogue and club IDs.
 let MEDIA={players:{},clubs:{}};
 let EFHUB_IDS=new Set();
-const STANDARD_CARD_DISPLAY=Object.freeze({s50374711:{cardId:'43063',base:78},s83943203:{cardId:'57123',base:80}});
+const STANDARD_CARD_DISPLAY=Object.freeze({
+  "s16881705": {
+    "base": 72,
+    "cardId": "104489"
+  },
+  "s16902345": {
+    "base": 67,
+    "cardId": "125129"
+  },
+  "s16902369": {
+    "base": 66,
+    "cardId": "125153"
+  },
+  "s16902628": {
+    "base": 67,
+    "cardId": "125412"
+  },
+  "s16906975": {
+    "base": 70,
+    "cardId": "129759"
+  },
+  "s16913000": {
+    "base": 69,
+    "cardId": "135784"
+  },
+  "s16914315": {
+    "base": 67,
+    "cardId": "137099"
+  },
+  "s16921220": {
+    "base": 65,
+    "cardId": "144004"
+  },
+  "s16931967": {
+    "base": 63,
+    "cardId": "154751"
+  },
+  "s16933484": {
+    "base": 63,
+    "cardId": "156268"
+  },
+  "s16935726": {
+    "base": 66,
+    "cardId": "158510"
+  },
+  "s16937510": {
+    "base": 71,
+    "cardId": "160294"
+  },
+  "s16951752": {
+    "base": 59,
+    "cardId": "174536"
+  },
+  "s16954904": {
+    "base": 61,
+    "cardId": "177688"
+  },
+  "s16959042": {
+    "base": 59,
+    "cardId": "181826"
+  },
+  "s16959075": {
+    "base": 59,
+    "cardId": "181859"
+  },
+  "s16959077": {
+    "base": 60,
+    "cardId": "181861"
+  },
+  "s16959079": {
+    "base": 60,
+    "cardId": "181863"
+  },
+  "s16959126": {
+    "base": 59,
+    "cardId": "181910"
+  },
+  "s16961898": {
+    "base": 67,
+    "cardId": "184682"
+  },
+  "s16962377": {
+    "base": 63,
+    "cardId": "185161"
+  },
+  "s16963359": {
+    "base": 60,
+    "cardId": "186143"
+  },
+  "s50347619": {
+    "base": 70,
+    "cardId": "15971"
+  },
+  "s50348145": {
+    "base": 69,
+    "cardId": "16497"
+  },
+  "s50374711": {
+    "base": 78,
+    "cardId": "43063"
+  },
+  "s50390151": {
+    "base": 75,
+    "cardId": "58503"
+  },
+  "s50390157": {
+    "base": 69,
+    "cardId": "58509"
+  },
+  "s50391237": {
+    "base": 70,
+    "cardId": "59589"
+  },
+  "s50434740": {
+    "base": 71,
+    "cardId": "103092"
+  },
+  "s50437598": {
+    "base": 76,
+    "cardId": "105950"
+  },
+  "s50437649": {
+    "base": 70,
+    "cardId": "106001"
+  },
+  "s50447093": {
+    "base": 69,
+    "cardId": "115445"
+  },
+  "s50447307": {
+    "base": 75,
+    "cardId": "115659"
+  },
+  "s50447942": {
+    "base": 75,
+    "cardId": "116294"
+  },
+  "s50451412": {
+    "base": 69,
+    "cardId": "119764"
+  },
+  "s50454102": {
+    "base": 69,
+    "cardId": "122454"
+  },
+  "s50454108": {
+    "base": 79,
+    "cardId": "122460"
+  },
+  "s50454110": {
+    "base": 70,
+    "cardId": "122462"
+  },
+  "s50456530": {
+    "base": 70,
+    "cardId": "124882"
+  },
+  "s50458073": {
+    "base": 77,
+    "cardId": "126425"
+  },
+  "s50461425": {
+    "base": 69,
+    "cardId": "129777"
+  },
+  "s50462896": {
+    "base": 68,
+    "cardId": "131248"
+  },
+  "s50468233": {
+    "base": 67,
+    "cardId": "136585"
+  },
+  "s50477230": {
+    "base": 68,
+    "cardId": "145582"
+  },
+  "s50483438": {
+    "base": 68,
+    "cardId": "151790"
+  },
+  "s50490961": {
+    "base": 71,
+    "cardId": "159313"
+  },
+  "s50498033": {
+    "base": 69,
+    "cardId": "166385"
+  },
+  "s83925017": {
+    "base": 71,
+    "cardId": "38937"
+  },
+  "s83928886": {
+    "base": 72,
+    "cardId": "42806"
+  },
+  "s83933866": {
+    "base": 75,
+    "cardId": "47786"
+  },
+  "s83943203": {
+    "base": 80,
+    "cardId": "57123"
+  },
+  "s83943209": {
+    "base": 70,
+    "cardId": "57129"
+  },
+  "s83987484": {
+    "base": 66,
+    "cardId": "101404"
+  },
+  "s83988419": {
+    "base": 71,
+    "cardId": "102339"
+  },
+  "s83988467": {
+    "base": 69,
+    "cardId": "102387"
+  },
+  "s83989395": {
+    "base": 70,
+    "cardId": "103315"
+  },
+  "s83990391": {
+    "base": 72,
+    "cardId": "104311"
+  },
+  "s83990951": {
+    "base": 70,
+    "cardId": "104871"
+  },
+  "s83992853": {
+    "base": 74,
+    "cardId": "106773"
+  },
+  "s83993307": {
+    "base": 72,
+    "cardId": "107227"
+  },
+  "s83993692": {
+    "base": 74,
+    "cardId": "107612"
+  },
+  "s83994123": {
+    "base": 74,
+    "cardId": "108043"
+  },
+  "s83995431": {
+    "base": 74,
+    "cardId": "109351"
+  },
+  "s83996637": {
+    "base": 76,
+    "cardId": "110557"
+  },
+  "s83996775": {
+    "base": 76,
+    "cardId": "110695"
+  },
+  "s83998298": {
+    "base": 76,
+    "cardId": "112218"
+  },
+  "s83998665": {
+    "base": 70,
+    "cardId": "112585"
+  },
+  "s84000079": {
+    "base": 75,
+    "cardId": "113999"
+  },
+  "s84000936": {
+    "base": 72,
+    "cardId": "114856"
+  },
+  "s84000956": {
+    "base": 75,
+    "cardId": "114876"
+  },
+  "s84002130": {
+    "base": 71,
+    "cardId": "116050"
+  },
+  "s84004189": {
+    "base": 69,
+    "cardId": "118109"
+  },
+  "s84004361": {
+    "base": 72,
+    "cardId": "118281"
+  },
+  "s84004862": {
+    "base": 70,
+    "cardId": "118782"
+  },
+  "s84005631": {
+    "base": 70,
+    "cardId": "119551"
+  },
+  "s84005774": {
+    "base": 72,
+    "cardId": "119694"
+  },
+  "s84005806": {
+    "base": 71,
+    "cardId": "119726"
+  },
+  "s84005969": {
+    "base": 75,
+    "cardId": "119889"
+  },
+  "s84007118": {
+    "base": 68,
+    "cardId": "121038"
+  },
+  "s84008413": {
+    "base": 79,
+    "cardId": "122333"
+  },
+  "s84009345": {
+    "base": 73,
+    "cardId": "123265"
+  },
+  "s84013269": {
+    "base": 74,
+    "cardId": "127189"
+  },
+  "s84016807": {
+    "base": 72,
+    "cardId": "130727"
+  },
+  "s84017176": {
+    "base": 69,
+    "cardId": "131096"
+  },
+  "s84017278": {
+    "base": 72,
+    "cardId": "131198"
+  },
+  "s84017822": {
+    "base": 72,
+    "cardId": "131742"
+  },
+  "s84019657": {
+    "base": 71,
+    "cardId": "133577"
+  },
+  "s84021653": {
+    "base": 70,
+    "cardId": "135573"
+  },
+  "s84022033": {
+    "base": 71,
+    "cardId": "135953"
+  },
+  "s84024757": {
+    "base": 73,
+    "cardId": "138677"
+  },
+  "s84026148": {
+    "base": 67,
+    "cardId": "140068"
+  },
+  "s84026729": {
+    "base": 75,
+    "cardId": "140649"
+  },
+  "s84026922": {
+    "base": 75,
+    "cardId": "140842"
+  },
+  "s84026950": {
+    "base": 77,
+    "cardId": "140870"
+  },
+  "s84027626": {
+    "base": 69,
+    "cardId": "141546"
+  },
+  "s84027649": {
+    "base": 75,
+    "cardId": "141569"
+  },
+  "s84029983": {
+    "base": 71,
+    "cardId": "143903"
+  },
+  "s84033116": {
+    "base": 70,
+    "cardId": "147036"
+  },
+  "s84039547": {
+    "base": 77,
+    "cardId": "153467"
+  },
+  "s84043095": {
+    "base": 76,
+    "cardId": "157015"
+  },
+  "s84045758": {
+    "base": 68,
+    "cardId": "159678"
+  },
+  "s84047281": {
+    "base": 67,
+    "cardId": "161201"
+  },
+  "s84059786": {
+    "base": 66,
+    "cardId": "173706"
+  },
+  "s84059791": {
+    "base": 67,
+    "cardId": "173711"
+  },
+  "s84065517": {
+    "base": 63,
+    "cardId": "179437"
+  },
+  "s84065645": {
+    "base": 69,
+    "cardId": "179565"
+  }
+});
+const CATALOGUE_ALIASES=Object.freeze({
+  "s16917842": "s140626",
+  "s16922034": "s50476466",
+  "s16922309": "s50476741",
+  "s16940147": "s50494579",
+  "s16940156": "s50494588",
+  "s16946582": "s169366",
+  "s16961803": "s184587",
+  "s50388754": "s16834322",
+  "s50437816": "s16883384",
+  "s50461414": "s16906982",
+  "s50472589": "s16918157",
+  "s50477148": "s16922716",
+  "s50478014": "s146366",
+  "s50499082": "s167434",
+  "s50499131": "s16944699",
+  "s83926403": "s40323",
+  "s83989250": "s103170",
+  "s84011914": "s125834",
+  "s84019554": "s133474",
+  "s84030920": "s144840"
+});
 function mediaPath(entry){const path=entry?.path;if(typeof path!=='string')return null;
   if(/^assets\/(players|clubs)\/[a-zA-Z0-9_-]+\.(webp|png|jpg|svg)$/.test(path))return path;
   return /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[A-Za-z0-9_.%(),'-]+\?width=[1-9][0-9]{1,3}$/.test(path)?path:null}
@@ -102,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod137').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod138').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -137,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod137').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod137').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod138').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod138').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -780,7 +1227,7 @@ function vMarket(){
   const SL=shortSet();let rows=S.cat.filter(p=>{const o=ownerOf(p.id);
     if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(!o&&!p.disc&&!(Number(p.gp)>0))return false;
-    if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+    if((CATALOGUE_ALIASES[p.id]||p.marketAlternative)&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;
     if(f.g&&grp(p.pos)!==f.g)return false;if(f.pos&&p.pos!==f.pos)return false;
     if(f.tier&&tierKey(p.price)!==f.tier)return false;
@@ -1743,7 +2190,7 @@ function vHome(){
 if(!S.sf)S.sf={q:'',av:'free',sort:'ovr',pos:'',g:'',omin:'',omax:'',pmax:'',afford:false,adv:false,offset:0};
 function scoutRows(f){const mt=myTeam(),q=searchName(f.q),SL=shortSet();
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v,omin=n(f.omin),omax=n(f.omax),pmax=n(f.pmax);
-  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(!o&&!p.disc&&!(Number(p.gp)>0))return false;if(p.marketAlternative&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(!o&&!p.disc&&!(Number(p.gp)>0))return false;if((CATALOGUE_ALIASES[p.id]||p.marketAlternative)&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;if(f.pos&&p.pos!==f.pos)return false;if(f.g&&grp(p.pos)!==f.g)return false;
     if(omin!=null&&(p.maxRating??p.ovr)<omin)return false;if(omax!=null&&(p.maxRating??p.ovr)>omax)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;

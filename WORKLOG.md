@@ -1066,3 +1066,8 @@ Compared 18,145 exact EFHub card IDs. The 252 differences were all one point low
 ## Son and Salah Standard cards · efel-prod137
 
 Display the confirmed EFHub Standard editions for Son Heung-Min (43063, 78) and Mohamed Salah (57123, 80). Existing EFEL keys remain in use for rosters, history and league rules.
+
+
+## Lower Standard editions · efel-prod138
+
+Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard editions and suppress 20 alternate IDs in market and scouting where they have no protected references. Original IDs remain addressable for roster and history.
