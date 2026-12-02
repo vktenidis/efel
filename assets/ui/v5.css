@@ -1902,3 +1902,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pfront{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px;border:2px solid #111;background:#fff8e6}
 .pfront h2{margin:2px 0 0;font:800 22px/1.15 Georgia,serif;color:#111}.pfront small{color:#6b4e16;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .opp-report{margin:10px 0;padding:10px;border-radius:10px;background:#0a1426;border:1px solid #2a3d60}
+/* prod146: συμφωνίες 48 ωρών (λειτουργικό CSS · 🎨 ChatGPT) */
+.sagas{margin:12px 0}
+.saga-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #22324d;flex-wrap:wrap}
+.saga-row:first-of-type{border-top:0}
+.saga-b{flex:1;min-width:160px;display:grid;gap:2px}
+.saga-a{display:flex;gap:6px;flex-wrap:wrap}
