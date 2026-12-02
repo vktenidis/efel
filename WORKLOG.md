@@ -1101,3 +1101,11 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Matches: «Αγώνες με [σύλλογος ▾]» beside «Μπορείς να παίξεις οποιονδήποτε…»: lists opponents with pending league matches; choosing one shows only those matches in the top panel (now «Αγώνες με X») and opens the matchday of the first one below.
 - Crests: catalogue crests have transparent padding and looked smaller than the generated shields (Real Madrid most visibly). They are scaled 1.32 inside their box (`.cat-crest`); club crest on the player card 18 → 26 px.
 - Checked: check-text, gp-display, economy, service-worker; Playwright 390: opponent picker, edit dialog values, crests on Teams/header; no page errors.
+
+
+## Real statements only, one badge style, OVR off the card face · efel-prod143 · 2 December 2026 (Athens)
+
+- Billy (2/12): newspaper statements appear only when a manager actually writes one (PRESS_AUTO fallback no longer used).
+- Bell: the count is a number badge like the chat button and the tabs (`.hub-badge`), not a 10 px dot with «9+» spilling out; window header «N νέες · M εκκρεμότητες»; to-dos and notifications under their own headings; unread marked by colour only (no «● »).
+- OVR removed from the player card face (v5 card and old card); the position takes its place; club crest on the card 22 → 30. OVR stays small in the market list, filters and the 70 rule. Market and scouting default sort: price, high to low.
+- Checked: Playwright 390 (bell, newspaper, card), check-text, no page errors.
