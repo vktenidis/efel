@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod143').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod144').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod143').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod143').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod144').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod144').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -827,6 +827,7 @@ async function uploadProof(file,tag){if(!file)return null;if(!/^image\/(png|jpeg
   return sb.storage.from('proofs').getPublicUrl(path).data.publicUrl}
 async function w(fn,ok){try{await fn();if(ok)toast(ok);await loadAll();return true}catch(e){toast((e?.message||'Κάτι πήγε στραβά, δοκίμασε ξανά.').replace(/([\d.]+) GP\b/g,(_,n)=>exactMoney(Number(n.replaceAll('.','')))).replaceAll('τα GP','τα διαθέσιμα χρήματα').replaceAll('Βάλε GP','Βάλε ποσό'))}}
 function mapNews(n){const p=n.payload||{},ts=Date.parse(n.ts),b={type:n.type,ts,league:sid(n.league_id),scope:n.scope||'league'};
+  if(n.type==='rumor')return {...b,pid:spid(p.player),to:sid(p.club),rival:sid(p.rival),from:sid(p.from),stage:p.stage||'approach'};
   if(n.type==='round')return {...b,round:p.round,items:(p.items||[]).map(i=>[sid(i[0]),spid(i[1]),i[2],i[3]]),rej:(p.rejected||[]).map(i=>[spid(i[0]),i[1],i[2]])};
   if(n.type==='result')return {...b,match:sid(p.match),home:sid(p.home),away:sid(p.away),hs:p.hg,as:p.ag,md:p.md,pay:p.pay};
   if(n.type==='transfer')return {...b,pid:spid(p.player),from:sid(p.from),to:sid(p.to),gp:p.gp,swap:spid(p.swap)};
@@ -1167,6 +1168,8 @@ function tableHTML(full){
 }
 
 function newsLine(n){const P=plink,T=tlink;
+  if(n.type==='rumor'){const R={approach:`Εκπρόσωποι της ${T(n.to)} προσέγγισαν τον <b>${P(n.pid)}</b>, σύμφωνα με τον Φαμπρίτσιο Ρουφιάνο`,rival:`Και η ${T(n.rival)} στο κόλπο για τον <b>${P(n.pid)}</b>! Ο Ρουφιάνο μιλά για μάχη με την ${T(n.to)}`,raise:`Η ${T(n.to)} ανεβάζει την προσφορά για τον <b>${P(n.pid)}</b>, γράφει ο Ρουφιάνο`,done:`Here we go! Ο <b>${P(n.pid)}</b> στην ${T(n.to)}, επιβεβαιώνει ο Ρουφιάνο`};
+    return {tag:'<span class="tag n">Φήμη</span>',h:R[n.stage]||R.approach,b:''}}
   if(n.type==='round')return {tag:'<span class="tag t">Γύρος</span>',h:`Γύρος ${n.round}: ${n.items.length} μεταγραφές${n.rej?.length?` · ${n.rej.length} παίκτες απέρριψαν`:''}`,b:n.items.slice(0,12).map(i=>`${tdot(i[0])}${T(i[0])} → <b>${P(i[1])}</b> ${exactMoney(i[2])}${i[3]>1?` <span class="muted small">(${i[3]} προσφορές)</span>`:''}`).join('<br>')+(n.items.length>12?`<br><span class="muted">και άλλες ${n.items.length-12}</span>`:'')};
   if(n.type==='result')return {tag:'<span class="tag r">Αποτέλεσμα</span>',h:`${T(n.home)} ${n.hs}-${n.as} ${T(n.away)}`,b:`${n.md}η αγωνιστική`+(n.pay?Object.entries(n.pay).map(([t,v])=>` · ${tname(t)} +${exactMoney(v)}`).join(''):'')};
   if(n.type==='prizes')return {tag:'<span class="tag t">Έπαθλα</span>',h:`Απονομή επάθλων: πρωταθλήτρια η ${T(n.items[0]?.[0])}`,b:n.items.map(i=>`${i[2]}. ${T(i[0])} +${exactMoney(i[1])}`).join('<br>')};
@@ -1773,6 +1776,28 @@ function vPaper(){const hl=S.leagues.find(l=>l.kind==='human')?.id;if(!hl)return
    <div>${PAPER.signingsBox(5)}<h4>Αγορά</h4>${topTr?`<p>💰 Μεταγραφή της εβδομάδας: ο <b>${esc(pl(topTr.pid).name)}</b> στην ${tlink(topTr.to)} για ${exactMoney(topTr.v)}.</p>`:'<p class="muted">Ήσυχη εβδομάδα στην αγορά.</p>'}<p class="small">Μεταγραφική: ${windowText()}.</p><h4>Στις άλλες λίγκες</h4><ul>${others}</ul></div>
   </div><p class="small muted">Η εφημερίδα γράφεται αυτόματα μόνο από πραγματικά αποτελέσματα και κινήσεις της λίγκας.</p></section>`}
 
+/* prod144 (Billy 2/12): δεύτερο φύλλο «Παρασκήνιο» με τα λιγότερο σημαντικά νέα */
+function paperTabs(k){return `<div class="seg paper-tabs" role="tablist"><button type="button" role="tab" aria-selected="${k===1}" class="${k===1?'on':''}" data-act="paperSheet" data-id="1">Φύλλο 1 · Πρωτοσέλιδο</button><button type="button" role="tab" aria-selected="${k===2}" class="${k===2?'on':''}" data-act="paperSheet" data-id="2">Φύλλο 2 · Παρασκήνιο</button></div>`}
+A.paperSheet=k=>{S.paperSheet=+k||1;render(true);scrollTo(0,0)};
+function vPaper2(){const hl=S.leagues.find(l=>l.kind==='human')?.id,wk=Date.now()-7*864e5,hum=id=>{const t=team(id);return t&&!t.is_auto};
+  const rum=S.news.filter(n=>n.type==='rumor'&&n.ts>=wk).slice(0,6);
+  const fr=(S.friendlies||[]).filter(f=>f.status==='final'&&Date.parse(f.updated_at||f.created_at||0)>=wk).sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0)).slice(0,8);
+  const auto=S.leagues.filter(l=>l.kind!=='human').map(l=>{const ms=S.allMatches.filter(m=>m.league_id===l.id&&m.status==='final');if(!ms.length)return '';const md=Math.max(...ms.map(m=>m.md)),st=standings(l.id);
+    return `<h4>${esc(l.name)} · ${md}η</h4>${ms.filter(m=>m.md===md).map(m=>`<div class="pres">${tlink(m.home)} <b>${m.hs}-${m.as}</b> ${tlink(m.away)}</div>`).join('')}${st[0]?`<p class="small muted">Πρώτη η ${tlink(st[0].id)} με ${st[0].pts} βαθμούς.</p>`:''}`}).join('');
+  const quotes=(S.stmts||[]).filter(x=>Date.parse(x.created_at||0)>=wk).slice(0,6).map(x=>{const m=S.allMatches.find(y=>String(y.id)===String(x.match_id));
+    return `<p class="pquote">«${esc(String(x.body).replace(/^[«"]|[»"]$/g,''))}» <small>— ο προπονητής της ${tlink(sid(x.club_id))}${m?` μετά το ${tname(m.home)} ${m.hs}-${m.as} ${tname(m.away)}`:''}</small></p>`}).join('');
+  const lost=S.all.filter(t=>hum(t.id)&&t.manager).map(t=>{const ls=S.prof?.[t.manager]?.last_seen;return {t,d:ls?Math.floor((Date.now()-Date.parse(ls))/864e5):null}}).filter(x=>x.d!=null&&x.d>=2).sort((a,b)=>b.d-a.d).slice(0,4);
+  const next=hl?S.allMatches.filter(m=>m.league_id===hl&&m.status!=='final'&&m.tagreed&&Date.parse(m.tagreed)>=Date.now()-3*36e5).sort((a,b)=>Date.parse(a.tagreed)-Date.parse(b.tagreed)).slice(0,6):[];
+  const sec=(h,b)=>b?`<div><h4>${h}</h4>${b}</div>`:'';
+  const body=[sec('Ο Φαμπρίτσιο Ρουφιάνο αποκαλύπτει',rum.map(n=>`<p>🗞️ ${newsLine(n).h}</p>`).join('')),
+    sec('Φιλικά της εβδομάδας',fr.map(f=>`<div class="pres">${tlink(f.home)} <b>${f.hg}-${f.ag}</b> ${tlink(f.away)}</div>`).join('')),
+    sec('Είπαν',quotes),sec('Στις άλλες λίγκες',auto),
+    sec('Ποιος χάθηκε;',lost.map(x=>`<p>👀 Ο manager της ${tlink(x.t.id)} έχει να φανεί ${x.d} μέρες.</p>`).join('')),
+    sec('Κλεισμένα ραντεβού',next.map(m=>`<div class="pres">${tlink(m.home)} – ${tlink(m.away)} <small class="muted">${fmtDT(m.tagreed)}</small></div>`).join(''))].filter(Boolean);
+  return `<section class="card paper paper2"><a class="pclose" href="#home" aria-label="Κλείσιμο εφημερίδας">✕ Κλείσιμο</a><div class="mast">Η ΕΦΗΜΕΡΙΔΑ ΤΗΣ EFEL</div><div class="edition">Φύλλο 2 · Παρασκήνιο · ${fmtD(new Date())}</div>${paperTabs(2)}
+   ${body.length?`<div class="pcols">${body.join('')}</div>`:'<p class="muted">Ήσυχη εβδομάδα στα παρασκήνια. Το φύλλο γεμίζει με φιλικά, δηλώσεις, φήμες μεταγραφών και αποτελέσματα των άλλων λιγκών.</p>'}
+   <p class="small muted">Και αυτό το φύλλο γράφεται μόνο από πραγματικές κινήσεις της λίγκας.</p></section>`}
+{const base=vPaper;vPaper=function(){if(S.paperSheet===2)return vPaper2();const h=base();return h.replace(/(<div class="edition">[^<]*<\/div>)/,'$1'+paperTabs(1))}}
 /* ---------- στιγμές: αποκάλυψη γύρου και υπογραφή ---------- */
 function showReveal(n){LS.set('seenRound_'+S.me,n.ts);const it=n.items.slice(0,16);
   openM(`<div class="box reveal"><div class="bh">Κλείσιμο γύρου ${n.round}<small>${n.items.length} μεταγραφές</small></div><p class="small muted">Οι φάκελοι ανοίγουν…</p><div class="rlist">${it.map((i,k)=>`<div class="ritem" style="animation-delay:${k*0.9}s">${cardImg(pl(i[1]),26,'thumb')}<span>Ο <b>${esc(pl(i[1]).name)}</b> πάει στη…</span><b class="rto" style="animation-delay:${k*0.9+0.6}s">${crest(team(i[0]),18)} ${tname(i[0])} <span class="muted small">${exactMoney(i[2])}${i[3]>1?' · '+i[3]+' προσφορές':''}</span></b></div>`).join('')}</div>

@@ -1109,3 +1109,9 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - Bell: the count is a number badge like the chat button and the tabs (`.hub-badge`), not a 10 px dot with «9+» spilling out; window header «N νέες · M εκκρεμότητες»; to-dos and notifications under their own headings; unread marked by colour only (no «● »).
 - OVR removed from the player card face (v5 card and old card); the position takes its place; club crest on the card 22 → 30. OVR stays small in the market list, filters and the 70 rule. Market and scouting default sort: price, high to low.
 - Checked: Playwright 390 (bell, newspaper, card), check-text, no page errors.
+
+
+## Second newspaper sheet «Παρασκήνιο» · efel-prod144 · 2 December 2026 (Athens)
+
+- Billy approved (2/12). Tabs «Φύλλο 1 · Πρωτοσέλιδο / Φύλλο 2 · Παρασκήνιο» under the edition line. Sheet 2 (`vPaper2`), last 7 days, only real data, empty sections hidden: Fabrizio Rufiano rumours (news type `rumor`, stages approach/rival/raise/done; mapping and texts ready for the 48-hour transfers), friendlies, managers' own statements, latest matchday of the automatic leagues, «Ποιος χάθηκε;» (managers not seen for 2+ days), agreed match times.
+- Checked: Playwright 390 with rumour fixtures, no page errors.
