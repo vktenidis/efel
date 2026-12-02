@@ -1865,3 +1865,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 #view .pbtn:not(.ghost):not(:disabled) { background:linear-gradient(#f7d49e,#dfab68); color:#2a221c; border:1px solid #e6bd84; box-shadow:inset 0 1px #fff5dd99,0 2px #815732,0 4px 9px #07141c55; }
 #view .pbtn:not(.ghost):not(:disabled):active { box-shadow:inset 0 2px 3px #6b481f55; }
 @media(min-width:900px) { .pending-matches { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* EFHub's 240 × 340 standard card places the portrait in the top-right tile. */
+.media-wrap.efhub-crop { overflow:hidden; }
+.media-wrap.efhub-crop > img.player-media { inset:auto!important; left:-64%!important; top:-8%!important; width:171.43%!important; max-width:none!important; height:auto!important; aspect-ratio:12/17; object-fit:fill; }
