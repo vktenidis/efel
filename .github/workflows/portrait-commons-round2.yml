@@ -1,0 +1,27 @@
+name: EFEL Commons title search
+on:
+  push:
+    branches: [card-photo-preview]
+    paths: ['tools/portrait-commons-round2.mjs', '.github/workflows/portrait-commons-round2.yml']
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/portrait-commons-round2.mjs ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commons-leads-${{ matrix.shard }}
+          path: commons-results.json
