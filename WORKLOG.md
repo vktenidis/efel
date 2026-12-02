@@ -1071,3 +1071,8 @@ Display the confirmed EFHub Standard editions for Son Heung-Min (43063, 78) and 
 ## Lower Standard editions · efel-prod138
 
 Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard editions and suppress 20 alternate IDs in market and scouting where they have no protected references. Original IDs remain addressable for roster and history.
+
+
+## Base OVR in the card badge · efel-prod139
+
+Show base OVR on cards, market and scouting. Their OVR filters and sort use the displayed base. Verified MAX remains in player details. League rules and ratings data are unchanged.
