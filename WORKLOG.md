@@ -1041,3 +1041,8 @@ Added six licensed Commons thumbnails after identity, attribution and image deco
 
 
 Added verified Commons photos for Archie Gray and Harvey Elliott. Checked the rendered image files visually. 3,588 eligible cards remain pending.
+
+
+## Bulk portrait preview · 2 December 2026
+
+GitHub Actions processed 3,586 eligible cards. Added 557 Wikimedia Commons candidate records after checking identifiers, existing coverage, attribution, source and supported licences. These photos await review for identity and browser loading. Preserved all existing entries; 3,029 eligible cards remain without a candidate entry. Preview only.
