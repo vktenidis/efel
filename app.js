@@ -109,18 +109,18 @@ const CATALOGUE_ALIASES={
   "s50437816": "s16883384",
   "s16940147": "s50494579",
   "s16906982": "s50461414",
-  "s146366": "s50478014",
-  "s167434": "s50499082",
-  "s50476466": "s16922034",
   "s50388754": "s16834322",
-  "s50476741": "s16922309",
   "s50472589": "s16918157",
   "s50499131": "s16944699",
-  "s50494588": "s16940156",
   "s16917842": "s140626",
   "s16946582": "s169366",
   "s50477148": "s16922716",
-  "s16961803": "s184587"
+  "s16961803": "s184587",
+  "s50478014": "s146366",
+  "s50499082": "s167434",
+  "s16922034": "s50476466",
+  "s16922309": "s50476741",
+  "s16940156": "s50494588"
 };
 function loadCatalogue(){
   if(!cataloguePromise){
@@ -800,7 +800,7 @@ function vMarket(){
   const SL=shortSet();let rows=S.cat.filter(p=>{const o=ownerOf(p.id);
     if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(!o&&!p.disc&&!(Number(p.gp)>0))return false;
-    if((p.marketAlternative||CATALOGUE_ALIASES[p.id])&&!o&&!p.disc&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+    if((CATALOGUE_ALIASES[p.id]||p.marketAlternative)&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;
     if(f.g&&grp(p.pos)!==f.g)return false;if(f.pos&&p.pos!==f.pos)return false;
     if(f.tier&&tierKey(p.price)!==f.tier)return false;
@@ -1763,7 +1763,7 @@ function vHome(){
 if(!S.sf)S.sf={q:'',av:'free',sort:'ovr',pos:'',g:'',omin:'',omax:'',pmax:'',afford:false,adv:false,offset:0};
 function scoutRows(f){const mt=myTeam(),q=searchName(f.q),SL=shortSet();
   const free=S.fin?.free??mt?.budget??Infinity,n=v=>v===''||v==null?null:+v,omin=n(f.omin),omax=n(f.omax),pmax=n(f.pmax);
-  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(!o&&!p.disc&&!(Number(p.gp)>0))return false;if((p.marketAlternative||CATALOGUE_ALIASES[p.id])&&!o&&!p.disc&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
+  let rows=S.cat.filter(p=>{const o=ownerOf(p.id);if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;if(!o&&!p.disc&&!(Number(p.gp)>0))return false;if((CATALOGUE_ALIASES[p.id]||p.marketAlternative)&&!o&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(q&&!p.search.includes(q))return false;if(f.pos&&p.pos!==f.pos)return false;if(f.g&&grp(p.pos)!==f.g)return false;
     if(omin!=null&&(p.maxRating??p.ovr)<omin)return false;if(omax!=null&&(p.maxRating??p.ovr)>omax)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;
