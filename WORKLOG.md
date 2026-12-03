@@ -1200,3 +1200,10 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 - App: the Αγορά panel appears only when the squad is short with the window closed (shows only the missing positions, the automatic deadline and the loan case); to-do shows the automatic time; roster chips «Έκτακτης ανάγκης» / «Δανεικός · ως τη μεταγραφική»; news lines for automatic and loan signings; Κανονισμός updated.
 - Checked locally (warning, no action before 24 h, automatic fill with charge and loan, zone order, release blocked, offer blocked, NPC offer skipped, manual sign when full refused, loan leaves on window open incl. lineup, tick) and Playwright (market panel, home to-do, roster chip, no console errors).
 
+
+## Προσυμφωνίες στο κινητό · efel-prod155 · 4 December 2026 (Athens)
+
+- Billy (4/12): στο κινητό σε κάθετη προβολή η καρτέλα «Προσυμφωνίες» έμενε κενή.
+- Αιτία: η κάρτα προσυμφωνίας έχει την κλάση `s-a` (agreed). Ο κανόνας της Αναζήτησης παικτών `.s-a{grid-row:1/3;grid-column:4}` (μέσα στο `@media(max-width:720px)`) την έστελνε στην 4η στήλη, εκτός οθόνης. Μόνο κάτω από 720px και μόνο οι προσυμφωνίες.
+- Διόρθωση (index.html): οι δύο κανόνες περιορίστηκαν σε `.srow>.s-a`. Η Αναζήτηση παικτών δεν αλλάζει (το `.s-a` εκεί είναι άμεσο παιδί του `.srow`).
+- Έλεγχος: Playwright 412px, η κάρτα στο 12/387 αντί για 436/24.
