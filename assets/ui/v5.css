@@ -1988,3 +1988,49 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .coach-ast .rel-grid>span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
 .coach-ast .rel-w{color:#4cd28a}.coach-ast .rel-d{color:#ffd56a}.coach-ast .rel-l{color:#ff7a7a}
 .coach-ast .rel-foot{background:none;border:0;padding:0}
+
+/* Καρτέλα σχέσης και διαθεσιμότητα συλλόγων */
+.coach-ast .dm-cardbtn {
+  min-height: 44px;
+  border-radius: 9px;
+  border-color: #425871;
+  background: #243b55;
+  color: #ffe1a0;
+}
+.coach-ast .dm-cardbtn.on { border-color: #b59c64; background: #29394b; }
+.coach-ast .rel { gap: 0; background: #102039; }
+.coach-ast .rel-vs {
+  gap: 22px;
+  margin-bottom: 2px;
+  padding: 13px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #223952, #18283b);
+}
+.coach-ast .rel-sec {
+  gap: 8px;
+  padding: 15px 2px;
+  border: 0;
+  border-bottom: 1px solid #314258;
+  border-radius: 0;
+  background: transparent;
+}
+.coach-ast .rel-sec h4 { color: #ffda8b; letter-spacing: .1em; }
+.coach-ast .rel-grid { gap: 6px 12px; }
+.coach-ast .rel-foot { border-bottom: 0; }
+.coach-ast .rel-sec .pbtn,
+#mb .who-quick .pbtn { background: #ffcb60; border-color: #ffcb60; color: #18232e; }
+#view[data-route="calendar"] .cal-side .who-club {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(45%);
+  gap: 9px;
+  padding: 6px 10px;
+  background: #182e46;
+}
+#view[data-route="calendar"] .cal-side .who-time {
+  min-width: 0;
+  padding: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: #9fe2d1;
+}
+#view[data-route="calendar"] .cal-side .who-club:hover { background: #203b55; }
