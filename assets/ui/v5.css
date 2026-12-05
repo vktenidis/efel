@@ -1997,7 +1997,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
   background: #243b55;
   color: #ffe1a0;
 }
-.coach-ast .dm-cardbtn.on { border-color: #b59c64; background: #29394b; }
+.coach-ast .dm-cardbtn.on { border-color: #b59c64; background: #29394b; color: #ffe1a0; }
 .coach-ast .rel { gap: 0; background: #102039; }
 .coach-ast .rel-vs {
   gap: 22px;
