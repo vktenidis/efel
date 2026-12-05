@@ -826,5 +826,14 @@
     "file": "assets/crests/super-league-greece/volos-nfc.png",
     "source": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Volos%20NFC.png",
     "abbr": "VOL"
+  },
+  {
+    "league": "Λοιπές ομάδες",
+    "name": "Kitchee SC",
+    "slug": "kitchee-sc",
+    "color": "#212e64",
+    "file": "assets/crests/other/kitchee-sc.png",
+    "source": "https://en.wikipedia.org/wiki/File:Kitchee_SC_crest.svg (από τον Billy, 05/12/2026)",
+    "abbr": "KIT"
   }
 ]
