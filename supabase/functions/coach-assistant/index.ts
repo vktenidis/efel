@@ -18,6 +18,7 @@ const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:h
 const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "SS", "CF"];
 
 const SYSTEM = `Είσαι ο βοηθός προπονητή σε μια λίγκα eFootball (ιστοσελίδα). Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
+Απάντα ΜΟΝΟ με ένα αντικείμενο JSON σε μία γραμμή, χωρίς κείμενο πριν ή μετά και χωρίς markdown. Γράψε μόνο τα πεδία που έχουν τιμή (πάντα το intent).
 Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"player2":string|null,"max_price":number|null,"min_ovr":number|null,"topic":one of ${JSON.stringify(TOPICS)}|null,"squad":one of ${JSON.stringify(SQUAD)}|null,"reply":string|null}
 friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
 money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
@@ -58,14 +59,16 @@ async function ask(user: string): Promise<string> {
       headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: Deno.env.get("ASSISTANT_MODEL") || "claude-haiku-5-5",
-        max_tokens: 200,
+        max_tokens: 700,
         system: SYSTEM,
-        messages: [{ role: "user", content: user }, { role: "assistant", content: "{" }],
+        messages: [{ role: "user", content: user }],
       }),
     });
     if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 200));
     const d = await r.json();
-    return "{" + (d.content?.[0]?.text ?? "");
+    const t = (d.content ?? []).find((c: any) => c?.type === "text");
+    if (d.stop_reason && d.stop_reason !== "end_turn") console.log("assistant stop: " + d.stop_reason);
+    return t?.text ?? "{}";
   }
   if (openai) {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -119,6 +122,7 @@ Deno.serve(async (req) => {
     const m = out.match(/\{[\s\S]*\}/);
     let parsed: unknown = {};
     try { parsed = m ? JSON.parse(m[0]) : {}; } catch { parsed = {}; }
+    if (!m || (parsed as any)?.intent === "other") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
     return json({ intent: clean(parsed), left });
   } catch (e) {
     console.error(String(e));
