@@ -221,3 +221,19 @@
 4. **Γράψε στο WORKLOG** την πηγή, την ημερομηνία και ποιες τιμές άλλαξαν (πλήθος + δείγμα).
 
 Ερώτημα για να ξαναβγάλεις τη λίστα: `select * from efel_backup.price_check_20261205 order by note, abs(ln(ratio)) desc;`
+
+
+## ⏳ Για το ChatGPT: ολοκλήρωση τιμών GP (Billy, 05/12 βράδυ) — πριν την Πέμπτη 10/12
+
+**Πού είμαστε (έλεγχος Claude στη βάση, 05/12 20:45):** έγιναν 23 διορθώσεις (4 από screenshots του Billy, 19 με διπλή επιβεβαίωση PES Master + eFootball攻略Lab). Openda 70.000 ✓. Μένουν **132 κάρτες OVR ≥72 στα 5.000** (π.χ. Pulišić 79, Gulácsi 79, Quiñones 79, Hulk 78, Fabinho 78, Boniface 78) και ~750 κάρτες της λίστας `efel_backup.price_check_20261205` χωρίς διπλή επιβεβαίωση.
+
+**Απόφαση Billy:** κύρια πηγή το **eFootball攻略Lab** (game.technophere.com/efootball/player/<slug>-<id>/). Συμφωνεί με το παιχνίδι (Openda 70.000, Mbappé 450.000, Vitinha/Vinícius 420.000, Kane 300.000). Ο κανόνας «και οι δύο πηγές» αφήνει πίσω πάρα πολλές κάρτες.
+
+**Βήματα:**
+1. **Αντίγραφο πρώτα:** `create table efel_backup.players_price_20261205_pre as select id, price, gp from players;`
+2. **Ταυτότητα κάρτας:** για κάθε κάρτα της EFEL, το ID της πηγής πρέπει να είναι η κάρτα που **δείχνει** η EFEL (STANDARD_CARD_DISPLAY → cardId· αλλιώς το ID του κωδικού). Έλεγξε ότι θέση και OVR συμφωνούν. Αν όχι, μην αλλάξεις — στη λίστα για τον Billy.
+3. **Σειρά:** (α) οι 132 στα 5.000 με OVR ≥72, από το μεγαλύτερο OVR· (β) οι υπόλοιπες της `price_check_20261205`· (γ) αν μένει χρόνος, ολόκληρος ο κατάλογος OVR ≥70.
+4. **Ενημέρωση:** `players.price` και `players.gp` στην τιμή του 攻略Lab. Ποτέ `roster.paid` ή παλιές αγορές.
+5. **Διαφωνίες:** όπου το PES Master δίνει άλλη τιμή ή η κάρτα δεν βρίσκεται, μην αλλάξεις· πίνακας `efel_backup.price_disputes_20261205(id, name, pos, ovr, efel, lab, pesmaster, note)` για να τις δει ο Billy στο παιχνίδι.
+6. **Αναφορά στο WORKLOG:** πόσες άλλαξαν, πόσες έμειναν στα 5.000 με OVR ≥72 (στόχος 0 ή μόνο όσες δεν υπάρχουν ως Standard), πόσες διαφωνίες.
+7. **Έλεγχος στο τέλος:** `select count(*) from players where price=5000 and ovr>=72;` και 5 τυχαία δείγματα σε σύγκριση με τη σελίδα της πηγής.
