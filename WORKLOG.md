@@ -1249,3 +1249,42 @@ Reviewed 284 exact base-ID candidates. Display 106 confirmed lower Standard edit
 | Aaron Wan-Bissaka | s84000956 | 114876 | 34000 | 32000 |
 | Noussair Mazraoui | s84005969 | 119889 | 34000 | 32000 |
 | Nicolas Jackson | s84026950 | 140870 | 76000 | 70000 |
+
+## Ολοκλήρωση ελέγχου τιμών GP της λίστας 05/12/2026
+
+**10 κάρτες άλλαξαν τιμή. Από τις 132 με OVR ≥72 στα 5.000 GP διορθώθηκαν 6 και έμειναν 126.** Και οι 126 έχουν εγγραφή για έλεγχο στο παιχνίδι. Ελέγχθηκαν οι 737 μοναδικές κάρτες του `efel_backup.price_check_20261205`, αρχίζοντας από τις 132 σε φθίνουσα σειρά OVR. Από τις 737, οι 120 είχαν ήδη τη σωστή τιμή και ένδειξη GP. Άλλες 607 μπήκαν στον πίνακα διαφωνιών. Η προαιρετική επέκταση στο σύνολο των 6.892 καρτών OVR ≥70 εκκρεμεί.
+
+Πριν από τις αλλαγές δημιουργήθηκε το `efel_backup.players_price_20261205_pre` με `id, price, gp` για 18.145 παίκτες. Η αντιπαραβολή με την παραγωγή έδωσε 0 αποκλίσεις. Η κύρια πηγή ήταν το eFootball攻略Lab. Για την ταυτότητα ελέγχθηκαν το εμφανιζόμενο ID (`STANDARD_CARD_DISPLAY.cardId` ή ID κωδικού), ο τύπος Standard, η θέση και το βασικό OVR που δείχνει η EFEL. Και στις 10 διορθώσεις η τιμή του PES Master για το ίδιο ID συμφώνησε με το Lab. Η συναλλαγή έλεγξε τις παλιές τιμές πριν ενημερώσει τα `players.price` και `players.gp`. Οι εγγραφές αγορών και το `roster.paid` έμειναν ανέπαφα.
+
+| Κάρτα και πηγή | EFEL ID | Εμφανιζόμενη θέση / OVR | Πριν (GP) | Μετά (GP) |
+|---|---:|---|---:|---:|
+| [Christian Pulišić](https://game.technophere.com/efootball/player/christian-pulisic-112104/) | 112104 | SS 79 | 5.000 | 76.000 |
+| [Sano Kaishu](https://game.technophere.com/efootball/player/sano-kaishu-128774/) | 128774 | DMF 76 | 5.000 | 47.000 |
+| [Vincent Sierro](https://game.technophere.com/efootball/player/vincent-sierro-126353/) | 126353 | CMF 74 | 5.000 | 15.000 |
+| [Yan Matheus](https://game.technophere.com/efootball/player/yan-matheus-110566/) | 110566 | RWF 73 | 5.000 | 14.000 |
+| [Carney Chukwuemeka](https://game.technophere.com/efootball/player/carney-chukwuemeka-143418/) | 143418 | CMF 73 | 5.000 | 20.000 |
+| [Kerim Alajbegović](https://game.technophere.com/efootball/player/kerim-alajbegovic-173637/) | 173637 | LWF 72 | 5.000 | 18.000 |
+| [Thorgan Hazard](https://game.technophere.com/efootball/player/thorgan-hazard-63916/) | 63916 | LWF 74 | 32.000 | 22.000 |
+| [Derik Lacerda](https://game.technophere.com/efootball/player/derik-lacerda-137271/) | 137271 | CF 71 | 5.000 | 9.800 |
+| [Takai Kota](https://game.technophere.com/efootball/player/takai-kota-148035/) | 148035 | CB 71 | 5.000 | 13.000 |
+| [Vózinha](https://game.technophere.com/efootball/player/vozinha-170522/) | 170522 | GK 71 | 5.000 | 8.000 |
+
+**Πίνακας ελέγχου στο παιχνίδι:** `efel_backup.price_disputes_20261205`. Οι κατηγορίες παρακάτω μετρούν μία φορά κάθε κάρτα, κατά κύριο λόγο εκκρεμότητας. Στη στήλη `note` αναφέρονται το εμφανιζόμενο ID, η θέση, το OVR και τυχόν πρόσθετες αποκλίσεις. Κενή τιμή πηγής σημαίνει ότι δεν τεκμηριώθηκε ποσό. Η αδυναμία ανάκτησης της σελίδας δεν αποδεικνύει ότι η Standard κάρτα απουσιάζει από το παιχνίδι.
+
+| Κύριος λόγος ελέγχου | Από τις 737 | Από τις 126 που έμειναν στα 5.000 GP με OVR ≥72 |
+|---|---:|---:|
+| Δεν επαληθεύτηκε η σελίδα ή το ID της πηγής | 509 | 94 |
+| Απόκλιση στην ταυτότητα, τη θέση ή το OVR | 19 | 4 |
+| Χωρίς τεκμηριωμένη θετική τιμή GP στο Lab | 30 | 24 |
+| Διαφορετικές τιμές στο Lab και στο PES Master | 49 | 4 |
+| **Σύνολο** | **607** | **126** |
+
+Ο τελικός έλεγχος `select count(*) from public.players where price=5000 and ovr>=72` επέστρεψε **126**. Η σύγκριση όλων των γραμμών με το αντίγραφο βρήκε ακριβώς 10 αλλαγμένες κάρτες και 0 αλλαγές στις 607 του πίνακα ελέγχου. Πέντε τυχαίες διορθώσεις από τη ζωντανή βάση συμφώνησαν σε ταυτότητα και ποσό με τις σελίδες Lab του παραπάνω πίνακα: Sano Kaishu 47.000, Thorgan Hazard 22.000, Vincent Sierro 15.000, Christian Pulišić 76.000 και Vózinha 8.000 GP. Για τον Vózinha χρησιμοποιήθηκε το περιεχόμενο της σελίδας που είχε ανακτηθεί στον ίδιο έλεγχο, καθώς η επαναφόρτωσή της δεν ήταν διαθέσιμη.
+
+Για να εμφανιστούν πρώτα οι 126 κάρτες προτεραιότητας και, μέσα σε αυτές, τα μεγαλύτερα OVR:
+
+```sql
+select id, name, pos, ovr, efel, lab, pesmaster, note
+from efel_backup.price_disputes_20261205
+order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
+```
