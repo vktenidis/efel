@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod156').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod157').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod156').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod156').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod157').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod157').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -3765,7 +3765,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod156" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod157" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
