@@ -835,5 +835,14 @@
     "file": "assets/crests/other/kitchee-sc-2.png",
     "source": "https://en.wikipedia.org/wiki/File:Kitchee_SC_crest.svg (από τον Billy, 05/12/2026)",
     "abbr": "KIT"
+  },
+  {
+    "league": "Brasileirão",
+    "name": "Athletico Paranaense",
+    "slug": "athletico-paranaense",
+    "color": "#d01a20",
+    "file": "assets/crests/brasileirao/athletico-paranaense.png",
+    "source": "Σήμα από τον Billy (05/12/2026), μαύρο → λευκό για σκούρο φόντο",
+    "abbr": "CAP"
   }
 ]
