@@ -2034,3 +2034,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
   color: #9fe2d1;
 }
 #view[data-route="calendar"] .cal-side .who-club:hover { background: #203b55; }
+
+/* 05/12 (Claude): προφίλ διοργανωτή */
+.lv-box.lv-admin{border-color:#f6b81c;background:linear-gradient(135deg,#1a1606,#0a1426 60%)}
+.lv-box.lv-admin .lv-head b{color:#ffd56a}

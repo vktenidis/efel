@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod157').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod158').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod157').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod157').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod158').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod158').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -1206,8 +1206,8 @@ function vFame(){const hl=S.leagues.find(l=>l.kind==='human')?.id,champs=(S.arch
    ${sec('⚽ Χρυσές Μπάλες',A('golden_ball').map(a=>`<div class="fame-row">${efelCard(spid(a.player_id),70)}<div><b>Σεζόν ${a.season_no}</b> · ${esc(pl(spid(a.player_id)).name)}<small>${tlink(sid(a.club_id))} · ${a.value} γκολ</small></div></div>`).join(''),'Κανένας νικητής ακόμα. Δηλώστε τους σκόρερ μετά από κάθε αγώνα.')}
    ${sec('🔥 Οι πιο δραστήριοι',A('most_played').map(a=>`<div class="fame-row">${crest(team(sid(a.club_id)),34)}<div><b>Σεζόν ${a.season_no}</b> · ${a.manager_id?esc(S.names[a.manager_id]||'Manager'):tlink(sid(a.club_id))}<small>${tlink(sid(a.club_id))} · ${a.value} ματς</small></div></div>`).join(''),'Θα βραβευτεί όποιος παίξει τα περισσότερα ματς (αγώνες και φιλικά) στη σεζόν.')}
    ${sec('⬇️ Υποβιβασμοί',S.news.filter(n=>n.type==='relegation').map(n=>`<div class="fame-row">${crest(team(n.down),34)}<div><b>Σεζόν ${n.season}</b> · ${tlink(n.down)}<small>${n.manager?esc(S.names[n.manager]||'Manager')+' · απόλυση · ':''}ανέβηκε η ${tname(n.up)}</small></div></div>`).join(''),'Κανένας υποβιβασμός ακόμα.')}
-   ${sec('🎖️ Θρύλοι της EFEL (level 10)',Object.entries(S.levels||{}).filter(([u,v])=>v.level>=10).map(([u,v])=>`<div class="fame-row">${avatar(u,34)}<div><b>${esc(S.names[u]||'Manager')}</b><small>${v.xp.toLocaleString('el-GR')} XP</small></div></div>`).join(''),'Κανένας manager δεν έχει φτάσει ακόμα στο level 10.')}
-   ${sec('📈 Levels managers',Object.entries(S.levels||{}).sort((a,b)=>b[1].xp-a[1].xp).slice(0,10).map(([u,v],i)=>`<div class="fame-row">${avatar(u,34)}<div><b>${i+1}. ${esc(S.names[u]||'Manager')}</b><small>Level ${v.level} · ${v.xp.toLocaleString('el-GR')} XP</small></div></div>`).join(''),'Τα XP μαζεύονται από αγώνες, φιλικά, μεταγραφές και κάθε δραστηριότητα στη λίγκα.')}
+   ${sec('🎖️ Θρύλοι της EFEL (level 10)',Object.entries(S.levels||{}).filter(([u,v])=>v.level>=10&&!isAdm(u)).map(([u,v])=>`<div class="fame-row">${avatar(u,34)}<div><b>${esc(S.names[u]||'Manager')}</b><small>${v.xp.toLocaleString('el-GR')} XP</small></div></div>`).join(''),'Κανένας manager δεν έχει φτάσει ακόμα στο level 10.')}
+   ${sec('📈 Levels managers',Object.entries(S.levels||{}).filter(([u])=>!isAdm(u)).sort((a,b)=>b[1].xp-a[1].xp).slice(0,10).map(([u,v],i)=>`<div class="fame-row">${avatar(u,34)}<div><b>${i+1}. ${esc(S.names[u]||'Manager')}</b><small>Level ${v.level} · ${v.xp.toLocaleString('el-GR')} XP</small></div></div>`).join(''),'Τα XP μαζεύονται από αγώνες, φιλικά, μεταγραφές και κάθε δραστηριότητα στη λίγκα.')}
    ${sec('⭐ Club legends',L.length?`<div class="fame-legends">${L.map(l=>`<div class="fame-legend">${efelCard(spid(l.player_id),110)}<small>${tlink(sid(l.club_id))} · ${l.reason==='golden_ball'?'Χρυσή Μπάλα':'3 σεζόν'} (${l.season_no})</small></div>`).join('')}</div>`:'','Legend γίνεται όποιος μείνει 3 σεζόν στον ίδιο σύλλογο ή πάρει τη Χρυσή Μπάλα.')}`}
 function vMore(){
   function link(route,description){
@@ -2169,11 +2169,14 @@ const LV_T=[0,100,250,450,700,1000,1400,1900,2500,3200];
 const LV_PERK={2:'Χάλκινο περίγραμμα στο προφίλ',3:'+1 κρυφή προσφορά ανά γύρο',4:'+1 πληρωμένο φιλικό σε κάθε μισό της σεζόν',5:'Ασημένιο περίγραμμα · +1 ανοιχτό αίτημα scouting',6:'Αναφορά αντιπάλου πριν από τον αγώνα',7:'Ο βοηθός δεν παραιτείται ποτέ',8:'Χρυσό περίγραμμα · +5% στα εισιτήρια φιλικών',9:'Δικό σου πρωτοσέλιδο μία φορά τη σεζόν',10:'Σήμα «Θρύλος της EFEL» στο Hall of Fame'};
 const LV_XP=[['Αγώνας πρωταθλήματος που επιβεβαιώθηκε','30 (+10 νίκη)'],['Φιλικό που επιβεβαιώθηκε','10 · έως 5 τη βδομάδα'],['Επιβεβαίωση σκορ μέσα σε 24 ώρες','5'],['Live μετάδοση αγώνα','15 · έως 3 τη βδομάδα'],['Μεταγραφή που ολοκληρώθηκε','10'],['Ανακάλυψη που εγκρίθηκε (scouting)','20'],['Δήλωση ή σκόρερ μετά τον αγώνα','3 · μία φορά ανά αγώνα'],['Ψήφος στον ρυθμό λίγκας','5'],['Χρήση του βοηθού','1 · έως 5 τη μέρα']];
 S.levels={};
-function lvOf(uid){return S.levels?.[uid]||{xp:0,level:1}}
+/* 05/12 (Claude): ο διοργανωτής (is_admin) δεν έχει XP/levels — προφίλ «Διοργανωτής», εκτός πινάκων levels */
+const isAdm=uid=>!!S.prof?.[uid]?.is_admin;
+function lvOf(uid){if(isAdm(uid))return {xp:0,level:1,admin:true};return S.levels?.[uid]||{xp:0,level:1}}
 function lvl(uid){return lvOf(uid).level||1}
 function bidLimit(){return (cfg().bidsPerRound||8)+(lvl(S.me)>=3?1:0)}
 async function loadLevels(){if(!sb)return;try{const {data,error}=await sb.rpc('efel_levels');if(error)return;const m={};for(const r of data||[])m[r.user_id]={xp:r.xp,level:r.level};S.levels=m;if(S.loaded)render(true)}catch(e){}}
-function lvBox(uid){const L=lvOf(uid),n=L.level||1,lo=LV_T[n-1],hi=LV_T[n]??null,pct=hi?Math.round((L.xp-lo)/(hi-lo)*100):100;
+function lvBox(uid){if(isAdm(uid))return `<div class="lv-box lv-admin"><div class="lv-head"><b>Διοργανωτής</b><span>χωρίς levels και XP</span></div><small class="muted">Διαχειρίζεται τη λίγκα: εγκρίνει managers, ανοίγει γύρους προσφορών, κρίνει αγώνες και ενστάσεις.</small></div>`;
+  const L=lvOf(uid),n=L.level||1,lo=LV_T[n-1],hi=LV_T[n]??null,pct=hi?Math.round((L.xp-lo)/(hi-lo)*100):100;
   return `<div class="lv-box lv-${n>=8?'g':n>=5?'s':n>=2?'b':'n'}"><div class="lv-head"><b>Level ${n}</b><span>${(L.xp||0).toLocaleString('el-GR')} XP${hi?` · ${(hi-L.xp).toLocaleString('el-GR')} ως το level ${n+1}`:' · ανώτατο'}</span><button class="qm" data-act="help" data-id="levels" aria-label="Πώς ανεβαίνω">?</button></div>${bar(pct,100,'ok')}
    ${hi?`<small class="muted">Επόμενο: ${esc(LV_PERK[n+1])}</small>`:''}</div>`}
 S.relMoves=[];
@@ -2841,7 +2844,7 @@ A.toFr=()=>$('.frs')?.scrollIntoView({behavior:'smooth',block:'start'});
 /* καρτέλα αγώνα: κανόνισε ώρα, δήλωσε σκορ, ένσταση */
 {const base=matchHTML;matchHTML=function(id){let h=base(id);const m=S.allMatches.find(x=>x.id===id),mt=myTeam();if(!m||!mt||(m.home!==mt.id&&m.away!==mt.id))return h;
   const st=m.status==='final'?null:mState(m,mt);
-  const opp=m.home===mt.id?m.away:m.home,ot=team(opp),rep6=st&&lvl(S.me)>=6&&ot?(()=>{const sd=standings(m.league_id).find(x=>x.id===opp),top=(ot.roster||[]).map(r=>pl(r.pid)).sort((a,b)=>b.price-a.price).slice(0,3);
+  const opp=m.home===mt.id?m.away:m.home,ot=team(opp),rep6=st&&(lvl(S.me)>=6||S.owner)&&ot?(()=>{const sd=standings(m.league_id).find(x=>x.id===opp),top=(ot.roster||[]).map(r=>pl(r.pid)).sort((a,b)=>b.price-a.price).slice(0,3);
     return `<div class="opp-report"><div class="ph">${ico('chart','gold')}<b>Αναφορά αντιπάλου</b><small class="muted">level 6</small></div><p class="small">${sd?`Φόρμα: ${(sd.form||[]).slice(-5).map(x=>`<i class="fm ${x}">${x==='W'?'Ν':x==='D'?'Ι':'Η'}</i>`).join('')||'—'} · γκολ ${sd.gf}:${sd.ga}`:''}${xiAvg(ot)?` · ενδεκάδα ${xiAvg(ot)}`:''}</p>${top.length?`<p class="small">Κλειδιά: ${top.map(p=>plink(p.id)).join(', ')}</p>`:''}</div>`})():'';
   const plan=m.status==='final'?'':(st.k==='league'||st.k==='pre')&&!S.owner?`<div class="mplan ms-${st.k}"><div class="ph">${ico('cal','gold')}<b>${st.k==='pre'?'Πριν από τη σεζόν':'Τον κρίνει η λίγκα'}</b></div><p class="small">${st.k==='pre'?'Οι αγώνες πρωταθλήματος ανοίγουν όταν η διοργάνωση ξεκινήσει τη σεζόν.':st.lab+'. Σκορ δηλώνεται μόνο με σύλλογο που έχει manager· '+(cfg().forfeitMode==='walkover'?'ο αγώνας κατακυρώνεται 3-0 υπέρ σου.':'ο αγώνας κρίνεται με προσομοίωση από τα ρόστερ.')}</p></div>`:`<div class="mplan"><div class="ph">${ico('cal','gold')}<b>Κανόνισε τον αγώνα</b></div><ol class="small"><li>Συμφωνήστε ώρα: ${m.tagreed?`<b>${fmtDT(m.tagreed)}</b> ✓`:'στείλε μία ώρα ή αποδέξου την πρόταση του αντιπάλου.'}</li><li>Παίξτε στο eFootball (φιλικός αγώνας με τον αντίπαλο) με τα ρόστερ της EFEL.</li><li>Ένας από τους δύο δηλώνει το σκορ με screenshot· ο άλλος το επιβεβαιώνει.</li></ol><div class="row" style="gap:6px">${timeUI(m,mt)}<button class="pbtn sm" data-act="gomd" data-id="${m.id}">Δήλωση σκορ ${ico('chev')}</button></div></div>`;
   const cp=['final','reported','disputed'].includes(m.status)&&!m.sim?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-act="cpNew" data-id="m|${m.id}">Ένσταση για παράβαση κανονισμού</button></div>`:'';
@@ -3765,7 +3768,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod157" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod158" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
@@ -3773,7 +3776,7 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
   let res=null;try{res=await ASTX.local(text);if(!res){if(intern)res=PERS.internFail();else if(!sb||!S.me||!ASTX.worthRemote(text))res={...ASTX.HELP,text:`Δεν σε κατάλαβα ρε ${esc(PERS.name())}. Πες το μου πιο απλά. `+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.left===0)resignNow=true}}}
   catch(e){const msg=String(e?.message||'');if(/όριο|limit|429/i.test(msg)){resignNow=true;res=PERS.internFail()}else res={text:esc(msg||'Κάτι πήγε στραβά.'),btns:[]}}
   if(!intern&&st.n>=PERS.limit)resignNow=true;
-  if(lvl(S.me)>=7)resignNow=false;
+  if(lvl(S.me)>=7||S.owner)resignNow=false;
   if(sb&&S.me)sb.rpc('efel_xp_assistant').then(()=>{},()=>{});
   if(st.n===1&&!intern&&res&&!res.run&&!res.system&&!/(γει|καλημ|καλησπ|καλησπέ|χαίρ|χαιρ|hello|hi\b|yo\b|έλα|ελα|καλώς|καλως|τι κάνεις|τι κανεις|τι λέει|τι λεει)/i.test(text))res={...res,text:`Έλα ${esc(PERS.name())}, πες και μια καλησπέρα ρε φίλε… `+res.text};
   {const left=think-(Date.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left))}
