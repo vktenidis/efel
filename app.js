@@ -549,7 +549,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod155').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod156').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -584,8 +584,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod155').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod155').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod156').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod156').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -3665,10 +3665,29 @@ S.dm=null;S.dmList=[];S.dmLoaded=false;S.dmBusy=false;let dmTimer=null;
 async function dmLoad(u){if(!sb||!S.me||!u)return;const {data,error}=await sb.from('manager_messages').select('id,sender,recipient,body,created_at').or(`sender.eq.${u},recipient.eq.${u}`).order('id',{ascending:false}).limit(60);
   if(S.dm!==u)return;if(!error){S.dmList=(data||[]).reverse();S.dmLoaded=true}}
 function dmStop(){clearInterval(dmTimer);dmTimer=null}
-function dmHTML(){const u=S.dm,t=S.all.find(x=>x.manager===u),on=S.online.has(u),L=S.dmList,canSend=!!myTeam()&&!!t;
-  return `<div class="dm-bar"><button type="button" class="ghost sm" data-act="dmBack" aria-label="Πίσω στη συνομιλία όλων">‹ Όλοι</button>${t?crest(t,22):''}<div><b>${esc(S.names[u]||'Manager')}</b><small>${t?esc(t.name)+' · ':''}${on?'συνδεδεμένος τώρα':'ιδιωτικά'}</small></div></div>
+function dmHTML(){const u=S.dm,t=S.all.find(x=>x.manager===u),on=S.online.has(u),L=S.dmList,canSend=!!myTeam()&&!!t,card=S.dmCard&&!!t;
+  const bar=`<div class="dm-bar"><button type="button" class="ghost sm" data-act="dmBack" aria-label="Πίσω στη συνομιλία όλων">‹ Όλοι</button>${t?crest(t,22):''}<div><b>${esc(S.names[u]||'Manager')}</b><small>${t?esc(t.name)+' · ':''}${on?'συνδεδεμένος τώρα':'ιδιωτικά'}</small></div>${t?`<button type="button" class="dm-cardbtn ${card?'on':''}" data-act="dmCard" aria-pressed="${card}" aria-label="${card?'Πίσω στα μηνύματα':'Καρτέλα: αγώνας, φιλικά, σχέση συλλόγων'}">${card?'Μηνύματα':'Καρτέλα'}</button>`:''}</div>`;
+  if(card)return bar+relHTML(t);
+  return `${bar}
    <div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.dmLoaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.sender===S.me;return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${esc(fmtDT(m.created_at))}</small>${esc(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος· τα βλέπετε μόνο εσείς οι δύο.</div>'}</div>
    ${canSend?`<form class="ast-in" id="dm_form" autocomplete="off"><input id="dm_q" maxlength="1000" placeholder="Ιδιωτικό μήνυμα" aria-label="Ιδιωτικό μήνυμα" enterkeyhint="send"><button class="ast-send" aria-label="Στείλε" ${S.dmBusy?'disabled':''}>${AST_ICON.send}</button></form>`:`<p class="small muted ast-left">${t?'Ιδιωτικά γράφουν μόνο οι managers.':'Ο manager δεν είναι πια ενεργός.'}</p>`}`}
+/* 05/12 (Claude): καρτέλα σχέσης μέσα στην ιδιωτική συνομιλία — αγώνας πρωταθλήματος, φιλικό, ιστορικό μεταξύ των δύο συλλόγων */
+function relHTML(t){const mt=myTeam();
+  if(!mt)return `<div class="ast-log chat-log rel"><div class="rel-sec"><p class="muted small">Η καρτέλα δείχνει τη σχέση με τον σύλλογό σου. Διάλεξε σύλλογο για να τη δεις.</p><button type="button" class="ghost sm" data-act="tinfo" data-id="${esc(t.id)}">Στοιχεία ${esc(t.name)}</button></div></div>`;
+  const pair=x=>(x.home===mt.id&&x.away===t.id)||(x.home===t.id&&x.away===mt.id),opp=x=>x.home===mt.id?x.away:x.home;
+  const rec=(L,h,a)=>L.reduce((r,x)=>{const my=x.home===mt.id?x[h]:x[a],op=x.home===mt.id?x[a]:x[h];if(my==null||op==null)return r;r[my>op?0:my===op?1:2]++;return r},[0,0,0]);
+  const ms=S.allMatches.filter(pair).sort((a,b)=>a.md-b.md),next=ms.find(m=>m.status!=='final'),lg=rec(ms.filter(m=>m.status==='final'),'hs','as');
+  const frs=(S.friendlies||[]).filter(pair),frOn=frs.filter(f=>['proposed','open','scheduled','reported','disputed','seen'].includes(f.status)).sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0))[0],fr=rec(frs.filter(f=>f.status==='final'),'hg','ag');
+  const trs=(S.offers||[]).filter(o=>o.status==='done'&&((o.from===mt.id&&o.to===t.id)||(o.from===t.id&&o.to===mt.id))).length;
+  const wdl=r=>r[0]+r[1]+r[2]?`<b class="rel-w">${r[0]}</b>-<b class="rel-d">${r[1]}</b>-<b class="rel-l">${r[2]}</b>`:'<span class="muted">—</span>';
+  const mStat=m=>m.status==='reported'?'περιμένει επιβεβαίωση σκορ':m.tagreed?'ώρα: '+esc(fmtDT(m.tagreed)):m.slots?.length?'έχει γίνει πρόταση ώρας':'δεν έχει κανονιστεί ώρα';
+  const fStat={proposed:'πρόσκληση σε αναμονή',open:'ανοιχτό',scheduled:'κανονισμένο',reported:'περιμένει επιβεβαίωση σκορ',disputed:'σε διαφωνία',seen:'σε αναμονή'};
+  return `<div class="ast-log chat-log rel">
+   <div class="rel-vs">${crest(mt,34)}<span>vs</span>${crest(t,34)}</div>
+   <div class="rel-sec"><h4>ΠΡΩΤΑΘΛΗΜΑ</h4>${next?`<p><b>${next.md}η αγωνιστική</b> · ${next.home===mt.id?'έδρα σου':'έδρα του'}<br><small class="muted">προτεινόμενη ${esc(fmtD(mdDate(next.md)))} · ${mStat(next)}</small></p><button type="button" class="pbtn sm" data-act="mcard" data-id="${esc(next.id)}">Κανόνισε τον αγώνα</button>`:`<p class="muted small">${ms.length?'Οι αγώνες σας φέτος έχουν παιχτεί.':'Δεν παίζετε στο ίδιο πρωτάθλημα.'}</p>`}</div>
+   <div class="rel-sec"><h4>ΦΙΛΙΚΟ</h4>${frOn?`<p>${fStat[frOn.status]||'σε εξέλιξη'}${frOn.time_agreed?` · <small class="muted">${esc(fmtDT(frOn.time_agreed))}</small>`:''}</p><button type="button" class="ghost sm" data-act="frGo" data-id="${esc(frOn.id)}">Άνοιγμα φιλικού</button>`:`<p class="muted small">Δεν έχετε ανοιχτό φιλικό.</p><button type="button" class="pbtn sm" data-act="frNew" data-id="${esc(t.id)}">Πρόσκληση σε φιλικό</button>`}</div>
+   <div class="rel-sec"><h4>Η ΣΧΕΣΗ ΣΑΣ</h4><div class="rel-grid"><span>Πρωτάθλημα</span><span>${wdl(lg)}</span><span>Φιλικά</span><span>${wdl(fr)}</span><span>Μεταγραφές μεταξύ σας</span><span>${trs||'<span class="muted">—</span>'}</span></div><small class="muted">Νίκες-ισοπαλίες-ήττες από τη δική σου πλευρά, φετινή σεζόν.</small></div>
+   <div class="rel-sec rel-foot"><button type="button" class="ghost sm" data-act="tinfo" data-id="${esc(t.id)}">Στοιχεία ${esc(t.name)}</button></div></div>`}
 async function dmOpen(u){if(!/^[0-9a-f-]{36}$/i.test(u)||u===S.me)return;if(S.dm!==u){S.dmList=[];S.dmLoaded=false}S.dm=u;S.hubTab='chat';
   if(astShown())astOpen(true);else astOpen();await dmLoad(u);astOpen(true);
   dmStop();dmTimer=setInterval(async()=>{if(!S.dm||!astShown()||S.hubTab!=='chat')return dmStop();const n=S.dmList.length;await dmLoad(S.dm);if(S.dmList.length!==n)astOpen(true)},10000)}
@@ -3746,7 +3765,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod155" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod156" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
@@ -3765,7 +3784,7 @@ Object.assign(A,{
   astSay(v){astAsk(v)},
   astSugg(){S.ast.sugg=S.ast.sugg===false;astOpen(true);const log=$('#ast_log');if(log)log.scrollTop=log.scrollHeight;$('#mb .ast-tips')?.focus({preventScroll:true})},
   hubTab(v){S.hubTab=v==='chat'?'chat':'ast';if(v==='chat'&&S.hubTab==='chat')S.dm=null;LS.set('hub',S.hubTab);astOpen(true)},
-  dmOpen(u){dmOpen(u)},dmBack(){S.dm=null;dmStop();astOpen(true)},
+  dmOpen(u){S.dmCard=false;dmOpen(u)},dmBack(){S.dm=null;S.dmCard=false;dmStop();astOpen(true)},dmCard(){S.dmCard=!S.dmCard;astOpen(true)},
   async chatDel(id){try{await rpc('efel_chat_delete',{p_id:+id});S.chat.list=S.chat.list.filter(m=>String(m.id)!==String(id));astOpen(true)}catch(e){toast(e?.message||'Δεν σβήστηκε')}},
   astBtn(v){const [k,j]=String(v).split('|').map(Number),m=S.ast.log[k];const b=m?.btns?.[j];if(!b||m.used)return;m.used=1;if(b[3]==='m'){if(b[0]==='Άκυρο'){astOpen(true);return}b[1]()}else{closeM();b[1]()}}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='chat_form')return;e.preventDefault();const q=$('#chat_q'),v=q.value.trim();if(!v||S.chat.busy)return;

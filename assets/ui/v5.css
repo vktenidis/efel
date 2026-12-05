@@ -1973,3 +1973,18 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .em-row .lnk { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .em-row .pbtn { min-height:36px; padding:0 12px; }
 @media (max-width:420px){ .em-row { grid-template-columns:minmax(0,1fr) auto auto auto; gap:6px; } .em-row .muted { display:none; } }
+
+/* 05/12 (Claude): καρτέλα σχέσης στην ιδιωτική συνομιλία */
+.coach-ast .dm-cardbtn{margin-left:auto;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid #f6b81c;background:transparent;color:#ffd56a;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.coach-ast .dm-cardbtn.on{background:#f6b81c;color:#10213a}
+.coach-ast .rel{display:grid;gap:10px;align-content:start}
+.coach-ast .rel-vs{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0}
+.coach-ast .rel-vs span{color:#9fb3d1;font-size:13px;font-weight:700;letter-spacing:.06em}
+.coach-ast .rel-sec{display:grid;gap:6px;justify-items:start;padding:10px 12px;border:1px solid #1e3350;border-radius:12px;background:#0f2038}
+.coach-ast .rel-sec h4{margin:0;color:#ffe2a1;font-size:13px;letter-spacing:.04em}
+.coach-ast .rel-sec p{margin:0;color:#e6eef9;font-size:14px;line-height:1.35}
+.coach-ast .rel-sec small{font-size:12px}
+.coach-ast .rel-grid{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;font-size:14px;color:#e6eef9}
+.coach-ast .rel-grid>span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.coach-ast .rel-w{color:#4cd28a}.coach-ast .rel-d{color:#ffd56a}.coach-ast .rel-l{color:#ff7a7a}
+.coach-ast .rel-foot{background:none;border:0;padding:0}
