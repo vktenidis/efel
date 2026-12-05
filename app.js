@@ -556,7 +556,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod168').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod169').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -591,8 +591,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod168').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod168').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod169').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod169').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2290,7 +2290,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod168')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod169')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3627,10 +3627,27 @@ const ASTX=(()=>{
   function learn(raw,intent){if(!intent||!intent.intent||['help','unknown','chat','other','feedback','scout'].includes(intent.intent)||intent.date||intent.time)return;
     const L=LS.get('ast_learn',{}),k=T(raw);L[k]=intent;const ks=Object.keys(L);if(ks.length>150)delete L[ks[0]];LS.set('ast_learn',L)}
 
-  /* ---------- fallback στο API: στέλνει μόνο το κείμενο και ελάχιστο πλαίσιο ---------- */
+  /* 06/12 (Claude): σύντομα πραγματικά στοιχεία της λίγκας για τον βοηθό (μόνο ό,τι βλέπει ήδη ο manager) */
+  function facts(){const c=cfg(),mt=myTeam(),F=[],strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),eu=u=>strip(exactMoney(u));
+    try{F.push(`Φάση: ${({draft:'χτίσιμο ομάδων',season:'σεζόν',offseason:'εκτός σεζόν'})[c.phase]||c.phase||'—'} · σεζόν ${c.seasonNo??1} · μεταγραφική: ${strip(windowText())}`);
+      F.push(c.biddingOpen?`Γύρος κρυφών προσφορών ${c.round} ανοιχτός ως ${c.deadline}, έως ${c.bidsPerRound} προσφορές ανά γύρο`:'Κανένας ανοιχτός γύρος κρυφών προσφορών');
+      if(c.seasonStart)F.push(`1η αγωνιστική (προτεινόμενη): ${fmtD(new Date(c.seasonStart+'T12:00:00Z'))}`);
+      F.push(`Ρόστερ: όριο ${MAXR}, στο χτίσιμο έως ${c.buildMax||SQT}, για να δηλώσεις σκορ τουλάχιστον ${c.squadMin||23}${c.minZone?`, ελάχιστα GK ${c.minZone.GK} DEF ${c.minZone.DEF} MID ${c.minZone.MID} FWD ${c.minZone.FWD}`:''}, μέγιστα GK ${QUOTA.GK} DEF ${QUOTA.DEF} MID ${QUOTA.MID} FWD ${QUOTA.FWD}`);
+      F.push(`Έσοδα: νίκη ${eu(c.winBonus)}, ισοπαλία ${eu(c.drawBonus)}, φιλικό ${eu(c.frFee)} + νίκη ${eu(c.frWin)}, έως ${c.frWeek} πληρωμένα φιλικά ανά μισό`);
+      const st=mt?standings(mt.league_id):standings(S.lg);if(st[0])F.push(`Πρώτος: ${S.all.find(t=>t.id===st[0].id)?.name||'—'} με ${st[0].pts??0} β.`);
+      if(mt){const f=S.fin||{},R=rosterPlayers(mt),z={GK:0,DEF:0,MID:0,FWD:0};R.forEach(p=>z[grp(p.pos)]=(z[grp(p.pos)]||0)+1);
+        const i=st.findIndex(x=>x.id===mt.id);F.push(`Ο σύλλογός μου: ${mt.name}, θέση ${i+1}/${st.length}, ${st[i]?.pts??0} βαθμοί`);
+        F.push(`Ελεύθερα χρήματα: ${eu(f.free??mt.budget)} (σε προσφορές ${eu(f.in_bids||0)}, σε προτάσεις ${eu(f.in_offers||0)}, απόθεμα ${eu(f.reserve||0)})`);
+        F.push(`Ρόστερ μου: ${R.length} παίκτες (GK ${z.GK}, DEF ${z.DEF}, MID ${z.MID}, FWD ${z.FWD})`);
+        const nx=myMatchesRanked(mt)[0]?.m;if(nx){const o=S.all.find(t=>t.id===(nx.home===mt.id?nx.away:nx.home));F.push(`Επόμενος αγώνας: ${nx.md}η αγωνιστική με ${o?.name||'—'} ${nx.home===mt.id?'(εντός)':'(εκτός)'}, προτεινόμενη ${fmtD(mdDate(nx.md))}${nx.tagreed?', ώρα '+fmtDT(nx.tagreed):''}`)}
+        const td=myTodoItems(mt);if(td?.length)F.push(`Εκκρεμότητες: ${td.length}`)}
+    }catch(e){}
+    return F.join('\n').slice(0,1500)}
+  function hist(){return S.ast.log.slice(-7,-1).map(m=>(m.me?'Manager: ':'Βοηθός: ')+String(m.text||m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)).filter(x=>x.length>10).slice(-4)}
+  /* ---------- fallback στο API: στέλνει το κείμενο, ελάχιστο πλαίσιο και σύντομα στοιχεία της λίγκας ---------- */
   async function remote(raw){const mt=myTeam();
     const ctx={today:new Date().toLocaleDateString('el-GR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}),club:mt?.name||null,
-      clubs:S.all.map(t=>t.name),formation:S.lu?.f||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos).slice(0,32)};
+      clubs:S.all.map(t=>t.name),formation:S.lu?.f||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos).slice(0,32),facts:facts(),history:hist()};
     if(!sb?.functions)throw new Error('Δεν το κατάλαβα. Δοκίμασε πιο απλά.');
     const {data,error}=await sb.functions.invoke('coach-assistant',{body:{text:String(raw).slice(0,300),ctx}});
     if(error){let m='';try{m=(await error.context?.json?.())?.error||''}catch{}throw new Error(m||'Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».')}
@@ -3778,7 +3795,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod168" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod169" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
