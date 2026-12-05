@@ -528,9 +528,12 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const cfg=()=>S.cfg||{};
 let DET={},cataloguePromise=null,supportingMediaStarted=false;
 /* 05/12 (Claude): «Πρωτότυπη κάρτα eFootball» σε κάθε παίκτη — sprite αν υπάρχει, αλλιώς η κάρτα του efHUB. Αν η εικόνα δεν φορτώσει, η ενότητα κρύβεται. */
-function origCardHTML(p){if(p.img&&!STANDARD_CARD_DISPLAY[p.id])return `<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary>${cardImg(p,180,'original-card')}</details>`;
-  const st=STANDARD_CARD_DISPLAY[p.id],id=st?st.cardId:(EFHUB_IDS.has(p.id)?String(p.id).slice(1):null);if(!id)return '';
-  return `<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary><img class="original-card" src="https://efimg.com/efootballhub22/images/player_cards/${esc(id)}_l.png" alt="Πρωτότυπη κάρτα eFootball: ${esc(p.name)}" width="180" style="height:auto;max-width:100%" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.closest('details')?.remove()"></details>`}
+function origCardHTML(p){const sprite=p.img&&!STANDARD_CARD_DISPLAY[p.id]?cardImg(p,180,'original-card'):'';
+  const st=STANDARD_CARD_DISPLAY[p.id],id=st?st.cardId:(EFHUB_IDS.has(p.id)?String(p.id).slice(1):null);
+  if(!id)return sprite?`<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary>${sprite}</details>`:'';
+  /* προτεραιότητα στην κάρτα του efHUB· αν δεν φορτώσει, δείχνει τη δική μας (sprite) ή κρύβεται */
+  const fail=sprite?"const w=this.parentNode;w.nextElementSibling.hidden=false;w.remove()":"this.closest('details')?.remove()";
+  return `<details class="original-art"><summary>Πρωτότυπη κάρτα eFootball</summary><span class="orig-wrap"><img class="original-card" src="https://efimg.com/efootballhub22/images/player_cards/${esc(id)}_l.png" alt="Πρωτότυπη κάρτα eFootball: ${esc(p.name)}" width="180" style="height:auto;max-width:100%" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="${fail}"><span class="orig-ovr" aria-label="OVR ${p.efhubBase??p.ovr}, ${esc(p.pos)}"><b>${p.efhubBase??p.ovr}</b><small>${esc(p.pos)}</small></span><span class="orig-name">${esc(p.name)}</span></span>${sprite?`<span class="orig-fallback" hidden>${sprite}</span>`:''}</details>`}
 function cardImg(p,w,cls){if(STANDARD_CARD_DISPLAY[p.id]||!p.img)return faceImg(p,w);const k=p.img-1,s=Math.floor(k/100),i=k%100;return `<span class="${cls}" style="display:inline-block;width:${w}px;height:${Math.round(w*170/120)}px;background:url(sp/${s}.webp) ${(i%10)*100/9}% ${Math.floor(i/10)*100/9}%/1000% 1000% no-repeat"></span>`}
 const TIERS=[['star','Αστέρας',90000,1e9,'#c99a12'],['top','Κορυφαίος',40000,89999,'#2b6fd6'],['core','Βασικός',15000,39999,'#1f9d55'],['squad','Ρόστερ',5001,14999,'#7d8aa0'],['base','Βασική τιμή',0,5000,'#4b5870']];
 const tierKey=pr=>(TIERS.find(t=>pr>=t[2]&&pr<=t[3])||TIERS[4])[0];
@@ -553,7 +556,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod163').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod164').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -588,8 +591,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod163').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod163').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod164').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod164').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2287,7 +2290,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod163')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod164')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3775,7 +3778,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod163" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod164" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;
