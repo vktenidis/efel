@@ -1,5 +1,6 @@
 // efel-prod92/98 · Βοηθός προπονητή: μετατρέπει μία φράση του manager σε δομημένη πρόθεση (JSON).
 // Δεν εκτελεί τίποτα: την ενέργεια την κάνει ο browser με τις υπάρχουσες ροές και επιβεβαίωση.
+// 06/12: ctx.style "funny" (προσωπικό ύφος από το PERS.VIP της σελίδας) προσθέτει μία γραμμή ύφους.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -116,6 +117,9 @@ Deno.serve(async (req) => {
     `Ρόστερ: ${list(ctx.roster, 40).join(", ")}`,
     `Στοιχεία λίγκας:\n${String(ctx.facts ?? "—").slice(0, 1600)}`,
     `Συζήτηση ως τώρα:\n${(Array.isArray(ctx.history) ? ctx.history.filter((x: unknown) => typeof x === "string").slice(-4).map((x: string) => x.slice(0, 180)) : []).join("\n") || "—"}`,
+    ...(ctx.style === "funny"
+      ? ["Ύφος για αυτόν τον manager: πολύ αστείο και πειραχτικό, με χιούμορ Θεσσαλονίκης (μπουγάτσα, Τούμπα, φραπέ στην παραλία), χωρίς βρισιές. Το χιούμορ αφορά μόνο το ύφος: αριθμοί και στοιχεία της λίγκας πάντα ακριβή, ποτέ επινοημένα."]
+      : []),
     `Φράση: ${text}`,
   ].join("\n");
 
