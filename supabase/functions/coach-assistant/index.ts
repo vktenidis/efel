@@ -4,6 +4,9 @@
 // 06/12: page και στις απαντήσεις «other» (κουμπί στη σελίδα), ctx.role admin / admin_as_club, στοιχεία ως 2400 χαρακτήρες.
 // 06/12: ρόλος διαχειριστή από efel_is_admin, page από το κείμενο της απάντησης αν λείπει.
 // 06/12: ctx.style "funny" (προσωπικό ύφος από το PERS.VIP της σελίδας) προσθέτει μία γραμμή ύφους.
+// 06/12: Στελάκης ο Πρακτικάριος. Όταν τελειώσει το όριο του Μάκη, απαντά ο Στελάκης με φθηνότερο μοντέλο
+//        (claude-haiku-5-5 εκτός αν οριστεί ASSISTANT_BACKUP_MODEL) και δικό του όριο (efel_assistant_use_backup). Η απάντηση έχει tier "backup".
+// 06/12: Level 7+ (keep): ο Μάκης συνεχίζει με το κανονικό μοντέλο, μετρώντας στο ίδιο επιπλέον όριο.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -70,7 +73,7 @@ function withPage(c: ReturnType<typeof cleanBase>) {
   return c;
 }
 
-async function ask(user: string): Promise<string> {
+async function ask(user: string, backup = false): Promise<string> {
   const anthropic = Deno.env.get("ANTHROPIC_API_KEY");
   const openai = Deno.env.get("OPENAI_API_KEY");
   if (anthropic) {
@@ -78,7 +81,7 @@ async function ask(user: string): Promise<string> {
       method: "POST",
       headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model: Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5",
+        model: backup ? Deno.env.get("ASSISTANT_BACKUP_MODEL") || "claude-haiku-5-5" : Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5",
         max_tokens: 700,
         system: SYSTEM,
         messages: [{ role: "user", content: user }],
@@ -125,7 +128,15 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
-  const { data: left, error: qe } = await sb.rpc("efel_assistant_use");
+  let backup = false, keep = false; // keep: Level 7+, ο Μάκης μένει και μετά το όριο (με το επιπλέον όριο)
+  let { data: left, error: qe } = await sb.rpc("efel_assistant_use");
+  // Τέλος ορίου του Μάκη: δοκιμάζουμε το όριο του Στελάκη. Αν λείπει η συνάρτηση ή τελείωσε κι αυτό, μένει το μήνυμα ορίου.
+  if (qe && /όριο/.test(qe.message)) {
+    const b = await sb.rpc("efel_assistant_use_backup");
+    if (!b.error) { backup = !(b.data as any)?.keep; keep = !!(b.data as any)?.keep; left = (b.data as any)?.left ?? null; qe = null; }
+    else if (/όριο/.test(b.error.message)) qe = b.error;
+    else console.log("backup: " + b.error.message);
+  }
   if (qe) return json({ error: qe.message }, 429);
   // 06/12: ο ρόλος βγαίνει από τη βάση (όχι μόνο από τη σελίδα, που μπορεί να είναι παλιά έκδοση από cache)
   const { data: isAdmin } = await sb.rpc("efel_is_admin");
@@ -134,7 +145,7 @@ Deno.serve(async (req) => {
   const user = [
     `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)}`,
     `Ο σύλλογός μου: ${String(ctx.club ?? "—").slice(0, 60)} · σχηματισμός ${String(ctx.formation ?? "—").slice(0, 10)}`,
-    `Το όνομά μου: ${String(ctx.me ?? "—").slice(0, 30)} · ο βοηθός λέγεται ${String(ctx.ast ?? "—").slice(0, 40)}`,
+    `Το όνομά μου: ${String(ctx.me ?? "—").slice(0, 30)} · ο βοηθός λέγεται ${backup ? "Στελάκης ο Πρακτικάριος" : String(ctx.ast ?? "—").slice(0, 40)}`,
     `Σύλλογοι: ${list(ctx.clubs, 40).join(", ")}`,
     `Ρόστερ (όνομα θέση OVR): ${list(ctx.roster, 40).join(", ")}`,
     `Στοιχεία λίγκας:\n${String(ctx.facts ?? "—").slice(0, 2400)}`,
@@ -147,18 +158,21 @@ Deno.serve(async (req) => {
     ...(ctx.style === "funny"
       ? ["Ύφος για αυτόν τον manager: πολύ αστείο και πειραχτικό, με χιούμορ Θεσσαλονίκης (μπουγάτσα, Τούμπα, φραπέ στην παραλία), χωρίς βρισιές. Το χιούμορ αφορά μόνο το ύφος: αριθμοί και στοιχεία της λίγκας πάντα ακριβή, ποτέ επινοημένα."]
       : []),
+    ...(backup
+      ? ["Σήμερα ΔΕΝ είσαι ο Μάκης: ο Μάκης έφτασε το όριό του και αποχώρησε προσωρινά. Είσαι ο Στελάκης ο Πρακτικάριος, νεαρός ασκούμενος βοηθός με γυαλιά ηλίου, χρυσή αλυσίδα και πολύ αυτοπεποίθηση. Μιλάς χαλαρά, με ατάκες νεολαίας («φίλε», «άνετα», «σε καλύπτω»), λίγο καμάρι ότι τα βγάζεις πέρα χωρίς τον Μάκη, και πού και πού παραδέχεσαι αστεία ότι είσαι ακόμα πρακτικάριος. Το ύφος αλλάζει, η ουσία όχι: μόνο πραγματικά στοιχεία από όσα σου δίνω, ποτέ επινοημένα. Αν σε ρωτήσουν για τον Μάκη: γυρνάει αύριο."]
+      : []),
     `Φράση: ${text}`,
   ].join("\n");
 
   try {
-    const out = await ask(user);
+    const out = await ask(user, backup);
     const m = out.match(/\{[\s\S]*\}/);
     let parsed: unknown = {};
     try { parsed = m ? JSON.parse(m[0]) : {}; } catch { parsed = {}; }
     if (!m || (parsed as any)?.intent === "other") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
-    return json({ intent: clean(parsed), left });
+    return json({ intent: clean(parsed), left, ...(backup ? { tier: "backup" } : {}) });
   } catch (e) {
     console.error(String(e));
-    return json({ error: "Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».", left }, 502);
+    return json({ error: "Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».", left, ...(backup ? { tier: "backup" } : {}) }, 502);
   }
 });
