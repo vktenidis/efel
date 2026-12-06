@@ -15,11 +15,14 @@ import pathlib, re, subprocess, sys
 import os
 ROOT = pathlib.Path(os.environ.get("EFEL_ROOT") or pathlib.Path(__file__).resolve().parent.parent)
 FILES = ["app.js", "index.html", "sw.js", "assets/ui/v5.css", "assets/ui/league.css",
-         "WORKLOG.md", "CLAUDE_HANDOFF.md", "docs/CHATGPT_RULES.md", "privacy.html", "media-credits.html"]
+         "WORKLOG.md", "CLAUDE_HANDOFF.md", "docs/CHATGPT_RULES.md", "docs/STATE.md", "README.md",
+         "privacy.html", "media-credits.html"]
 FILES += [str(p.relative_to(ROOT)) for p in (ROOT / "supabase").glob("*.sql")]
+FILES += [str(p.relative_to(ROOT)) for p in (ROOT / "docs" / "archive").glob("*.md")]
 CRLF = {"index.html"}
 # γνωστές παλιές εμφανίσεις (π.χ. το WORKLOG/HANDOFF που περιγράφουν το λάθος)
 ALLOW_FFFD = {"CLAUDE_HANDOFF.md", "WORKLOG.md", "docs/CHATGPT_RULES.md"}
+ALLOW_FFFD |= {str(p.relative_to(ROOT)) for p in (ROOT / "docs" / "archive").glob("*.md")}
 MOJI = re.compile(r"(Ï[\u0080-¿€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]|Î[\u0080-¿‘’“”]|Ã[\u0080-¿])")
 
 errors = []
