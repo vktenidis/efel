@@ -134,3 +134,11 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - `coach-assistant`: νέες οδηγίες για τις απαντήσεις «other» (ουσία πρώτα με τα στοιχεία, μία πρακτική ιδέα, ένα έξυπνο πείραγμα το πολύ, ποτέ επινοημένα στοιχεία), προεπιλεγμένο μοντέλο `claude-sonnet-5-5` αντί για `claude-haiku-5-5`, reply ως 700 χαρακτήρες, ιστορικό 6 γραμμών. Ανέβηκε στη ζωντανή Supabase με έγκριση Billy (6/12, έκδοση 11, `verify_jwt` true).
 - Βάση: καμία αλλαγή.
 - Έλεγχος: `npm run check`, `npm run test:quick`.
+
+## GIF στη συνομιλία managers · efel-prod173 · 6 December 2026 (Athens)
+
+- Billy (6/12): στη «Συνομιλία με όλους τους managers» ένα link GIF (static.klipy.com) φαινόταν ως κείμενο. Διόρθωση μέσα στο πάγωμα.
+- `app.js`: `chatBody()` δίπλα στο `esc()`. Μήνυμα που είναι **μόνο** ένα `https` URL με κατάληξη .gif/.png/.jpg/.jpeg/.webp από klipy.com, giphy.com, tenor.com ή imgur.com (και υποτομείς τους) φαίνεται ως `<img>` (lazy, `referrerpolicy="no-referrer"`, μέσα σε link που ανοίγει σε νέα καρτέλα). Ό,τι άλλο, όπως πριν, ως κείμενο με `esc()`. Το URL περνά από `new URL()` και `esc()` πριν μπει σε attribute· χωρίς userinfo/port. Ισχύει στη συνομιλία όλων και στις ιδιωτικές. Αν η εικόνα δεν φορτώσει, το link μένει ως κείμενο (`textContent`)· όταν φορτώσει κοντά στο τέλος, η συνομιλία μένει κάτω. Cache efel-prod172 → efel-prod173.
+- `assets/ui/v5.css`: `.chat-msg .chat-img img` ως 240×240, στρογγυλές γωνίες.
+- Δεν υπάρχει CSP στη σελίδα, άρα καμία αλλαγή εκεί. Βάση: καμία αλλαγή (το μήνυμα αποθηκεύεται ως κείμενο όπως πριν).
+- Έλεγχος: `npm run check`, `npm run test:quick`· έλεγχος του `chatBody` με 10 περιπτώσεις (klipy/tenor/giphy → εικόνα· άλλος host, http, κείμενο + URL, userinfo, `giphy.com.evil.io`, εισαγωγή `"` → κείμενο)· screenshot σε Chrome (GIF φαίνεται, 404 → link, άγνωστος host → κείμενο).
