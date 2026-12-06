@@ -1,9 +1,10 @@
-name: Έλεγχος κειμένων
+name: Έλεγχος
 on:
   push:
   pull_request:
 jobs:
-  check:
+  text:
+    name: Κείμενα και έκδοση cache
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,3 +13,17 @@ jobs:
           node-version: 22
       - name: UTF-8, ελληνικά, τέλη γραμμής, έκδοση cache, node --check
         run: python3 tools/check-text.py
+  tests:
+    name: Tests (npm test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Γρήγορα tests (χωρίς browser)
+        run: npm run test:quick
+      - name: Playwright για το service worker
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Service worker
+        run: npm run test:sw

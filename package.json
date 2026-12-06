@@ -1,0 +1,17 @@
+{
+  "name": "efel",
+  "version": "1.0.0-trial",
+  "private": true,
+  "description": "EFEL · eFootball Evolution League — στατική σελίδα (GitHub Pages) + Supabase",
+  "scripts": {
+    "check": "python3 tools/check-text.py",
+    "test": "npm run test:quick && npm run test:sw",
+    "test:quick": "node tests/economy.cjs && node tests/gp-display.cjs && node tests/who-plays.cjs",
+    "test:sw": "node tests/service-worker.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "test:db": "node tests/calendar-db.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
