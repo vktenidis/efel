@@ -2051,3 +2051,4 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .orig-ovr b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
 .orig-ovr small{font-size:15px;font-weight:800;margin-top:2px}
 .orig-name{position:absolute;left:0;right:0;bottom:15%;text-align:center;line-height:1.1;color:#fff;font-size:15px;font-weight:800;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);padding:0 6px}
+.ast-as{margin-left:auto;max-width:48%;min-height:32px;font-size:12px;padding:0 6px}

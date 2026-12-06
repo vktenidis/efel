@@ -556,7 +556,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod171').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod172').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -591,8 +591,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod171').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod171').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod172').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod172').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2290,7 +2290,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod171')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod172')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3313,7 +3313,16 @@ A.modelForecast=function(){
    Μόνο ό,τι δεν καταλαβαίνει ο τοπικός αναλυτής πηγαίνει στην Edge Function «coach-assistant»,
    που επιστρέφει μόνο δομημένη πρόθεση· την ενέργεια την κάνει πάντα ο ίδιος κώδικας εδώ.
    Ενέργειες που αλλάζουν κάτι (ενδεκάδα, φιλικό) θέλουν πάντα πάτημα του manager. */
+/* 06/12 (Claude): ο διαχειριστής δοκιμάζει τον Μάκη «σαν» έναν σύλλογο (επιλογή στην κεφαλίδα του βοηθού).
+   Ο Μάκης διαβάζει τα στοιχεία εκείνου του συλλόγου και μιλά στον manager του· ενέργειες και κουμπιά δεν εκτελούνται. */
+S.astAs=null;S.astFin=null;S.astIntro=null;
+const astAsClub=()=>S.owner&&S.astAs?S.all.find(t=>String(t.id)===String(S.astAs))||null:null;
+const astTest=()=>!!astAsClub();
+const astTeam=()=>astAsClub()||myTeam();
+const astUid=()=>astTest()?astAsClub().manager||null:S.me;
+const astFin=()=>astTest()?S.astFin:S.fin;
 const ASTX=(()=>{
+  const myTeam=astTeam;
   const DI=[['ου','u'],['μπ','b'],['ντ','d'],['γκ','g'],['γγ','g'],['τσ','ts'],['τζ','tz'],['αι','e'],['ει','i'],['οι','i'],['υι','i'],['αυ','av'],['ευ','ev']];
   const SI={α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'i',φ:'f',χ:'h',ψ:'ps',ω:'o'};
   // T: ελληνικά → λατινικά (και τα greeklish μένουν περίπου ίδια), χωρίς τόνους, κεφαλαία, σημεία στίξης
@@ -3400,7 +3409,7 @@ const ASTX=(()=>{
   /* ---------- εκτελεστές (κοινοί για τοπικό αναλυτή και API) ---------- */
   const say=(text,btns=[])=>({text:text.replace(/\.\.(?=\s|$)/g,'.'),btns});
   const nm=()=>esc(PERS.name()),pick=a=>a[Math.floor(Math.random()*a.length)];
-  function money(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const f=S.fin||{};
+  function money(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const f=astFin()||{};
     return say(`${pick([`Κάτσε να σου ανοίξω τα οικονομικά, ${nm()}, ένα λεπτό…`,`Για να δω το ταμείο… Ορίστε, ${nm()}:`,`Ένα λεπτό να βρω τα χαρτιά της διοίκησης… Λοιπόν:`])}<br>Ελεύθερα: <b>${exactMoney(f.free??mt.budget)}</b><br>Σε προσφορές: ${exactMoney(f.in_bids||0)} · Σε προτάσεις: ${exactMoney(f.in_offers||0)} · Απόθεμα ρόστερ: ${exactMoney(f.reserve||0)}`,[['Οικονομικά',()=>go('club:finance')]])}
   function nextMatch(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const R=myMatchesRanked(mt),top=R[0];
     if(!top)return say(`Για να δω… Δεν βρίσκω άλλο αγώνα πρωταθλήματος, ${nm()}.`,[['Αγώνες',()=>go('matches')]]);
@@ -3635,7 +3644,7 @@ const ASTX=(()=>{
       F.push(`Ρόστερ: όριο ${MAXR}, στο χτίσιμο έως ${c.buildMax||SQT}, για να δηλώσεις σκορ τουλάχιστον ${c.squadMin||23}${c.minZone?`, ελάχιστα GK ${c.minZone.GK} DEF ${c.minZone.DEF} MID ${c.minZone.MID} FWD ${c.minZone.FWD}`:''}, μέγιστα GK ${QUOTA.GK} DEF ${QUOTA.DEF} MID ${QUOTA.MID} FWD ${QUOTA.FWD}`);
       F.push(`Έσοδα: νίκη ${eu(c.winBonus)}, ισοπαλία ${eu(c.drawBonus)}, φιλικό ${eu(c.frFee)} + νίκη ${eu(c.frWin)}, έως ${c.frWeek} πληρωμένα φιλικά ανά μισό`);
       const st=mt?standings(mt.league_id):standings(S.lg);if(st[0])F.push(`Πρώτος: ${S.all.find(t=>t.id===st[0].id)?.name||'—'} με ${st[0].pts??0} β.`);
-      if(mt){const f=S.fin||{},R=rosterPlayers(mt),z={GK:0,DEF:0,MID:0,FWD:0};R.forEach(p=>z[grp(p.pos)]=(z[grp(p.pos)]||0)+1);
+      if(mt){const f=astFin()||{},R=rosterPlayers(mt),z={GK:0,DEF:0,MID:0,FWD:0};R.forEach(p=>z[grp(p.pos)]=(z[grp(p.pos)]||0)+1);
         const i=st.findIndex(x=>x.id===mt.id);F.push(`Ο σύλλογός μου: ${mt.name}, θέση ${i+1}/${st.length}, ${st[i]?.pts??0} βαθμοί`);
         F.push(`Ελεύθερα χρήματα: ${eu(f.free??mt.budget)} (σε προσφορές ${eu(f.in_bids||0)}, σε προτάσεις ${eu(f.in_offers||0)}, απόθεμα ${eu(f.reserve||0)})`);
         F.push(`Ρόστερ μου: ${R.length} παίκτες (GK ${z.GK}, DEF ${z.DEF}, MID ${z.MID}, FWD ${z.FWD})`);
@@ -3643,11 +3652,11 @@ const ASTX=(()=>{
         const td=myTodoItems(mt);if(td?.length)F.push(`Εκκρεμότητες: ${td.length}`)}
     }catch(e){}
     return F.join('\n').slice(0,1500)}
-  function hist(){return S.ast.log.slice(-7,-1).map(m=>(m.me?'Manager: ':'Βοηθός: ')+String(m.text||m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)).filter(x=>x.length>10).slice(-4)}
+  function hist(){return S.ast.log.slice(-7,-1).map(m=>(m.me?'Manager: ':'Βοηθός: ')+String(m.text||m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220)).filter(x=>x.length>10).slice(-6)}
   /* ---------- fallback στο API: στέλνει το κείμενο, ελάχιστο πλαίσιο και σύντομα στοιχεία της λίγκας ---------- */
   async function remote(raw){const mt=myTeam();
     const ctx={today:new Date().toLocaleDateString('el-GR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}),club:mt?.name||null,
-      clubs:S.all.map(t=>t.name),formation:S.lu?.f||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos).slice(0,32),facts:facts(),history:hist(),style:PERS.vip()?.style||null};
+      clubs:S.all.map(t=>t.name),formation:(astTest()?null:S.lu?.f)||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos+' '+(p.ovr??'')).slice(0,32),facts:facts(),history:hist(),style:PERS.vip()?.style||null};
     if(!sb?.functions)throw new Error('Δεν το κατάλαβα. Δοκίμασε πιο απλά.');
     const {data,error}=await sb.functions.invoke('coach-assistant',{body:{text:String(raw).slice(0,300),ctx}});
     if(error){let m='';try{m=(await error.context?.json?.())?.error||''}catch{}throw new Error(m||'Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».')}
@@ -3763,17 +3772,13 @@ const PERS={limit:30,
   /* prod113: ξανά χαβαλές (απόφαση Billy 1/12: η δοκιμή γίνεται με φίλους που σηκώνουν πείραγμα) */
   mood(){const s=PERS.st();return s.resigned?'intern':s.n>=Math.ceil(PERS.limit*.7)?'angry':s.n>=3?'bored':'happy'},
   /* 06/12 (Claude, ζήτημα Billy): προσωπικό ύφος του Μάκη για συγκεκριμένους managers, με το uid τους.
-     voc: πώς τον φωνάζει · intro: η απάντηση στο πρώτο του μήνυμα (μία φορά, σημαία στο localStorage) · style 'funny': πιο πειραχτικός.
+     voc: πώς τον φωνάζει · intro: η απάντηση στο πρώτο του μήνυμα (μία φορά, σημαία στο localStorage) · style 'funny': πιο πειραχτικό ύφος στις απαντήσεις του API.
      Το χιούμορ είναι μόνο ύφος: οι ατάκες δεν λένε ποτέ αριθμούς, αποτελέσματα ή στοιχεία της λίγκας. */
   VIP:{'228ca255-7067-46e7-8ffa-b32e74c6d104':{voc:'Μανώλη',style:'funny',
-    intro:'Έλα Μανώλη, άστα αυτά, έχω μια γειτόνισσα και τη φωνάζουμε Λίτσα, μάντεψε από πού βγαίνει χαχαχαχχα',
-    Q:[n=>`Για σένα πάντα, ${n}. Η Λίτσα πάντως σε χαιρετάει.`,n=>`Έτοιμο, ${n}. Πιο γρήγορα κι από μπουγάτσα στην Τσιμισκή.`,n=>`Εγώ κάνω τη δουλειά, ${n}, εσύ κάνε τον σοβαρό προπονητή.`,
-      n=>`Αν το σηκώσουμε φέτος, ${n}, μου χρωστάς μπουγάτσα με κρέμα. Διπλή.`,n=>`Αυτά σου τα λέω τζάμπα, ${n}. Άλλοι βοηθοί χρεώνουν.`,n=>`Το σημείωσα, ${n}. Στο ίδιο μπλοκάκι με το τηλέφωνο της Λίτσας.`,
-      n=>`Πάρε μια ανάσα, ${n}. Η Τούμπα δεν χτίστηκε σε μια μέρα.`,n=>`Τα είπαμε, ${n}. Τώρα πάμε για ένα φραπέ στην παραλία;`,n=>`Μη μου αγχώνεσαι, ${n}. Εγώ και η μπουγάτσα είμαστε εδώ για σένα.`,
-      n=>`${n}, άμα ρωτάς τόσα πολλά, θα ζητήσω αύξηση από τη διοίκηση.`]}},
-  vip(){return PERS.VIP[S.me]||null},
-  intro(){const v=PERS.vip();if(!v?.intro||LS.get('ast_intro_'+S.me,0))return null;LS.set('ast_intro_'+S.me,1);return {text:esc(v.intro),btns:[]}},
-  name(){{const v=PERS.vip();if(v?.voc)return v.voc}const n=(S.names[S.me]||'').trim().split(/\s+/)[0];return n?PERS.voc(n):'προπονητή'},
+    intro:'Έλα Μανώλη, άστα αυτά, έχω μια γειτόνισσα και τη φωνάζουμε Λίτσα, μάντεψε από πού βγαίνει χαχαχαχχα'}},
+  vip(){return PERS.VIP[astUid()]||null},
+  intro(){const v=PERS.vip();if(!v?.intro)return null;if(astTest()){if(S.astIntro===S.astAs)return null;S.astIntro=S.astAs}else{if(LS.get('ast_intro_'+S.me,0))return null;LS.set('ast_intro_'+S.me,1)}return {text:esc(v.intro),btns:[]}},
+  name(){{const v=PERS.vip();if(v?.voc)return v.voc}const n=(S.names[astUid()]||'').trim().split(/\s+/)[0];return n?PERS.voc(n):'προπονητή'},
   /* prod125: κλητική ελληνικών ονομάτων: Βασίλης→Βασίλη, Κώστας→Κώστα, Γιώργος→Γιώργο, Αλέξανδρος→Αλέξανδρε (και Vasilis→Vasili) */
   voc(n){const w=String(n);
     if(/[ηή]ς$/.test(w)||/[αά]ς$/.test(w)||/[ώ]ς$/.test(w))return w.slice(0,-1);
@@ -3785,9 +3790,8 @@ const PERS={limit:30,
   Q:{bored:[n=>`Ρε ${n}, και αυτό εγώ θα το κάνω; Με έχεις τεντώσει ρε φίλε.`,n=>`Ρε ${n}, άλλη δουλειά δεν έχεις από το να με βάζεις σε αγγαρείες;`,n=>`Πάλι εσύ, ${n}; Ούτε καφέ δεν πρόλαβα να πιω.`,n=>`Το κάνω, ${n}, το κάνω… αλλά να ξέρεις ότι το σημειώνω.`,n=>`Στα χρόνια μου, ${n}, οι προπονητές τα έβρισκαν μόνοι τους.`,n=>`Μισό να τελειώσω το κουλούρι μου και είμαι όλος δικός σου, ${n}.`],
      angry:[n=>`${n}, σου το λέω με αγάπη: άλλη μία και παραιτούμαι.`,n=>`Έχω κάνει περισσότερες δουλειές σήμερα από τον μάγειρα της αποστολής, ${n}.`,n=>`Θα πάω στη διοίκηση, ${n}. Σοβαρά τώρα.`,n=>`Το σωματείο βοηθών προπονητή θα ενημερωθεί, ${n}.`],
      intern:[()=>'Ε… νομίζω ότι είναι αυτό; '+PERS.kyr()+' θα ήξερε σίγουρα.',()=>'Το βρήκα! Νομίζω. Μη με μαρτυρήσεις στη διοίκηση.',()=>'Πρώτη μου μέρα είναι, συγχωρέστε με.',()=>'Το σημειώνω στο μπλοκάκι μου, μη σας ξεχάσω.']},
-  // ατάκα δίπλα στην απάντηση, όχι στη θέση της
-  quip(res){const s=PERS.st(),m=PERS.mood(),v=PERS.vip(),fun=v?.style==='funny'&&m!=='intern';if(!res||res.run||(m==='happy'&&!fun))return res;const p=fun?.6:m==='bored'?.35:m==='angry'?.6:.4;
-    if(Math.random()>p)return res;s.quips++;PERS.save(s);const pool=fun?(m==='happy'?v.Q:[...v.Q,...PERS.Q[m]]):PERS.Q[m];return {...res,text:res.text+`<div class="ast-quip">${esc(PERS.pick(pool)(PERS.name()))}</div>`}},
+  // 06/12 (Billy): χωρίς τις κίτρινες ατάκες κάτω από τις απαντήσεις· το χιούμορ μένει μέσα στο κείμενο.
+  quip(res){return res},
   resign(){const s=PERS.st();if(s.resigned)return null;s.resigned=true;PERS.save(s);
     return {text:`<div class="ast-letter"><b>Επιστολή παραίτησης</b><br>Αγαπητέ ${esc(PERS.name())},<br>μετά από τόσες αγγαρείες σε μία μέρα, υποβάλλω την παραίτησή μου. Πάω για τάβλι.<br><i>— ${esc(PERS.aname())}</i></div><div class="ast-letter memo"><b>Ανακοίνωση διοίκησης</b><br>Τη βοήθεια αναλαμβάνει προσωρινά ο <b>${esc(PERS.iname())}</b>. Ξέρει τα βασικά, όχι τα δύσκολα. Η διοίκηση ψάχνει ήδη νέο βοηθό.</div>`,btns:[],system:1}},
   welcomeBack(){const s=PERS.st();if(!s.back)return null;s.back=false;PERS.save(s);
@@ -3806,7 +3810,12 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod171" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod172" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
+  return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;S.astAs=e.target.value||null;S.astFin=null;S.astIntro=null;
+  const t=astAsClub();if(t){try{S.astFin=await rpc('efel_finance',{c:+t.id})}catch(err){}}
+  S.ast.log.push({text:t?`<div class="ast-letter memo"><b>Δοκιμή</b><br>Μιλάς σαν <b>${esc(t.name)}</b>${t.manager?` (manager ${esc(S.names[t.manager]||'—')})`:''}. Ενέργειες και κουμπιά δεν εκτελούνται.</div>`:'<div class="ast-letter memo"><b>Τέλος δοκιμής</b><br>Ξανά ως διαχειριστής.</div>',btns:[],system:1});astOpen(true)});
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   {const it=PERS.intro();if(it){await new Promise(r=>setTimeout(r,1200));S.ast.busy=false;S.ast.log.push(it);astOpen(true);return}}
@@ -3816,9 +3825,10 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
   catch(e){const msg=String(e?.message||'');if(/όριο|limit|429/i.test(msg)){resignNow=true;res=PERS.internFail()}else res={text:esc(msg||'Κάτι πήγε στραβά.'),btns:[]}}
   if(!intern&&st.n>=PERS.limit)resignNow=true;
   if(lvl(S.me)>=7||S.owner)resignNow=false;
-  if(sb&&S.me)sb.rpc('efel_xp_assistant').then(()=>{},()=>{});
+  if(sb&&S.me&&!astTest())sb.rpc('efel_xp_assistant').then(()=>{},()=>{});
   if(st.n===1&&!intern&&res&&!res.run&&!res.system&&!/(γει|καλημ|καλησπ|καλησπέ|χαίρ|χαιρ|hello|hi\b|yo\b|έλα|ελα|καλώς|καλως|τι κάνεις|τι κανεις|τι λέει|τι λεει)/i.test(text))res={...res,text:`Έλα ${esc(PERS.name())}, πες και μια καλησπέρα ρε φίλε… `+res.text};
   {const left=think-(Date.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left))}
+  if(astTest()&&res&&(res.run||res.btns?.length))res={...res,run:null,btns:[],text:res.text+'<br><small class="muted">Δοκιμή: η ενέργεια δεν εκτελείται.</small>'};
   res=PERS.quip(res);S.ast.busy=false;S.ast.log.push(res);if(resignNow){const r=PERS.resign();if(r)S.ast.log.push(r)}if(S.ast.log.length>40)S.ast.log.splice(0,S.ast.log.length-40);
   if(res.run){if(astShown())closeM();res.run();return}astOpen(true)}
 Object.assign(A,{
