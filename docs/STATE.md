@@ -1,4 +1,4 @@
-# EFEL · Τρέχουσα κατάσταση (06/12/2026 · efel-prod181 · tag v1.0-trial)
+# EFEL · Τρέχουσα κατάσταση (06/12/2026 · efel-prod182 · tag v1.0-trial)
 
 Αυτό το αρχείο λέει **τι ισχύει σήμερα**, όχι πώς φτάσαμε εδώ. Όταν κάτι αλλάζει, αλλάζει εδώ η αντίστοιχη γραμμή (όχι λίστα αλλαγών στο τέλος). Το ιστορικό είναι στο `WORKLOG.md` και στο `docs/archive/`. Κάθε έκδοση της σελίδας ανεβάζει την ημερομηνία και το `efel-prodNN` του τίτλου.
 
@@ -10,7 +10,7 @@
 | Κώδικας | GitHub `vktenidis/efel` (δημόσιο). Branch εργασίας: `main`. Tag `v1.0-trial` = η κατάσταση πριν την πρεμιέρα της δοκιμαστικής λίγκας. |
 | Βάση | Supabase project «eFootball Evolution League», ref `hujtqzcmxrvtwwsgpedu`, Frankfurt, free plan, org «Efel». |
 | Είσοδος | Google OAuth (Google Cloud project `efel-league`). Redirect `https://vktenidis.github.io/efel/**`. Μόνο Google· η είσοδος με email/κωδικό να μείνει κλειστή. |
-| Edge Functions | `push-send` (web push· `verify_jwt false`, έλεγχος με `x-efel-key`) και `coach-assistant` (Μάκης· `ANTHROPIC_API_KEY`, μοντέλο `claude-sonnet-5-5` (αλλάζει με το secret `ASSISTANT_MODEL`), εναλλακτικά `OPENAI_API_KEY`· όριο `assistant_daily_limit` 20 κλήσεις ανά χρήστη τη μέρα· προσωπικό ύφος ανά manager στο `PERS.VIP` του `app.js`, σήμερα μόνο ο Maverick· ο διαχειριστής τον δοκιμάζει «σαν» σύλλογο από την κεφαλίδα του βοηθού, χωρίς εκτέλεση ενεργειών). Κλειδιά VAPID και push στο Vault. Τίποτα από αυτά στο repo. |
+| Edge Functions | `push-send` (web push· `verify_jwt false`, έλεγχος με `x-efel-key`) και `coach-assistant` (Μάκης· `ANTHROPIC_API_KEY`, μοντέλο `claude-sonnet-5-5` (αλλάζει με το secret `ASSISTANT_MODEL`), εναλλακτικά `OPENAI_API_KEY`· όριο `assistant_daily_limit` 20 κλήσεις ανά χρήστη τη μέρα· μετά απαντά ο Στελάκης ο Πρακτικάριος με `claude-haiku-5-5` (`ASSISTANT_BACKUP_MODEL`) ως το `assistant_backup_daily_limit` 20, ως τα μεσάνυχτα Αθήνας· προσωπικό ύφος ανά manager στο `PERS.VIP` του `app.js`, σήμερα μόνο ο Maverick· ο διαχειριστής τον δοκιμάζει «σαν» σύλλογο από την κεφαλίδα του βοηθού, χωρίς εκτέλεση ενεργειών). Κλειδιά VAPID και push στο Vault. Τίποτα από αυτά στο repo. |
 | Storage | buckets `avatars` (2 MB) και `proofs` (4 MB, screenshots σκορ). Public read· ο καθένας γράφει μόνο στον φάκελο `<uid>/`. |
 | Cron (pg_cron) | `efel-tick` */15′ (window_sync → προσυμφωνίες → προσομοίωση αυτόματων → forfeits → λήξεις → ενεργοποιήσεις → κλείσιμο γύρου → αγορά αυτόματων → έκτακτη ανάγκη) · `efel-sagas` */15′ · `efel-reminders` :07/:37 · `efel-discovery-offers` :17 · `efel-nudge` 16:05 UTC · `efel-snapshot` 03:20 UTC (7 ημέρες) · `efel-finance-report` Δευτέρα 08:10 UTC. |
 | Ζωντανή βάση σήμερα | Μηδενισμός 05/12/2026 12:55 (`efel_admin_reset_league`, αντίγραφα `efel_backup.*_20261205_125524`). Σεζόν 1, φάση `draft`, κανένας manager, season_start 15/12. Χτίσιμο ομάδων από Πέμπτη 10/12, όταν ο Billy ανοίξει τον 1ο γύρο. |
