@@ -2,6 +2,7 @@
 // Δεν εκτελεί τίποτα: την ενέργεια την κάνει ο browser με τις υπάρχουσες ροές και επιβεβαίωση.
 // 06/12: πιο έξυπνες απαντήσεις «other» (μοντέλο claude-sonnet-5-5 εκτός αν οριστεί ASSISTANT_MODEL, οδηγίες, ρόστερ με OVR, 6 γραμμές ιστορικού).
 // 06/12: page και στις απαντήσεις «other» (κουμπί στη σελίδα), ctx.role admin / admin_as_club, στοιχεία ως 2400 χαρακτήρες.
+// 06/12: ρόλος διαχειριστή από efel_is_admin, page από το κείμενο της απάντησης αν λείπει.
 // 06/12: ctx.style "funny" (προσωπικό ύφος από το PERS.VIP της σελίδας) προσθέτει μία γραμμή ύφους.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -18,6 +19,13 @@ const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "stan
 const TOPICS = ["score", "friendly", "pace", "window", "talk", "activation", "offers", "tiers", "reserve", "complaints"];
 const SQUAD = ["best", "priciest", "count", "inactive", "contracts"];
 const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:history", "club:stats", "transfers", "market", "calendar", "matches", "table", "rules", "paper", "teams", "home", "more"];
+// 06/12: ονόματα σελίδων όπως στη σελίδα· αν η απάντηση αναφέρει σελίδα χωρίς page, το βρίσκουμε από το κείμενο (για κουμπί).
+const PAGE_LABELS: [string, string][] = [["Ενδεκάδα", "squad"], ["Ρόστερ", "club:roster"], ["Συμβόλαια", "club:contracts"], ["Οικονομικά", "club:finance"], ["Ιστορικό", "club:history"], ["Στατιστικά", "club:stats"], ["Μεταγραφές", "transfers"], ["Αγορά", "market"], ["Ημερολόγιο", "calendar"], ["Αγώνες", "matches"], ["Βαθμολογία", "table"], ["Κανονισμό", "rules"], ["Εφημερίδα", "paper"], ["Ομάδες", "teams"], ["Σύλλογοι", "teams"], ["Αρχική", "home"]];
+const pageFromReply = (r: string | null) => {
+  if (!r) return null;
+  for (const [l, p] of PAGE_LABELS) if (r.includes("«" + l)) return p;
+  return null;
+};
 const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "SS", "CF"];
 
 const SYSTEM = `Είσαι ο βοηθός προπονητή σε μια λίγκα eFootball (ιστοσελίδα). Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
@@ -35,6 +43,9 @@ other=τίποτα από αυτά: ερώτηση, συμβουλή ή κουβ
 Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
 
 function clean(raw: any) {
+  return withPage(cleanBase(raw));
+}
+function cleanBase(raw: any) {
   const s = (v: unknown, n = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
   const i = INTENTS.includes(raw?.intent) ? raw.intent : "other";
   return {
@@ -53,6 +64,10 @@ function clean(raw: any) {
     squad: SQUAD.includes(raw?.squad) ? raw.squad : null,
     reply: s(raw?.reply, 700),
   };
+}
+function withPage(c: ReturnType<typeof cleanBase>) {
+  if (c.intent === "other" && !c.page) c.page = pageFromReply(c.reply);
+  return c;
 }
 
 async function ask(user: string): Promise<string> {
@@ -112,6 +127,9 @@ Deno.serve(async (req) => {
   });
   const { data: left, error: qe } = await sb.rpc("efel_assistant_use");
   if (qe) return json({ error: qe.message }, 429);
+  // 06/12: ο ρόλος βγαίνει από τη βάση (όχι μόνο από τη σελίδα, που μπορεί να είναι παλιά έκδοση από cache)
+  const { data: isAdmin } = await sb.rpc("efel_is_admin");
+  const role = isAdmin ? (ctx.role === "admin_as_club" && ctx.club ? "admin_as_club" : (!ctx.club || ctx.role === "admin") ? "admin" : "admin_as_club") : "manager";
 
   const user = [
     `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)}`,
@@ -121,9 +139,9 @@ Deno.serve(async (req) => {
     `Ρόστερ (όνομα θέση OVR): ${list(ctx.roster, 40).join(", ")}`,
     `Στοιχεία λίγκας:\n${String(ctx.facts ?? "—").slice(0, 2400)}`,
     `Συζήτηση ως τώρα:\n${(Array.isArray(ctx.history) ? ctx.history.filter((x: unknown) => typeof x === "string").slice(-6).map((x: string) => x.slice(0, 220)) : []).join("\n") || "—"}`,
-    ...(ctx.role === "admin"
+    ...(role === "admin"
       ? ["Μιλάς με τον διοργανωτή της λίγκας (διαχειριστής). Δεν έχει σύλλογο και δεν χρειάζεται: μην του προτείνεις να πάρει ομάδα. Απάντα για τη λίγκα συνολικά."]
-      : ctx.role === "admin_as_club"
+      : role === "admin_as_club"
       ? ["Ο διοργανωτής της λίγκας σε δοκιμάζει σαν τον manager αυτού του συλλόγου: απάντα όπως θα απαντούσες σε εκείνον τον manager."]
       : []),
     ...(ctx.style === "funny"
