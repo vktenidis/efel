@@ -17,6 +17,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 addEventListener('appinstalled',()=>{installPrompt=null});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Συνομιλία: μήνυμα που είναι ΜΟΝΟ ένα https URL εικόνας από γνωστή υπηρεσία GIF φαίνεται ως εικόνα· όλα τα άλλα ως κείμενο.
+const CHAT_IMG_HOSTS=/(^|\.)(klipy\.com|giphy\.com|tenor\.com|imgur\.com)$/i;
+const chatImgUrl=s=>{const t=String(s??'').trim();if(!/^https:\/\/[^\s<>"']+$/i.test(t))return null;try{const u=new URL(t);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&CHAT_IMG_HOSTS.test(u.hostname)&&/\.(gif|png|jpe?g|webp)$/i.test(u.pathname)?u.href:null}catch(e){return null}};
+const chatBody=s=>{const u=chatImgUrl(s);return u?`<a class="chat-img" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="GIF" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>`:esc(s)};
 function httpsURL(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:null}catch{return null}}
 const euroNumber=new Intl.NumberFormat('el-GR',{maximumFractionDigits:2});
 // Keep historical balances stable when the admin changes the card pricing ratio.
@@ -556,7 +560,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod172').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod173').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -591,8 +595,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod172').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod172').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod173').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod173').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2290,7 +2294,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod172')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod173')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3139,7 +3143,7 @@ async function refreshThread(id){
   try{
     const {data,error}=await sb.from('manager_messages').select('sender,body,created_at').or(`sender.eq.${id},recipient.eq.${id}`).order('id',{ascending:false}).limit(50);
     if(error)throw error;
-    target.innerHTML=data.reverse().map(m=>`<p><small>${m.sender===S.me?'Εσύ':esc(S.names[id]||'Manager')} · ${fmtDT(m.created_at)}</small><br>${esc(m.body)}</p>`).join('')||'Στείλε το πρώτο μήνυμα.';
+    target.innerHTML=data.reverse().map(m=>`<p><small>${m.sender===S.me?'Εσύ':esc(S.names[id]||'Manager')} · ${fmtDT(m.created_at)}</small><br>${chatBody(m.body)}</p>`).join('')||'Στείλε το πρώτο μήνυμα.';
     target.scrollTop=target.scrollHeight;
   }catch(error){target.textContent=error.message||'Η φόρτωση απέτυχε.'}
 }
@@ -3708,7 +3712,7 @@ function dmHTML(){const u=S.dm,t=S.all.find(x=>x.manager===u),on=S.online.has(u)
   const bar=`<div class="dm-bar"><button type="button" class="ghost sm" data-act="dmBack" aria-label="Πίσω στη συνομιλία όλων">‹ Όλοι</button>${t?crest(t,22):''}<div><b>${esc(S.names[u]||'Manager')}</b><small>${t?esc(t.name)+' · ':''}${isAdm(u)?'Διοργανωτής · ':''}${on?'συνδεδεμένος τώρα':'ιδιωτικά'}</small></div>${t?`<button type="button" class="dm-cardbtn ${card?'on':''}" data-act="dmCard" aria-pressed="${card}" aria-label="${card?'Πίσω στα μηνύματα':'Καρτέλα: αγώνας, φιλικά, σχέση συλλόγων'}">${card?'Μηνύματα':'Καρτέλα'}</button>`:''}</div>`;
   if(card)return bar+relHTML(t);
   return `${bar}
-   <div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.dmLoaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.sender===S.me;return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${esc(fmtDT(m.created_at))}</small>${esc(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος· τα βλέπετε μόνο εσείς οι δύο.</div>'}</div>
+   <div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.dmLoaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.sender===S.me;return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${esc(fmtDT(m.created_at))}</small>${chatBody(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος· τα βλέπετε μόνο εσείς οι δύο.</div>'}</div>
    ${canSend?`<form class="ast-in" id="dm_form" autocomplete="off"><input id="dm_q" maxlength="1000" placeholder="Ιδιωτικό μήνυμα" aria-label="Ιδιωτικό μήνυμα" enterkeyhint="send"><button class="ast-send" aria-label="Στείλε" ${S.dmBusy?'disabled':''}>${AST_ICON.send}</button></form>`:`<p class="small muted ast-left">${t?'Ιδιωτικά γράφουν μόνο οι managers.':'Ο manager δεν είναι πια ενεργός.'}</p>`}`}
 /* 05/12 (Claude): καρτέλα σχέσης μέσα στην ιδιωτική συνομιλία — αγώνας πρωταθλήματος, φιλικό, ιστορικό μεταξύ των δύο συλλόγων */
 function relHTML(t){const mt=myTeam();
@@ -3732,7 +3736,7 @@ async function dmOpen(u){if(!/^[0-9a-f-]{36}$/i.test(u)||u===S.me)return;if(S.dm
   dmStop();dmTimer=setInterval(async()=>{if(!S.dm||!astShown()||S.hubTab!=='chat')return dmStop();const n=S.dmList.length;await dmLoad(S.dm);if(S.dmList.length!==n)astOpen(true)},10000)}
 function chatHTML(){const L=S.chat.list,myClub=u=>S.all.find(t=>t.manager===u);
   if(S.dm)return chatPeople()+dmHTML();
-  return `${chatPeople()}<div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.chat.loaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.user_id===S.me,t=myClub(m.user_id);return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${me?'':(t?crest(t,16)+' ':'')+esc(S.names[m.user_id]||'Manager')+(isAdm(m.user_id)?' <span class="adm-tag">Διοργανωτής</span>':'')+' · '}${me&&isAdm(m.user_id)?'<span class="adm-tag">Διοργανωτής</span> · ':''}${esc(fmtDT(m.created_at))}${me||S.owner?` <button type="button" class="chat-del" data-act="chatDel" data-id="${m.id}" aria-label="Διαγραφή">×</button>`:''}</small>${esc(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος: κανονίστε αγώνες, φιλικά, ανταλλαγές.</div>'}</div>
+  return `${chatPeople()}<div class="ast-log chat-log" id="chat_log" aria-live="polite">${!S.chat.loaded?'<div class="ast-msg ast-wait">Φόρτωση…</div>':L.length?L.map(m=>{const me=m.user_id===S.me,t=myClub(m.user_id);return `<div class="ast-msg chat-msg ${me?'me':''}"><small>${me?'':(t?crest(t,16)+' ':'')+esc(S.names[m.user_id]||'Manager')+(isAdm(m.user_id)?' <span class="adm-tag">Διοργανωτής</span>':'')+' · '}${me&&isAdm(m.user_id)?'<span class="adm-tag">Διοργανωτής</span> · ':''}${esc(fmtDT(m.created_at))}${me||S.owner?` <button type="button" class="chat-del" data-act="chatDel" data-id="${m.id}" aria-label="Διαγραφή">×</button>`:''}</small>${chatBody(m.body)}</div>`}).join(''):'<div class="ast-msg">Κανένα μήνυμα ακόμα. Γράψε πρώτος: κανονίστε αγώνες, φιλικά, ανταλλαγές.</div>'}</div>
    ${myTeam()||S.owner?`<form class="ast-in" id="chat_form" autocomplete="off"><input id="chat_q" maxlength="500" placeholder="Μήνυμα σε όλους" aria-label="Μήνυμα σε όλους" enterkeyhint="send"><button class="ast-send" aria-label="Στείλε" ${S.chat.busy?'disabled':''}>${AST_ICON.send}</button></form>`:''}
    <p class="small muted ast-left">Τα βλέπουν όλοι οι managers. Για ιδιωτικά: πάτα το έμβλημα ενός συλλόγου πάνω. <button class="lnk" data-act="help" data-id="talk">Βοήθεια</button></p>`}
 // prod101: παράθυρο τύπου Messenger/WhatsApp — σταθερή κεφαλίδα, κυλάνε μόνο τα μηνύματα, πεδίο γραφής πάντα κάτω.
@@ -3810,7 +3814,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod172" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod173" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;S.astAs=e.target.value||null;S.astFin=null;S.astIntro=null;
@@ -3922,5 +3926,8 @@ Object.assign(A,{
     if(!confirm(poor?`Ο ${p.name} μπαίνει δανεικός χωρίς χρέωση, γιατί δεν σου φτάνουν τα χρήματα. Δεν πουλιέται ούτε αποδεσμεύεται και φεύγει όταν ανοίξει η μεταγραφική. Συνέχεια;`:`Υπογραφή έκτακτης ανάγκης: ο ${p.name} για ${exactMoney(MINP)}. Η απόκτηση είναι οριστική και θέλει ενεργοποίηση όπως κάθε κάρτα. Συνέχεια;`))return;
     await w(()=>rpc('efel_emergency_sign',{p_player:npid(pid)}),poor?`Ο ${p.name} μπήκε δανεικός ως τη μεταγραφική.`:`Ο ${p.name} είναι δικός σου. Ενεργοποίησέ τον για να παίξει.`)}
 });
+// GIF στη συνομιλία: όταν φορτώσει εικόνα κοντά στο τέλος, η συνομιλία μένει κάτω· αν η εικόνα δεν φορτώσει, φαίνεται το link ως κείμενο.
+document.addEventListener('load',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!im.closest('.chat-img'))return;const log=im.closest('.chat-log');if(log&&log.scrollHeight-log.scrollTop-log.clientHeight<im.offsetHeight+160)log.scrollTop=log.scrollHeight},true);
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const a=im.closest('.chat-img');if(a){a.classList.remove('chat-img');a.textContent=a.href}},true);
 boot();
 }
