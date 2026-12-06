@@ -117,3 +117,11 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - `app.js`: ο Μάκης αναγνωρίζει «ομονοια» / «omonoia» / «omonia». Cache efel-prod169 → efel-prod170.
 - Βάση: καμία αλλαγή (ανάγνωση: η EFEL Premier έχει 4 συλλόγους `seeking_manager`).
 - Έλεγχος: `npm run check`, `npm run test:quick`, JSON του καταλόγου έγκυρο.
+
+## Ο Μάκης του Maverick πιο αστείος · efel-prod171 · 6 December 2026 (Athens)
+
+- Billy (6/12): ο Maverick (Maver1ck, ΠΑΟΚ) να έχει πιο αστείο Μάκη· στο πρώτο του μήνυμα ο Μάκης απαντά ακριβώς «Έλα Μανώλη, άστα αυτά, έχω μια γειτόνισσα και τη φωνάζουμε Λίτσα, μάντεψε από πού βγαίνει χαχαχαχχα», μία φορά. Μέσα στο πάγωμα, με ρητό αίτημα του Billy.
+- `app.js`: `PERS.VIP` με το uid του Maverick: `voc` «Μανώλη» (έτσι τον φωνάζει παντού ο Μάκης), `intro` (απάντηση στο πρώτο μήνυμα, χωρίς ενέργεια· σημαία `ast_intro_<uid>` στο localStorage, άρα μία φορά ανά συσκευή), `style` 'funny' (ατάκα δίπλα στην απάντηση με πιθανότητα 60% και όταν ο Μάκης είναι χαρούμενος, από 10 δικές του ατάκες). Οι ατάκες είναι μόνο ύφος, χωρίς αριθμούς ή στοιχεία λίγκας. Το `remote()` στέλνει `ctx.style`. Cache efel-prod170 → efel-prod171.
+- `supabase/functions/coach-assistant/index.ts`: με `ctx.style` «funny» προσθέτει μία γραμμή ύφους στο αίτημα (στοιχεία πάντα ακριβή). Χρειάζεται deploy της Edge Function με έγκριση Billy· χωρίς αυτό η σελίδα δουλεύει κανονικά και οι έξυπνες απαντήσεις μένουν στο συνηθισμένο ύφος.
+- Βάση: καμία αλλαγή (ανάγνωση: Maver1ck = `228ca255…`, manager του συλλόγου 4 PAOK Thessaloniki από 06/12).
+- Έλεγχος: `npm run check`, `npm run test:quick`.
