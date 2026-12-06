@@ -2062,3 +2062,6 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .va-bar p{margin:0;line-height:1.4}
 .va-bar.on{border-style:solid;border-color:#ff9a1f;background:rgba(255,154,31,.08)}
 .va-ro{opacity:.45;cursor:not-allowed}
+.va-bar .va-act{display:flex;align-items:center;gap:8px;font-weight:700}
+.va-bar .va-act input{width:18px;height:18px;margin:0}
+.va-bar.act{border-color:#e5484d;background:rgba(229,72,77,.1)}
