@@ -1,4 +1,4 @@
-# EFEL · Τρέχουσα κατάσταση (06/12/2026 · efel-prod178 · tag v1.0-trial)
+# EFEL · Τρέχουσα κατάσταση (06/12/2026 · efel-prod179 · tag v1.0-trial)
 
 Αυτό το αρχείο λέει **τι ισχύει σήμερα**, όχι πώς φτάσαμε εδώ. Όταν κάτι αλλάζει, αλλάζει εδώ η αντίστοιχη γραμμή (όχι λίστα αλλαγών στο τέλος). Το ιστορικό είναι στο `WORKLOG.md` και στο `docs/archive/`. Κάθε έκδοση της σελίδας ανεβάζει την ημερομηνία και το `efel-prodNN` του τίτλου.
 
@@ -34,6 +34,7 @@
 - Κάθε ΝΕΑ συνάρτηση: `revoke … from public, anon` και `grant … to authenticated` μόνο αν την καλεί η σελίδα. Μετά από αλλαγές: `get_advisors(security)` (αναμενόμενα μόνο «authenticated can execute security definer» για τις συναρτήσεις της σελίδας).
 - Κάθε συναλλαγή που κινεί χρήματα κλειδώνει πρώτα με `efel_lock_clubs(array[...])`: πρόταση → σύλλογοι (αύξουσα id) → παίκτες/ρόστερ.
 - Ο σύλλογος του χρήστη: `efel_my_club()` (και `efel_require_club()`). Για τον διαχειριστή με ανοιχτό «Ενέργειες ως σύλλογος» είναι ο σύλλογος του `admin_act_as` (`42_admin_act_as.sql`).
+- Ταυτότητες συλλόγων: ο κατάλογος ομάδων (`assets/crests/clubs.json`) υπάρχει και στη βάση ως `club_catalogue` (με `tier` 1/2/3)· αν αλλάξει το json, ξαναγεννιέται το insert του `43_no_duplicate_clubs.sql`. **Κανένας διπλός σύλλογος** (απόφαση Billy 06/12): όταν manager παίρνει ομάδα που έχει αυτόματος, ο αυτόματος παίρνει αμέσως άλλη ελεύθερη (`efel_dedupe_auto_clubs`: ίδιο πρωτάθλημα καταλόγου, κοντινό tier)· αυτόματος δεν παίρνει ποτέ ομάδα manager. Σύγκριση με slug ή κλειδί ονόματος (`efel_club_key` = `catName()` της σελίδας).
 - Ελάχιστο ρόστερ: `efel_min_check(club, out[], in[], skip_offer)`. Συμμετοχές: triggers `match_apps`/`friendly_apps` → πίνακας `appearances`. Νέα: `news.scope` ('league'/'world').
 - Migrations στη ζωντανή βάση **μόνο με ρητή έγκριση του Billy**, μετά από τοπική δοκιμή (`tools/sim/`). Για δοκιμές ως χρήστης: `set_config('request.jwt.claims', json_build_object('sub', <uuid>, 'role','authenticated')::text, true)` μέσα σε `begin … rollback`.
 
