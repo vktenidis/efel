@@ -837,6 +837,15 @@
     "abbr": "KIT"
   },
   {
+    "league": "Λοιπές ομάδες",
+    "name": "Omonia Nicosia",
+    "slug": "omonia-nicosia",
+    "color": "#00843d",
+    "file": "assets/crests/other/omonia-nicosia.png",
+    "source": "Σήμα από τον Billy (06/12/2026)",
+    "abbr": "OMO"
+  },
+  {
     "league": "Brasileirão",
     "name": "Athletico Paranaense",
     "slug": "athletico-paranaense",

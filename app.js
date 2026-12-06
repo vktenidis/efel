@@ -556,7 +556,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod169').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod170').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -591,8 +591,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod169').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod169').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod170').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod170').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2290,7 +2290,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod169')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod170')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3358,7 +3358,7 @@ const ASTX=(()=>{
   const ALIAS={'Real Madrid':K('ρεαλ','ρεάλ μαδρίτης','real'),Barcelona:K('μπαρτσελονα','μπαρτσα','barca','mpartsa'),'Manchester City':K('σιτι','μαν σιτι','city','siti'),'Manchester United':K('γιουναιτεντ','μαν γιου','united','giounaitent'),
     'Bayern München':K('μπαγερν','bayern','bagern'),Liverpool:K('λιβερπουλ','liverpool'),Arsenal:K('αρσεναλ','arsenal'),'Paris Saint-Germain':K('παρι','παρις','psg','πσζ','pari'),Inter:K('ιντερ','inter'),Juventus:K('γιουβεντους','γιουβε','juve','giouve'),
     Chelsea:K('τσελσι','chelsea','tselsi'),'Atlético Madrid':K('ατλετικο','atletico'),'AC Milan':K('μιλαν','milan'),Napoli:K('ναπολι','napoli'),'Borussia Dortmund':K('ντορτμουντ','dortmund'),Tottenham:K('τοτεναμ','spurs','totenam'),Benfica:K('μπενφικα','benfica'),'FC Porto':K('πορτο','porto'),Ajax:K('αγιαξ','ajax'),Olympiacos:K('ολυμπιακος','ολυμπιακο','θρυλος','olympiakos','olimpiakos','osfp'),
-    Panathinaikos:K('παναθηναικος','παναθηναικο','παο','pao','panathinaikos'),PAOK:K('παοκ','paok'),'AEK Athens':K('αεκ','aek'),Celtic:K('σελτικ','celtic')};
+    Panathinaikos:K('παναθηναικος','παναθηναικο','παο','pao','panathinaikos'),PAOK:K('παοκ','paok'),'AEK Athens':K('αεκ','aek'),Celtic:K('σελτικ','celtic'),'Omonia Nicosia':K('ομονοια','omonoia','omonia')};
   function findClub(t,{exclude}={}){const teams=S.all.filter(x=>x.id!==exclude);let best=null,bs=0;const ws=t.split(' ').filter(w=>w.length>2&&!STOP.has(w)&&!CHAT.has(w));
     for(const tm of teams){const al=(ALIAS[tm.name]||[]).concat(T(tm.name),T(tm.abbr||''));
       for(const a of al){if(!a)continue;if((' '+t+' ').includes(' '+a+' ')||a.length>4&&t.includes(a)){const s=1+a.length/100;if(s>bs){bs=s;best=tm}continue}
@@ -3795,7 +3795,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod169" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod170" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div></div>`}
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;

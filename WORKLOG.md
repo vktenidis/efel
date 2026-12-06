@@ -109,3 +109,11 @@ select id, name, pos, ovr, efel, lab, pesmaster, note
 from efel_backup.price_disputes_20261205
 order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ```
+
+## Ομόνοια Λευκωσίας στον κατάλογο ομάδων · efel-prod170 · 6 December 2026 (Athens)
+
+- Billy (6/12): ένας manager θέλει την Ομόνοια Λευκωσίας. Ίδιος δρόμος με την Kitchee SC (efel-prod159): οι ομάδες προς επιλογή είναι στον κατάλογο, όχι στη βάση.
+- `assets/crests/clubs.json`: νέα εγγραφή «Omonia Nicosia» (OMO, #00843d) στις «Λοιπές ομάδες». Σήμα `assets/crests/other/omonia-nicosia.png` 256×256 (σήμα 150×180 στο κέντρο, όπως τα υπόλοιπα), από το PNG που ανέβασε ο Billy.
+- `app.js`: ο Μάκης αναγνωρίζει «ομονοια» / «omonoia» / «omonia». Cache efel-prod169 → efel-prod170.
+- Βάση: καμία αλλαγή (ανάγνωση: η EFEL Premier έχει 4 συλλόγους `seeking_manager`).
+- Έλεγχος: `npm run check`, `npm run test:quick`, JSON του καταλόγου έγκυρο.
