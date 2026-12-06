@@ -2181,7 +2181,7 @@ function scorersLine(m){const L=(S.mscor||[]).filter(x=>String(x.match_id)===Str
 S.stmts=[];
 /* prod145 (Billy 2/12): levels manager */
 const LV_T=[0,100,250,450,700,1000,1400,1900,2500,3200];
-const LV_PERK={2:'Χάλκινο περίγραμμα στο προφίλ',3:'+1 κρυφή προσφορά ανά γύρο',4:'+1 πληρωμένο φιλικό σε κάθε μισό της σεζόν',5:'Ασημένιο περίγραμμα · +1 ανοιχτό αίτημα scouting',6:'Αναφορά αντιπάλου πριν από τον αγώνα',7:'Ο βοηθός δεν παραιτείται ποτέ',8:'Χρυσό περίγραμμα · +5% στα εισιτήρια φιλικών',9:'Δικό σου πρωτοσέλιδο μία φορά τη σεζόν',10:'Σήμα «Θρύλος της EFEL» στο Hall of Fame'};
+const LV_PERK={2:'Χάλκινο περίγραμμα στο προφίλ',3:'+1 κρυφή προσφορά ανά γύρο',4:'+1 πληρωμένο φιλικό σε κάθε μισό της σεζόν',5:'Ασημένιο περίγραμμα · +1 ανοιχτό αίτημα scouting',6:'Αναφορά αντιπάλου πριν από τον αγώνα',7:'Ο Στελάκης δεν έρχεται ποτέ, ο Μάκης είναι πάντα παρών',8:'Χρυσό περίγραμμα · +5% στα εισιτήρια φιλικών',9:'Δικό σου πρωτοσέλιδο μία φορά τη σεζόν',10:'Σήμα «Θρύλος της EFEL» στο Hall of Fame'};
 const LV_XP=[['Αγώνας πρωταθλήματος που επιβεβαιώθηκε','30 (+10 νίκη)'],['Φιλικό που επιβεβαιώθηκε','10 · έως 5 τη βδομάδα'],['Επιβεβαίωση σκορ μέσα σε 24 ώρες','5'],['Live μετάδοση αγώνα','15 · έως 3 τη βδομάδα'],['Μεταγραφή που ολοκληρώθηκε','10'],['Ανακάλυψη που εγκρίθηκε (scouting)','20'],['Δήλωση ή σκόρερ μετά τον αγώνα','3 · μία φορά ανά αγώνα'],['Ψήφος στον ρυθμό λίγκας','5'],['Χρήση του βοηθού','1 · έως 5 τη μέρα']];
 S.levels={};
 /* 05/12 (Claude): ο διοργανωτής (is_admin) δεν έχει XP/levels — προφίλ «Διοργανωτής», εκτός πινάκων levels */
@@ -3847,9 +3847,10 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
   {const it=PERS.intro(text);if(it){for(let k=0;k<it.length;k++){await new Promise(r=>setTimeout(r,k?1500:1200));S.ast.log.push(it[k]);if(k===it.length-1)S.ast.busy=false;astOpen(true)}return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;S.ast.tier=null;
   /* prod125: ο βοηθός «γράφει» 1–2,7 δευτ. (τυχαία) πριν απαντήσει */const t0=Date.now(),think=1000+Math.round(Math.random()*7)*250;
-  let res=null;try{res=await ASTX.local(text);if(!res){if(intern&&st.out)res=PERS.internFail();else if(!sb||!S.me||!ASTX.worthRemote(text,S.ast.log.slice(-6,-1).some(m=>m.ai)))res={...ASTX.HELP,text:`Δεν σε κατάλαβα ρε ${esc(PERS.name())}. Πες το μου πιο απλά. `+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.tier==='backup')resignNow=true}}}
+  let res=null;try{res=await ASTX.local(text);if(!res){if(st.out)res=intern?PERS.internFail():{text:`Για σήμερα φτάσαμε το όριο, ${esc(PERS.name())}. Δοκίμασε απλή εντολή, π.χ. «επόμενος αγώνας».`,btns:[]};else if(!sb||!S.me||!ASTX.worthRemote(text,S.ast.log.slice(-6,-1).some(m=>m.ai)))res={...ASTX.HELP,text:`Δεν σε κατάλαβα ρε ${esc(PERS.name())}. Πες το μου πιο απλά. `+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.tier==='backup')resignNow=true}}}
   /* όριο Μάκη χωρίς Στελάκη (π.χ. πριν μπει η βάση του) ή όριο και του Στελάκη: μόνο απλές εντολές ως τα μεσάνυχτα */
-  catch(e){const msg=String(e?.message||'');if(/όριο|limit|429/i.test(msg)){resignNow=true;st.out=true;PERS.save(st);res=PERS.internFail()}else res={text:esc(msg||'Κάτι πήγε στραβά.'),btns:[]}}
+  catch(e){const msg=String(e?.message||'');if(/όριο|limit|429/i.test(msg)&&lvl(S.me)>=7&&!S.owner){st.out=true;PERS.save(st);res={text:`Ρε ${esc(PERS.name())}, για σήμερα φτάσαμε το ανώτατο όριο. Οι απλές εντολές δουλεύουν κανονικά, π.χ. «επόμενος αγώνας». Τα λέμε αύριο.`,btns:[]}}
+    else if(/όριο|limit|429/i.test(msg)){resignNow=true;st.out=true;PERS.save(st);res=PERS.internFail()}else res={text:esc(msg||'Κάτι πήγε στραβά.'),btns:[]}}
   if(sb&&S.me&&!astTest())sb.rpc('efel_xp_assistant').then(()=>{},()=>{});
   if(st.n===1&&!intern&&res&&!res.run&&!res.system&&!/(γει|καλημ|καλησπ|καλησπέ|χαίρ|χαιρ|hello|hi\b|yo\b|έλα|ελα|καλώς|καλως|τι κάνεις|τι κανεις|τι λέει|τι λεει)/i.test(text))res={...res,text:`Έλα ${esc(PERS.name())}, πες και μια καλησπέρα ρε φίλε… `+res.text};
   {const left=think-(Date.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left))}

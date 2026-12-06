@@ -6,6 +6,7 @@
 // 06/12: ctx.style "funny" (προσωπικό ύφος από το PERS.VIP της σελίδας) προσθέτει μία γραμμή ύφους.
 // 06/12: Στελάκης ο Πρακτικάριος. Όταν τελειώσει το όριο του Μάκη, απαντά ο Στελάκης με φθηνότερο μοντέλο
 //        (claude-haiku-5-5 εκτός αν οριστεί ASSISTANT_BACKUP_MODEL) και δικό του όριο (efel_assistant_use_backup). Η απάντηση έχει tier "backup".
+// 06/12: Level 7+ (keep): ο Μάκης συνεχίζει με το κανονικό μοντέλο, μετρώντας στο ίδιο επιπλέον όριο.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -127,12 +128,12 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
-  let backup = false;
+  let backup = false, keep = false; // keep: Level 7+, ο Μάκης μένει και μετά το όριο (με το επιπλέον όριο)
   let { data: left, error: qe } = await sb.rpc("efel_assistant_use");
   // Τέλος ορίου του Μάκη: δοκιμάζουμε το όριο του Στελάκη. Αν λείπει η συνάρτηση ή τελείωσε κι αυτό, μένει το μήνυμα ορίου.
   if (qe && /όριο/.test(qe.message)) {
     const b = await sb.rpc("efel_assistant_use_backup");
-    if (!b.error) { backup = true; left = b.data; qe = null; }
+    if (!b.error) { backup = !(b.data as any)?.keep; keep = !!(b.data as any)?.keep; left = (b.data as any)?.left ?? null; qe = null; }
     else if (/όριο/.test(b.error.message)) qe = b.error;
     else console.log("backup: " + b.error.message);
   }
