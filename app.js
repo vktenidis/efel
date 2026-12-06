@@ -564,7 +564,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod176').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod177').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -599,8 +599,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod176').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod176').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod177').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod177').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2298,7 +2298,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod176')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod177')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3659,12 +3659,14 @@ const ASTX=(()=>{
         const nx=myMatchesRanked(mt)[0]?.m;if(nx){const o=S.all.find(t=>t.id===(nx.home===mt.id?nx.away:nx.home));F.push(`Επόμενος αγώνας: ${nx.md}η αγωνιστική με ${o?.name||'—'} ${nx.home===mt.id?'(εντός)':'(εκτός)'}, προτεινόμενη ${fmtD(mdDate(nx.md))}${nx.tagreed?', ώρα '+fmtDT(nx.tagreed):''}`)}
         const td=myTodoItems(mt);if(td?.length)F.push(`Εκκρεμότητες: ${td.length}`)}
     }catch(e){}
-    return F.join('\n').slice(0,1500)}
+    try{const H=S.all.filter(t=>!t.is_auto),M=H.filter(t=>t.manager);
+      F.push(`Σύλλογοι με manager: ${M.length} από ${H.length}${M.length?': '+M.map(t=>t.name+' ('+(S.names[t.manager]||'manager')+')').join(', '):''}${H.length>M.length?'. Χωρίς manager: '+H.filter(t=>!t.manager).map(t=>t.name).join(', '):''}`)}catch(e){}
+    return F.join('\n').slice(0,2400)}
   function hist(){return S.ast.log.slice(-7,-1).map(m=>(m.me?'Manager: ':'Βοηθός: ')+String(m.text||m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,220)).filter(x=>x.length>10).slice(-6)}
   /* ---------- fallback στο API: στέλνει το κείμενο, ελάχιστο πλαίσιο και σύντομα στοιχεία της λίγκας ---------- */
   async function remote(raw){const mt=myTeam();
     const ctx={today:new Date().toLocaleDateString('el-GR',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit'}),club:mt?.name||null,
-      clubs:S.all.map(t=>t.name),formation:(astTest()?null:S.lu?.f)||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos+' '+(p.ovr??'')).slice(0,32),facts:facts(),history:hist(),style:PERS.vip()?.style||null};
+      clubs:S.all.map(t=>t.name),formation:(astTest()?null:S.lu?.f)||(mt?getLU(mt).f:null),me:PERS.name(),ast:PERS.aname(),roster:rosterPlayers(mt).map(p=>p.name+' '+p.pos+' '+(p.ovr??'')).slice(0,32),facts:facts(),history:hist(),role:astTest()?'admin_as_club':S.owner&&!myTeam()?'admin':'manager',style:PERS.vip()?.style||null};
     if(!sb?.functions)throw new Error('Δεν το κατάλαβα. Δοκίμασε πιο απλά.');
     const {data,error}=await sb.functions.invoke('coach-assistant',{body:{text:String(raw).slice(0,300),ctx}});
     if(error){let m='';try{m=(await error.context?.json?.())?.error||''}catch{}throw new Error(m||'Ο βοηθός δεν απάντησε. Δοκίμασε πιο απλά, π.χ. «επόμενος αγώνας».')}
@@ -3677,7 +3679,7 @@ const ASTX=(()=>{
       case 'money':return money();case 'next_match':return nextMatch();case 'standings':return table();
       case 'player':return playerInfo(i.player?await anyPlayer(T(i.player).split(' ')):null);
       case 'club':return clubInfo(club);
-      case 'page':{const pg=PAGES.find(p=>p[1]===i.page);return pg?{...say(`Ανοίγω: ${pg[2]}.`),run:()=>go(pg[1])}:HELP}
+      case 'page':{const pg=PAGES.find(p=>p[1]===i.page);return pg?{...say(`Ανοίγω: ${pg[2]}.`),run:()=>go(pg[1]),nav:1}:HELP}
       case 'help':return HELP;
       case 'feedback':return feedbackQ(i.reply||i.text||'');
       case 'scout':return scoutQ(i.player);
@@ -3688,7 +3690,7 @@ const ASTX=(()=>{
       case 'squad':return squadQ(T({best:'καλυτεροι',priciest:'ακριβοτερη',count:'ποσους παικτες',inactive:'ενεργοποιηση',contracts:'συμβολαια'}[i.squad]||'καλυτεροι'))||HELP;
       case 'compare':{const a=i.player?await anyPlayer(T(i.player).split(' ')):null,b=i.player2?await anyPlayer(T(i.player2).split(' ')):null;return a&&b?{...say(`Σύγκριση ${esc(a.name)} – ${esc(b.name)}.`),run:()=>openM(compareHTML(a.id,b.id))}:say('Δεν βρήκα και τους δύο παίκτες.')}
       case 'message':return club?.manager?{...say(`Ανοίγω τη συζήτηση με τον manager της ${esc(club.name)}.`),run:()=>thread(club.manager)}:say('Δεν βρήκα manager για αυτόν τον σύλλογο.');
-      default:return say(esc(i.reply||'Δεν το κατάλαβα. Δοκίμασε κάτι σαν «φιλικό με Arsenal αύριο στις 21:00».'))}}
+      default:{/* 06/12: αν η απάντηση παραπέμπει σε σελίδα, κουμπί για εκεί */const pg=i.page&&PAGES.find(p=>p[1]===i.page);const r=say(esc(i.reply||'Δεν το κατάλαβα. Δοκίμασε κάτι σαν «φιλικό με Arsenal αύριο στις 21:00».'),pg?[[pg[2],()=>go(pg[1]),1]]:[]);return pg?{...r,nav:1}:r}}}
 
   return {local,remote,worthRemote,HELP,T,F,parseWhen,findClub,findPos}})();
 
@@ -3825,7 +3827,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod176" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod177" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);S.astIntro=null;S.astIntroStep=0;
@@ -3843,7 +3845,7 @@ async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)re
   if(sb&&S.me&&!astTest())sb.rpc('efel_xp_assistant').then(()=>{},()=>{});
   if(st.n===1&&!intern&&res&&!res.run&&!res.system&&!/(γει|καλημ|καλησπ|καλησπέ|χαίρ|χαιρ|hello|hi\b|yo\b|έλα|ελα|καλώς|καλως|τι κάνεις|τι κανεις|τι λέει|τι λεει)/i.test(text))res={...res,text:`Έλα ${esc(PERS.name())}, πες και μια καλησπέρα ρε φίλε… `+res.text};
   {const left=think-(Date.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left))}
-  if(astTest()&&res&&(res.run||res.btns?.length))res={...res,run:null,btns:[],text:res.text+'<br><small class="muted">Δοκιμή: η ενέργεια δεν εκτελείται.</small>'};
+  if(astTest()&&res&&!res.nav&&(res.run||res.btns?.length))res={...res,run:null,btns:[],text:res.text+'<br><small class="muted">Δοκιμή: η ενέργεια δεν εκτελείται.</small>'};
   res=PERS.quip(res);S.ast.busy=false;S.ast.log.push(res);if(resignNow){const r=PERS.resign();if(r)S.ast.log.push(r)}if(S.ast.log.length>40)S.ast.log.splice(0,S.ast.log.length-40);
   if(res.run){if(astShown())closeM();res.run();return}astOpen(true)}
 Object.assign(A,{
