@@ -52,7 +52,11 @@ function leagueMoney(amount){
 
 const grp=p=>GROUP[p]||'MID';
 const team=id=>S.all.find(t=>t.id===id);
-const myTeam=()=>S.me?S.all.find(t=>t.manager&&t.manager===S.me):null;
+/* 06/12 (Claude): «Προβολή ως σύλλογος». Ο διαχειριστής διαλέγει σύλλογο (μπάρα στην κορυφή κάθε σελίδας εκτός της Διαχείρισης)
+   και η σελίδα στήνεται όπως τη βλέπει ο manager του. Μόνο ανάγνωση: κάθε εγγραφή κόβεται στο sb (βλ. «Προβολή ως σύλλογος: φρουρός»). */
+const vaSel=()=>S.owner&&S.viewAs?S.all.find(t=>String(t.id)===String(S.viewAs))||null:null;
+const vaClub=()=>route()!=='admin'?vaSel():null;
+const myTeam=()=>vaClub()||(S.me?S.all.find(t=>t.manager&&t.manager===S.me):null);
 // efel-prod100: ειδική περίοδος αγορών για νέο manager εκτός μεταγραφικής (72 ώρες, ως τους 18 παίκτες)
 const lateUntil=()=>{const t=S.fin?.late_until?Date.parse(S.fin.late_until):0;return t>Date.now()?t:0};
 const buyOpen=()=>!!cfg().windowOpen||!!lateUntil();
@@ -560,7 +564,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod174').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod175').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -595,8 +599,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod174').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod174').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod175').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod175').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -929,7 +933,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   {const mt0=S.all.find(t=>t.manager===S.me),ids=new Set(S.offers.filter(o=>o.status==='open'&&mt0&&o.turn===mt0.id).map(o=>o.id));if(S._turn&&[...ids].some(x=>!S._turn.has(x)))setTimeout(()=>toast('Νέα πρόταση ή αντιπρόταση σε περιμένει στις Μεταγραφές'),300);S._turn=ids}
   applyLeague();
   S.news=(ne.data||[]).map(mapNews);
-  const mt=myTeam();S.fin=null;
+  const mt=vaSel()||myTeam();S.fin=null;
   if(mt){try{S.fin=await rpc('efel_finance',{c:+mt.id})}catch(e){}}
   S.pace=null;if(user){try{S.pace=await rpc('efel_pace_status')}catch(e){}
     try{const {data}=await sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').order('id',{ascending:false}).limit(30);S.notes=data||[]}catch(e){}
@@ -2294,7 +2298,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod174')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod175')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3821,11 +3825,11 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά προσωρινά`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod174" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?FACE.stelakis():`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod175" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
-document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;S.astAs=e.target.value||null;S.astFin=null;S.astIntro=null;S.astIntroStep=0;
-  const t=astAsClub();if(t){try{S.astFin=await rpc('efel_finance',{c:+t.id})}catch(err){}}
+document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);S.astIntro=null;S.astIntroStep=0;
+  const t=astAsClub();
   S.ast.log.push({text:t?`<div class="ast-letter memo"><b>Δοκιμή</b><br>Μιλάς σαν <b>${esc(t.name)}</b>${t.manager?` (manager ${esc(S.names[t.manager]||'—')})`:''}. Ενέργειες και κουμπιά δεν εκτελούνται.</div>`:'<div class="ast-letter memo"><b>Τέλος δοκιμής</b><br>Ξανά ως διαχειριστής.</div>',btns:[],system:1});astOpen(true)});
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
@@ -3936,5 +3940,35 @@ Object.assign(A,{
 // GIF στη συνομιλία: όταν φορτώσει εικόνα κοντά στο τέλος, η συνομιλία μένει κάτω· αν η εικόνα δεν φορτώσει, φαίνεται το link ως κείμενο.
 document.addEventListener('load',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!im.closest('.chat-img'))return;const log=im.closest('.chat-log');if(log&&log.scrollHeight-log.scrollTop-log.clientHeight<im.offsetHeight+160)log.scrollTop=log.scrollHeight},true);
 document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const a=im.closest('.chat-img');if(a){a.classList.remove('chat-img');a.textContent=a.href}},true);
+/* ---------- 06/12 (Claude) · Προβολή ως σύλλογος (διαχειριστής) ----------
+   Ο διαχειριστής βλέπει όλη τη σελίδα όπως τη βλέπει ο manager του συλλόγου που διαλέγει. Από προεπιλογή μόνο ανάγνωση:
+   1) οι εγγραφές (RPC εκτός από αναγνώσεις, insert/update/upsert/delete) κόβονται εδώ, πριν φύγουν προς τη βάση,
+   2) τα κουμπιά ενεργειών απενεργοποιούνται με ένδειξη.
+   Δεν φαίνονται όσα ο server δίνει μόνο στον ίδιο τον manager (κρυφές προσφορές, ειδοποιήσεις, μηνύματα). */
+const VA_MSG='Προβολή ως σύλλογος: μόνο ανάγνωση, η ενέργεια δεν εκτελέστηκε. Γύρνα «Ως διαχειριστής» για κανονική χρήση.';
+const VA_READ=new Set(['efel_finance','efel_schedule','efel_window_dates','efel_top_scorers','efel_levels','efel_saga_view','efel_pace_status','efel_emergency_list','efel_vapid_public','efel_seen','efel_admin_identities','efel_notifications_read','efel_push_subscribe','efel_push_unsubscribe']);
+const VA_BLOCK=new Set(['accept','bid','bidAsk','unbid','buy','clause','counter','release','renew','offer','offerM','sendOffer','scout','scoutSend','scoutWithdraw','sagaBid','sagaBidGo','sagaChoose','sagaOut','emGo','emSign','frNew','frSlots','slot','slot2','slotEdit','pick','sqPick','save','autoLU','bench','editScore','postMatch','cpNew','cpDefend','fbNew','leaveAsk','rq','paceGo','paceVote','reopen','confirmAct','actConfirm']);
+S.viewAs=null;
+async function vaSet(id){if(!S.owner)return;S.viewAs=id||null;S.astAs=S.viewAs;S.astFin=null;S.lu=null;
+  const t=vaSel()||myTeam();S.fin=null;
+  if(t){try{S.fin=await rpc('efel_finance',{c:+t.id})}catch(e){}}if(vaSel())S.astFin=S.fin;
+  render(true)}
+function vaBarHTML(){if(!S.owner||!S.me||!S.all.length||route()==='admin')return '';const t=vaSel();
+  const L=[...S.all].filter(x=>!x.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
+  return `<section class="va-bar${t?' on':''}" id="vaBar" aria-label="Προβολή ως σύλλογος"><label>${ico('search')}<span>Προβολή</span><select id="vaSel" aria-label="Δες τη σελίδα όπως τη βλέπει ο manager ενός συλλόγου"><option value="">Ως διαχειριστής</option>${L.map(x=>`<option value="${esc(x.id)}" ${String(S.viewAs)===String(x.id)?'selected':''}>${esc(x.name)}${x.manager?' · '+esc(S.names[x.manager]||'manager'):' · χωρίς manager'}</option>`).join('')}</select></label>
+   ${t?`<p>Βλέπεις ό,τι βλέπει ${t.manager?`ο manager <b>${esc(S.names[t.manager]||'—')}</b>`:'ένας manager'} της <b>${esc(t.name)}</b>. <b>Μόνο ανάγνωση:</b> τα κουμπιά ενεργειών είναι κλειστά και τίποτα δεν γράφεται. Δεν φαίνονται τα προσωπικά του (κρυφές προσφορές, ειδοποιήσεις, μηνύματα).</p>`:''}</section>`}
+function vaLock(root){if(!vaClub()||!root)return;for(const b of root.querySelectorAll('[data-act]')){if(!VA_BLOCK.has(b.dataset.act))continue;b.disabled=true;b.classList.add('va-ro');b.title='Προβολή ως σύλλογος: μόνο ανάγνωση'}
+  for(const x of root.querySelectorAll('input[type=file]'))x.disabled=true}
+{const base=render;render=function(force){base(force);const v=$('#view');if(!v)return;const old=$('#vaBar');const h=vaBarHTML();
+  if(old){if(!h)old.remove();else if(force||!old.contains(document.activeElement))old.outerHTML=h}else if(h)v.insertAdjacentHTML('afterbegin',h);vaLock(v)}}
+{const base=openM;openM=function(...a){const r=base(...a);vaLock($('#ov'));return r}}
+{const base=renderHeader;renderHeader=function(){base();const t=vaClub();if(t){const el=$('#lsub');if(el)el.textContent=`Προβολή · ${t.manager?S.names[t.manager]||'manager':'χωρίς manager'}`}}}
+document.addEventListener('change',e=>{if(e.target.id!=='vaSel'||!S.owner)return;vaSet(e.target.value||null)});
+document.addEventListener('click',e=>{if(!vaClub())return;const el=e.target.closest?.('[data-act]');if(!el||!VA_BLOCK.has(el.dataset.act))return;e.preventDefault();e.stopImmediatePropagation();toast(VA_MSG)},true);
+/* Προβολή ως σύλλογος: φρουρός. Όσο είναι ενεργή, καμία εγγραφή δεν φεύγει προς τη βάση. */
+if(sb){const err={message:VA_MSG,code:'efel_view_as'};
+  const stub=()=>{const p=new Proxy(function(){},{get:(_,k)=>k==='then'?(ok,ko)=>Promise.resolve({data:null,error:err}).then(ok,ko):()=>p,apply:()=>p});return p};
+  const rpc0=sb.rpc.bind(sb);sb.rpc=(fn,...a)=>vaClub()&&!VA_READ.has(fn)?stub():rpc0(fn,...a);
+  const from0=sb.from.bind(sb);sb.from=t=>{const b=from0(t);if(vaClub())for(const m of ['insert','update','upsert','delete'])b[m]=()=>stub();return b}}
 boot();
 }
