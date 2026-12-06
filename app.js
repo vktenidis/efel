@@ -564,7 +564,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod182').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod183').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -599,8 +599,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod182').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod182').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod183').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod183').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -2298,7 +2298,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod182')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod183')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3323,7 +3323,7 @@ A.modelForecast=function(){
    Ενέργειες που αλλάζουν κάτι (ενδεκάδα, φιλικό) θέλουν πάντα πάτημα του manager. */
 /* 06/12 (Claude): ο διαχειριστής δοκιμάζει τον Μάκη «σαν» έναν σύλλογο (επιλογή στην κεφαλίδα του βοηθού).
    Ο Μάκης διαβάζει τα στοιχεία εκείνου του συλλόγου και μιλά στον manager του· ενέργειες και κουμπιά δεν εκτελούνται. */
-S.astAs=null;S.astFin=null;S.astIntro=null;
+S.astAs=null;S.astFin=null;
 const astAsClub=()=>S.owner&&S.astAs?S.all.find(t=>String(t.id)===String(S.astAs))||null:null;
 const astTest=()=>!!astAsClub();
 const astTeam=()=>astAsClub()||myTeam();
@@ -3785,19 +3785,10 @@ const PERS={limit:30,
   /* prod113: ξανά χαβαλές (απόφαση Billy 1/12: η δοκιμή γίνεται με φίλους που σηκώνουν πείραγμα) */
   mood(){const s=PERS.st();return s.resigned?'intern':s.n>=Math.ceil(PERS.limit*.7)?'angry':s.n>=3?'bored':'happy'},
   /* 06/12 (Claude, ζήτημα Billy): προσωπικό ύφος του Μάκη για συγκεκριμένους managers, με το uid τους.
-     voc: πώς τον φωνάζει · intro: η απάντηση στο πρώτο του μήνυμα (μία φορά, σημαία στο localStorage) · style 'funny': πιο πειραχτικό ύφος στις απαντήσεις του API.
+     voc: πώς τον φωνάζει · style 'funny': πιο πειραχτικό ύφος στις απαντήσεις του API.
      Το χιούμορ είναι μόνο ύφος: οι ατάκες δεν λένε ποτέ αριθμούς, αποτελέσματα ή στοιχεία της λίγκας. */
-  VIP:{'228ca255-7067-46e7-8ffa-b32e74c6d104':{voc:'Μανώλη',style:'funny',
-    intro:'Έλα Μανώλη, άστα αυτά, έχω μια γειτόνισσα και τη φωνάζουμε Λίτσα, μάντεψε από πού βγαίνει χαχαχαχχα',
-    // η αμέσως επόμενη φράση του: Καλυψώ / Kalipso / Kalypso / Calypso (χωρίς τόνους, κεφαλαία ή μικρά) ή οτιδήποτε άλλο
-    guess:{re:/[kc]al+ips?o/,yes:'Ναι χχαχαχαχαχα',no:'Από το Καλυψώ! αχαχαχαχαχα',then:'για πες πως να βοηθήσω το φιλαράκι μου;'}}},
+  VIP:{'228ca255-7067-46e7-8ffa-b32e74c6d104':{voc:'Μανώλη',style:'funny'}},
   vip(){return PERS.VIP[astUid()]||null},
-  /* βήμα 0: ατάκα πρώτου μηνύματος · βήμα 1: απάντηση στη μαντεψιά (guess) · βήμα 2: κανονικά. Επιστρέφει λίστα μηνυμάτων ή null. */
-  intro(text){const v=PERS.vip();if(!v?.intro)return null;const test=astTest(),key='ast_intro_'+S.me;
-    const step=test?(S.astIntro===S.astAs?S.astIntroStep||0:0):+LS.get(key,0)||0,set=n=>{if(test){S.astIntro=S.astAs;S.astIntroStep=n}else LS.set(key,n)};
-    if(!step){set(v.guess?1:2);return [{text:esc(v.intro),btns:[]}]}
-    if(step===1&&v.guess){set(2);const ok=v.guess.re.test(ASTX.T(text).replace(/y/g,'i'));return [ok?v.guess.yes:v.guess.no,v.guess.then].map(t=>({text:esc(t),btns:[]}))}
-    return null},
   name(){{const v=PERS.vip();if(v?.voc)return v.voc}const n=(S.names[astUid()]||'').trim().split(/\s+/)[0];return n?PERS.voc(n):'προπονητή'},
   /* prod125: κλητική ελληνικών ονομάτων: Βασίλης→Βασίλη, Κώστας→Κώστα, Γιώργος→Γιώργο, Αλέξανδρος→Αλέξανδρε (και Vasilis→Vasili) */
   voc(n){const w=String(n);
@@ -3821,7 +3812,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod182" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod183" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -3836,15 +3827,14 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod182" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod182" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod183" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod183" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
-document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);S.astIntro=null;S.astIntroStep=0;
+document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);
   const t=astAsClub();
   S.ast.log.push({text:t?`<div class="ast-letter memo"><b>Δοκιμή</b><br>Μιλάς σαν <b>${esc(t.name)}</b>${t.manager?` (manager ${esc(S.names[t.manager]||'—')})`:''}. Ενέργειες και κουμπιά δεν εκτελούνται.</div>`:'<div class="ast-letter memo"><b>Τέλος δοκιμής</b><br>Ξανά ως διαχειριστής.</div>',btns:[],system:1});astOpen(true)});
 async function astAsk(text){text=String(text||'').trim();if(!text||S.ast.busy)return;S.ast.sugg=false;S.ast.log.push({me:1,text});S.ast.busy=true;astOpen(true);
   {const rn=PERS.rename(text);if(rn){S.ast.busy=false;S.ast.log.push(rn);astOpen(true);return}}
-  {const it=PERS.intro(text);if(it){for(let k=0;k<it.length;k++){await new Promise(r=>setTimeout(r,k?1500:1200));S.ast.log.push(it[k]);if(k===it.length-1)S.ast.busy=false;astOpen(true)}return}}
   const st=PERS.st();st.n++;PERS.save(st);const intern=st.resigned;let resignNow=false;S.ast.tier=null;
   /* prod125: ο βοηθός «γράφει» 1–2,7 δευτ. (τυχαία) πριν απαντήσει */const t0=Date.now(),think=1000+Math.round(Math.random()*7)*250;
   let res=null;try{res=await ASTX.local(text);if(!res){if(st.out)res=intern?PERS.internFail():{text:`Για σήμερα φτάσαμε το όριο, ${esc(PERS.name())}. Δοκίμασε απλή εντολή, π.χ. «επόμενος αγώνας».`,btns:[]};else if(!sb||!S.me||!ASTX.worthRemote(text,S.ast.log.slice(-6,-1).some(m=>m.ai)))res={...ASTX.HELP,text:`Δεν σε κατάλαβα ρε ${esc(PERS.name())}. Πες το μου πιο απλά. `+ASTX.HELP.text};else{res=await ASTX.remote(text);if(S.ast.tier==='backup')resignNow=true}}}
