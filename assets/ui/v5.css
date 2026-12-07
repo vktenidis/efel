@@ -2123,3 +2123,16 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 }
 @media (pointer:coarse){.pitch.cards .pcs[data-drag-pid]{touch-action:pan-y;cursor:pointer}}
 .pitch.cards .pcs.squad-drop-target .pcx{outline:3px solid #4ade80;outline-offset:2px;border-radius:5px;transform:scale(1.08)}.pitch.cards .pcs.squad-drag-source{opacity:.45}
+/* εφημερίδα: τα νέα των συλλόγων κάτω από το πρωτοσέλιδο (prod205) */
+#view[data-route="paper"] .pbriefs-wrap{margin:18px 0 6px;padding-top:14px;border-top:4px double #312b22}
+#view[data-route="paper"] .pbriefs-k{color:#8a2d1c;font:800 11px/1.2 "Fira Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#view[data-route="paper"] .pbriefs-h{margin:4px 0 14px;color:#1f1a13;font:900 clamp(22px,4vw,30px)/1.15 Georgia,"Times New Roman",serif;text-align:center}
+#view[data-route="paper"] .pbriefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+#view[data-route="paper"] .pbrief{padding:12px 0 14px;border-top:1px solid #b5a98f;break-inside:avoid}
+#view[data-route="paper"] .pbrief-club{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#5b5040;font:800 11px/1.2 "Fira Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#view[data-route="paper"] .pbrief h3{margin:0 0 5px;color:#1f1a13;font:800 19px/1.22 Georgia,"Times New Roman",serif}
+#view[data-route="paper"] .pbrief p{margin:0;color:#2e281f;font:15px/1.5 Georgia,"Times New Roman",serif}
+
+#view[data-route="paper"] .pcols.solo{grid-template-columns:1fr}
+#view[data-route="paper"] .pcols.solo > div{border-left:0;padding-left:0}
+@media(max-width:600px){#view[data-route="paper"] .pbriefs{grid-template-columns:1fr}}
