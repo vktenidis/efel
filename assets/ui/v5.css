@@ -2073,3 +2073,22 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .stk-box h3{margin:0 0 6px;font-size:1.02rem;line-height:1.3}
 .stk-box p{margin:0;line-height:1.45;font-size:.95rem}
 .stk-card .stk-ok{margin:14px auto 16px;min-width:140px;padding:10px 18px;border-radius:999px;font-size:1rem;background:linear-gradient(#f4d27a,#c9972e);color:#1b1405;border:0;font-weight:800}
+
+/* ---------- Κάρτα ανακάλυψης (scouting) · design Billy 07/12 ----------
+   Βάση: assets/ui/discovery-card.webp (614×916, το template χωρίς τα στοιχεία του παίκτη).
+   Θέσεις σε % του template. */
+.ecard.e5d{display:inline-block;flex:none;position:relative;width:calc(180px*var(--s));height:calc(268.5px*var(--s));padding:0;border-radius:calc(12px*var(--s));background:none;filter:none;box-shadow:none;transform:none;text-align:left;color:#fff;--a:transparent}
+.e5d-in{position:absolute;inset:0;background:url(discovery-card.webp) center/100% 100% no-repeat}
+.e5d.k-star .e5d-in{background-image:url(card-star.webp)}.e5d.k-top .e5d-in{background-image:url(card-top.webp)}.e5d.k-core .e5d-in{background-image:url(card-core.webp)}
+.e5d.k-squad .e5d-in{background-image:url(card-squad.webp)}.e5d.k-base .e5d-in{background-image:url(card-base.webp)}.e5d.k-legend .e5d-in{background-image:url(card-legend.webp)}
+.e5d-pos{position:absolute;left:18.4%;top:7%;z-index:2;font:800 calc(13px*var(--s))/1 "Fira Sans",sans-serif;letter-spacing:.02em;color:#fff}
+.e5d-face{position:absolute;left:21%;top:11%;z-index:1;width:67.4%;aspect-ratio:1;border-radius:50%;overflow:hidden;line-height:0;background:#12202f;box-shadow:inset 0 0 0 1px rgba(160,180,205,.35),0 0 0 calc(1px*var(--s)) rgba(120,140,165,.35)}
+.e5d-face .eface,.e5d-face img,.e5d-face .media-wrap{width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;box-shadow:none!important;object-fit:cover;object-position:50% 25%;background-color:transparent}
+.e5d-name{position:absolute;left:4%;right:4%;top:58.6%;z-index:2;display:flex;flex-direction:column;align-items:center;line-height:1;color:#fff}
+.e5d-name small{font:600 calc(10.6px*var(--s))/1.1 "Fira Sans",sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e5d-name b{margin-top:calc(3px*var(--s));font:900 italic calc(22px*var(--s))/1 "Fira Sans Condensed","Fira Sans",sans-serif;text-transform:uppercase;letter-spacing:.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e5d-val,.e5d-zone{position:absolute;top:83%;z-index:2;width:44%;text-align:center;font:700 calc(12.8px*var(--s))/1 "Fira Sans",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.e5d-val{left:6.5%}.e5d-zone{left:52.4%}
+.pcard .ecard.e5d{grid-row:span 4}
+.e5d-crest{position:absolute;left:6%;top:46%;z-index:3;width:calc(40px*var(--s));height:calc(40px*var(--s));display:grid;place-items:center;line-height:0;filter:drop-shadow(0 calc(2px*var(--s)) calc(4px*var(--s)) rgba(0,0,0,.75))}
+.e5d-crest img,.e5d-crest svg,.e5d-crest .media-wrap{max-width:100%;max-height:100%;object-fit:contain}
