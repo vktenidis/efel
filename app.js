@@ -520,7 +520,7 @@ function mediaPath(entry){const path=entry?.path;if(typeof path!=='string')retur
   if(/^assets\/(players|clubs)\/[a-zA-Z0-9_-]+\.(webp|png|jpg|svg)$/.test(path))return path;
   return /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[A-Za-z0-9_.%(),'-]+\?width=[1-9][0-9]{1,3}$/.test(path)?path:null}
 function mediaCredits(entry){if(!entry?.author||!entry?.source||!entry?.license)return '';let source,license;try{source=new URL(entry.source);license=new URL(entry.license)}catch{return ''}if(source.protocol!=='https:'||source.hostname!=='commons.wikimedia.org'||license.protocol!=='https:'||license.hostname!=='creativecommons.org')return '';return `<details class="media-credit"><summary>Πηγή φωτογραφίας</summary><small>Φωτογραφία: ${esc(entry.author)} · <a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Πηγή</a> · <a href="${esc(license.href)}" target="_blank" rel="noopener noreferrer">Άδεια χρήσης</a> · ${esc(entry.changes||'Εικόνα από τη Wikimedia Commons.')}</small></details>`}
-function playerPortrait(p){const standard=STANDARD_CARD_DISPLAY[p.id];if(standard)return 'https://efimg.com/efootballhub22/images/player_cards/'+standard.cardId+'_l.png';if(p.img||p.variantFace)return null;const entry=MEDIA.players?.[p.id];if(entry?.name===p.name)return mediaPath(entry);return EFHUB_IDS.has(p.id)?'https://efimg.com/efootballhub22/images/player_cards/'+p.id.slice(1)+'_l.png':null}
+function playerPortrait(p){const discovery=MEDIA.players?.[p.id];if(discovery?.name===p.name&&discovery.discovery){const photo=mediaPath(discovery);if(photo)return photo}const standard=STANDARD_CARD_DISPLAY[p.id];if(standard)return 'https://efimg.com/efootballhub22/images/player_cards/'+standard.cardId+'_l.png';if(p.img||p.variantFace)return null;const entry=MEDIA.players?.[p.id];if(entry?.name===p.name)return mediaPath(entry);return EFHUB_IDS.has(p.id)?'https://efimg.com/efootballhub22/images/player_cards/'+p.id.slice(1)+'_l.png':null}
 function clubPortrait(t){const entry=MEDIA.clubs?.[t.id];if(entry?.name!==t.name)return null;const url=entry.crestUrl;if(typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/luukhopman\/football-logos\/(?:master|[0-9a-f]{40})\/logos\/[A-Za-z0-9_%.-]+\/[A-Za-z0-9_%.-]+\.png$/.test(url))return url;return mediaPath(entry)}
 function mediaImage(path,alt,cls,w,h,fallback){return `<span class="media-wrap${path.startsWith('https://efimg.com/efootballhub22/images/player_cards/')?' efhub-crop':''}" style="width:${w}px;height:${h}px"><span class="media-fallback">${fallback}</span><img class="${cls}" src="${esc(path)}" alt="${esc(alt)}" width="${w}" height="${h}" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-ready="false" onload="this.previousElementSibling.hidden=true;this.dataset.ready='true'" onerror="this.remove()"></span>`}
 
@@ -2302,13 +2302,13 @@ function nextMatchCard(mt){const R=myMatchesRanked(mt),top=R[0],nm=top?.m;
 function xiCard(mt){return `<section class="pnl xic"><div class="ph">${ico('shirt','gold')}<b>Ενδεκάδα</b><a class="fmt" href="#club">${esc(getLU(mt).f)}</a></div>${lineup(mt)}</section>`}
 const NTAG={renew:'Ανανέωση',transfer:'Μεταγραφή',agreed:'Προσυμφωνία',buy:'Απόκτηση',release:'Αποδέσμευση',contract_end:'Λήξη συμβολαίου',result:'Αποτέλεσμα',round:'Γύρος προσφορών',prizes:'Έπαθλα',note:'Ανακοίνωση'};
 function newsMedia(n){const pid=n.pid,club=team(n.to||n.tid||n.home);
-  if(pid){const p=pl(pid);return `<div class="nc-m pl" style="--tc:${esc(club?.color||'#1b3a6b')}"><div class="nc-crest">${club?crest(club,40):''}</div><div class="nc-face">${faceImg(p,118)}</div><div class="nc-ovr"><b>${p.efhubBase??p.ovr}</b><span>${esc(p.pos)}</span></div></div>`}
+  if(pid){const p=pl(pid);return `<div class="nc-m pl${n.academy?' nc-discovery':''}" style="--tc:${esc(club?.color||'#1b3a6b')}"><div class="nc-crest">${club?crest(club,40):''}</div><div class="nc-face">${faceImg(p,n.academy?172:118)}</div><div class="nc-ovr"><b>${p.efhubBase??p.ovr}</b><span>${esc(p.pos)}</span></div></div>`}
   if(n.type==='result')return `<div class="nc-m rs"><div>${crest(team(n.home),46)}</div><b>${n.hs}<i>-</i>${n.as}</b><div>${crest(team(n.away),46)}</div></div>`;
   return `<div class="nc-m gx"><img src="logo.jpg" alt=""></div>`}
 function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
   L=S.news.filter(n=>n.type==='note'||n.type==='round'||n.type==='prizes'||hum(n.tid)||hum(n.from)||hum(n.to)||hum(n.home)).slice(0,6);
   return `<section class="pnl ncc"><div class="ph">${ico('news','gold')}<b>Νέα της λίγκας</b><a class="lnk more" href="#paper" aria-label="Εφημερίδα">${ico('chev')}</a></div>
-   ${L.length?`<div class="ncar" id="ncar">${L.map(n=>{const x=newsLine(n);return `<article class="nc">${newsMedia(n)}<div class="nc-b"><span class="nc-tag">${NTAG[n.type]||'Νέα'}</span><div class="nc-h">${x.h}</div><div class="nc-s">${n.type==='round'?'':x.b}</div><small>${ago(n.ts)}</small></div></article>`}).join('')}</div>
+   ${L.length?`<div class="ncar" id="ncar">${L.map(n=>{const x=newsLine(n);return `<article class="nc">${newsMedia(n)}<div class="nc-b"><span class="nc-tag">${n.academy?'Ανακάλυψη':NTAG[n.type]||'Νέα'}</span><div class="nc-h">${x.h}</div><div class="nc-s">${n.type==='round'?'':x.b}</div><small>${ago(n.ts)}</small></div></article>`}).join('')}</div>
    <div class="ndots">${L.map((_,i)=>`<button class="${i?'':'on'}" data-act="ncar" data-id="${i}" aria-label="Νέο ${i+1}"></button>`).join('')}</div>`:'<p class="small muted">Τα πρώτα νέα εμφανίζονται σύντομα.</p>'}</section>`}
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
@@ -2810,12 +2810,12 @@ efelCard=function(pid,w){const p=pl(pid),o=ownerOf(pid),tk=tierKey(p.price),T=TI
   const zone={GK:'Τέρμα',DEF:'Άμυνα',MID:'Μέση',FWD:'Επίθεση'}[grp(p.pos)]||'';
   const footballInfo=bestStat?`<span><b>${esc(bestStat[1])}</b>${esc((SN[bestStat[0]]||bestStat[0]).slice(0,9))}</span>`:`<span><b>${zone}</b>ζώνη</span>`;
   const foot=`<span class="card-fee"><b>${euroLabel(p.price)}</b>Αξία EFEL</span>${footballInfo}`;
-  return `<div class="ecard e5 t-${tk} ${p.ovr>=88?'holo':''}${lg?' legend':''}" style="--s:${sc}"><div class="e5-in">${lg?'<div class="ec-legend">CLUB LEGEND</div>':''}<i class="e5-foil" aria-hidden="true"></i><i class="e5-glow" aria-hidden="true"></i>
+  return `<div class="ecard e5 t-${tk} ${p.ovr>=88?'holo':''}${lg?' legend':''}${p.disc||S.disc?.[pid]?' discovery-edition':''}" style="--s:${sc}"><div class="e5-in">${lg?'<div class="ec-legend">CLUB LEGEND</div>':''}<i class="e5-foil" aria-hidden="true"></i><i class="e5-glow" aria-hidden="true"></i>
    <div class="e5-l"><span class="e5-pos e5-pos-main">${esc(p.pos)}</span><span class="e5-crest">${o?crest(o,Math.round(30*sc)):''}</span></div>
    <span class="e5-mark">EF<b>E</b>L</span>
    <div class="e5-face ${playerPortrait(p)?'is-photo':p.img||p.variantFace?'is-art':'is-fallback'}">${faceImg(p,Math.round(128*sc))}</div>
    <div class="e5-name">${first?`<small>${esc(first)}</small>`:''}<b>${esc(last)}</b></div>
-   <div class="e5-tier"><span>${T[1]}</span></div>
+   <div class="e5-tier"><span>${p.disc||S.disc?.[pid]?'DISCOVERY EDITION':T[1]}</span></div>
    <div class="e5-foot">${foot}</div><i class="e5-shine" aria-hidden="true"></i></div></div>`};
 /* ---- νέα με φωτογραφία φόντου ---- */
 const NBG={transfer:'transfers',agreed:'transfers',buy:'transfers',release:'transfers',renew:'transfers',contract_end:'club',result:'matches',friendly:'home',round:'market',prizes:'paper',note:'paper'};
