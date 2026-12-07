@@ -280,6 +280,7 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Δεν αλλάζουν: φωτογραφίες ανακαλύψεων, φωτογραφίες Wikimedia και τοπικές (`assets/players/`), δηλαδή ό,τι έχει ήδη καλή ανάλυση (απόφαση Billy).
 - Έλεγχος: σύγκριση δίπλα δίπλα στον browser του Billy (efHUB-κομμάτι και πρόσωπο 180×180, ίδιος κύκλος). Στο sandbox δεν φορτώνουν εξωτερικές εικόνες.
 
-## 7 Δεκεμβρίου 2026 · efel-prod200 · Φωτογραφία ανακάλυψης Pape Sy (Claude)
+## 7 Δεκεμβρίου 2026 · efel-prod200 · Ανακαλύψεις ΠΑΟΚ: Pape Sy, Kyle Hudlin (Claude)
 
 - Νέα ανακάλυψη του ΠΑΟΚ: Pape Sy (170947, GK 68, 4.900 GP, €5 εκατ.), εγκρίθηκε 11:46. Φωτογραφία από τον Billy στο `assets/players/s170947.webp` (400×400) και στο `assets/media.json` με `"discovery": true`. Τα στοιχεία της κάρτας ταιριάζουν με το PES Master (GK, 4.900 GP).
+- Kyle Hudlin (16936829, Standard, CF 66, 4.100 GP κατά PES Master, ελεύθερος) δεν υπήρχε στον κατάλογο: μπήκε στη βάση (`players`, τιμή €5 εκατ.), στο `standard.json` και στο `supabase/players.csv`, για να μπορεί να εγκριθεί το αίτημα 17 του ΠΑΟΚ. Φωτογραφία από τον Billy στο `assets/players/s16936829.webp`.
