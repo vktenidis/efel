@@ -39462,6 +39462,15 @@
       "source": "https://commons.wikimedia.org/wiki/File:Kaly_Sene_2021.jpg",
       "changes": "Μικρογραφία από Wikimedia Commons.",
       "reviewStatus": "commons_football_context_match"
+    },
+    "s181382": {
+      "name": "Hamza Abdelkarim",
+      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Hamza_Abdelkarim_Argentina_v_Egypt_7_July_2026-005.jpg?width=500",
+      "source": "https://commons.wikimedia.org/wiki/File:Hamza_Abdelkarim_Argentina_v_Egypt_7_July_2026-005.jpg",
+      "author": "Bryan Berlin / WikiPortraits",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Προσαρμογή μεγέθους και κάδρου στην εμφάνιση.",
+      "discovery": true
     }
   },
   "clubs": {
