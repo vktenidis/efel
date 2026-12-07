@@ -305,3 +305,11 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 7 Δεκεμβρίου 2026 · efel-prod205 · Εφημερίδα: νέα των συλλόγων αντί για καλωσόρισμα (Claude)
 - `app.js`: `paperBriefs()` / `paperBriefsHTML()` από το config `paper_briefs` = `{kicker, head, items:[{club, head, text}]}`. Όσο ισχύει το πρωτοσέλιδο (`paper_front`), στο Φύλλο 0 μπαίνει κάτω από αυτό ένα μπλοκ με ένα άρθρο για κάθε σύλλογο (2 στήλες στο PC, 1 στο κινητό) και φεύγει το καλωσόρισμα. Στυλ στο `assets/ui/v5.css` (`.pbriefs`).
 - Βάση: `paper_briefs` με 8 κείμενα για τον 1ο γύρο προσφορών, από τα στοιχεία των `bids`.
+
+## 7 Δεκεμβρίου 2026 · efel-prod206 · Όνομα: Omonoia, όχι Omonia (Claude)
+- Βάση: `clubs` και `club_catalogue` → «Omonoia Nicosia»· διορθώθηκαν και τα κείμενα στα `bids.reason`, `paper_front`, `paper_briefs`. Κώδικας: το κλειδί στα ονόματα του βοηθού (`app.js`), `assets/crests/clubs.json` και το seed `supabase/43_no_duplicate_clubs.sql`. Το slug `omonia-nicosia` και το αρχείο του σήματος μένουν ίδια.
+
+## 7 Δεκεμβρίου 2026 · efel-prod207 · Κατάλογος: πρώτες διορθώσεις από το παιχνίδι (Claude)
+- Η Konami άλλαξε ratings μετά τη δημιουργία του καταλόγου. Διορθώσεις με βάση στιγμιότυπα από το παιχνίδι: Kubo Takefusa 77→76 και τιμή €32 εκ., Jonathan David 77→75 (pesdb: 75, max 89), Salih Özcan 75→74, Martín Ojeda τιμή €47→34 εκ. Νέος: Facundo Colidio (126133, CF 74, €20 εκ.).
+- Εκκρεμεί: πλήρης έλεγχος όλων των 70+ (rating, τιμή, σωστή έκδοση κάρτας, π.χ. Ndidi 114961) με πηγή ενημερωμένη μετά την αλλαγή. Χρειάζεται browser στον υπολογιστή του Billy, γιατί το sandbox δεν έχει δίκτυο.
+- Μαζική ενημέρωση από την ενημέρωση 6.2.0 της Konami (3/12, pesdb: 1.741 τροποποιημένοι παίκτες). Στη βάση άλλαξε το OVR σε 1.225 κάρτες του καταλόγου· 31 δεν υπάρχουν στον κατάλογο. Τιμή για όσους άλλαξε όντως rating στη βάση (685): η συνηθέστερη τιμή του καταλόγου για το νέο OVR, χωρίς να ανεβαίνει όταν πέφτει το rating ή να πέφτει όταν ανεβαίνει (επιβεβαιώθηκε με Kubo, Ndidi, Özcan, Ojeda από το παιχνίδι). Αντίγραφο ασφαλείας: πίνακας `players_backup_20261207`. Συγχρονίστηκαν `standard.json`, `supabase/players.csv`, `assets/verified-ratings.json`.
