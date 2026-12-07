@@ -269,3 +269,7 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - **Φωτογραφίες:** οι 4 ανακαλύψεις της Barcelona (Mandza, Ouazane, Abdelkarim, Fukui) και οι 2 της Kitchee (Pape Fall, Laciné Megnan Pave) αποθηκεύτηκαν στο `assets/players/` (400×400 WebP, κάδρο προσώπου, φωτογραφίες που έδωσε ο Billy). Στο `assets/media.json` το `path` δείχνει πλέον στο τοπικό αρχείο. Η παλιά διεύθυνση κρατήθηκε στο `original`. Αν δεν φορτώσει, η κάρτα πέφτει στην αρχική κάρτα eFootball όπως πριν.
 - Έκδοση cache: efel-prod197 παντού (το `index.html` είχε ήδη `app.js?v=efel-prod191-photo-fallback`, ενώ τα υπόλοιπα ήταν 189).
 - Έλεγχοι: `check-text.py` OK, `npm test`, σύγκριση δίπλα στο template σε 390 και 1280 px με τα δεδομένα βιτρίνας.
+
+## 7 Δεκεμβρίου 2026 · efel-prod198 · Μεγαλύτερα σήματα στις κάρτες (Claude)
+
+- Το σήμα του συλλόγου στις νέες κάρτες μεγάλωσε (πλαίσιο 54×58 στην κλίμακα της κάρτας, μεγέθυνση 1,55 για τα σήματα του καταλόγου), γιατί τα πραγματικά σήματα (PNG με κενό γύρω) έβγαιναν μικρά στο site. Έλεγχος με τα σήματα Kitchee και Barcelona.
