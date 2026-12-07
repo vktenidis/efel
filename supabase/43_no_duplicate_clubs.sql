@@ -120,7 +120,7 @@ insert into public.club_catalogue(slug, league, name, abbr, color, crest, tier, 
 ('paok-thessaloniki','Super League Ελλάδας','PAOK Thessaloniki','PAOK','#555555','assets/crests/super-league-greece/paok-thessaloniki-light.png',1,91),
 ('volos-nfc','Super League Ελλάδας','Volos NFC','VOL','#d01010','assets/crests/super-league-greece/volos-nfc.png',3,92),
 ('kitchee-sc','Λοιπές ομάδες','Kitchee SC','KIT','#212e64','assets/crests/other/kitchee-sc-2.png',3,93),
-('omonia-nicosia','Λοιπές ομάδες','Omonia Nicosia','OMO','#00843d','assets/crests/other/omonia-nicosia.png',2,94),
+('omonia-nicosia','Λοιπές ομάδες','Omonoia Nicosia','OMO','#00843d','assets/crests/other/omonia-nicosia.png',2,94),
 ('athletico-paranaense','Brasileirão','Athletico Paranaense','CAP','#d01a20','assets/crests/brasileirao/athletico-paranaense.png',2,95)
 
 on conflict (slug) do update set league = excluded.league, name = excluded.name, abbr = excluded.abbr, color = excluded.color,
