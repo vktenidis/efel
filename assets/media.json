@@ -39465,36 +39465,43 @@
     },
     "s181382": {
       "name": "Hamza Abdelkarim",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Hamza_Abdelkarim_Argentina_v_Egypt_7_July_2026-005.jpg?width=500",
+      "path": "assets/players/s181382.webp",
       "source": "https://commons.wikimedia.org/wiki/File:Hamza_Abdelkarim_Argentina_v_Egypt_7_July_2026-005.jpg",
       "author": "Bryan Berlin / WikiPortraits",
       "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "changes": "Προσαρμογή μεγέθους και κάδρου στην εμφάνιση.",
-      "discovery": true
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (07/12/2026): κάδρο προσώπου, 400×400 WebP.",
+      "discovery": true,
+      "original": "https://commons.wikimedia.org/wiki/Special:FilePath/Hamza_Abdelkarim_Argentina_v_Egypt_7_July_2026-005.jpg?width=500"
     },
     "s185569": {
       "name": "Xavier Mandza",
-      "path": "https://www.ogcnice-assets.com/images/articles/unes/2026/01/Mandza-joie.jpg",
+      "path": "assets/players/s185569.webp",
       "source": "https://www.ogcnice.com/fr/article/129853/mandza-envoie-le-gym-en-8eme-de-finale-de-gambardella.html",
       "author": "OGC Nice",
       "rights": "External source image; reuse permission not independently confirmed.",
-      "discovery": true
+      "discovery": true,
+      "original": "https://www.ogcnice-assets.com/images/articles/unes/2026/01/Mandza-joie.jpg",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (07/12/2026): κάδρο προσώπου, 400×400 WebP."
     },
     "s143666": {
       "name": "Fukui Taichi",
-      "path": "https://www.zerozero.pt/img/planteis/new/39/71/11543971_taichi_fukui_20240803102458.png",
+      "path": "assets/players/s143666.webp",
       "source": "https://www.zerozero.pt/jogador/taichi-fukui/855057?epoca_id=154",
       "author": "zerozero.pt",
       "rights": "External source image; reuse permission not independently confirmed.",
-      "discovery": true
+      "discovery": true,
+      "original": "https://www.zerozero.pt/img/planteis/new/39/71/11543971_taichi_fukui_20240803102458.png",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (07/12/2026): κάδρο προσώπου, 400×400 WebP."
     },
     "s181500": {
       "name": "Abdellah Ouazane",
-      "path": "https://english.ajax.nl/media/5lzlsc01/a-ouazane2526.png",
+      "path": "assets/players/s181500.webp",
       "source": "https://english.ajax.nl/teams/young-ajax/abdellah-ouazane",
       "author": "AFC Ajax",
       "rights": "External source image; reuse permission not independently confirmed.",
-      "discovery": true
+      "discovery": true,
+      "original": "https://english.ajax.nl/media/5lzlsc01/a-ouazane2526.png",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (07/12/2026): κάδρο προσώπου, 400×400 WebP."
     }
   },
   "clubs": {
