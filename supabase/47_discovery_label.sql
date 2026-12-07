@@ -108,3 +108,9 @@ begin
   perform efel_log('scout_request', jsonb_build_object('id', rid, 'club', c));
   return rid;
 end $function$;
+
+-- Οι ειδοποιήσεις που έχουν ήδη σταλεί με το παλιό κείμενο (7/12: 4 στη ζωντανή) γράφονται με το νέο.
+update public.notifications
+   set title = 'Νέα ανακάλυψη',
+       body = regexp_replace(body, '^Ο (.*) μπήκε στο ρόστερ σου\. ', 'Ο \1 ήρθε από το εξωτερικό και μπήκε στο ρόστερ σου ως ανακάλυψη. ')
+ where title = 'Νέος παίκτης ακαδημίας';
