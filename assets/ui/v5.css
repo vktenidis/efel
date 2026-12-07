@@ -2078,7 +2078,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
    Βάση: assets/ui/discovery-card.webp (614×916, το template χωρίς τα στοιχεία του παίκτη).
    Θέσεις σε % του template. */
 .ecard.e5d{display:inline-block;flex:none;position:relative;width:calc(180px*var(--s));height:calc(268.5px*var(--s));padding:0;border-radius:calc(12px*var(--s));background:none;filter:none;box-shadow:none;transform:none;text-align:left;color:#fff;--a:transparent}
-.e5d-in{position:absolute;inset:0;background:url(discovery-card.webp) center/100% 100% no-repeat;container-type:inline-size}
+.e5d-in{position:absolute;inset:0;background:url(discovery-card.webp) center/100% 100% no-repeat}
+.e5d.k-star .e5d-in{background-image:url(card-star.webp)}.e5d.k-top .e5d-in{background-image:url(card-top.webp)}.e5d.k-core .e5d-in{background-image:url(card-core.webp)}
+.e5d.k-squad .e5d-in{background-image:url(card-squad.webp)}.e5d.k-base .e5d-in{background-image:url(card-base.webp)}.e5d.k-legend .e5d-in{background-image:url(card-legend.webp)}
 .e5d-pos{position:absolute;left:18.4%;top:7%;z-index:2;font:800 calc(13px*var(--s))/1 "Fira Sans",sans-serif;letter-spacing:.02em;color:#fff}
 .e5d-face{position:absolute;left:21%;top:11%;z-index:1;width:67.4%;aspect-ratio:1;border-radius:50%;overflow:hidden;line-height:0;background:#12202f;box-shadow:inset 0 0 0 1px rgba(160,180,205,.35),0 0 0 calc(1px*var(--s)) rgba(120,140,165,.35)}
 .e5d-face .eface,.e5d-face img,.e5d-face .media-wrap{width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;box-shadow:none!important;object-fit:cover;object-position:50% 25%;background-color:transparent}
