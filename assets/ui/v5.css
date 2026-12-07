@@ -2097,3 +2097,29 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 /* πρόσωπο του παιχνιδιού 180×180 στον κύκλο: γεμίζει τον κύκλο, χωρίς τη μεγέθυνση της κάρτας efHUB */
 .e5d-face .media-wrap:not(.efhub-crop)>img.e5d-gface{object-fit:cover;object-position:50% 40%;transform:scale(1.06)}
 .e5d-face .media-wrap.efhub-crop{overflow:hidden}
+/* γήπεδο με κάρτες EFEL (Billy 07/12): δικό τους κουμπί .pcs, για να μην πιάνουν οι κανόνες των κύκλων .pf/.slot.
+   Μέγεθος κάρτας: --s (180px × s). Η θέση του παίκτη γράφεται μεγάλη κάτω από την κάρτα. */
+.pitch.cards{overflow:hidden}
+.pitch.cards button.pcs{position:absolute;z-index:2;transform:translate(-50%,-50%);display:block;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0;cursor:pointer;line-height:0}
+.pitch.cards .pcs[data-drag-pid]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.pitch.cards .pcx{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:transform .15s}
+.pitch.cards .pcx .ecard.e5d{display:block}
+
+.pitch.cards .pcs:hover .pcx,.pitch.cards .pcs:focus-visible .pcx{transform:scale(1.06)}
+.pitch.cards .pcs:hover,.pitch.cards .pcs:focus-visible,.pitch.cards .pcs.sel{z-index:4}
+.pitch.cards .pcs.sel .pcx{outline:2px solid #ffe14d;outline-offset:2px;border-radius:5px}
+.pitch.cards .pcs.bad .pcx{outline:2px solid #ff6b6b;outline-offset:2px;border-radius:5px}
+.club4 .pitchwrap.picking .pitch.cards .pcs .pcx{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px;border-radius:5px}
+.pitch.cards .pc-pos{position:absolute;left:50%;top:100%;margin-top:2px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 7px;border-radius:6px;background:rgba(9,20,32,.92);border:1px solid rgba(255,225,77,.6);color:#ffe14d;font:900 15px/1 "Fira Sans Condensed","Fira Sans",sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pitch.cards .pc-pos.off{border-color:#ff6b6b;color:#ff9b9b}
+.pitch.cards .pc-pos small{font:700 10px/1 "Fira Sans",sans-serif;color:#ffd0d0;letter-spacing:0}
+.pitch.club4.cards{aspect-ratio:4/5;height:auto;max-height:none}
+@media (max-width:760px){
+  .pitch.club4.cards{height:min(54vh,128vw);width:100%;aspect-ratio:auto}
+}
+@media (max-width:560px){
+  .pitch.cards .pc-pos{font-size:12px;padding:2px 5px;border-radius:5px}
+  .pitch.cards .pc-pos small{font-size:8px}
+}
+@media (pointer:coarse){.pitch.cards .pcs[data-drag-pid]{touch-action:pan-y;cursor:pointer}}
+.pitch.cards .pcs.squad-drop-target .pcx{outline:3px solid #4ade80;outline-offset:2px;border-radius:5px;transform:scale(1.08)}.pitch.cards .pcs.squad-drag-source{opacity:.45}
