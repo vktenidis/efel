@@ -232,7 +232,7 @@ id,name,pos,ovr,img,price
 41082,Koke,DMF,78,252,5000
 117766,Konrad Laimer,RB,78,253,5000
 45356,Leandro Paredes,DMF,78,255,5000
-50458073,Lee Kang-In,LMF,78,256,5000
+126425,Lee Kang-In,RWF,78,256,5000
 60380,Leon Goretzka,CMF,78,257,5000
 147020,Levi Colwill,CB,78,258,5000
 117793,Lisandro Martínez,CB,78,259,5000
@@ -265,7 +265,7 @@ id,name,pos,ovr,img,price
 125834,Nayef Aguerd,CB,78,287,5000
 142212,Nick Woltemade,CF,78,288,5000
 155214,Nico Paz,AMF,78,289,5000
-84026950,Nicolas Jackson,CF,78,290,5000
+140870,Nicolas Jackson,CF,77,290,5000
 40725,Nicolás Otamendi,CB,78,291,5000
 108927,Ola Aina,RB,78,292,5000
 142147,Oliver Baumann,GK,78,293,5000
@@ -661,7 +661,7 @@ id,name,pos,ovr,img,price
 61720,Mario Pašalić,AMF,76,708,5000
 113342,Marlon Freitas,CMF,76,709,5000
 118184,Martín Ojeda,RMF,76,710,5000
-50390151,Mathew Ryan,GK,76,711,5000
+58503,Mathew Ryan,GK,74,711,5000
 109849,Mathías Olivera,LB,76,712,5000
 116711,Matteo Gabbia,CB,76,713,5000
 61527,Mauro Arámbarri,DMF,76,714,5000
@@ -1632,7 +1632,7 @@ id,name,pos,ovr,img,price
 124270,Ozan Kabak,CB,74,0,5000
 123147,P. Frankowski,RMF,74,0,5000
 153809,Pablo Torre,AMF,74,0,5000
-84016807,Pathé Ciss,DMF,74,0,5000
+130727,Pathé Ciss,DMF,73,0,5000
 144871,Patrick Berg,DMF,74,0,5000
 83998217,Patson Daka,CF,74,0,5000
 121344,Pavel Bucha,CMF,74,0,5000
@@ -1966,7 +1966,7 @@ id,name,pos,ovr,img,price
 108160,Danilo Arboleda,CB,73,0,5000
 132297,Danilo Boza,CB,73,0,5000
 143073,Danny Musovski,CF,73,0,5000
-84004361,Danny Namaso,CF,73,0,5000
+118281,Danny Namaso,LWF,72,0,5000
 112034,Dany Mota,CF,73,0,5000
 128442,Danylo Sikan,CF,73,0,5000
 143687,Darío Osorio,RWF,73,0,5000
@@ -2426,7 +2426,7 @@ id,name,pos,ovr,img,price
 133029,Nadir Zortea,RB,73,0,5000
 140156,Nahuel Banegas,LB,73,0,5000
 83992832,Naïm Sliti,LWF,73,0,5000
-16881705,Nathan,CB,73,0,5000
+104489,Nathan,CB,73,0,5000
 138082,Nathan Tella,RMF,73,0,5000
 132563,Nazareno Colombo,CB,73,0,5000
 47429,Neal Maupay,CF,73,0,5000
@@ -2873,7 +2873,7 @@ id,name,pos,ovr,img,price
 181669,Chibuike Nwaiwu,CB,74,0,5000
 111168,Chidozie Awaziem,CB,72,0,5000
 135750,Cho Gue-Sung,CF,72,0,5000
-50490961,Cho Yu-Min,CB,72,0,5000
+159313,Cho Yu-Min,CB,71,0,5000
 133458,Chris Durkin,DMF,72,0,5000
 152771,CJ dos Santos,GK,72,0,5000
 106531,Cláudio Ramos,GK,72,0,5000
@@ -4517,7 +4517,7 @@ id,name,pos,ovr,img,price
 16837767,Jeison Murillo,CB,71,0,5000
 146996,Jens Castrop,CMF,71,0,5000
 185908,Jens Hjertø-Dahl,CMF,71,0,5000
-16906975,Jeong Seung-Won,RMF,71,0,5000
+129759,Jeong Seung-Won,RMF,71,0,5000
 105043,Jere Uronen,LB,71,0,5000
 170771,Jeremías Merlo,LWF,71,0,5000
 139918,Jérémy Le Douaron,CF,71,0,5000
@@ -4660,7 +4660,7 @@ id,name,pos,ovr,img,price
 123382,Kevin Deeromram,LB,71,0,5000
 103034,Kevin Lasagna,CF,71,0,5000
 145729,Kevin Mantilla,CB,71,0,5000
-16914315,Kevin Medina,CB,71,0,5000
+137099,Kevin Medina,CB,71,0,5000
 121455,Kevin Nisbet,CF,71,0,5000
 117532,Kevin Quevedo,RWF,71,0,5000
 159301,Kevin Rodríguez,CF,71,0,5000
@@ -5439,7 +5439,7 @@ id,name,pos,ovr,img,price
 179067,Archie Goodwin,CF,70,0,5000
 16943126,Aref Al Haj,LWF,70,0,5000
 130483,Ariel Lassiter,LWF,70,0,5000
-16913000,Arif Aiman,RMF,70,0,5000
+135784,Arif Aiman,RMF,70,0,5000
 84027626,Armel Zohouri,RB,70,0,5000
 138471,Arnau Comas,CB,70,0,5000
 115995,Arno Verschueren,AMF,70,0,5000
@@ -9164,7 +9164,7 @@ id,name,pos,ovr,img,price
 159566,Kapit Djoco,CF,68,0,5000
 183069,Karim El Bounagate,CB,68,0,5000
 155358,Karim L'Koucha,RWF,68,0,5000
-16961898,Karim Mammar,CB,68,0,5000
+184682,Karim Mammar,CB,68,0,5000
 129499,Karim Zedadka,LMF,68,0,5000
 183662,Kato Daisuke,CB,68,0,5000
 133629,Kawano Kota,CF,68,0,5000
@@ -9223,7 +9223,7 @@ id,name,pos,ovr,img,price
 61287,Koyamatsu Tomoya,LWF,68,0,5000
 16814,Kozuka Kazuki,AMF,68,0,5000
 130298,Kristers Tobers,CB,68,0,5000
-16902628,Kritsada Kaman,DMF,68,0,5000
+125412,Kritsada Kaman,DMF,68,0,5000
 128702,Kubota Ryo,RMF,68,0,5000
 144041,Kudo Kota,CB,68,0,5000
 124156,Kumamoto Yuta,CB,68,0,5000
@@ -9329,7 +9329,7 @@ id,name,pos,ovr,img,price
 146880,Mamady Diambou,DMF,68,0,5000
 184798,Mamour Ndiaye,GK,68,0,5000
 159548,Manu Bueno,CMF,68,0,5000
-16902345,Manuel Bihr,CB,68,0,5000
+125129,Manuel Bihr,CB,68,0,5000
 84051750,Manuel Keliano,DMF,68,0,5000
 128822,Manuel Ott,CMF,68,0,5000
 114758,Marc Cardona,CF,68,0,5000
@@ -10578,7 +10578,7 @@ id,name,pos,ovr,img,price
 152899,Kamada Hiromu,DMF,67,0,5000
 158970,Kamiyama Kyosuke,CB,67,0,5000
 184169,Kamogelo Sebelebele,RB,67,0,5000
-16902369,Kampon Phatomakkakul,GK,67,0,5000
+125153,Kampon Phatomakkakul,GK,67,0,5000
 124208,Kaneko Daiki,DMF,67,0,5000
 111540,Kang Hyeon-Mu,GK,67,0,5000
 64943,Kang Sang-Woo,LB,67,0,5000
@@ -11660,7 +11660,7 @@ id,name,pos,ovr,img,price
 187309,Ismail Sbahe,LWF,66,0,5000
 184761,Ismaïl Seydi,LWF,66,0,5000
 172555,Ismeal Kabia,RWF,68,0,5000
-50476527,Issam Al Sabhi,CF,66,0,5000
+144879,Issam Al Sabhi,CF,67,0,5000
 184702,Issam Bouaoune,CMF,66,0,5000
 167034,Italo Moreira,CMF,67,0,5000
 159129,Ito Ryoma,LMF,66,0,5000
@@ -12221,7 +12221,7 @@ id,name,pos,ovr,img,price
 181374,Thabang Matuludi,RB,66,0,5000
 176685,Thalente Mbatha,DMF,66,0,5000
 125417,Thanaset Sujarit,RB,66,0,5000
-16921220,Thanawat S.,CMF,66,0,5000
+144004,Thanawat S.,CMF,66,0,5000
 167655,Théo Chennahi,CMF,66,0,5000
 141466,Thijs Jansen,GK,69,0,5000
 119428,Thomas Castella,GK,66,0,5000
@@ -13406,7 +13406,7 @@ id,name,pos,ovr,img,price
 16960225,Walid Sabbar,CMF,65,0,5000
 169066,Wallace Davi,CB,65,0,5000
 16924594,Wang Yu,DMF,65,0,5000
-16933484,Waris Choolthong,RB,65,0,5000
+156268,Waris Choolthong,RB,65,0,5000
 133851,Watanabe Yuga,CMF,65,0,5000
 115689,Wattana Playnum,CB,65,0,5000
 161368,Wattanachai S.,GK,65,0,5000
@@ -13438,7 +13438,7 @@ id,name,pos,ovr,img,price
 131076,Yamauchi Kakeru,DMF,65,0,5000
 146170,Yamazaki Taishin,LMF,65,0,5000
 184370,Yamirou Ouorou,RWF,65,0,5000
-84062184,Yan Diomande,LWF,65,0,5000
+176104,Yan Diomande,RWF,78,0,5000
 179476,Yanis Benchaouch,GK,65,0,5000
 166190,Yanis Issoufou,LWF,65,0,5000
 154920,Yannis Nahounou,CB,65,0,5000
@@ -13644,14 +13644,14 @@ id,name,pos,ovr,img,price
 184420,César Bonafé,RB,64,0,5000
 185812,Chaib Lahmer,CB,64,0,5000
 84065044,Chamito Alfândega,CF,64,0,5000
-16931967,Chanapach Buaphan,CB,64,0,5000
+154751,Chanapach Buaphan,CB,64,0,5000
 176826,Charles Herrmann,RWF,64,0,5000
 84067382,Charles M'Mombwa,CMF,64,0,5000
 84044796,Charles Ondo,CF,64,0,5000
 163022,Cheikh Fall,CMF,64,0,5000
 142170,Cheon Seong-Hoon,CF,64,0,5000
 173946,Chike Van De Ven,CF,64,0,5000
-16959075,Cho Won-Woo,LWF,64,0,5000
+181859,Cho Won-Woo,LWF,64,0,5000
 166880,Choe Byeong-Chan,RWF,64,0,5000
 175520,Choi Byung-Wook,RMF,64,0,5000
 173255,Choi Gyu-Hyeon,CMF,64,0,5000
@@ -14286,7 +14286,7 @@ id,name,pos,ovr,img,price
 166934,Park Ho-Min,CF,64,0,5000
 166835,Park Ho-Yeong,CB,64,0,5000
 172827,Park Yi-Young,CB,64,0,5000
-16962377,Pasqual Verkamp,LWF,64,0,5000
+185161,Pasqual Verkamp,LWF,64,0,5000
 181975,Patricio Schroeder,GK,64,0,5000
 169723,Patrick Ouotro,CF,65,0,5000
 158495,Paul Bellon,DMF,64,0,5000
@@ -15618,7 +15618,7 @@ id,name,pos,ovr,img,price
 174783,Cha Je-Hoon,DMF,62,0,5000
 16962681,Chan Shing Chun,AMF,62,0,5000
 181706,Chanasorn Kaewyos,GK,62,0,5000
-16954904,Chanon Tamma,LB,62,0,5000
+177688,Chanon Tamma,LB,62,0,5000
 183856,Charley Oosenbrugh,CB,62,0,5000
 186321,Charlie Compton,CMF,62,0,5000
 183433,Charlie Smith,CMF,62,0,5000
@@ -15628,7 +15628,7 @@ id,name,pos,ovr,img,price
 16963398,Chhin Vennin,CB,62,0,5000
 146298,Chia Ruo Han,CMF,62,0,5000
 179553,Chicco Molefe,LB,62,0,5000
-16959079,Choe Ji-Nam,RWF,62,0,5000
+181863,Choe Ji-Nam,RWF,62,0,5000
 176753,Chonlachart T.,RB,62,0,5000
 184043,Chotika Mueanta,CB,62,0,5000
 186455,Chouaib Boutrid,LB,62,0,5000
@@ -15961,7 +15961,7 @@ id,name,pos,ovr,img,price
 179383,Laro Gómez,GK,62,0,5000
 169648,Lass Kourouma,CMF,62,0,5000
 180586,Lautaro Cepeha,CMF,62,0,5000
-16959077,Lee Yong-Jae,CMF,62,0,5000
+181861,Lee Yong-Jae,CMF,62,0,5000
 182341,Lenny Sylla,CF,62,0,5000
 187483,Leonardo Cosi,AMF,62,0,5000
 175782,Leonardo Diaz,CF,62,0,5000
@@ -16510,7 +16510,7 @@ id,name,pos,ovr,img,price
 182850,Chidiebere Okoro,RWF,61,0,5000
 125082,Chinnapong Raksri,GK,61,0,5000
 166265,Cho Min-Kyu,GK,61,0,5000
-16959042,Cho Young-Jun,CB,61,0,5000
+181826,Cho Young-Jun,CB,61,0,5000
 181831,Choi Ju-Ho,GK,61,0,5000
 16963384,Choun Chanchav,CB,61,0,5000
 179430,Christ Sadia,CMF,63,0,5000
@@ -16751,10 +16751,10 @@ id,name,pos,ovr,img,price
 50503570,Kim Jin-Hyok,CB,61,0,5000
 181854,Kim Kang,CF,61,0,5000
 186714,Kim Kang-Jun,CB,61,0,5000
-16963359,Kim Min-Jun,CMF,61,0,5000
+186143,Kim Min-Jun,CMF,61,0,5000
 181836,Kim Seo-Jin,LB,61,0,5000
 176133,Kim Soo-Hyung,CB,61,0,5000
-16951752,Kim Tae-Hwan,CMF,61,0,5000
+174536,Kim Tae-Hwan,CMF,61,0,5000
 167939,Kim Yu-Sung,GK,63,0,5000
 50496843,Kimi Merk,AMF,61,0,5000
 168766,Kimoto Manato,AMF,61,0,5000
@@ -17437,7 +17437,7 @@ id,name,pos,ovr,img,price
 171576,Kim Yun-Ho,CF,60,0,5000
 168365,Kimoto Taiga,AMF,60,0,5000
 16962985,Ko Eun-Seok,CB,60,0,5000
-16959126,Ko Pil-Gwan,CMF,60,0,5000
+181910,Ko Pil-Gwan,CMF,60,0,5000
 186522,Kongpop Sroirak,RWF,60,0,5000
 181757,Kubo Harumu,CB,60,0,5000
 186335,Kurahashi Koki,CB,60,0,5000
@@ -18146,5 +18146,5 @@ id,name,pos,ovr,img,price
 187594,Pipat Thonkanya,CF,51,0,5000
 16936829,Kyle Hudlin,CF,66,0,5000
 16851,Nakajima Shoya,LWF,67,0,5000
-
 126133,Facundo Colidio,CF,74,0,5000
+153065,Alan Lescano,AMF,74,0,5000
