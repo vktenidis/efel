@@ -39471,6 +39471,30 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Προσαρμογή μεγέθους και κάδρου στην εμφάνιση.",
       "discovery": true
+    },
+    "s185569": {
+      "name": "Xavier Mandza",
+      "path": "https://www.ogcnice-assets.com/images/articles/unes/2026/01/Mandza-joie.jpg",
+      "source": "https://www.ogcnice.com/fr/article/129853/mandza-envoie-le-gym-en-8eme-de-finale-de-gambardella.html",
+      "author": "OGC Nice",
+      "rights": "External source image; reuse permission not independently confirmed.",
+      "discovery": true
+    },
+    "s143666": {
+      "name": "Fukui Taichi",
+      "path": "https://www.zerozero.pt/img/planteis/new/39/71/11543971_taichi_fukui_20240803102458.png",
+      "source": "https://www.zerozero.pt/jogador/taichi-fukui/855057?epoca_id=154",
+      "author": "zerozero.pt",
+      "rights": "External source image; reuse permission not independently confirmed.",
+      "discovery": true
+    },
+    "s181500": {
+      "name": "Abdellah Ouazane",
+      "path": "https://english.ajax.nl/media/5lzlsc01/a-ouazane2526.png",
+      "source": "https://english.ajax.nl/teams/young-ajax/abdellah-ouazane",
+      "author": "AFC Ajax",
+      "rights": "External source image; reuse permission not independently confirmed.",
+      "discovery": true
     }
   },
   "clubs": {
