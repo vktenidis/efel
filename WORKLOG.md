@@ -308,3 +308,7 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 7 Δεκεμβρίου 2026 · efel-prod206 · Όνομα: Omonoia, όχι Omonia (Claude)
 - Βάση: `clubs` και `club_catalogue` → «Omonoia Nicosia»· διορθώθηκαν και τα κείμενα στα `bids.reason`, `paper_front`, `paper_briefs`. Κώδικας: το κλειδί στα ονόματα του βοηθού (`app.js`), `assets/crests/clubs.json` και το seed `supabase/43_no_duplicate_clubs.sql`. Το slug `omonia-nicosia` και το αρχείο του σήματος μένουν ίδια.
+
+## 7 Δεκεμβρίου 2026 · efel-prod207 · Κατάλογος: πρώτες διορθώσεις από το παιχνίδι (Claude)
+- Η Konami άλλαξε ratings μετά τη δημιουργία του καταλόγου. Διορθώσεις με βάση στιγμιότυπα από το παιχνίδι: Kubo Takefusa 77→76 και τιμή €32 εκ., Jonathan David 77→75 (pesdb: 75, max 89), Salih Özcan 75→74, Martín Ojeda τιμή €47→34 εκ. Νέος: Facundo Colidio (126133, CF 74, €20 εκ.).
+- Εκκρεμεί: πλήρης έλεγχος όλων των 70+ (rating, τιμή, σωστή έκδοση κάρτας, π.χ. Ndidi 114961) με πηγή ενημερωμένη μετά την αλλαγή. Χρειάζεται browser στον υπολογιστή του Billy, γιατί το sandbox δεν έχει δίκτυο.

@@ -383,7 +383,7 @@ id,name,pos,ovr,img,price
 106636,Joelinton,CMF,77,415,5000
 116018,Joey Veerman,CMF,77,416,5000
 132824,Johnny Cardoso,CMF,77,417,5000
-124839,Jonathan David,CF,77,418,5000
+124839,Jonathan David,CF,75,418,5000
 60238,Juan Musso,GK,77,419,5000
 117948,Kamil Grabara,GK,77,420,5000
 140230,Kerem Aktürkoğlu,LWF,77,421,5000
@@ -392,7 +392,7 @@ id,name,pos,ovr,img,price
 109010,Kevin Trapp,GK,77,424,5000
 39777,Keylor Navas,GK,77,425,5000
 16840993,Koen Casteels,GK,77,426,5000
-121864,Kubo Takefusa,RWF,77,427,5000
+121864,Kubo Takefusa,RWF,76,427,5000
 41119,Kyle Walker,RB,77,428,5000
 119700,Leandro Trossard,LWF,77,429,5000
 115058,Léo Ortiz,CB,77,431,5000
@@ -1087,7 +1087,7 @@ id,name,pos,ovr,img,price
 151604,Roony Bardghji,RWF,75,0,5000
 121448,Ryan Christie,CMF,75,0,5000
 50377719,Salem Al Dawsari,LWF,75,0,5000
-142226,Salih Özcan,DMF,75,0,5000
+142226,Salih Özcan,DMF,74,0,5000
 178020,Samson Baidoo,CB,75,0,5000
 114297,Santi Comesaña,CMF,75,0,5000
 130359,Santiago Arzamendia,LB,75,0,5000
@@ -18146,3 +18146,5 @@ id,name,pos,ovr,img,price
 187594,Pipat Thonkanya,CF,51,0,5000
 16936829,Kyle Hudlin,CF,66,0,5000
 16851,Nakajima Shoya,LWF,67,0,5000
+
+126133,Facundo Colidio,CF,74,0,5000
