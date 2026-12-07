@@ -4041,13 +4041,15 @@ if(sb){const err={message:VA_MSG,code:'efel_view_as'};
 /* prod180 (Billy 06/12): στο κρεμ φόντο της εφημερίδας τα λευκά σήματα (-light.png: ΠΑΟΚ, Τότεναμ, Γιουβέντους) δεν διαβάζονται· εκεί μπαίνει το σκούρο πρωτότυπο. */
 function paperCrests(h){return h.replace(/(assets\/crests\/[a-z0-9-]+\/[a-z0-9-]+)-light\.png/g,'$1.png')}
 {const base=vPaper;vPaper=function(){return paperCrests(base())}}
-/* ---- γήπεδο (Billy 07/12): η επιλογή «Πρόσωπα» γίνεται «Κάρτες» — κάθε θέση δείχνει μικρή κάρτα EFEL ---- */
-function pitchCard(p){return `<span class="pcx">${efelCard(p.id,60)}</span>`}
+/* ---- γήπεδο (Billy 07/12): η επιλογή «Πρόσωπα» γίνεται «Κάρτες» — κάθε θέση δείχνει μικρή κάρτα EFEL και από κάτω, μεγάλα, τη θέση του παίκτη.
+   Οι θέσεις του σχηματισμού (y 15–90) πυκνώνουν στο 10–80% του ύψους, για να μένουν κάρτα και ετικέτα μέσα στο γήπεδο. ---- */
+const pcY=y=>Math.round((10+(y-15)*.93)*10)/10;
+function pitchCard(p,slot){const off=slot&&slot!==p.pos;return `<span class="pcx">${efelCard(p.id,60)}</span><b class="pc-pos${off?' off':''}" ${off?`title="Παίζει ${esc(slot)}"`:''}>${esc(p.pos)}${off?`<small>→${esc(slot)}</small>`:''}</b>`}
 lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
-  return `<div class="pitch faces cards">${slots.map(([pos,x,y],i)=>{const p=L.xi[i]?pl(L.xi[i]):null;return p?`<button class="pcs" style="left:${x}%;top:${y}%" data-act="pinfo" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.pos)}">${pitchCard(p)}</button>`:`<a class="pf e" href="#squad" style="left:${x}%;top:${y}%" aria-label="Κενή θέση ${pos}"><i>+</i><span>${pos}</span></a>`}).join('')}</div>`};
+  return `<div class="pitch faces cards">${slots.map(([pos,x,y],i)=>{const p=L.xi[i]?pl(L.xi[i]):null,st=`left:${x}%;top:${pcY(y)}%`;return p?`<button class="pcs" style="${st}" data-act="pinfo" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.pos)}">${pitchCard(p,pos)}</button>`:`<a class="pf e" href="#squad" style="${st}" aria-label="Κενή θέση ${pos}"><i>+</i><span>${pos}</span></a>`}).join('')}</div>`};
 {const base=squadPitch;squadPitch=function(mt){const html=base(mt);if(pitchStyle()==='pes')return html;
   const L=S.lu,sel=S.sel;return `<div class="pitch big club4 cards">${FORM[L.f].map(([pos,x,y],i)=>{const id=L.xi[i],p=id?pl(id):null,bad=p&&grp(p.pos)!==grp(pos);
-    return `<button class="${p?'pcs':'slot e'} ${bad?'bad':''} ${sel&&sel.k==='x'&&sel.i===i?'sel':''}" style="left:${x}%;top:${y}%" data-act="slot" data-id="${i}" ${p?`data-drag-pid="${esc(p.id)}" data-drag-name="${esc(p.name)}"`:''} aria-label="${pos}${p?': '+esc(p.name):''}">${p?pitchCard(p)+(p.pos!==pos?`<i class="pc-pos">${pos}</i>`:''):`<b>+</b><span>Κενό</span><i>${pos}</i>`}</button>`}).join('')}</div>`}}
+    return `<button class="${p?'pcs':'slot e'} ${bad?'bad':''} ${sel&&sel.k==='x'&&sel.i===i?'sel':''}" style="left:${x}%;top:${pcY(y)}%" data-act="slot" data-id="${i}" ${p?`data-drag-pid="${esc(p.id)}" data-drag-name="${esc(p.name)}"`:''} aria-label="${pos}${p?': '+esc(p.name):''}">${p?pitchCard(p,pos):`<b>+</b><span>Κενό</span><i>${pos}</i>`}</button>`}).join('')}</div>`}}
 pitchToggle=function(){const s=pitchStyle();return `<span class="ptog" role="group" aria-label="Εμφάνιση γηπέδου"><button class="${s==='pes'?'on':''}" data-act="pstyle" data-id="pes">PES</button><button class="${s==='faces'?'on':''}" data-act="pstyle" data-id="faces">Κάρτες</button></span>`};
 boot();
 }
