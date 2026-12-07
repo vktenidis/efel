@@ -2097,3 +2097,15 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 /* πρόσωπο του παιχνιδιού 180×180 στον κύκλο: γεμίζει τον κύκλο, χωρίς τη μεγέθυνση της κάρτας efHUB */
 .e5d-face .media-wrap:not(.efhub-crop)>img.e5d-gface{object-fit:cover;object-position:50% 40%;transform:scale(1.06)}
 .e5d-face .media-wrap.efhub-crop{overflow:hidden}
+/* γήπεδο με κάρτες EFEL (Billy 07/12): δικό τους κουμπί .pcs, για να μην πιάνουν οι κανόνες των κύκλων .pf/.slot */
+.pitch.cards button.pcs{position:absolute;z-index:2;transform:translate(-50%,-50%);display:block;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0;cursor:pointer;line-height:0}
+.pitch.cards .pcs[data-drag-pid]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pitch.cards .pcx{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:transform .15s}
+.pitch.cards .pcx .ecard.e5d{--s:.3!important;display:block}
+.pitch.cards .pcs:hover .pcx,.pitch.cards .pcs:focus-visible .pcx{transform:scale(1.07)}
+.pitch.cards .pcs:hover,.pitch.cards .pcs:focus-visible{z-index:3}
+.pitch.cards .pcs.sel .pcx{outline:2px solid #ffe14d;outline-offset:2px;border-radius:5px}
+.pitch.cards .pcs.bad .pcx{outline:2px solid #ff6b6b;outline-offset:2px;border-radius:5px}
+.club4 .pitchwrap.picking .pitch.cards .pcs .pcx{outline:2px dashed rgba(255,225,77,.85);outline-offset:2px;border-radius:5px}
+.pitch.cards .pc-pos{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;padding:1px 4px;border-radius:4px;background:#0d1b2a;color:#ffe14d;font:700 9px/1.2 "Fira Sans",sans-serif;font-style:normal;white-space:nowrap}
+@media (max-width:560px){.pitch.cards .pcx .ecard.e5d{--s:.23!important}@media (pointer:coarse){.pitch.cards .pcs[data-drag-pid]{touch-action:pan-y}}}
