@@ -13366,14 +13366,11 @@
     },
     "s105057": {
       "name": "Yussuf Poulsen",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Yussuf_Poulsen_(cropped).JPG?width=320",
-      "commonsFile": "Yussuf Poulsen (cropped).JPG",
-      "author": "Christian Bier",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Yussuf_Poulsen_(cropped).JPG",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s105057.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Yussuf Poulsen",
-      "wikidata": "Q759710"
+      "restrictions": ""
     },
     "s123302": {
       "name": "Zack Steffen",
