@@ -439,3 +439,11 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 9 Δεκεμβρίου 2026 · efel-prod238 · Φωτογραφίες Salvio, Merentiel, Delgado, Aktürkoğlu (Claude)
 - Νέες φωτογραφίες από τον Billy: Eduardo Salvio (`s41083.webp`), Miguel Merentiel (`s118157.webp`), Rafael Delgado (`s60365.webp`), Kerem Aktürkoğlu (`s140230.webp`).
+
+## Φόρμα παικτών, Κύπελλο EFEL, Τροπαιοθήκη · efel-prod239 · 9 Δεκεμβρίου 2026
+
+- Αποφάσεις Billy 9/12 από το brainstorming (λίστα στο project του claude.ai, `claude/EFEL-idees.md`). «Πάμε live» 01:29, πριν από τη 2η αγωνιστική.
+- Βάση: `53_player_form.sql` (φόρμα· `efel_form_all`, `efel_form_pct`, νέα `efel_auto_market`/`efel_npc_negotiate`, `npc_cooldown_days` 21 → 10), `54_cup.sql` (πίνακας `cup_ties`, κλήρωση, δήλωση/επιβεβαίωση/διαφωνία, ορισμός και άνοιγμα από τη διοργάνωση, μηδενισμοί), `55_trophy_cabinet.sql` (`efel_trophy_cabinet`).
+- Σελίδα: γραμμή φόρμας στην κάρτα παίκτη και «Σε φόρμα» στην Ομάδα μου· Κύπελλο στους Αγώνες, στη Διαχείριση, στο καμπανάκι και στο Hall of Fame· Τροπαιοθήκη και ρεκόρ καριέρας στην κάρτα manager· «Ρεκόρ της EFEL» στο Hall of Fame.
+- Έλεγχος οικονομίας και σύγκριση repo ↔ ζωντανής βάσης (237 συναρτήσεις): στο `CLAUDE_HANDOFF.md`.
+- Δοκιμές: τοπική Postgres από τα αρχεία του `supabase/` με 8 εικονικούς managers· σελίδα με Playwright και τον ψεύτικο client του `tools/showcase`.
