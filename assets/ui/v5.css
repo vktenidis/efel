@@ -2177,3 +2177,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .parch-item span{font-size:.8rem;color:#9fb3c6}
 .parch-item b{font-size:1rem}
 .paper-old .card.paper{margin:0}
+
+/* efel-prod230: σημαία εθνικότητας */
+.e5d-flag{position:absolute;right:3.5%;top:46%;z-index:3;width:calc(30px*var(--s));height:calc(30px*var(--s));border-radius:50%;overflow:hidden;line-height:0;box-shadow:0 0 0 calc(1.5px*var(--s)) rgba(255,255,255,.85),0 calc(2px*var(--s)) calc(5px*var(--s)) rgba(0,0,0,.6)}
+.e5d-flag img{width:100%;height:100%;object-fit:cover;display:block}
+.kv b.nat-b,.nat-b{display:flex;align-items:center;gap:8px}
+.nat-flag{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
