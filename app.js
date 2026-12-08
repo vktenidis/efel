@@ -565,7 +565,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod208').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod209').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -600,8 +600,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod208').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod208').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod209').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod209').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});
   }
   return cataloguePromise;
@@ -1620,7 +1620,7 @@ const A={
   async sim(n){const hum=$('#simHuman')?.checked!==false;S.simHuman=hum;let k=+n;if(n==='half'){const open=S.allMatches.filter(m=>m.status!=='final').map(m=>m.md),done=Math.min(...(open.length?open:[1]))-1,tot=Math.max(...S.allMatches.map(m=>m.md));k=Math.max(1,Math.ceil(tot/2)-done)}
     await w(async()=>{const r=await rpc('efel_admin_sim',{p_mds:k,p_human:hum});toast(`Παίχτηκαν ${r.simulated} αγώνες · ${r.market} κινήσεις αγοράς`)})},
   async scoutSend(){const link=($('#scLink')?.value||'').trim(),file=$('#scFile')?.files?.[0],note=($('#scNote')?.value||'').trim();S.discOpen=true;
-    if(!link&&!file)return toast('Βάλε link ή screenshot της κάρτας.');if(link&&!/^https:\/\//i.test(link))return toast('Το link πρέπει να ξεκινά με https://');
+    if(!file)return toast('Χρειάζεται screenshot της κάρτας από το παιχνίδι, να φαίνονται τιμή και rating.');if(link&&!/^https:\/\//i.test(link))return toast('Το link πρέπει να ξεκινά με https://');
     if(file&&(file.size>4e6||!/^image\/(png|jpeg|webp)$/.test(file.type)))return toast('Η εικόνα πρέπει να είναι PNG, JPG ή WEBP έως 4 MB.');
     await w(async()=>{let proof=null;if(file){const path=`${S.me}/scout-${Date.now()}.${file.type.split('/')[1]||'jpg'}`;const {error}=await sb.storage.from('proofs').upload(path,file,{contentType:file.type});if(error)throw error;proof=sb.storage.from('proofs').getPublicUrl(path).data.publicUrl}
       await rpc('efel_scout_request',{p_link:link||null,p_proof:proof,p_note:note||null})},'Το αίτημα στάλθηκε στη διοργάνωση')},
@@ -2321,7 +2321,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod208')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod209')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -2508,7 +2508,7 @@ const SCOUT_ST={pending:['Σε αναμονή','#ff9a1f'],approved:['Εγκρί�
 const academyCost=price=>Math.round(price*cfg().academyPct/100);
 const academyTag=p=>p.disc?` <span class="discovery-badge" title="Παίκτης από το εξωτερικό που ανακάλυψε η ${esc(tname(p.disc))}">Ανακάλυψη · ${esc(tname(p.disc))}</span>`:'';
 const academyUsed=id=>(S.scoutReq||[]).filter(r=>String(r.club_id)===String(id)&&r.status==='approved'&&(r.season_no??cfg().seasonNo)===cfg().seasonNo).length;
-function academyRules(){const c=cfg();return `<li>Βρίσκεις ελεύθερη κάρτα <b>κάτω από ${c.minOvr||70} OVR</b> (δεν φαίνονται στην Αγορά) και στέλνεις link ή screenshot από τις Μεταγραφές.</li><li>Αν την εγκρίνει η διοργάνωση, ο παίκτης <b>μπαίνει κατευθείαν στο ρόστερ σου</b> ως ανακάλυψη (παίκτης από το εξωτερικό), όποτε κι αν είναι, χωρίς διεκδίκηση από άλλους. Στην κάρτα του φαίνεται το σήμα «Ανακάλυψη».</li><li>Πληρώνεις το <b>${c.academyPct}% της αξίας του</b>, τη στιγμή της έγκρισης.</li><li>Έως <b>${c.academyMax} ανακαλύψεις</b> ανά σύλλογο κάθε σεζόν. Ισχύουν τα όρια ρόστερ και η ενεργοποίηση κάρτας.</li><li>Αν ο παίκτης παίζει βασικός, στην επόμενη μεταγραφική μπορεί να έρθει πρόταση για αυτόν από άλλο σύλλογο, όπως για κάθε παίκτη.</li>`}
+function academyRules(){const c=cfg();return `<li>Βρίσκεις ελεύθερη κάρτα <b>κάτω από ${c.minOvr||70} OVR</b> (δεν φαίνονται στην Αγορά) και στέλνεις <b>screenshot από το παιχνίδι</b> (Μεταγραφές), όπου να φαίνονται τιμή και rating. Το link του pesdb είναι προαιρετικό: βοηθά να βρεθεί πιο γρήγορα η κάρτα, αλλά δεν αρκεί μόνο του, γιατί το pesdb έχει και κάρτες που δεν υπάρχουν στο παιχνίδι.</li><li>Αν την εγκρίνει η διοργάνωση, ο παίκτης <b>μπαίνει κατευθείαν στο ρόστερ σου</b> ως ανακάλυψη (παίκτης από το εξωτερικό), όποτε κι αν είναι, χωρίς διεκδίκηση από άλλους. Στην κάρτα του φαίνεται το σήμα «Ανακάλυψη».</li><li>Πληρώνεις το <b>${c.academyPct}% της αξίας του</b>, τη στιγμή της έγκρισης.</li><li>Έως <b>${c.academyMax} ανακαλύψεις</b> ανά σύλλογο κάθε σεζόν. Ισχύουν τα όρια ρόστερ και η ενεργοποίηση κάρτας.</li><li>Αν ο παίκτης παίζει βασικός, στην επόμενη μεταγραφική μπορεί να έρθει πρόταση για αυτόν από άλλο σύλλογο, όπως για κάθε παίκτη.</li>`}
 /* ίδιος κανόνας με την efel_scout_link_player της βάσης */
 const scoutLinkId=l=>(String(l||'').match(/^https:\/\/(?:www\.)?pesdb\.net\/efootball\/players\/[^/?#]*?-?(\d{1,15})(?:[/?#].*)?$/)||String(l||'').match(/^https:\/\/(?:www\.)?pesdb\.net\/efootball\/?\?(?:.*&)?id=(\d{1,15})(?:&.*)?$/)||[])[1]||'';
 function academyPreview(id){if(!/^\d+$/.test(id||''))return '';const p=(S.cat||[]).find(x=>x.id==='s'+id);
@@ -2519,9 +2519,9 @@ function scoutReqHTML(){const mt=myTeam();if(!mt)return '';const all=(S.scoutReq
   const help=helpBubble('Ανακαλύψεις',`<ul>${academyRules()}</ul>`,null,true);
   return `<details class="scout-drawer discovery-drawer" ${S.discOpen?'open':''}><summary>Ανακαλύψεις<span class="market-filter-summary"><span>κάτω από ${min} OVR</span><span>${used}/${c.academyMax} τη σεζόν</span>${open?`<span>${open} σε αναμονή</span>`:''}</span></summary>
   <div class="discovery-panel"><div class="context-heading"><h3>Πρότεινε παίκτη</h3>${help}</div>
-  <p class="small muted" style="margin:0">Με την έγκριση ο παίκτης μπαίνει στο ρόστερ σου και χρεώνεσαι το ${c.academyPct}% της αξίας του.</p>
-  ${left>0&&open<3?`<div class="fgrid discovery-form"><label>Link κάρτας (pesdb.net)<input id="scLink" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
-  <label>ή screenshot<input id="scFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <p class="small muted" style="margin:0">Στείλε screenshot της κάρτας από τις Μεταγραφές του παιχνιδιού, με τιμή και rating. Με την έγκριση ο παίκτης μπαίνει στο ρόστερ σου και χρεώνεσαι το ${c.academyPct}% της αξίας του.</p>
+  ${left>0&&open<3?`<div class="fgrid discovery-form"><label>Screenshot από το παιχνίδι (υποχρεωτικό)<input id="scFile" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+  <label>Link pesdb.net (προαιρετικά)<input id="scLink" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
   <label class="discovery-note">Σημείωση (προαιρετικά)<input id="scNote" maxlength="300" placeholder="Όνομα, θέση, έκδοση κάρτας"></label></div>
   <p class="small" id="scPrev" aria-live="polite" style="margin:0"></p>
   <div class="row discovery-actions"><button data-act="scoutSend">Αποστολή αιτήματος</button></div>`:left>0?'<p class="small muted">Έχεις 3 ανοιχτά αιτήματα. Περίμενε απάντηση ή απόσυρε ένα.</p>':`<p class="small muted">Έφτασες το όριο των ${c.academyMax} ανακαλύψεων για τη σεζόν${open?' (μετράνε και τα αιτήματα σε αναμονή)':''}.</p>`}
@@ -3869,7 +3869,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod208" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod209" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -3884,7 +3884,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod208" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod208" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod209" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod209" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);

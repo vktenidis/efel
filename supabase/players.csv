@@ -11,12 +11,12 @@ id,name,pos,ovr,img,price
 128720,K. Kvaratskhelia,LWF,83,10,5000
 162114,Lamine Yamal,RWF,83,11,5000
 129369,Michael Olise,RWF,83,12,5000
-83943203,Mohamed Salah,RWF,83,13,5000
+83943203,Mohamed Salah,RWF,80,13,5000
 110626,Ousmane Dembélé,CF,83,14,5000
 133157,Pedri,CMF,83,15,5000
 110644,Raphinha,LWF,83,16,5000
 110815,Rodri,DMF,83,17,5000
-50374711,Son Heung-Min,LWF,83,18,5000
+50374711,Son Heung-Min,LWF,78,18,5000
 44383,Thibaut Courtois,GK,83,19,5000
 44840,Virgil van Dijk,CB,83,20,5000
 126689,William Saliba,CB,83,21,5000
@@ -59,12 +59,12 @@ id,name,pos,ovr,img,price
 116543,Alexis Mac Allister,CMF,80,60,5000
 104226,Bernardo Silva,AMF,80,61,5000
 114593,Bremer,CB,80,62,5000
-84008413,Bryan Mbeumo,RWF,80,63,5000
+84008413,Bryan Mbeumo,RWF,79,63,5000
 4522,Cristiano Ronaldo,CF,80,64,5000
 116655,Dayot Upamecano,CB,80,66,5000
 127038,Diogo Costa,GK,80,67,5000
 113525,Éder Militão,CB,80,68,5000
-128425,Edmond Tapsoba,CB,80,69,5000
+128425,Edmond Tapsoba,CB,79,69,5000
 108239,Fabián Ruiz,CMF,80,70,5000
 107686,Federico Dimarco,LMF,80,71,5000
 137924,Florian Wirtz,AMF,80,72,5000
@@ -74,11 +74,11 @@ id,name,pos,ovr,img,price
 126624,Julián Alvarez,CF,80,76,5000
 132155,Jurriën Timber,RB,80,77,5000
 114506,Kai Havertz,CF,80,78,5000
-50454108,Kim Min-Jae,CB,80,79,5000
+50454108,Kim Min-Jae,CB,79,79,5000
 131286,Marc Guéhi,CB,80,80,5000
 108069,Marcus Thuram,CF,80,81,5000
 103404,Martin Ødegaard,AMF,80,82,5000
-119531,Matheus Cunha,SS,80,83,5000
+119531,Matheus Cunha,SS,72,83,5000
 60447,Mike Maignan,GK,80,84,5000
 103613,Mikel Merino,CMF,80,85,5000
 126925,Morgan Rogers,AMF,80,87,5000
@@ -91,7 +91,7 @@ id,name,pos,ovr,img,price
 106957,Unai Simón,GK,80,95,5000
 126918,Viktor Gyökeres,CF,79,96,5000
 36627,Yann Sommer,GK,80,97,5000
-83943213,Yassine Bounou,GK,80,98,5000
+83943213,Yassine Bounou,GK,79,98,5000
 110599,Ademola Lookman,SS,78,99,5000
 47051,Adrien Rabiot,CMF,79,100,5000
 101058,Alejandro Grimaldo,LB,78,101,5000
@@ -132,7 +132,7 @@ id,name,pos,ovr,img,price
 103008,Marcos Llorente,RB,79,140,5000
 130202,Martín Zubimendi,DMF,79,141,5000
 126300,Mason Greenwood,RWF,79,142,5000
-122128,Matvei Safonov,GK,79,143,5000
+122128,Matvei Safonov,GK,78,143,5000
 136184,Micky van de Ven,CB,79,144,5000
 110596,Mikel Oyarzabal,CF,79,145,5000
 117373,Mile Svilar,GK,79,146,5000
@@ -166,7 +166,7 @@ id,name,pos,ovr,img,price
 47522,Aymeric Laporte,CB,78,180,5000
 136668,Bart Verbruggen,GK,78,181,5000
 47529,Brice Samba,GK,78,182,5000
-84039547,Carlos Baleba,DMF,78,183,5000
+84039547,Carlos Baleba,DMF,77,183,5000
 42669,Casemiro,DMF,78,184,5000
 133470,Charles De Ketelaere,SS,78,185,5000
 40786,Chris Wood,CF,77,186,5000
@@ -209,7 +209,7 @@ id,name,pos,ovr,img,price
 114855,Harvey Barnes,LWF,78,226,5000
 15038,Hulk,CF,76,227,5000
 102290,Iñaki Williams,RWF,78,228,5000
-114201,Ismaïla Sarr,RWF,78,229,5000
+114201,Ismaïla Sarr,RWF,76,229,5000
 103120,Ivan Provedel,GK,78,230,5000
 109364,Ivan Toney,CF,78,231,5000
 147706,Jakub Kiwior,CB,78,233,5000
@@ -305,7 +305,6 @@ id,name,pos,ovr,img,price
 16824406,Alessio Romagnoli,CB,77,331,5000
 103612,Álex Berenguer,LWF,77,332,5000
 106410,Alex Iwobi,LWF,77,333,5000
-104485,Alex Meret,GK,77,335,5000
 110838,Alexander Sørloth,CF,77,336,5000
 122264,Alexis Saelemaekers,RMF,77,337,5000
 104804,André Onana,GK,77,338,5000
@@ -331,7 +330,7 @@ id,name,pos,ovr,img,price
 60906,Corentin Tolisso,CMF,77,361,5000
 120240,Daniel Muñoz,RB,76,362,5000
 146017,David Raum,LB,77,363,5000
-108192,Denis Bouanga,LWF,77,364,5000
+108192,Denis Bouanga,LWF,76,364,5000
 113338,Denis Zakaria,DMF,77,365,5000
 118136,Diogo Dalot,RB,75,366,5000
 59481,Domenico Berardi,RWF,77,367,5000
@@ -358,15 +357,15 @@ id,name,pos,ovr,img,price
 116482,Guglielmo Vicario,GK,77,389,5000
 109329,Harry Maguire,CB,77,390,5000
 39936,Henrikh Mkhitaryan,CMF,77,391,5000
-50447942,Hwang Hee-Chan,CF,77,392,5000
+50447942,Hwang Hee-Chan,CF,75,392,5000
 114206,Ibrahim Sangaré,DMF,77,393,5000
 110841,Ignacio Arce,GK,76,395,5000
 135287,Igor Thiago,CF,77,396,5000
 142846,Iliman Ndiaye,RMF,77,397,5000
 45945,İlkay Gündoğan,CMF,75,398,5000
 16822506,Iñigo Martínez,CB,77,399,5000
-83996637,Ismaël Bennacer,DMF,77,400,5000
-141468,Ismael Saibari,AMF,77,401,5000
+83996637,Ismaël Bennacer,DMF,76,400,5000
+141468,Ismael Saibari,AMF,74,401,5000
 124107,Ito Hiroki,CB,77,402,5000
 101115,Jack Grealish,LWF,77,403,5000
 126299,James Garner,DMF,77,404,5000
@@ -420,7 +419,7 @@ id,name,pos,ovr,img,price
 106754,Matz Sels,GK,77,454,5000
 125802,Maxence Lacroix,CB,77,455,5000
 147895,Maxi Araújo,LMF,77,456,5000
-50437598,Mehdi Taremi,CF,77,457,5000
+50437598,Mehdi Taremi,CF,76,457,5000
 46879,Memphis Depay,CF,77,458,5000
 120428,Mikkel Damsgaard,AMF,77,459,5000
 146650,Milos Kerkez,LB,77,460,5000
@@ -428,7 +427,7 @@ id,name,pos,ovr,img,price
 126614,Mohammed Kudus,RWF,77,462,5000
 114624,Moise Kean,CF,77,463,5000
 121992,Moussa Diaby,RMF,77,464,5000
-107977,Moussa Niakhaté,CB,77,465,5000
+107977,Moussa Niakhaté,CB,75,465,5000
 16820090,Nacho,CB,77,466,5000
 132959,Nadiem Amiri,CMF,77,467,5000
 40352,Neymar Jr,SS,77,468,5000
@@ -439,13 +438,13 @@ id,name,pos,ovr,img,price
 114909,Nicolò Zaniolo,SS,77,474,5000
 112583,Nikola Milenković,CB,77,475,5000
 133299,Noni Madueke,RWF,77,476,5000
-84005969,Noussair Mazraoui,RB,77,477,5000
+84005969,Noussair Mazraoui,RB,75,477,5000
 133052,Oihan Sancet,AMF,77,478,5000
-84043095,Ousmane Diomande,CB,77,479,5000
+84043095,Ousmane Diomande,CB,76,479,5000
 40323,P. E. Aubameyang,CF,77,480,5000
 152908,Pablo Barrios,CMF,77,481,5000
-116691,Pape Gueye,DMF,77,482,5000
-84026729,Pape Matar Sarr,CMF,77,483,5000
+116691,Pape Gueye,DMF,75,482,5000
+84026729,Pape Matar Sarr,CMF,75,483,5000
 114910,Pau Torres,CB,77,484,5000
 111408,Pedro,CF,77,485,5000
 118444,Pedro Gonçalves,LWF,77,486,5000
@@ -473,7 +472,7 @@ id,name,pos,ovr,img,price
 134931,Senne Lammens,GK,77,510,5000
 145787,Sergi Cardona,LB,77,511,5000
 104250,Sergio Herrera,GK,76,512,5000
-83996775,Simon Banza,CF,77,513,5000
+83996775,Simon Banza,CF,76,513,5000
 104745,Sofyan Amrabat,DMF,76,514,5000
 116254,Stanislav Lobotka,DMF,77,516,5000
 118316,Teun Koopmeiners,DMF,77,517,5000
@@ -490,9 +489,9 @@ id,name,pos,ovr,img,price
 113502,Yoane Wissa,CF,77,528,5000
 59801,Youri Tielemans,CMF,77,529,5000
 16891454,Youssef En Nesyri,CF,77,530,5000
-83998298,Yves Bissouma,DMF,77,532,5000
-84000956,Aaron Wan-Bissaka,RB,76,533,5000
-148970,Abde Ezzalzouli,LWF,76,534,5000
+83998298,Yves Bissouma,DMF,76,532,5000
+84000956,Aaron Wan-Bissaka,RB,75,533,5000
+148970,Abde Ezzalzouli,LWF,75,534,5000
 152127,Adam Wharton,DMF,76,535,5000
 47046,Adrien Thomasson,CMF,76,536,5000
 139934,Adrien Truffert,LB,76,537,5000
@@ -553,7 +552,6 @@ id,name,pos,ovr,img,price
 147232,Diego López,LWF,76,594,5000
 148737,Diego Luna,LMF,76,595,5000
 114457,Dodi Lukébakio,RWF,76,597,5000
-111808,Dodô,RB,76,598,5000
 142827,Dominik Greif,GK,77,599,5000
 113596,Dominik Livaković,GK,76,600,5000
 143823,Đorđe Petrović,GK,76,601,5000
@@ -564,7 +562,7 @@ id,name,pos,ovr,img,price
 118750,Edson Álvarez,DMF,76,607,5000
 132754,Eduardo Quaresma,CB,76,608,5000
 118884,Edwuin Cetré,LWF,75,609,5000
-84026922,Emmanuel Agbadou,CB,76,610,5000
+84026922,Emmanuel Agbadou,CB,75,610,5000
 157472,Endrick,CF,76,611,5000
 47431,Eric Dier,CB,76,612,5000
 167167,Estêvão,RWF,76,613,5000
@@ -589,7 +587,7 @@ id,name,pos,ovr,img,price
 108751,Giovani Lo Celso,AMF,76,633,5000
 113476,Guilherme,LWF,76,634,5000
 114110,Guus Til,AMF,76,635,5000
-83995431,Hamari Traoré,RB,76,636,5000
+83995431,Hamari Traoré,RB,74,636,5000
 113244,Hans Vanaken,AMF,76,637,5000
 109000,Hany Mukhtar,SS,76,638,5000
 140862,Heorhii Sudakov,AMF,76,639,5000
@@ -603,7 +601,7 @@ id,name,pos,ovr,img,price
 130043,Igor Paixão,LWF,76,647,5000
 136098,Illia Zabarnyi,CB,76,649,5000
 111928,Isi Palazón,SS,76,650,5000
-50447307,Itakura Ko,CB,76,653,5000
+50447307,Itakura Ko,CB,75,653,5000
 128057,Iván Martín,AMF,74,654,5000
 45685,J. Fernando Quintero,AMF,76,655,5000
 59797,Jacob Murphy,RWF,76,656,5000
@@ -631,7 +629,7 @@ id,name,pos,ovr,img,price
 158740,Kobbie Mainoo,CMF,76,678,5000
 44718,L. González Pírez,CB,75,679,5000
 132344,Ladislav Krejčí,CB,76,680,5000
-161267,Lamine Camara,CMF,77,681,5000
+161267,Lamine Camara,CMF,74,681,5000
 141350,Lautaro Blanco,LB,76,682,5000
 157187,Lautaro Di Lollo,CB,76,683,5000
 142215,Lazar Samardžić,AMF,76,684,5000
@@ -650,14 +648,14 @@ id,name,pos,ovr,img,price
 34881,Luis Suárez,CF,76,697,5000
 47070,Luke Shaw,LB,76,698,5000
 118648,Lutsharel Geertruida,RB,76,699,5000
-83994123,M'Bala Nzola,CF,76,700,5000
+83994123,M'Bala Nzola,CF,74,700,5000
 121701,Maeda Daizen,LWF,76,701,5000
 134868,Malik Tillman,AMF,76,702,5000
-157042,Mamadou Sangaré,CMF,76,703,5000
+157042,Mamadou Sangaré,CMF,72,703,5000
 155460,Marc Casadó,DMF,76,704,5000
 118425,Marcus Tavernier,LMF,76,705,5000
 152351,Mario Gila,CB,76,706,5000
-83933866,Mario Lemina,DMF,76,707,5000
+83933866,Mario Lemina,DMF,75,707,5000
 61720,Mario Pašalić,AMF,76,708,5000
 113342,Marlon Freitas,CMF,76,709,5000
 118184,Martín Ojeda,RMF,76,710,5000
@@ -707,7 +705,7 @@ id,name,pos,ovr,img,price
 157251,Robin Risser,GK,76,0,5000
 60687,Rodrigo Battaglia,CB,74,760,5000
 123665,Rodrigo Garro,AMF,76,761,5000
-47836,Rodrigo Rey,GK,76,762,5000
+47836,Rodrigo Rey,GK,75,762,5000
 146776,Rodrigo Zalazar,AMF,76,763,5000
 62008,Rolando Mandragora,DMF,76,0,5000
 142208,Romano Schmid,LWF,76,764,5000
@@ -719,7 +717,7 @@ id,name,pos,ovr,img,price
 116066,Sander Berge,DMF,76,771,5000
 128774,Sano Kaishu,DMF,76,0,5000
 111074,Santiago Ascacíbar,DMF,76,0,5000
-84027649,Saúl Coco,CB,76,772,5000
+84027649,Saúl Coco,CB,75,772,5000
 47162,Sead Kolašinac,CB,76,773,5000
 38655,Sergio Canales,AMF,76,0,5000
 143266,Simon Adingra,LWF,76,0,5000
@@ -748,17 +746,17 @@ id,name,pos,ovr,img,price
 135017,Yan Couto,RMF,76,0,5000
 116134,Yangel Herrera,CMF,76,0,5000
 160250,Yasin Ayari,CMF,76,0,5000
-84000079,Yehvann Diouf,GK,76,0,5000
+84000079,Yehvann Diouf,GK,75,0,5000
 115228,Aaron Ramsdale,GK,75,0,5000
 125731,Abdülkerim Bardakcı,CB,75,0,5000
 130145,Adam Hložek,CF,75,0,5000
 107641,Adam Marušić,RB,75,0,5000
-144885,Adem Zorgane,CMF,75,0,5000
+144885,Adem Zorgane,CMF,74,0,5000
 126510,Adrián Bernabé,CMF,75,0,5000
 129367,Adrián Sánchez,DMF,75,0,5000
 113326,Agustín Cardozo,DMF,75,0,5000
-46466,Aissa Mandi,CB,75,0,5000
-50443715,Akram Afif,LWF,75,0,5000
+46466,Aissa Mandi,CB,73,0,5000
+50443715,Akram Afif,LWF,74,0,5000
 44037,Alan Aguerre,GK,75,0,5000
 128960,Alan Velasco,LWF,75,0,5000
 45405,Alassane Pléa,CF,75,0,5000
@@ -770,19 +768,19 @@ id,name,pos,ovr,img,price
 132674,Alexandro Bernabéi,LB,75,0,5000
 153099,Alexsandro,CB,75,0,5000
 108380,Alfonso Pedraza,LB,75,0,5000
-50391237,Alireza Jahanbakhsh,RMF,75,0,5000
+50391237,Alireza Jahanbakhsh,RMF,70,0,5000
 157645,Álvaro Djaló,RWF,71,0,5000
 43094,Álvaro Morata,CF,75,0,5000
 125798,Álvaro Valles,GK,75,0,5000
 133677,Amad Diallo,RWF,75,0,5000
-84009345,Amadou Haidara,CMF,75,0,5000
+84009345,Amadou Haidara,CMF,73,0,5000
 144997,Anastasios Douvikas,CF,75,0,5000
 127604,Ander Barrenetxea,LMF,75,0,5000
 106552,Anderson Lopes,CF,75,0,5000
 143267,Andreas Schjelderup,LWF,75,0,5000
 143567,Andrey Santos,CMF,75,0,5000
 128959,Aníbal Moreno,DMF,75,0,5000
-168340,Anis Hadj Moussa,RWF,76,0,5000
+168340,Anis Hadj Moussa,RWF,72,0,5000
 133215,Ansu Fati,LWF,75,0,5000
 146022,Anton Stach,DMF,75,0,5000
 148101,Antonio Nusa,LWF,75,0,5000
@@ -799,10 +797,10 @@ id,name,pos,ovr,img,price
 132067,Benjamin Nygren,AMF,75,0,5000
 127206,Benoît Badiashile,CB,75,0,5000
 132897,Beto,CF,75,0,5000
-152952,Bilal El Khannouss,AMF,75,0,5000
+152952,Bilal El Khannouss,AMF,73,0,5000
 102742,Borja Iglesias,CF,75,0,5000
 108226,Borja Mayoral,CF,73,0,5000
-84013269,Boulaye Dia,CF,75,0,5000
+84013269,Boulaye Dia,CF,74,0,5000
 101875,Breel Embolo,CF,75,0,5000
 132943,Brennan Johnson,SS,75,0,5000
 132157,Brian Brobbey,CF,75,0,5000
@@ -847,7 +845,7 @@ id,name,pos,ovr,img,price
 61036,Elías Gómez,LB,75,0,5000
 157633,Eliesse Ben Seghir,LWF,75,0,5000
 141840,Elye Wahi,CF,75,0,5000
-139835,Emanuel Emegha,CF,75,0,5000
+139835,Emanuel Emegha,CF,74,0,5000
 61130,Emanuel Mammana,CB,75,0,5000
 114592,Emerson Royal,RB,75,0,5000
 108079,Emiliano Buendía,LWF,75,0,5000
@@ -893,9 +891,9 @@ id,name,pos,ovr,img,price
 126859,Hatate Reo,CMF,75,0,5000
 118994,Henry Martín,CF,75,0,5000
 130495,Hernán López Muñoz,AMF,73,0,5000
-112398,Hervé Koffi,GK,76,0,5000
+112398,Hervé Koffi,GK,73,0,5000
 46666,Iago Aspas,RWF,75,0,5000
-173781,Ibrahim Maza,AMF,75,0,5000
+173781,Ibrahim Maza,AMF,71,0,5000
 83928655,Idrissa Guèye,DMF,75,0,5000
 159958,Ignacio Vázquez,CB,75,0,5000
 112458,Igor Zubeldia,CB,75,0,5000
@@ -929,7 +927,6 @@ id,name,pos,ovr,img,price
 117917,Joe Willock,CMF,74,0,5000
 117644,Jonathan Clauss,RB,75,0,5000
 105106,Jonathan Galván,CB,75,0,5000
-100939,Jonathan Gradit,CB,75,0,5000
 40295,Jordan Henderson,DMF,75,0,5000
 126180,Jordan Teze,RB,75,0,5000
 116844,Jorge De Frutos,RMF,75,0,5000
@@ -996,7 +993,6 @@ id,name,pos,ovr,img,price
 114226,Marc Roca,DMF,75,0,5000
 142065,Marc-Oliver Kempf,CB,75,0,5000
 118031,Marcelo Miño,GK,75,0,5000
-42539,Marco Bizot,GK,75,0,5000
 43157,Marcos Alonso,CB,75,0,5000
 139680,Marcos Leonardo,CF,75,0,5000
 113986,Marcus Edwards,RWF,75,0,5000
@@ -1029,7 +1025,7 @@ id,name,pos,ovr,img,price
 126820,Mohammed Salisu,CB,75,0,5000
 131947,Morato,CB,75,0,5000
 122538,Morita Hidemasa,DMF,75,0,5000
-83992853,Moses Simon,LWF,75,0,5000
+83992853,Moses Simon,LWF,74,0,5000
 115061,Murilo,CB,75,0,5000
 116375,Mykola Matviyenko,CB,75,0,5000
 127283,N. Fernández Mercau,AMF,75,0,5000
@@ -1043,7 +1039,7 @@ id,name,pos,ovr,img,price
 116201,Nelson Insfrán,GK,75,0,5000
 40429,Nemanja Gudelj,DMF,73,0,5000
 16889277,Nemanja Maksimović,CMF,75,0,5000
-43202,Neto,GK,75,0,5000
+43202,Neto,GK,74,0,5000
 104805,Nick Olij,GK,75,0,5000
 147234,Nico González,DMF,75,0,5000
 118353,Nicolás de la Cruz,CMF,75,0,5000
@@ -1071,7 +1067,7 @@ id,name,pos,ovr,img,price
 16882290,Predrag Rajković,GK,75,0,5000
 148486,Promise David,CF,75,0,5000
 132156,Quinten Timber,CMF,75,0,5000
-41204,Rafael,GK,75,0,5000
+41204,Rafael,GK,74,0,5000
 47128,Rafael Tolói,CB,75,0,5000
 138699,Raphael Onyedika,DMF,75,0,5000
 120461,Rasmus Kristensen,RB,75,0,5000
@@ -1080,13 +1076,13 @@ id,name,pos,ovr,img,price
 153210,Renato Veiga,CB,75,0,5000
 128299,Robert Sánchez,GK,75,0,5000
 118895,Roberto Alvarado,RWF,75,0,5000
-136680,Robin Roefs,GK,75,0,5000
+136680,Robin Roefs,GK,74,0,5000
 16924531,Roger Fernandes,RMF,75,0,5000
 110648,Romain Del Castillo,RWF,75,0,5000
 59490,Roman Bürki,GK,75,0,5000
 151604,Roony Bardghji,RWF,75,0,5000
 121448,Ryan Christie,CMF,75,0,5000
-50377719,Salem Al Dawsari,LWF,75,0,5000
+50377719,Salem Al Dawsari,LWF,72,0,5000
 142226,Salih Özcan,DMF,74,0,5000
 178020,Samson Baidoo,CB,75,0,5000
 114297,Santi Comesaña,CMF,75,0,5000
@@ -1094,7 +1090,7 @@ id,name,pos,ovr,img,price
 144278,Santiago Castro,CF,75,0,5000
 118744,Santiago Giménez,CF,74,0,5000
 151534,Santiago Núñez,CB,75,0,5000
-50393350,Sardar Azmoun,CF,75,0,5000
+50393350,Sardar Azmoun,CF,73,0,5000
 103820,Saša Lukić,CMF,75,0,5000
 63497,Saúl Ñíguez,CMF,75,0,5000
 126677,Sean Longstaff,CMF,74,0,5000
@@ -1121,7 +1117,7 @@ id,name,pos,ovr,img,price
 144286,Tomás Palacios,CB,75,0,5000
 121813,Tomiyasu Takehiro,RB,75,0,5000
 137257,Toti Gomes,CB,75,0,5000
-83993692,Trézéguet,LWF,75,0,5000
+83993692,Trézéguet,LWF,74,0,5000
 132624,Troy Parrott,CF,76,0,5000
 148005,Tyler Morton,DMF,76,0,5000
 134798,Tyrick Mitchell,LB,75,0,5000
@@ -1167,8 +1163,8 @@ id,name,pos,ovr,img,price
 128348,Alex Král,CMF,72,0,5000
 141976,Alex Luna,AMF,74,0,5000
 124663,Alexander Bah,RB,74,0,5000
-174084,Alexander Meyer,GK,74,0,5000
-58633,Alexander Schlager,GK,74,0,5000
+174084,Alexander Meyer,GK,73,0,5000
+58633,Alexander Schlager,GK,73,0,5000
 57025,Alexandru Maxim,AMF,74,0,5000
 111355,Alfredo Morelos,CF,74,0,5000
 139896,Alidu Seidu,CB,74,0,5000
@@ -1198,8 +1194,8 @@ id,name,pos,ovr,img,price
 142194,Ansgar Knauff,RWF,74,0,5000
 40990,Anthony Lopes,GK,74,0,5000
 133022,Anthony Rouault,CB,74,0,5000
-147504,Antonín Kinský,GK,74,0,5000
-143722,Antony,LWF,74,0,5000
+147504,Antonín Kinský,GK,73,0,5000
+143722,Antony,LWF,75,0,5000
 135959,Aral Şimşir,LWF,74,0,5000
 118006,Arijanet Murić,GK,74,0,5000
 58653,Arkadiusz Milik,CF,74,0,5000
@@ -1220,7 +1216,7 @@ id,name,pos,ovr,img,price
 123176,Ayoub El Kaabi,CF,74,0,5000
 141098,Ayrton Costa,CB,74,0,5000
 123746,Azor Matusiwa,DMF,74,0,5000
-133100,Azzedine Ounahi,CMF,74,0,5000
+133100,Azzedine Ounahi,CMF,73,0,5000
 83998511,Baghdad Bounedjah,CF,74,0,5000
 131269,Bart van Rooij,RB,74,0,5000
 120330,Benjamín Rollheiser,AMF,74,0,5000
@@ -1241,11 +1237,11 @@ id,name,pos,ovr,img,price
 156933,Carl Rushworth,GK,74,0,5000
 135143,Carlos Alcaraz,CMF,74,0,5000
 117505,Carlos Cuesta,CB,74,0,5000
-128086,Carlos Miguel,GK,74,0,5000
+128086,Carlos Miguel,GK,73,0,5000
 41547,Carlos Quintana,CB,74,0,5000
 155391,Carlos Vicente,RMF,74,0,5000
 126149,Carlos Vinícius,CF,74,0,5000
-83928886,Cédric Bakambu,CF,74,0,5000
+83928886,Cédric Bakambu,CF,72,0,5000
 116230,Cengiz Ünder,RWF,74,0,5000
 140789,Chadi Riad,CB,74,0,5000
 59806,Chancel Mbemba,CB,74,0,5000
@@ -1258,7 +1254,7 @@ id,name,pos,ovr,img,price
 16816061,Christian Benteke,CF,74,0,5000
 113334,Christian Kabasele,CB,74,0,5000
 127496,Christopher Wooh,CB,74,0,5000
-16887594,Claudinho,CMF,74,0,5000
+16887594,Claudinho,CMF,70,0,5000
 177697,Cláudio Braga,CF,74,0,5000
 111470,Cleiton,GK,74,0,5000
 119696,Clinton Mata,CB,74,0,5000
@@ -1274,7 +1270,7 @@ id,name,pos,ovr,img,price
 107722,Dakonam Djené,CB,74,0,5000
 38797,Daley Blind,CB,74,0,5000
 112503,Dani Rodríguez,AMF,74,0,5000
-114450,Daniel,GK,74,0,5000
+114450,Daniel,GK,72,0,5000
 132684,Daniel Maldini,AMF,74,0,5000
 144335,Daniel Pereira,CMF,74,0,5000
 142585,Dániel Sallói,LWF,74,0,5000
@@ -1288,7 +1284,7 @@ id,name,pos,ovr,img,price
 35207,David Luiz,CB,74,0,5000
 168434,David Martínez,RWF,74,0,5000
 36703,David Ospina,GK,74,0,5000
-47147,Davy Roef,GK,74,0,5000
+47147,Davy Roef,GK,73,0,5000
 143025,Dayne St. Clair,GK,74,0,5000
 61693,DeAndre Yedlin,RB,74,0,5000
 101295,Demarai Gray,LWF,74,0,5000
@@ -1351,7 +1347,7 @@ id,name,pos,ovr,img,price
 121750,Furuhashi Kyogo,CF,74,0,5000
 140333,Gabri Veiga,AMF,74,0,5000
 105218,Gabriel Ávalos,CF,74,0,5000
-115178,Gabriel Batista,GK,74,0,5000
+115178,Gabriel Batista,GK,73,0,5000
 126746,Gabriel Brazão,GK,74,0,5000
 60982,Gabriel Castellón,GK,74,0,5000
 144028,Gabriel Grando,GK,71,0,5000
@@ -1368,14 +1364,14 @@ id,name,pos,ovr,img,price
 65268,Gastón Olveira,GK,74,0,5000
 147717,Geny Catamo,RMF,74,0,5000
 16895092,Georgios Giakoumakis,CF,74,0,5000
-84000936,Ghislain Konan,LB,74,0,5000
+84000936,Ghislain Konan,LB,72,0,5000
 45057,Gianluca Caprari,SS,74,0,5000
 118582,Giorgi Chakvetadze,AMF,74,0,5000
 127662,Giorgos Masouras,LWF,74,0,5000
 60694,Giovanni Simeone,CF,74,0,5000
 132573,Gonzalo Plata,RWF,74,0,5000
 16890675,Gregore,DMF,74,0,5000
-157677,Guéla Doué,RB,74,0,5000
+157677,Guéla Doué,RB,73,0,5000
 60062,Guido Carrillo,CF,74,0,5000
 101116,Guilherme Arana,LB,74,0,5000
 120771,Gustaf Lagerbielke,CB,74,0,5000
@@ -1393,7 +1389,7 @@ id,name,pos,ovr,img,price
 103219,Hassane Kamara,LB,74,0,5000
 134496,Hayden Hackney,DMF,74,0,5000
 103822,Hernán Galíndez,GK,74,0,5000
-130469,Hichem Boudaoui,CMF,74,0,5000
+130469,Hichem Boudaoui,CMF,73,0,5000
 126772,Himad Abdelli,AMF,74,0,5000
 114724,Hugo Magnetti,CMF,74,0,5000
 32782,Hugo Rodallega,CF,74,0,5000
@@ -1401,7 +1397,7 @@ id,name,pos,ovr,img,price
 60299,Ignacio Fernández,AMF,74,0,5000
 141355,Ignacio Russo,CF,74,0,5000
 138298,Ilaix Moriba,CMF,74,0,5000
-137687,Ilan Kebbal,RWF,74,0,5000
+137687,Ilan Kebbal,RWF,71,0,5000
 118306,Ilias Chair,LWF,73,0,5000
 109213,Ionuț Radu,GK,74,0,5000
 121006,İrfan Can Kahveci,RWF,74,0,5000
@@ -1411,7 +1407,7 @@ id,name,pos,ovr,img,price
 133576,Issa Kaboré,RB,74,0,5000
 121860,Ito Junya,RWF,74,0,5000
 128174,Iván Jaime,LWF,74,0,5000
-128433,Ivan Zlobin,GK,74,0,5000
+128433,Ivan Zlobin,GK,73,0,5000
 113907,J. Ricner Bellegarde,CMF,74,0,5000
 46598,Jack Butland,GK,74,0,5000
 142658,Jack Elliott,CB,74,0,5000
@@ -1431,7 +1427,7 @@ id,name,pos,ovr,img,price
 112247,Jawad El Yamiq,CB,72,0,5000
 122706,Jayden Bogle,RB,74,0,5000
 115246,Jean Lucas,CMF,74,0,5000
-84024757,Jean-Philippe Krasso,CF,74,0,5000
+84024757,Jean-Philippe Krasso,CF,73,0,5000
 152270,Jeanuël Belocian,CB,74,0,5000
 169387,Jemmes,CB,74,0,5000
 125984,Jens Cajuste,DMF,74,0,5000
@@ -1463,7 +1459,7 @@ id,name,pos,ovr,img,price
 151857,Jonathan Rowe,LWF,74,0,5000
 47405,Jonny Otto,LB,74,0,5000
 108317,Jordy Caicedo,CF,74,0,5000
-60351,Jorge Broun,GK,74,0,5000
+60351,Jorge Broun,GK,73,0,5000
 117636,Jorge Cuenca,CB,74,0,5000
 109805,José Canale,CB,74,0,5000
 138243,José Copete,CB,74,0,5000
@@ -1484,7 +1480,7 @@ id,name,pos,ovr,img,price
 146512,Julio Enciso,SS,74,0,5000
 154158,Julio Soler,LB,74,0,5000
 61475,Junior Alonso,CB,74,0,5000
-111130,Justin Bijlow,GK,74,0,5000
+111130,Justin Bijlow,GK,73,0,5000
 124590,Justo Giani,RWF,74,0,5000
 144049,Kaiki,LB,74,0,5000
 110356,Kalvin Phillips,DMF,74,0,5000
@@ -1537,11 +1533,10 @@ id,name,pos,ovr,img,price
 139804,Lukáš Horníček,GK,74,0,5000
 108839,Lyanco,CB,74,0,5000
 164843,M. Fernandez-Pardo,LWF,74,0,5000
-50440135,Machida Koki,CB,74,0,5000
 127161,Mads Hermansen,GK,73,0,5000
 119877,Mahdi Camara,CMF,74,0,5000
 168232,Maher Carrizo,RWF,74,0,5000
-16892404,Mailson,GK,74,0,5000
+16892404,Mailson,GK,73,0,5000
 159429,Mamadou Sarr,CB,74,0,5000
 42697,Manuel Lanzini,AMF,74,0,5000
 42868,Marc Bartra,CB,74,0,5000
@@ -1553,7 +1548,7 @@ id,name,pos,ovr,img,price
 41174,Marcos Rojo,CB,74,0,5000
 116138,Marcus Ingvartsen,CF,74,0,5000
 146905,Marcus Pedersen,RB,74,0,5000
-126908,Mark Travers,GK,74,0,5000
+126908,Mark Travers,GK,73,0,5000
 132295,Marshall Munetsi,CMF,74,0,5000
 60622,Martin Braithwaite,CF,74,0,5000
 100219,Martin Valjent,CB,74,0,5000
@@ -1585,7 +1580,7 @@ id,name,pos,ovr,img,price
 124364,Michael Cooper,GK,74,0,5000
 159570,Michael Kayode,RB,74,0,5000
 103514,Michael Keane,CB,74,0,5000
-132179,Michael Zetterer,GK,74,0,5000
+132179,Michael Zetterer,GK,73,0,5000
 152073,Mika Biereth,CF,74,0,5000
 142989,Miles Robinson,CB,74,0,5000
 108905,Milot Rashica,RWF,73,0,5000
@@ -1615,7 +1610,7 @@ id,name,pos,ovr,img,price
 113271,Nikola Moro,CMF,74,0,5000
 146883,Nnamdi Collins,CB,74,0,5000
 146759,Noah Atubolu,GK,74,0,5000
-142547,Nouhou Tolo,LB,74,0,5000
+142547,Nouhou Tolo,LB,73,0,5000
 147181,Nuno Moreira,LWF,74,0,5000
 109058,Nuno Santos,LB,74,0,5000
 135877,Oh Hyeon-Gyu,CF,74,0,5000
@@ -1639,7 +1634,7 @@ id,name,pos,ovr,img,price
 44023,Pedro Gallese,GK,74,0,5000
 164539,Petar Sučić,CMF,74,0,5000
 142121,Philipp Mwene,LB,74,0,5000
-45041,Pietro Terracciano,GK,74,0,5000
+45041,Pietro Terracciano,GK,73,0,5000
 165060,Pio Esposito,CF,74,0,5000
 164959,Prince Owusu,CF,74,0,5000
 143323,Quentin Merlin,LB,74,0,5000
@@ -1647,7 +1642,7 @@ id,name,pos,ovr,img,price
 141530,Radu Drăgușin,CB,74,0,5000
 151905,Rafa Marín,CB,74,0,5000
 104541,Rafael Borré,CF,74,0,5000
-43976,Rafael Cabral,GK,74,0,5000
+43976,Rafael Cabral,GK,73,0,5000
 132299,Rafael Navarro,CF,74,0,5000
 60675,Ramiro Carrera,CMF,73,0,5000
 152622,Ramón Sosa,LMF,74,0,5000
@@ -1766,7 +1761,6 @@ id,name,pos,ovr,img,price
 134532,Zaid Romero,CB,74,0,5000
 161222,Žan Vipotnik,CF,74,0,5000
 143400,Zeno Debast,CB,74,0,5000
-141201,马特乌斯,LB,74,0,5000
 136514,A. Carrasquilla,CMF,73,0,5000
 146259,A. Castillo Manyoma,LWF,72,0,5000
 45126,A.Oxlade Chamberlain,CMF,73,0,5000
@@ -1828,7 +1822,6 @@ id,name,pos,ovr,img,price
 144311,Alisson Santos,LWF,73,0,5000
 144024,Alix Vinicius,CB,73,0,5000
 45641,Allan,DMF,73,0,5000
-50447373,Almoez Ali,CF,73,0,5000
 160417,Alonso Coello,DMF,73,0,5000
 114557,Álvaro Fernández,GK,72,0,5000
 60719,Álvaro Madrid,CMF,73,0,5000
@@ -1850,12 +1843,12 @@ id,name,pos,ovr,img,price
 108640,Andrés Llinás,CB,73,0,5000
 120268,Andrés Mosquera,GK,73,0,5000
 117497,Andrés Román,RB,73,0,5000
-146749,Andrew Thomas,GK,73,0,5000
+146749,Andrew Thomas,GK,72,0,5000
 103997,Andy Polo,RMF,73,0,5000
 42715,Ángel Sepúlveda,CF,73,0,5000
 46583,Anthony Lozano,CF,73,0,5000
 152835,Anthony Markanich,LB,73,0,5000
-130641,Anthony Patterson,GK,73,0,5000
+130641,Anthony Patterson,GK,72,0,5000
 124274,Anthony Racioppi,GK,73,0,5000
 121307,Antoine Makoumbou,DMF,73,0,5000
 125379,Anton Salétros,CMF,73,0,5000
@@ -1867,7 +1860,7 @@ id,name,pos,ovr,img,price
 138292,Arnau Tenas,GK,73,0,5000
 119512,Arnaud Bodart,GK,73,0,5000
 146398,Aron Dønnum,RMF,73,0,5000
-138465,Arouna Sangante,CB,73,0,5000
+138465,Arouna Sangante,CB,74,0,5000
 47382,Ashley Westwood,DMF,73,0,5000
 174051,Assan Ouédraogo,CMF,73,0,5000
 110555,Axel Tuanzebe,CB,73,0,5000
@@ -1882,7 +1875,7 @@ id,name,pos,ovr,img,price
 45134,Ben Davies,LB,73,0,5000
 111017,Ben Godfrey,CB,73,0,5000
 119826,Ben Johnson,RB,73,0,5000
-138329,Beñat Prados,DMF,73,0,5000
+138329,Beñat Prados,DMF,74,0,5000
 141716,Beñat Turrientes,CMF,73,0,5000
 151608,Benjamín Domínguez,LWF,73,0,5000
 104635,Benjamin Kuščević,CB,73,0,5000
@@ -1908,10 +1901,10 @@ id,name,pos,ovr,img,price
 142594,Cade Cowell,LWF,73,0,5000
 112084,Çağlar Söyüncü,CB,72,0,5000
 115522,Callum O'Hare,AMF,73,0,5000
-50434740,Cameron Burgess,CB,73,0,5000
+50434740,Cameron Burgess,CB,71,0,5000
 118373,Carles Pérez,RMF,73,0,5000
 41640,Carlos Bacca,CF,72,0,5000
-144364,Carlos Coronel,GK,73,0,5000
+144364,Carlos Coronel,GK,72,0,5000
 46431,Carlos Eduardo,AMF,73,0,5000
 107932,Carlton Morris,CF,73,0,5000
 143418,Carney Chukwuemeka,CMF,73,0,5000
@@ -1922,11 +1915,11 @@ id,name,pos,ovr,img,price
 151214,César Pérez,CMF,73,0,5000
 60186,César Rigamonti,GK,73,0,5000
 168328,Cezary Miszta,GK,73,0,5000
-83998665,Charles Pickel,DMF,73,0,5000
+83998665,Charles Pickel,DMF,70,0,5000
 123483,Charles Vanhoutte,DMF,73,0,5000
 105089,Chimy Ávila,CF,73,0,5000
 137264,Chiquinho,LWF,73,0,5000
-144342,Chris Brady,GK,73,0,5000
+144342,Chris Brady,GK,74,0,5000
 114948,Chris Mepham,CB,72,0,5000
 116350,Christian Bassogog,RWF,73,0,5000
 117803,Christian Fassnacht,RWF,73,0,5000
@@ -1935,8 +1928,8 @@ id,name,pos,ovr,img,price
 119915,Christian Rivera,DMF,73,0,5000
 170822,Christoph Klarer,CB,73,0,5000
 120786,Christopher McVey,CB,73,0,5000
-114653,Christopher Opéri,LB,73,0,5000
-165734,Christos Mandas,GK,73,0,5000
+114653,Christopher Opéri,LB,72,0,5000
+165734,Christos Mandas,GK,74,0,5000
 60893,Chuba Akpom,SS,73,0,5000
 148012,CJ Egan-Riley,CB,73,0,5000
 60684,Claudio Aquino,AMF,72,0,5000
@@ -1971,7 +1964,7 @@ id,name,pos,ovr,img,price
 128442,Danylo Sikan,CF,73,0,5000
 143687,Darío Osorio,RWF,73,0,5000
 130347,Darko Velkovski,CB,73,0,5000
-84019657,Darlin Yongwa,LB,73,0,5000
+84019657,Darlin Yongwa,LB,71,0,5000
 59948,Darwin Quintero,SS,72,0,5000
 132749,David Ayala,DMF,73,0,5000
 159579,David Datro Fofana,CF,71,0,5000
@@ -1996,7 +1989,7 @@ id,name,pos,ovr,img,price
 118061,Diogo Gonçalves,LWF,73,0,5000
 46498,Djibril Sidibé,RB,73,0,5000
 144743,Dmytro Riznyk,GK,73,0,5000
-142912,Drake Callender,GK,73,0,5000
+142912,Drake Callender,GK,72,0,5000
 118656,Dujon Sterling,RB,73,0,5000
 163575,Dylan Aquino,LWF,73,0,5000
 119990,Eddie Segura,CB,73,0,5000
@@ -2010,7 +2003,7 @@ id,name,pos,ovr,img,price
 61457,Edwin Cardona,AMF,73,0,5000
 142610,Efraín Álvarez,RMF,70,0,5000
 126906,Elías Ólafsson,GK,73,0,5000
-160195,Emam Ashour,CMF,73,0,5000
+160195,Emam Ashour,CMF,72,0,5000
 105192,Emanuel Brítez,CB,73,0,5000
 140556,Emanuele Valeri,LB,73,0,5000
 146564,Emersonn,CF,73,0,5000
@@ -2032,7 +2025,7 @@ id,name,pos,ovr,img,price
 152137,Ernest Nuamah,RWF,73,0,5000
 134472,Ethan Galbraith,CMF,73,0,5000
 158568,Ethan Nwaneri,RWF,73,0,5000
-131090,Etienne Vaessen,GK,73,0,5000
+131090,Etienne Vaessen,GK,72,0,5000
 115651,Ezequiel Centurión,GK,73,0,5000
 60347,Ezequiel Cerutti,RWF,72,0,5000
 38288,Ezequiel Muñoz,CB,73,0,5000
@@ -2048,18 +2041,17 @@ id,name,pos,ovr,img,price
 151001,Facundo Lencioni,LMF,73,0,5000
 159624,Facundo Mallo,CB,73,0,5000
 141559,Facundo Mansilla,CB,73,0,5000
-141386,Facundo Sanguinetti,GK,73,0,5000
-50388745,Fahad Al-Muwallad,RWF,73,0,5000
+141386,Facundo Sanguinetti,GK,72,0,5000
 84004755,Fashion Sakala,RWF,73,0,5000
 102761,Federico Barba,CB,73,0,5000
 104103,Federico Ricca,CB,73,0,5000
 160160,Felipe Loyola,CMF,73,0,5000
 59188,Felipe Mora,CF,73,0,5000
-144181,Felipe Peña Biafore,DMF,73,0,5000
+144181,Felipe Peña Biafore,DMF,74,0,5000
 120735,Felix Beijmo,RB,73,0,5000
 147294,Félix Lemaréchal,AMF,73,0,5000
 108673,Fernando Alarcón,CB,73,0,5000
-111001,Fernando Zampedri,CF,73,0,5000
+111001,Fernando Zampedri,CF,74,0,5000
 60134,Fernando Zuqui,CMF,73,0,5000
 138500,Ferran Jutglà,CF,73,0,5000
 135365,Filip Stanković,GK,73,0,5000
@@ -2103,7 +2095,7 @@ id,name,pos,ovr,img,price
 104585,Giovanni González,RB,73,0,5000
 137103,Gonçalo Franco,CMF,73,0,5000
 141523,Gonzalo Abrego,CMF,73,0,5000
-133158,Gonzalo Crettaz,GK,73,0,5000
+133158,Gonzalo Crettaz,GK,72,0,5000
 173748,Gonzalo Valle,GK,73,0,5000
 135207,Guilherme Biro,LB,73,0,5000
 16890745,Guilherme Bissoli,CF,73,0,5000
@@ -2124,12 +2116,12 @@ id,name,pos,ovr,img,price
 163047,Héctor Fort,RB,73,0,5000
 152657,Hércules,CMF,73,0,5000
 112334,Hirving Lozano,LWF,73,0,5000
-143136,Hugo Bueno,LB,73,0,5000
+143136,Hugo Bueno,LB,74,0,5000
 130335,Hwang In-Beom,CMF,73,0,5000
 113792,Ianis Hagi,AMF,73,0,5000
 162153,Ibrahim Aliyu,CF,73,0,5000
 140896,Ibrahim Diabaté,CF,73,0,5000
-172045,Ibrahim Mbaye,RWF,73,0,5000
+172045,Ibrahim Mbaye,RWF,71,0,5000
 172643,Idan Toklomati,CF,73,0,5000
 175457,Ignacio Ovando,CB,73,0,5000
 84046074,Igoh Ogbu,CB,73,0,5000
@@ -2159,7 +2151,7 @@ id,name,pos,ovr,img,price
 153432,Jair Cunha,CB,73,0,5000
 103449,Jake Cooper,CB,73,0,5000
 157256,Jake O'Brien,CB,73,0,5000
-142660,Jakob Glesnes,CB,73,0,5000
+142660,Jakob Glesnes,CB,74,0,5000
 143435,Jakub Kamiński,LWF,73,0,5000
 136146,James Hill,CB,73,0,5000
 148013,James McAtee,AMF,73,0,5000
@@ -2241,12 +2233,10 @@ id,name,pos,ovr,img,price
 142664,Kai Wagner,LB,73,0,5000
 107847,Kaio Pantaleão,CB,73,0,5000
 142533,Kamal Miller,CB,73,0,5000
-148984,Kamory Doumbia,AMF,73,0,5000
+148984,Kamory Doumbia,AMF,72,0,5000
 115244,Kanu,CB,73,0,5000
-50390685,Karim Boudiaf,DMF,73,0,5000
 100527,Karl Darlow,GK,73,0,5000
 111277,Keinan Davis,CF,73,0,5000
-106280,Keno,LWF,73,0,5000
 132147,Kerem Demirbay,CMF,73,0,5000
 144031,Kevin,LWF,73,0,5000
 147299,Kévin Danois,CMF,74,0,5000
@@ -2265,7 +2255,7 @@ id,name,pos,ovr,img,price
 159487,Kyle Hiebert,CB,73,0,5000
 112012,Kyle Walker-Peters,RB,73,0,5000
 84013881,Lassina Traoré,CF,73,0,5000
-122319,Lassine Sinayoko,CF,75,0,5000
+122319,Lassine Sinayoko,CF,71,0,5000
 59840,Laurent Abergel,DMF,73,0,5000
 170881,Lawrence Ennali,LWF,73,0,5000
 130306,Lawrence Vigouroux,GK,73,0,5000
@@ -2301,14 +2291,13 @@ id,name,pos,ovr,img,price
 181990,Lucas Herrington,CB,73,0,5000
 41270,Lucas Hoyos,GK,73,0,5000
 47583,Lucas Janson,LWF,73,0,5000
-50378018,Lucas Mendes,CB,73,0,5000
 103440,Lucas Passerini,CF,73,0,5000
 114331,Lucas Robertone,CMF,73,0,5000
 46614,Lucas Silva,CMF,73,0,5000
 146944,Lucas Stassin,CF,73,0,5000
 108218,Lucas Tousart,DMF,73,0,5000
 144702,Luciano Valente,CMF,75,0,5000
-127184,Lucien Agoumé,DMF,73,0,5000
+127184,Lucien Agoumé,DMF,74,0,5000
 106339,Luis Abram,CB,73,0,5000
 134023,Luis Sequeira,AMF,73,0,5000
 43133,Luiz Gustavo,DMF,73,0,5000
@@ -2374,9 +2363,9 @@ id,name,pos,ovr,img,price
 118092,Mattéo Tramoni,LMF,73,0,5000
 101910,Mattia Bani,CB,73,0,5000
 105194,Mauricio Martínez,DMF,73,0,5000
-169914,Mauro Silveira,GK,73,0,5000
+169914,Mauro Silveira,GK,72,0,5000
 160498,Max Arfsten,LMF,73,0,5000
-35883,Maxi Moralez,AMF,73,0,5000
+35883,Maxi Moralez,AMF,74,0,5000
 119435,Maxime Dominguez,AMF,73,0,5000
 57255,Maxime Dupé,GK,71,0,5000
 60308,Maximiliano Meza,RMF,73,0,5000
@@ -2384,10 +2373,10 @@ id,name,pos,ovr,img,price
 132497,Maxwell Woledzi,CB,73,0,5000
 60832,Mbaye Diagne,CF,73,0,5000
 181372,Mbekezeli Mbokazi,CB,73,0,5000
-84005774,Mbwana Samatta,CF,73,0,5000
+84005774,Mbwana Samatta,CF,72,0,5000
 37225,Mert Günok,GK,73,0,5000
 133239,Mert Müldür,RB,73,0,5000
-50454269,Meshaal Barsham,GK,73,0,5000
+50454269,Meshaal Barsham,GK,71,0,5000
 115146,Michael Folorunsho,CMF,73,0,5000
 116355,Michael Gregoritsch,CF,73,0,5000
 117420,Michel Aebischer,CMF,73,0,5000
@@ -2403,8 +2392,8 @@ id,name,pos,ovr,img,price
 47819,Milton Céliz,CMF,72,0,5000
 122011,Mitchel Bakker,LB,73,0,5000
 118942,Mohamed Bayo,CF,73,0,5000
-83993307,Mohamed El Shenawi,GK,73,0,5000
-154109,Mohanad Lasheen,DMF,73,0,5000
+83993307,Mohamed El Shenawi,GK,72,0,5000
+154109,Mohanad Lasheen,DMF,71,0,5000
 160284,Moise Bombito,CB,73,0,5000
 138598,Moisés,LWF,73,0,5000
 140597,Moisés Mosquera,CB,73,0,5000
@@ -2417,11 +2406,11 @@ id,name,pos,ovr,img,price
 145620,Moustapha Mbow,CB,73,0,5000
 121008,Muhammed Şengezer,GK,73,0,5000
 124855,Mujaid Sadick,CB,73,0,5000
-83988419,Munir El Kajoui,GK,73,0,5000
-118255,Mykola Shaparenko,CMF,73,0,5000
+83988419,Munir El Kajoui,GK,71,0,5000
+118255,Mykola Shaparenko,CMF,74,0,5000
 117832,Myron Boadu,CF,71,0,5000
 179676,N. Barros Schelotto,CMF,73,0,5000
-174521,Nacho Mirás,GK,73,0,5000
+174521,Nacho Mirás,GK,72,0,5000
 116143,Nacho Vidal,RB,73,0,5000
 133029,Nadir Zortea,RB,73,0,5000
 140156,Nahuel Banegas,LB,73,0,5000
@@ -2468,7 +2457,7 @@ id,name,pos,ovr,img,price
 40686,Osvaldo,RWF,73,0,5000
 140739,Otávio,CB,73,0,5000
 16895155,Oumar Gonzalez,CB,73,0,5000
-140032,Ousmane Camara,CB,73,0,5000
+140032,Ousmane Camara,CB,72,0,5000
 148034,Owen Wolff,CMF,73,0,5000
 58617,Ozan Tufan,CMF,73,0,5000
 109080,Pablo Maffeo,RB,73,0,5000
@@ -2501,7 +2490,7 @@ id,name,pos,ovr,img,price
 31044,Radamel Falcao,CF,72,0,5000
 60365,Rafael Delgado,CB,73,0,5000
 122711,Rafael Elias,CF,73,0,5000
-84017278,Randy Nteka,CF,73,0,5000
+84017278,Randy Nteka,CF,72,0,5000
 141864,Raniele,DMF,73,0,5000
 104054,Raúl de Tomás,CF,71,0,5000
 118098,Raúl Loaiza,DMF,73,0,5000
@@ -2570,7 +2559,7 @@ id,name,pos,ovr,img,price
 102907,Sergio Padt,GK,73,0,5000
 112523,Sergio Reguilón,LB,73,0,5000
 160495,Shea Charles,CMF,74,0,5000
-84002130,Sikou Niakaté,CB,73,0,5000
+84002130,Sikou Niakaté,CB,71,0,5000
 119096,Simone Canestrelli,CB,73,0,5000
 60560,Simone Scuffet,GK,73,0,5000
 41011,Simone Verdi,AMF,73,0,5000
@@ -2591,12 +2580,12 @@ id,name,pos,ovr,img,price
 135266,Suzuki Yuito,AMF,73,0,5000
 105988,Suzuki Yuma,CF,73,0,5000
 130710,Sven Mijnans,AMF,74,0,5000
-132625,T. Harwood-Bellis,CB,73,0,5000
+132625,T. Harwood-Bellis,CB,74,0,5000
 132559,Tanguy Nianzou,CB,72,0,5000
 115398,Tani Kosei,GK,73,0,5000
 133709,Tariq Lamptey,RB,73,0,5000
 113364,Tchê Tchê,CMF,73,0,5000
-124810,Teddy Teuma,CMF,73,0,5000
+124810,Teddy Teuma,CMF,74,0,5000
 102483,Téji Savanier,AMF,73,0,5000
 157971,Telasco Segovia,CMF,73,0,5000
 40749,Teófilo Gutiérrez,SS,73,0,5000
@@ -2628,7 +2617,7 @@ id,name,pos,ovr,img,price
 156851,Ulises Ortegoza,DMF,73,0,5000
 151002,Ulises Sánchez,RMF,73,0,5000
 102531,Ulisses Garcia,LB,73,0,5000
-162209,Unai Gómez,AMF,73,0,5000
+162209,Unai Gómez,AMF,74,0,5000
 147624,Valentín Depietri,SS,73,0,5000
 113443,Valentin Rosier,RB,72,0,5000
 16835852,Valentino Lazaro,RMF,73,0,5000
@@ -2637,7 +2626,7 @@ id,name,pos,ovr,img,price
 173989,Víctor Muñoz,LWF,73,0,5000
 178531,Victor Olatunji,CF,71,0,5000
 120449,Victor Torp,CMF,73,0,5000
-109045,Vincent Janssen,CF,73,0,5000
+109045,Vincent Janssen,CF,74,0,5000
 130158,Vinícius Lopes,RWF,73,0,5000
 132380,Vítězslav Jaroš,GK,73,0,5000
 114803,Vítor Carvalho,DMF,73,0,5000
@@ -2714,7 +2703,6 @@ id,name,pos,ovr,img,price
 108739,Alejandro Camargo,DMF,72,0,5000
 128517,Alejo Montero,RB,72,0,5000
 168367,Aleksandar Čavrić,CF,72,0,5000
-167792,Aleksandar Kolev,CF,72,0,5000
 143262,Alessandro Bianco,CMF,72,0,5000
 109941,Alessandro Deiola,CMF,72,0,5000
 128188,Alessandro Vogliacco,CB,72,0,5000
@@ -2738,7 +2726,6 @@ id,name,pos,ovr,img,price
 105808,Alexis Castro,CMF,72,0,5000
 130679,Alfie Doughty,LMF,72,0,5000
 112519,Alfonso Herrero,GK,72,0,5000
-50447148,Ali Al Bulayhi,CB,72,0,5000
 83990992,Ali Maâloul,LB,72,0,5000
 102667,Ali Sowe,CF,72,0,5000
 16838915,Alireza Beiranvand,GK,72,0,5000
@@ -2761,11 +2748,10 @@ id,name,pos,ovr,img,price
 100506,Andrea Fulignati,GK,72,0,5000
 131522,Andrea Tiritiello,CB,72,0,5000
 47076,Andreas Cornelius,CF,72,0,5000
-47160,Andreas Gianniotis,GK,72,0,5000
+47160,Andreas Gianniotis,GK,71,0,5000
 140881,Andreas Hanche-Olsen,CB,72,0,5000
 124644,Andreas Hansen,GK,72,0,5000
 159502,Andrés García,RB,72,0,5000
-109633,Andrés Ibargüen,SS,72,0,5000
 117523,Andrés Sarmiento,LWF,72,0,5000
 128841,Andrés Vombergar,CF,72,0,5000
 132188,Andrew Gutman,LB,72,0,5000
@@ -2791,8 +2777,8 @@ id,name,pos,ovr,img,price
 138152,Ardon Jashari,DMF,72,0,5000
 118613,Armando Obispo,CB,72,0,5000
 114379,Arnaud Nordin,RMF,72,0,5000
-167119,Arsène Kouassi,LB,73,0,5000
-167666,Arthur Avom,CMF,73,0,5000
+167119,Arsène Kouassi,LB,70,0,5000
+167666,Arthur Avom,CMF,71,0,5000
 113381,Artur,CMF,72,0,5000
 36714,Arturo Vidal,CMF,72,0,5000
 106977,Asier Villalibre,CF,72,0,5000
@@ -2849,7 +2835,7 @@ id,name,pos,ovr,img,price
 47288,Calum Chambers,CB,72,0,5000
 114627,Calvin Stengs,RWF,72,0,5000
 133267,Cameron Archer,CF,72,0,5000
-184733,Camilo Durán,CF,73,0,5000
+184733,Camilo Durán,CF,74,0,5000
 174494,Camilo Rey Domenech,DMF,72,0,5000
 116671,Carlo Holse,AMF,72,0,5000
 142347,Carlos Domínguez,CB,72,0,5000
@@ -2871,7 +2857,7 @@ id,name,pos,ovr,img,price
 172576,Chema Andrés,DMF,72,0,5000
 84005557,Cherif Ndiaye,CF,72,0,5000
 181669,Chibuike Nwaiwu,CB,74,0,5000
-111168,Chidozie Awaziem,CB,72,0,5000
+111168,Chidozie Awaziem,CB,71,0,5000
 135750,Cho Gue-Sung,CF,72,0,5000
 159313,Cho Yu-Min,CB,71,0,5000
 133458,Chris Durkin,DMF,72,0,5000
@@ -2941,7 +2927,6 @@ id,name,pos,ovr,img,price
 142630,Diego Fagúndez,LWF,72,0,5000
 120151,Diego Moreno,DMF,72,0,5000
 169142,Diego Porcel,CF,72,0,5000
-43686,Diego Rubio,CF,72,0,5000
 109011,Dimitrios Goutas,CB,72,0,5000
 59646,Dimitrios Kourbelis,DMF,72,0,5000
 45500,Dimitrios Pelkas,AMF,72,0,5000
@@ -2994,7 +2979,6 @@ id,name,pos,ovr,img,price
 147022,Emmanuel Fernandez,CB,73,0,5000
 113072,Emmanuel Ojeda,DMF,72,0,5000
 120482,Emmanuel Sabbi,RWF,72,0,5000
-113339,Emre Mor,RWF,72,0,5000
 178173,Ender Echenique,RWF,72,0,5000
 42173,Enner Valencia,CF,72,0,5000
 140087,Enric Llansana,DMF,72,0,5000
@@ -3009,7 +2993,7 @@ id,name,pos,ovr,img,price
 155766,Esmir Bajraktarević,RWF,72,0,5000
 120284,Esneyder Mena,RB,72,0,5000
 110415,Esteban Rolón,DMF,72,0,5000
-114916,Ethan Horvath,GK,72,0,5000
+114916,Ethan Horvath,GK,71,0,5000
 159669,Evertton,DMF,72,0,5000
 157858,Ewen Jaouen,GK,72,0,5000
 105119,Ezequiel Ham,CMF,72,0,5000
@@ -3075,7 +3059,7 @@ id,name,pos,ovr,img,price
 174720,Gabriel Bontempo,AMF,72,0,5000
 131962,Gabriel Florentín,AMF,72,0,5000
 135044,Gabriel Menino,CMF,72,0,5000
-83925017,Gaël Kakuta,AMF,72,0,5000
+83925017,Gaël Kakuta,AMF,71,0,5000
 39699,Gary Medel,CB,72,0,5000
 47183,Gastón Brugman,DMF,72,0,5000
 61126,Gastón Campi,CB,72,0,5000
@@ -3085,7 +3069,6 @@ id,name,pos,ovr,img,price
 60495,Gennaro Tutino,CF,72,0,5000
 16936542,George Ilenikhena,CF,72,0,5000
 116102,Georgi Kostadinov,DMF,72,0,5000
-119978,Geovanni Banguera,GK,72,0,5000
 162987,Gerardo Valenzuela,AMF,72,0,5000
 121691,Germain Ryo,CF,72,0,5000
 60151,Germán Conti,CB,72,0,5000
@@ -3121,11 +3104,11 @@ id,name,pos,ovr,img,price
 161910,Guilherme Fernandes,GK,72,0,5000
 138142,Guille Rosas,RB,72,0,5000
 65044,Guillermo Viscarra,GK,72,0,5000
-113219,Günay Güvenç,GK,72,0,5000
+113219,Günay Güvenç,GK,71,0,5000
 120500,Gustaf Nilsson,CF,72,0,5000
 152323,Gustavo Marques,CB,72,0,5000
-152484,Gustavo Martins,CB,73,0,5000
-167798,Hákon Valdimarsson,GK,72,0,5000
+152484,Gustavo Martins,CB,74,0,5000
+167798,Hákon Valdimarsson,GK,71,0,5000
 84030920,Hamdi Fathy,DMF,72,0,5000
 144840,Hamdy Fathy,DMF,72,0,5000
 117374,Hannes Delcroix,CB,72,0,5000
@@ -3142,8 +3125,7 @@ id,name,pos,ovr,img,price
 125287,Higashi Shunki,LMF,72,0,5000
 120959,Hjalmar Ekdal,CB,72,0,5000
 157831,Hong Hyun-Seok,AMF,72,0,5000
-178943,Hossam Abdelmaguid,CB,72,0,5000
-50447323,Hossein Kanani,CB,72,0,5000
+178943,Hossam Abdelmaguid,CB,71,0,5000
 135108,Hugo,LB,72,0,5000
 127293,Hugo Guillamón,DMF,72,0,5000
 158695,Hugo Picard,LWF,72,0,5000
@@ -3189,7 +3171,7 @@ id,name,pos,ovr,img,price
 151097,Iván Tapia,CMF,72,0,5000
 146870,Iván Villalba,CB,72,0,5000
 121640,Iwata Tomoki,DMF,72,0,5000
-50392060,J. Masharipov,LWF,72,0,5000
+50392060,J. Masharipov,LWF,71,0,5000
 158698,Jabes Saralegui,CMF,72,0,5000
 159592,Jack Hinshelwood,RB,73,0,5000
 143083,Jack Maher,CB,72,0,5000
@@ -3221,7 +3203,7 @@ id,name,pos,ovr,img,price
 126346,Jaroslav Zelený,LB,72,0,5000
 16943609,Jasir Asani,RWF,72,0,5000
 64739,Jason Geria,CB,72,0,5000
-126489,Jasper Schendelaar,GK,72,0,5000
+126489,Jasper Schendelaar,GK,71,0,5000
 125763,Javi Hernández,LB,72,0,5000
 110646,Javi Ontiveros,LMF,72,0,5000
 37506,Javier García,GK,72,0,5000
@@ -3267,9 +3249,8 @@ id,name,pos,ovr,img,price
 118638,Jonás Acevedo,LWF,72,0,5000
 160079,Jonas Adjetey,CB,72,0,5000
 101052,Jonathan Bond,GK,72,0,5000
-119486,Jonathan Buatu,CB,72,0,5000
+119486,Jonathan Buatu,CB,70,0,5000
 178414,Jonathan Fischer,GK,72,0,5000
-50461425,Joo Min-Kyu,CF,72,0,5000
 154709,Jordan Bos,LB,72,0,5000
 147886,Jordan Carrillo,AMF,72,0,5000
 45404,Jordan Ferri,DMF,72,0,5000
@@ -3314,7 +3295,6 @@ id,name,pos,ovr,img,price
 152636,Juanmi Latasa,CF,72,0,5000
 142972,Julian Gressel,RMF,72,0,5000
 166147,Julian Hall,CF,72,0,5000
-47996,Julián Quiñónes,CB,72,0,5000
 155741,Julien Duranville,LWF,72,0,5000
 145990,Julien Le Cardinal,CB,72,0,5000
 158475,Junior Diaz,CB,73,0,5000
@@ -3355,9 +3335,9 @@ id,name,pos,ovr,img,price
 132966,Killian Sardella,RB,72,0,5000
 61414,Kim Seung-Gyu,GK,72,0,5000
 129775,Kim Tae-Hyeon,CB,72,0,5000
-50347619,Kim Young-Gwon,CB,72,0,5000
+50347619,Kim Young-Gwon,CB,70,0,5000
 132254,Kirian,CMF,72,0,5000
-84005806,Knowledge Musona,AMF,72,0,5000
+84005806,Knowledge Musona,AMF,71,0,5000
 121858,Koga Taiyo,CB,72,0,5000
 119514,Konstantinos Laifis,CB,72,0,5000
 140448,Kristian Arnstad,LWF,73,0,5000
@@ -3431,7 +3411,7 @@ id,name,pos,ovr,img,price
 145629,Malcom Bokele,CB,72,0,5000
 128044,Malte Amundsen,LB,72,0,5000
 108706,Mama Baldé,CF,72,0,5000
-120995,Mamadou Fofana,CB,72,0,5000
+120995,Mamadou Fofana,CB,70,0,5000
 100265,Mame Thiam,CF,72,0,5000
 144216,Mandaca,CMF,72,0,5000
 146979,Manfred Ugalde,CF,72,0,5000
@@ -3511,13 +3491,11 @@ id,name,pos,ovr,img,price
 112921,Maximiliano Lovera,LWF,72,0,5000
 101234,Maxwel Cornet,LMF,72,0,5000
 157535,Mehdi Dorval,LMF,72,0,5000
-50453997,Mehdi Ghayedi,LWF,72,0,5000
-50443989,Mehdi Torabi,LWF,72,0,5000
+50443989,Mehdi Torabi,LWF,71,0,5000
 174190,Merlin Röhl,AMF,72,0,5000
 84022033,Meschack Elia,SS,72,0,5000
 153082,Mexx Meerdink,CF,72,0,5000
-130156,Michael,LWF,72,0,5000
-168214,Michael Collodi,GK,72,0,5000
+168214,Michael Collodi,GK,71,0,5000
 116349,Michael Ngadeu,CB,72,0,5000
 65258,Michael Santos,CF,72,0,5000
 140317,Michael Svoboda,CB,72,0,5000
@@ -3543,18 +3521,18 @@ id,name,pos,ovr,img,price
 154108,Mohamed Abdelmonem,CB,72,0,5000
 84053834,Mohamed Hamdy,LB,72,0,5000
 127802,Mohamed Ihattaren,AMF,72,0,5000
-50391525,Mohammed Al Owais,GK,72,0,5000
+50391525,Mohammed Al Owais,GK,70,0,5000
 138565,Morgan Guilavogui,RWF,72,0,5000
 133144,Morgan Whittaker,RWF,72,0,5000
 135190,Morishita Ryoya,RB,72,0,5000
 168910,Morris Duggan,CB,72,0,5000
 182593,Morrison Agyemang,CB,72,0,5000
-84033116,Mortadha Ben Ouanes,LB,72,0,5000
+84033116,Mortadha Ben Ouanes,LB,70,0,5000
 103133,Morten Thorsby,CMF,72,0,5000
 16882151,Morteza Pouraliganji,CB,72,0,5000
 83946991,Mory Diaw,GK,72,0,5000
 83998463,Mostafa Fathi,RWF,72,0,5000
-178942,Mostafa Shobeir,GK,72,0,5000
+178942,Mostafa Shobeir,GK,70,0,5000
 184164,Mostafa Zico,LWF,72,0,5000
 121871,Muroya Sei,RB,72,0,5000
 124077,Mustafa Eskihellaç,LB,72,0,5000
@@ -3568,7 +3546,7 @@ id,name,pos,ovr,img,price
 110299,Nathan Byrne,RB,72,0,5000
 144405,Nathan Harriel,RB,72,0,5000
 135102,Nathan Patterson,RB,72,0,5000
-118581,Nathan Trott,GK,72,0,5000
+118581,Nathan Trott,GK,71,0,5000
 126078,Nathaniel Phillips,CB,72,0,5000
 16896822,Nedim Bajrami,AMF,72,0,5000
 45512,Negueba,RWF,71,0,5000
@@ -3599,7 +3577,6 @@ id,name,pos,ovr,img,price
 164574,Noah Nartey,AMF,72,0,5000
 125011,Nonato,CMF,72,0,5000
 135053,Obed Nkambadio,GK,72,0,5000
-50479241,Oday Dabbagh,CF,72,0,5000
 146224,Oğuz Aydın,LWF,72,0,5000
 126900,Ohashi Yuki,CF,72,0,5000
 138331,Oier Zarraga,CMF,72,0,5000
@@ -3611,7 +3588,7 @@ id,name,pos,ovr,img,price
 128528,Oliver Antman,RWF,72,0,5000
 157353,Oliver Edvardsen,LWF,72,0,5000
 114182,Oliver McBurnie,CF,73,0,5000
-107679,Olivier Kemen,CMF,72,0,5000
+107679,Olivier Kemen,CMF,71,0,5000
 111415,Omar Carabalí,GK,72,0,5000
 108722,Omar Govea,CMF,72,0,5000
 174027,Omar Traoré,RB,72,0,5000
@@ -3622,8 +3599,8 @@ id,name,pos,ovr,img,price
 43668,Óscar Romero,AMF,72,0,5000
 84050366,Oumar Diakité,CF,72,0,5000
 170413,Ousmane Diao,CB,72,0,5000
-143247,Oussama Targhalline,CMF,73,0,5000
-152827,Ousseni Bouda,RWF,72,0,5000
+143247,Oussama Targhalline,CMF,70,0,5000
+152827,Ousseni Bouda,RWF,69,0,5000
 144643,Pablo Maia,DMF,72,0,5000
 168083,Pablo Monje,DMF,72,0,5000
 114680,Pablo Rosario,DMF,72,0,5000
@@ -3634,7 +3611,7 @@ id,name,pos,ovr,img,price
 165176,Patrick Beach,GK,72,0,5000
 100414,Patrick Ciurria,RMF,72,0,5000
 101034,Patrick Roberts,RWF,72,0,5000
-84004862,Patrick Soko,RWF,72,0,5000
+84004862,Patrick Soko,RWF,70,0,5000
 156985,Patrickson Delgado,CMF,72,0,5000
 138026,Pau Víctor,CF,72,0,5000
 116321,Paul Arriola,RWF,72,0,5000
@@ -3672,7 +3649,7 @@ id,name,pos,ovr,img,price
 111133,Rafa Soares,LB,72,0,5000
 39813,Rafael Romo,GK,72,0,5000
 60960,Rafael Thyere,CB,72,0,5000
-139920,Rafiki Saïd,LWF,72,0,5000
+139920,Rafiki Saïd,LWF,69,0,5000
 83989250,Rami Rabia,CB,72,0,5000
 58728,Ramiro,RMF,72,0,5000
 145748,Ramón Juárez,CB,72,0,5000
@@ -3690,7 +3667,6 @@ id,name,pos,ovr,img,price
 125658,Ricardo Mangas,LB,72,0,5000
 123081,Richard,GK,72,0,5000
 135039,Richard Ríos,CMF,72,0,5000
-128033,Rick,SS,72,0,5000
 132277,Riki Rodríguez,CMF,72,0,5000
 115558,Riley McGree,LMF,72,0,5000
 174145,Rio Ngumoha,LWF,72,0,5000
@@ -3725,12 +3701,11 @@ id,name,pos,ovr,img,price
 47086,Salih Uçan,CMF,70,0,5000
 123241,Salvatore Esposito,DMF,72,0,5000
 114558,Sam Lammers,CF,72,0,5000
-50452490,Saman Ghoddos,AMF,72,0,5000
 137628,Samet Akaydın,CB,70,0,5000
 167412,Samir El Mourabet,CMF,74,0,5000
 155280,Samuel Iling-Junior,LWF,72,0,5000
 159585,Samuel Mbangula,LWF,72,0,5000
-118203,Samuel Moutoussamy,CMF,72,0,5000
+118203,Samuel Moutoussamy,CMF,71,0,5000
 60754,Samuel Portugal,GK,72,0,5000
 145699,Samuele Angori,LB,72,0,5000
 114617,Samuele Birindelli,RB,72,0,5000
@@ -3793,7 +3768,6 @@ id,name,pos,ovr,img,price
 117289,Tete Morente,LMF,72,0,5000
 113458,Thaciano,AMF,72,0,5000
 141075,Thiago Andrade,LWF,72,0,5000
-58747,Thiago Mendes,CMF,73,0,5000
 107373,Thiago Santana,CF,72,0,5000
 110063,Thiago Santos,DMF,72,0,5000
 107927,Thierry Ambrose,CF,71,0,5000
@@ -3883,7 +3857,6 @@ id,name,pos,ovr,img,price
 147597,Aaron Ramsey,AMF,71,0,5000
 145358,Abbosbek Fayzullaev,AMF,71,0,5000
 157373,Abde Rebbach,LWF,71,0,5000
-50388736,Abdel Aziz Hatim,CMF,71,0,5000
 119875,Abdou Harroui,CMF,71,0,5000
 153087,Abdoul Ouattara,RMF,71,0,5000
 114192,Abdoulaye Sissako,DMF,71,0,5000
@@ -3896,7 +3869,6 @@ id,name,pos,ovr,img,price
 133107,Adam Idah,CF,71,0,5000
 146600,Adam Obert,LB,71,0,5000
 153728,Adam Randell,CMF,71,0,5000
-50393364,Adam Taggart,CF,71,0,5000
 164337,Adama Camara,CMF,72,0,5000
 123268,Adama Traoré,RWF,71,0,5000
 131418,Adil Demirbağ,CB,71,0,5000
@@ -3918,7 +3890,7 @@ id,name,pos,ovr,img,price
 83931973,Ahmed El-Shenawy,GK,71,0,5000
 130381,Ahmed Fatouh,LB,71,0,5000
 175555,Ahmed Qasem,LWF,71,0,5000
-123171,Ahmed Tagnaouti,GK,71,0,5000
+123171,Ahmed Tagnaouti,GK,70,0,5000
 142568,Aidan Morris,CMF,71,0,5000
 114155,Aiden O'Neill,DMF,72,0,5000
 133474,Aiyegun Tosin,CF,71,0,5000
@@ -3927,7 +3899,7 @@ id,name,pos,ovr,img,price
 177685,Alan Forneris,DMF,71,0,5000
 132673,Alan Soñora,AMF,71,0,5000
 60501,Alberto Cerri,CF,71,0,5000
-151836,Alberto Flores,GK,71,0,5000
+151836,Alberto Flores,GK,70,0,5000
 100790,Alberto Jiménez,CB,71,0,5000
 184031,Alberto Moreira,CF,70,0,5000
 164304,Alberto Reina,CMF,71,0,5000
@@ -3953,13 +3925,11 @@ id,name,pos,ovr,img,price
 116522,Alfon González,LWF,71,0,5000
 154875,Ali Ahmed,LMF,71,0,5000
 16842076,Ali Asad,AMF,71,0,5000
-50455006,Ali Gholizadeh,RWF,71,0,5000
 123990,Ali McCann,CMF,71,0,5000
 16899622,Ali Saleh,LWF,71,0,5000
 147140,Alieu Fadera,LWF,71,0,5000
 47472,Alisson,CMF,71,0,5000
 160942,Alisson Santana,RWF,71,0,5000
-50461306,Allahyar Sayyadmane.,LWF,71,0,5000
 114981,Álvaro Rodríguez,RB,71,0,5000
 155219,Álvaro Rodríguez,CF,71,0,5000
 159310,Alvaro Zamora,LWF,71,0,5000
@@ -4022,7 +3992,7 @@ id,name,pos,ovr,img,price
 141978,Ayrton Portillo,RB,71,0,5000
 145759,AZ Jackson,AMF,71,0,5000
 131710,B. De Keersmaecker,DMF,71,0,5000
-16964157,Babacar Seck,GK,71,0,5000
+16964157,Babacar Seck,GK,70,0,5000
 118973,Bambo Diaby,CB,71,0,5000
 161193,Barnabás Varga,CF,71,0,5000
 109029,Bart Nieuwkoop,RB,71,0,5000
@@ -4033,7 +4003,7 @@ id,name,pos,ovr,img,price
 111040,Bautista Merlini,AMF,71,0,5000
 140646,Beau Reus,GK,71,0,5000
 152858,Ben Bender,LMF,71,0,5000
-144338,Ben Lundt,GK,71,0,5000
+144338,Ben Lundt,GK,70,0,5000
 170651,Ben Old,LB,71,0,5000
 111021,Ben Pearson,DMF,71,0,5000
 125004,Ben Wilmot,CB,71,0,5000
@@ -4201,10 +4171,9 @@ id,name,pos,ovr,img,price
 137271,Derik Lacerda,CF,71,0,5000
 146456,Devis Epassy,GK,71,0,5000
 123203,Dia Saba,AMF,72,0,5000
-83990951,Didier Ndong,DMF,71,0,5000
+83990951,Didier Ndong,DMF,70,0,5000
 160137,Diego Barrera,RMF,71,0,5000
 164292,Diego Campillo,DMF,73,0,5000
-151051,Diego Chávez,CMF,71,0,5000
 152160,Diego Coelho,CF,71,0,5000
 129460,Diego Enríquez,GK,71,0,5000
 127686,Diego Herazo,CF,71,0,5000
@@ -4233,7 +4202,7 @@ id,name,pos,ovr,img,price
 104246,Dor Peretz,DMF,71,0,5000
 127143,Drissa Camara,CMF,71,0,5000
 124840,Dwight McNeil,LMF,71,0,5000
-84005631,Dylan Batubinsika,CB,71,0,5000
+84005631,Dylan Batubinsika,CB,70,0,5000
 142918,Dylan Nealis,RB,71,0,5000
 115257,Dylan Vente,CF,71,0,5000
 132849,Ebrima Colley,RWF,71,0,5000
@@ -4300,7 +4269,6 @@ id,name,pos,ovr,img,price
 151265,Facundo Suárez,CF,71,0,5000
 157319,Facundo Zabala,LB,71,0,5000
 104790,Fafà Picault,LWF,71,0,5000
-61503,Fáiner Torijano,CB,71,0,5000
 156298,Faisal Halim,LMF,71,0,5000
 130801,Fali Candé,CB,71,0,5000
 103598,Fausto Grillo,CB,71,0,5000
@@ -4311,7 +4279,6 @@ id,name,pos,ovr,img,price
 110847,Federico Mateos,CMF,71,0,5000
 127001,Federico Navarro,DMF,71,0,5000
 144296,Federico Redondo,DMF,71,0,5000
-50395346,Fei Nanduo,RWF,71,0,5000
 59354,Felipe Campos,CB,71,0,5000
 41637,Felipe Pardo,RWF,71,0,5000
 173771,Felix Myhre,CMF,71,0,5000
@@ -4328,7 +4295,7 @@ id,name,pos,ovr,img,price
 114684,Filip Uremović,CB,71,0,5000
 110331,Filippo Bandinelli,CMF,71,0,5000
 109243,Florian Ayé,CF,71,0,5000
-111147,Florian Escales,GK,71,0,5000
+111147,Florian Escales,GK,70,0,5000
 108114,Florian Miguel,LB,71,0,5000
 184126,Florian Wiegele,GK,71,0,5000
 128132,Fran Gámez,RB,71,0,5000
@@ -4340,7 +4307,6 @@ id,name,pos,ovr,img,price
 140335,Francho Serrano,CMF,71,0,5000
 40260,Francis Coquelin,DMF,71,0,5000
 111287,Francis Mac Allister,DMF,71,0,5000
-47655,Francisco Calvo,CB,71,0,5000
 47995,Francisco Meza,CB,71,0,5000
 61402,Franco Cervi,LMF,71,0,5000
 167662,Franco Fagúndez,SS,72,0,5000
@@ -4375,7 +4341,7 @@ id,name,pos,ovr,img,price
 84003165,Gelson Dala,CF,71,0,5000
 142986,George Campbell,CB,71,0,5000
 111479,George Dobson,DMF,71,0,5000
-132189,George Edmundson,CB,71,0,5000
+132189,George Edmundson,CB,70,0,5000
 114162,George Hirst,CF,71,0,5000
 46546,Georgi Milanov,AMF,71,0,5000
 126247,Germán Guiffrey,CB,71,0,5000
@@ -4416,8 +4382,6 @@ id,name,pos,ovr,img,price
 129362,H.Nicolussi Caviglia,CMF,71,0,5000
 125050,Haissem Hassan,RWF,72,0,5000
 172077,Hamzat Ojediran,DMF,71,0,5000
-50447296,Han Kwang-Song,CF,71,0,5000
-50443239,Han Pengfei,CB,71,0,5000
 131289,Handa Riku,RB,71,0,5000
 136961,Harlen Castillo,GK,71,0,5000
 16453,Hashimoto Kento,DMF,71,0,5000
@@ -4431,7 +4395,7 @@ id,name,pos,ovr,img,price
 142623,Henry Kessler,CB,71,0,5000
 152149,Henry Mosquera,LWF,71,0,5000
 117879,Higinio Marín,CF,71,0,5000
-50456530,Homam El Amin,LB,71,0,5000
+50456530,Homam El Amin,LB,70,0,5000
 108771,Horacio Tijanovich,LWF,71,0,5000
 161189,Horaţiu Moldovan,GK,71,0,5000
 130191,Hosoya Mao,CF,71,0,5000
@@ -4489,7 +4453,7 @@ id,name,pos,ovr,img,price
 148881,Jake Davis,RB,71,0,5000
 137998,Jakob Breum,AMF,71,0,5000
 164938,Jakov Medić,CB,71,0,5000
-132550,Jakub Słowik,GK,71,0,5000
+132550,Jakub Słowik,GK,70,0,5000
 173751,Jamal Harkass,CB,71,0,5000
 125677,Jamal Thiaré,CF,71,0,5000
 112970,James Bree,RB,71,0,5000
@@ -4539,7 +4503,7 @@ id,name,pos,ovr,img,price
 108154,Jhon Velásquez,AMF,71,0,5000
 135165,Jhonatan Candia,CF,71,0,5000
 106618,Jhonatan Luiz,GK,71,0,5000
-132245,Jim Allevinah,RWF,71,0,5000
+132245,Jim Allevinah,RWF,70,0,5000
 141084,Jimer Fory,LMF,71,0,5000
 170669,Jirí Letáček,GK,71,0,5000
 132615,João Ferreira,RB,71,0,5000
@@ -4567,7 +4531,7 @@ id,name,pos,ovr,img,price
 142914,John McCarthy,GK,71,0,5000
 142572,John Pulskamp,GK,71,0,5000
 104020,John Swift,AMF,71,0,5000
-108373,Jokin Ezkieta,GK,71,0,5000
+108373,Jokin Ezkieta,GK,70,0,5000
 111448,Jon Bautista,CF,71,0,5000
 145689,Jon Bell,CB,71,0,5000
 113289,Jon Gorenc Stankovič,DMF,71,0,5000
@@ -4583,7 +4547,7 @@ id,name,pos,ovr,img,price
 144618,Jonathan Varane,DMF,71,0,5000
 46833,Jonathan Viera,AMF,72,0,5000
 135216,Jonathan Villagra,CB,71,0,5000
-132679,Jonmi Magunagoitia,GK,71,0,5000
+132679,Jonmi Magunagoitia,GK,70,0,5000
 42578,Jordan Ayew,CF,71,0,5000
 151485,Jordan James,CMF,71,0,5000
 125352,Jordan Storey,CB,71,0,5000
@@ -4627,7 +4591,6 @@ id,name,pos,ovr,img,price
 135361,Julián Aude,LB,71,0,5000
 141481,Julián Malatini,CB,71,0,5000
 16900212,Júlio César,CB,71,0,5000
-50348145,Jung Woo-Young,DMF,71,0,5000
 155038,Junior Mwanga,DMF,71,0,5000
 152613,Junior Olaïtan,AMF,71,0,5000
 111129,Justin Hoogma,CB,70,0,5000
@@ -4715,7 +4678,6 @@ id,name,pos,ovr,img,price
 159789,Lilian Raolisoa,RB,71,0,5000
 123838,Lindrit Kamberi,CB,71,0,5000
 134050,Lionel Altamirano,CF,71,0,5000
-50437546,Liu Dianzuo,GK,71,0,5000
 114595,Liziero,CMF,71,0,5000
 147588,Loïc Williams,CB,71,0,5000
 33075,Lorenzo De Silvestri,RB,71,0,5000
@@ -4765,13 +4727,13 @@ id,name,pos,ovr,img,price
 44601,M'Baye Niang,CF,71,0,5000
 84065646,Mabululu,CF,71,0,5000
 61312,Mae Hiroyuki,DMF,71,0,5000
-168444,Maestro,CMF,71,0,5000
+168444,Maestro,CMF,70,0,5000
 16893477,Mahmoud Al-Mardi,LWF,71,0,5000
 135514,Maikuma Seiya,RB,71,0,5000
 152749,Maksym Talovierov,CB,71,0,5000
 170614,Malick Yalcouyé,CMF,71,0,5000
 162670,Mamadou Coulibaly,CMF,72,0,5000
-83943209,Mamadou Samassa,GK,71,0,5000
+83943209,Mamadou Samassa,GK,70,0,5000
 143949,Mandela Keita,DMF,71,0,5000
 116235,Manolis Siopis,DMF,71,0,5000
 132745,Manu Fuster,LMF,71,0,5000
@@ -4841,7 +4803,7 @@ id,name,pos,ovr,img,price
 153131,Matthew Corcoran,CMF,71,0,5000
 145441,Matthew Davies,RB,71,0,5000
 182526,Matthew Dos Santos,LB,71,0,5000
-165780,Matthias Pieklak,GK,71,0,5000
+165780,Matthias Pieklak,GK,70,0,5000
 146616,Mattie Pollock,CB,71,0,5000
 158463,Mauricio Benítez,DMF,71,0,5000
 154159,Mauricio Cardillo,CMF,71,0,5000
@@ -4881,7 +4843,6 @@ id,name,pos,ovr,img,price
 123547,Mikael Anderson,LWF,71,0,5000
 106974,Mikel Vesga,DMF,71,0,5000
 128270,Mikuni Kennedyegbus,CB,71,0,5000
-50443986,Milad Mohammadi,LB,71,0,5000
 146387,Milutin Osmajić,CF,71,0,5000
 130265,Minas Antoniou,RB,71,0,5000
 123827,Miro Muheim,LB,71,0,5000
@@ -4895,19 +4856,18 @@ id,name,pos,ovr,img,price
 84030971,Mohamed Ben Romdhane,CMF,71,0,5000
 126764,Mohamed Daramy,LWF,71,0,5000
 156793,Mohamed Farsi,RB,71,0,5000
-112384,Mohamed Hany,RB,71,0,5000
-50454082,Mohamed Kanno,CMF,71,0,5000
+112384,Mohamed Hany,RB,70,0,5000
+50454082,Mohamed Kanno,CMF,70,0,5000
 84018738,Mohamed Konaté,CF,71,0,5000
 162137,Mohamed Touré,CF,71,0,5000
 168614,Mohammed Sofo,RWF,71,0,5000
-50454274,Mohammed Waad,LB,71,0,5000
 57350,Moi Gómez,CMF,71,0,5000
 148158,Moisés Ramírez,GK,71,0,5000
 126296,Moritz Jenz,CB,71,0,5000
 113908,Mounir Chouiar,LWF,71,0,5000
 101071,Munir El Haddadi,RWF,71,0,5000
 61267,Muto Yoshinori,RWF,71,0,5000
-146562,Mycael,GK,71,0,5000
+146562,Mycael,GK,70,0,5000
 84002385,Myziane Maolida,LWF,71,0,5000
 130386,Nabil Emad Dunga,DMF,71,0,5000
 63759,Nagai Kensuke,CF,71,0,5000
@@ -4920,7 +4880,7 @@ id,name,pos,ovr,img,price
 154978,Nathan Ordaz,CF,71,0,5000
 143015,Nathan Saliba,CMF,71,0,5000
 126600,Nathan Wood,CB,71,0,5000
-133080,Nathanaël Mbuku,RMF,71,0,5000
+133080,Nathanaël Mbuku,RMF,70,0,5000
 84064988,Neblú,GK,71,0,5000
 102534,Nélson Monte,CB,71,0,5000
 147240,Nelson Palacio,CMF,71,0,5000
@@ -4963,7 +4923,6 @@ id,name,pos,ovr,img,price
 119609,Numa Lavanchy,RB,71,0,5000
 83987066,Núrio Fortuna,LB,71,0,5000
 162807,Oberdan,DMF,71,0,5000
-50437816,Odiljon Hamrobekov,DMF,71,0,5000
 16883384,Odiljon Khamrobekov,DMF,71,0,5000
 16100,Ohgihara Takahiro,DMF,71,0,5000
 138322,Oier Luengo,CB,71,0,5000
@@ -4985,11 +4944,10 @@ id,name,pos,ovr,img,price
 114787,Óscar Arribas,LMF,71,0,5000
 164665,Oscar Højlund,CMF,71,0,5000
 101244,Óscar Whalley,GK,71,0,5000
-16877,Ota Gakuji,GK,71,0,5000
-50437773,Otabek Shukurov,CMF,71,0,5000
+16877,Ota Gakuji,GK,70,0,5000
 107297,Oussama Haddadi,CB,71,0,5000
 118102,Ousseynou Ba,CB,71,0,5000
-172535,Ousseynou Niang,LWF,71,0,5000
+172535,Ousseynou Niang,LWF,70,0,5000
 148096,Owen Gene,CMF,71,0,5000
 143140,Pablo,CF,71,0,5000
 143890,Pablo Cuñat Campos,GK,71,0,5000
@@ -5001,7 +4959,7 @@ id,name,pos,ovr,img,price
 115362,Pablo Ruiz,CMF,71,0,5000
 8823,Paolo Guerrero,CF,71,0,5000
 159163,Pape Diop,CMF,72,0,5000
-50437649,Park Yong-Woo,DMF,71,0,5000
+50437649,Park Yong-Woo,DMF,70,0,5000
 116946,Pasquale Mazzocchi,RB,71,0,5000
 128106,Patrick Mortensen,CF,71,0,5000
 118196,Patrick Pflücke,RMF,71,0,5000
@@ -5026,7 +4984,6 @@ id,name,pos,ovr,img,price
 132230,Philippe Kény,CF,71,0,5000
 143754,Piero Quispe,AMF,71,0,5000
 114913,Pietro Pellegri,CF,71,0,5000
-127168,Pipe Gómez,SS,71,0,5000
 118065,Pol Lozano,DMF,71,0,5000
 110719,Quentin Braat,GK,71,0,5000
 126342,Rabbi Matondo,LWF,71,0,5000
@@ -5035,7 +4992,7 @@ id,name,pos,ovr,img,price
 63347,Rafael Caroca,CB,71,0,5000
 120058,Rafael Carrascal,CMF,71,0,5000
 16890736,Rafael Ratão,CF,71,0,5000
-164273,Rafik Belghali,RB,71,0,5000
+164273,Rafik Belghali,RB,70,0,5000
 114002,Rafik Guitane,RWF,71,0,5000
 161700,Rahim Alhassane,LB,71,0,5000
 112482,Ralf Seuntjens,CF,71,0,5000
@@ -5109,7 +5066,6 @@ id,name,pos,ovr,img,price
 122320,Samuele Mulattieri,CF,71,0,5000
 184163,Sander Tangvik,GK,71,0,5000
 133374,Sandro Kulenović,CF,71,0,5000
-50451412,Sandy Walsh,RB,71,0,5000
 153384,Santiago Hidalgo,CF,71,0,5000
 150996,Santiago Longo,DMF,71,0,5000
 159626,Santiago Salle,RMF,71,0,5000
@@ -5137,7 +5093,7 @@ id,name,pos,ovr,img,price
 105073,Sergiy Sydorchuk,DMF,71,0,5000
 118705,Shaq Moore,RB,71,0,5000
 168618,Shiogai Kento,CF,71,0,5000
-50388690,Shoja Khalilzadeh,CB,71,0,5000
+50388690,Shoja Khalilzadeh,CB,70,0,5000
 16345,Shoji Gen,CB,71,0,5000
 164963,Sidiki Chérif,CF,71,0,5000
 177751,Sidny Cabral,RB,72,0,5000
@@ -5152,7 +5108,7 @@ id,name,pos,ovr,img,price
 84056535,Siyabonga Ngezana,CB,71,0,5000
 164933,Slobodan Rubežić,CB,71,0,5000
 174856,Sondre Langås,CB,71,0,5000
-50454110,Song Bum-Keun,GK,71,0,5000
+50454110,Song Bum-Keun,GK,70,0,5000
 16948356,Soufiane Bouftini,CB,71,0,5000
 151921,Soungoutou Magassa,DMF,71,0,5000
 168405,Souza,LB,71,0,5000
@@ -5174,7 +5130,6 @@ id,name,pos,ovr,img,price
 83932007,Stopilla Sunzu,CB,71,0,5000
 166087,Stuart Wilkin,CMF,71,0,5000
 121728,Suga Daiki,LMF,71,0,5000
-50454150,Sultan Al-Brake,LB,71,0,5000
 152208,Suzuki Akito,CF,71,0,5000
 152207,Suzuki Junnosuke,CB,71,0,5000
 147271,Svend Brodersen,GK,71,0,5000
@@ -5186,10 +5141,9 @@ id,name,pos,ovr,img,price
 143088,Tah Anunga,CMF,71,0,5000
 143646,Taïryk Arconte,CF,71,0,5000
 148035,Takai Kota,CB,71,0,5000
-50497762,Tamirlan Kozubaev,CB,71,0,5000
 142070,Tanguy Coulibaly,RWF,71,0,5000
 142591,Tanner Beason,CB,71,0,5000
-50448587,Tarek Salman,CB,71,0,5000
+50448587,Tarek Salman,CB,70,0,5000
 153469,Tate Johnson,LB,71,0,5000
 123167,Teboho Mokoena,CMF,71,0,5000
 159770,Teddy Akumu,DMF,71,0,5000
@@ -5199,7 +5153,7 @@ id,name,pos,ovr,img,price
 117358,Thibault De Smet,LB,71,0,5000
 133699,Thibo Somers,RWF,71,0,5000
 141642,Tiago Araújo,LB,71,0,5000
-109380,Tiago Sá,GK,71,0,5000
+109380,Tiago Sá,GK,70,0,5000
 168577,Tiago Serrago,AMF,71,0,5000
 16890486,Tibor Halilović,AMF,71,0,5000
 136868,Tihomir Kostadinov,CMF,71,0,5000
@@ -5219,7 +5173,6 @@ id,name,pos,ovr,img,price
 118268,Tom van de Looi,DMF,71,0,5000
 153402,Tomás Adoryán,RMF,71,0,5000
 122329,Tomás Badaloni,CF,71,0,5000
-151318,Tomás Bottari,DMF,71,0,5000
 140880,Tomáš Chorý,CF,71,0,5000
 132970,Tomás Esteves,RB,71,0,5000
 150984,Tomás Fernández,RMF,71,0,5000
@@ -5243,7 +5196,7 @@ id,name,pos,ovr,img,price
 172385,Valentino Acuña,CMF,71,0,5000
 128891,Valeriy Bondar,CB,71,0,5000
 46144,Valon Berisha,CMF,71,0,5000
-16929828,Victor Aznar,GK,71,0,5000
+16929828,Victor Aznar,GK,70,0,5000
 140837,Víctor Chust,CB,71,0,5000
 164271,Victor Edvardsen,CF,70,0,5000
 166196,Victor Froholdt,CMF,75,0,5000
@@ -5255,11 +5208,9 @@ id,name,pos,ovr,img,price
 170522,Vózinha,GK,71,0,5000
 164675,Wagner Pina,RB,73,0,5000
 121210,Waldo Rubio,LWF,71,0,5000
-50368260,Wang Dalei,GK,71,0,5000
 121886,Watanabe Kota,CMF,71,0,5000
 126387,Watanabe Ryoma,CMF,71,0,5000
 155040,Wesley,LWF,71,0,5000
-153440,Weslley,RWF,71,0,5000
 124031,Wessam Abou Ali,CF,71,0,5000
 135131,Weverson,LB,71,0,5000
 142963,Wikelman Carmona,AMF,71,0,5000
@@ -5277,7 +5228,7 @@ id,name,pos,ovr,img,price
 174417,Yaimar Medina,LB,71,0,5000
 16879801,Yan Junling,GK,71,0,5000
 127515,Yari Verschaeren,AMF,71,0,5000
-144839,Yasser Ibrahim,CB,71,0,5000
+144839,Yasser Ibrahim,CB,70,0,5000
 83998198,Yassine Meriah,CB,71,0,5000
 123255,Yazan Al Arab,CB,71,0,5000
 119930,Yeison Suárez,LB,72,0,5000
@@ -5285,14 +5236,14 @@ id,name,pos,ovr,img,price
 164480,Yevgen Cheberko,CB,71,0,5000
 120177,Yhorman Hurtado,RB,71,0,5000
 152691,Yira Sor,CF,72,0,5000
-130323,Yoav Gerafi,GK,71,0,5000
+130323,Yoav Gerafi,GK,70,0,5000
 116222,Yoel Bárcenas,AMF,71,0,5000
 118406,Yonatan Goitía,RB,71,0,5000
 108899,Yonatthan Rak,CB,71,0,5000
 119909,Yony González,RWF,72,0,5000
 46570,Yoshimar Yotún,CMF,71,0,5000
 153580,Younes Taha,AMF,71,0,5000
-173860,Youssef Belammari,LB,71,0,5000
+173860,Youssef Belammari,LB,69,0,5000
 157644,Youssef Chermiti,CF,73,0,5000
 183061,Youssef El Fahli,CF,71,0,5000
 130711,Youssef El Kachati,CF,71,0,5000
@@ -5302,7 +5253,7 @@ id,name,pos,ovr,img,price
 125660,Zaidu Sanusi,LB,71,0,5000
 126816,Zakaria Aboukhlal,LMF,71,0,5000
 42416,Zakaria Labyad,SS,71,0,5000
-121538,Zander Clark,GK,71,0,5000
+121538,Zander Clark,GK,70,0,5000
 137106,Zé Carlos,RB,71,0,5000
 143993,Zé Vitor,CB,71,0,5000
 16835680,Zhang Xizhe,AMF,71,0,5000
@@ -5314,7 +5265,6 @@ id,name,pos,ovr,img,price
 107705,Aaron Appindangoyé,CB,70,0,5000
 142679,Aarón Herrera,RB,70,0,5000
 130375,Abdelkarim Baadi,LB,70,0,5000
-50454148,Abdelrahman Fahmi M.,RWF,70,0,5000
 104307,Abdón Prats,CF,70,0,5000
 144023,Abdoulaye Ndiaye,CB,70,0,5000
 57312,Abdul Rahman Baba,LB,70,0,5000
@@ -5340,7 +5290,6 @@ id,name,pos,ovr,img,price
 182537,Agustín Resch,CB,70,0,5000
 169663,Agustín Seyral,CB,70,0,5000
 136012,Agustín Sienra,CB,70,0,5000
-50390603,Ahmed Alaa Eldin,CF,70,0,5000
 101226,Ahmed Kashi,DMF,70,0,5000
 127613,Ahmed Kutucu,LWF,70,0,5000
 121120,Ahmet Oğuz,RB,70,0,5000
@@ -5351,7 +5300,6 @@ id,name,pos,ovr,img,price
 128436,Akin Famewo,CB,70,0,5000
 173573,Aladji Bamba,DMF,70,0,5000
 41983,Alain Baroja,GK,70,0,5000
-50390277,Alan,CF,70,0,5000
 16895546,Alan Grafite,CF,70,0,5000
 164622,Alan Minda,SS,70,0,5000
 136719,Alassana Jatta,CF,70,0,5000
@@ -5362,7 +5310,6 @@ id,name,pos,ovr,img,price
 120111,Alejandro García,AMF,70,0,5000
 150854,Alejandro Iturbe,GK,68,0,5000
 132462,Alejandro Moralez,CB,70,0,5000
-116359,Aleksandar Jovanović,GK,70,0,5000
 173746,Aleksey Batrakov,AMF,74,0,5000
 146401,Alen Sherri,GK,70,0,5000
 111845,Alessandro Bellemo,CMF,70,0,5000
@@ -5387,7 +5334,6 @@ id,name,pos,ovr,img,price
 140042,Alfie Devine,AMF,70,0,5000
 126536,Alfio Oviedo,CF,70,0,5000
 120923,Alfons Sampsted,RB,70,0,5000
-50476969,Ali Lajami,CB,70,0,5000
 16964065,Alisher Odilov,RWF,70,0,5000
 160545,Alphadjo Cissè,LWF,70,0,5000
 138324,Álvaro Núñez,RB,70,0,5000
@@ -5420,7 +5366,6 @@ id,name,pos,ovr,img,price
 124331,Anfernee Dijksteel,RB,71,0,5000
 174714,Ángel Pérez,RWF,71,0,5000
 135587,Anis Slimane,CMF,70,0,5000
-16824353,Anselmo,AMF,70,0,5000
 182370,Ante Šuto,CF,70,0,5000
 58513,Anthony Cáceres,AMF,70,0,5000
 135942,Anthony Correia,CB,70,0,5000
@@ -5452,19 +5397,15 @@ id,name,pos,ovr,img,price
 104649,Arturo Calabresi,RB,70,0,5000
 16728,Asano Takuma,CF,70,0,5000
 101359,Ashley Barnes,CF,70,0,5000
-50447375,Assim Madibo,CMF,70,0,5000
 164575,August Priske,CF,70,0,5000
 60265,Augusto Solari,RMF,70,0,5000
 128900,Aurélien Scheidler,CF,70,0,5000
 118979,Axel Bamba,CB,70,0,5000
 16912948,Ayman Yahya,RWF,70,0,5000
-183087,Aymane Majid,GK,70,0,5000
 140002,Ayoub Jabbari,CF,70,0,5000
-183290,Ayoub Lakred,GK,70,0,5000
 181562,Ayoube Amaimouni E.,RWF,70,0,5000
 182797,Azarias Londoño,CF,70,0,5000
 104931,Aziz Behich,LB,70,0,5000
-50476447,Azizbek Turgunboev,RWF,70,0,5000
 119649,Babacar Niasse,GK,70,0,5000
 165720,Bae Jun-Ho,LWF,70,0,5000
 144804,Balázs Tóth,GK,70,0,5000
@@ -5474,7 +5415,6 @@ id,name,pos,ovr,img,price
 16834547,Bart Vriends,CB,70,0,5000
 112094,Bartosz Kapustka,CMF,70,0,5000
 159417,Bashir Humphreys,LB,70,0,5000
-50454147,Bassam Hisham Alrawi,CB,70,0,5000
 84040223,Bechir Ben Said,GK,70,0,5000
 152407,Beckham Castro,LWF,69,0,5000
 168428,Belal Halbouni,CB,70,0,5000
@@ -5507,7 +5447,6 @@ id,name,pos,ovr,img,price
 16903275,Brayan Riascos,CF,70,0,5000
 151972,Brayann Pereira,RB,70,0,5000
 106765,Brecht Dejaegere,CMF,70,0,5000
-119784,Brenno,GK,70,0,5000
 105321,Brian Andrada,RMF,70,0,5000
 145806,Bruninho,AMF,70,0,5000
 138393,Bruno Cabrera,CB,70,0,5000
@@ -5619,7 +5558,6 @@ id,name,pos,ovr,img,price
 142539,Daryl Dike,CF,70,0,5000
 44870,Daryl van Mieghem,RWF,69,0,5000
 101068,David Babunski,CMF,70,0,5000
-114559,David Gil,GK,70,0,5000
 135206,David Sousa,CB,70,0,5000
 144757,Dávid Strelec,CF,70,0,5000
 157825,David Torres,CB,70,0,5000
@@ -5670,7 +5608,6 @@ id,name,pos,ovr,img,price
 125400,Ederson Moreno,CMF,70,0,5000
 128554,Édison Duarte,LB,70,0,5000
 84065071,Edmilson Dove,CB,70,0,5000
-165712,Edoardo Motta,GK,70,0,5000
 152259,Edoardo Pieragnolo,LB,70,0,5000
 146175,Edson Carioca,SS,70,0,5000
 185082,Edson Tortolero,LWF,70,0,5000
@@ -5690,9 +5627,7 @@ id,name,pos,ovr,img,price
 182371,Emmanuel Agyei,DMF,70,0,5000
 142565,Emmanuel Boateng,LMF,70,0,5000
 144887,Enis Destan,CF,70,0,5000
-119908,Enrique Serje,DMF,70,0,5000
 162581,Eoin Toal,CB,70,0,5000
-50498033,Eom Ji-Sung,LWF,70,0,5000
 121185,Eren Tozlu,CF,70,0,5000
 143084,Eric Miller,RB,70,0,5000
 157482,Eric Omondi,LWF,70,0,5000
@@ -5704,7 +5639,6 @@ id,name,pos,ovr,img,price
 122262,Ethan Hamilton,CMF,70,0,5000
 159474,Ethan Mbappé,RMF,72,0,5000
 103968,Ettore Gliozzi,CF,70,0,5000
-142946,Evan Bush,GK,70,0,5000
 148763,Evan Louro,GK,70,0,5000
 123949,Éver Valencia,LWF,70,0,5000
 123735,Evert Linthorst,DMF,70,0,5000
@@ -5772,7 +5706,6 @@ id,name,pos,ovr,img,price
 134372,Francisco Salinas,RB,70,0,5000
 108620,Francisco Sierralta,CB,70,0,5000
 61117,Franco Escobar,LB,70,0,5000
-61104,Franco Leys,DMF,70,0,5000
 153413,Franco Saavedra,LB,70,0,5000
 143138,Franco Tongya,LWF,71,0,5000
 128504,Frank Lozano,DMF,70,0,5000
@@ -5794,8 +5727,7 @@ id,name,pos,ovr,img,price
 117079,Gaetan Robail,LWF,70,0,5000
 140963,Gaetano Oristanio,AMF,70,0,5000
 16892821,Gao Tianyi,CMF,70,0,5000
-50393092,Gao Zhunyi,CB,70,0,5000
-177713,Gaoussou Diarra,LWF,70,0,5000
+177713,Gaoussou Diarra,LWF,69,0,5000
 130537,Gaston Gonzalez,LWF,70,0,5000
 101506,Gauthier Gallon,GK,70,0,5000
 174878,Gennadiy Synchuk,RWF,70,0,5000
@@ -5903,11 +5835,10 @@ id,name,pos,ovr,img,price
 15446,Inui Takashi,AMF,70,0,5000
 129127,Ioannis Kousoulos,DMF,70,0,5000
 115155,Irvin Cardona,RWF,72,0,5000
-142945,Isaac Boehmer,GK,70,0,5000
 157670,Isak Jansson,LWF,70,0,5000
 121715,Ishihara Hirokazu,RB,70,0,5000
 152945,Ishiwatari Nelson,DMF,70,0,5000
-145075,Ismahila Ouédraogo,DMF,70,0,5000
+145075,Ismahila Ouédraogo,DMF,69,0,5000
 140808,Ismaila Coulibaly,CMF,70,0,5000
 107835,Israel Alba,RB,70,0,5000
 60815,Israel Poblete,CMF,70,0,5000
@@ -6067,7 +5998,6 @@ id,name,pos,ovr,img,price
 119452,Julien Célestine,CB,70,0,5000
 107400,Julien Laporte,CB,70,0,5000
 142479,Julio Cascante,CB,70,0,5000
-50447093,Jung Seung-Hyun,CB,70,0,5000
 16940533,Juninho,LWF,70,0,5000
 16888637,Juninho Piauiense,SS,70,0,5000
 163014,Junior Bita,CMF,70,0,5000
@@ -6099,9 +6029,7 @@ id,name,pos,ovr,img,price
 166804,Kevin Vázquez,DMF,70,0,5000
 84065020,Khaled Sobhy,CB,70,0,5000
 16906982,Khojiakbar Alijonov,RB,70,0,5000
-50476446,Khojimat Erkinov,RWF,70,0,5000
 167802,Khuliso Mudau,RB,70,0,5000
-50478014,Khusniddin Alikulov,CB,70,0,5000
 39187,Ki Sung-Yueng,DMF,70,0,5000
 16792,Kida Takuya,DMF,70,0,5000
 104726,Kieran Dowell,AMF,70,0,5000
@@ -6128,7 +6056,6 @@ id,name,pos,ovr,img,price
 59143,Kostakis Artymatas,DMF,70,0,5000
 179447,Kosugi Keita,LB,70,0,5000
 103003,Kuki Zalazar,AMF,70,0,5000
-50499082,Kusini Yengi,CF,70,0,5000
 137225,Kwadwo Baah,RWF,70,0,5000
 16962535,Kwame Peprah,CF,70,0,5000
 144946,Kwame Poku,RMF,70,0,5000
@@ -6155,26 +6082,21 @@ id,name,pos,ovr,img,price
 140915,Léider Riascos,RB,70,0,5000
 16825086,Léo Artur,SS,70,0,5000
 110799,Léo Pétrot,LB,72,0,5000
-146009,Leon Schaffran,GK,70,0,5000
 118232,Leonardo Benedetti,CMF,70,0,5000
 117411,Leonardo Bertone,CMF,70,0,5000
 112589,Leonardo Candellone,CF,70,0,5000
 102864,Leonardo Mancuso,CF,70,0,5000
 119900,Leonardo Pico,DMF,70,0,5000
-118293,Leonardo Rocha,CF,70,0,5000
 40176,Leonardo Sigali,CB,70,0,5000
 16957182,Leonel Ateba,CF,70,0,5000
 133091,Levent Mercan,LB,71,0,5000
 148010,Lewis Dobbin,CF,70,0,5000
 156916,Lewis Miller,RB,70,0,5000
 16879001,Li Ke,DMF,70,0,5000
-50437520,Li Lei,LB,70,0,5000
 16900107,Li Shuai,LB,70,0,5000
-50433971,Li Yuanyi,CMF,70,0,5000
 121431,Liam Kelly,GK,70,0,5000
 170688,Lilian Njoh,LB,70,0,5000
 16895790,Lin Liangming,LMF,70,0,5000
-50450859,Liu Yang,LB,70,0,5000
 152925,Livano Comenencia,RB,70,0,5000
 109995,Lluís López,CB,70,0,5000
 143794,Loizos Loizou,RWF,70,0,5000
@@ -6225,7 +6147,7 @@ id,name,pos,ovr,img,price
 126221,Mads Frökjaer Jensen,AMF,70,0,5000
 151980,Magnus Knudsen,CMF,70,0,5000
 142364,Magrão,GK,70,0,5000
-178944,Mahmoud Saber,CMF,70,0,5000
+178944,Mahmoud Saber,CMF,69,0,5000
 16922198,Mahmud Abunada,GK,70,0,5000
 146690,Makana Baku,LWF,70,0,5000
 168395,Malachi Jones,LWF,70,0,5000
@@ -6240,7 +6162,6 @@ id,name,pos,ovr,img,price
 112863,Marco Bleve,GK,70,0,5000
 132583,Marco Burch,CB,70,0,5000
 116704,Marco Carraro,DMF,70,0,5000
-109515,Marco Festa,GK,70,0,5000
 168043,Marco Iacobellis,AMF,70,0,5000
 114988,Marco Pompetti,DMF,70,0,5000
 117975,Marco Sala,LB,70,0,5000
@@ -6300,7 +6221,6 @@ id,name,pos,ovr,img,price
 108867,Matías Fernández,RB,70,0,5000
 16904267,Matías Palacios,AMF,70,0,5000
 128279,Matías Palavecino,AMF,70,0,5000
-101960,Matías Pisano,RWF,70,0,5000
 114538,Matías Sepúlveda,LMF,70,0,5000
 115650,Matías Tissera,CF,70,0,5000
 174354,Matías Valenti,CB,70,0,5000
@@ -6328,7 +6248,6 @@ id,name,pos,ovr,img,price
 134351,Maximiliano Guerrero,RWF,70,0,5000
 140670,Maximiliano Zalazar,LMF,70,0,5000
 157694,Medon Berisha,CMF,70,0,5000
-182179,Melker Ellborg,GK,70,0,5000
 84004189,Melvyn Lorenzen,LWF,70,0,5000
 104173,Michael Frey,CF,70,0,5000
 15884,Michael James,CB,70,0,5000
@@ -6338,7 +6257,6 @@ id,name,pos,ovr,img,price
 128053,Mihai Popescu,CB,70,0,5000
 147193,Mikael E. Ellertsson,CMF,70,0,5000
 132332,Miki Tomoya,CMF,70,0,5000
-50390157,Mitchell Duke,CF,70,0,5000
 143170,Mito Shunsuke,LWF,70,0,5000
 143985,Mitsuta Makoto,AMF,70,0,5000
 124127,Miya Daiki,CB,70,0,5000
@@ -6346,14 +6264,13 @@ id,name,pos,ovr,img,price
 114308,Mohamed El Hankouri,LMF,70,0,5000
 84067463,Mohamed Ismail,CB,70,0,5000
 147419,Mohamed Kaba,CMF,70,0,5000
-147071,Mohamed Koné,GK,71,0,5000
+147071,Mohamed Koné,GK,70,0,5000
 182987,Mohamed Saoud,CB,70,0,5000
 84059923,Mohamed Shehata,CMF,70,0,5000
 84040187,Mohamed Sobhy,GK,70,0,5000
 187372,Mohamed Zrida,DMF,70,0,5000
 144751,Mohammad Abu Fani,CMF,70,0,5000
 16963793,Mohammad Jawad,CF,70,0,5000
-50467324,Mohammad Karimi,CMF,70,0,5000
 16888860,Mohammadreza Akhbari,GK,70,0,5000
 16900352,Mohammed Alkuwaykibi,RWF,70,0,5000
 168338,Mohammed Fuseini,CF,70,0,5000
@@ -6383,7 +6300,6 @@ id,name,pos,ovr,img,price
 127109,Näis Djouahra,RMF,70,0,5000
 152883,Nakano Shuto,RMF,70,0,5000
 128750,Nakayama Katsuhiro,RWF,70,0,5000
-50437637,Nakayama Yuta,CB,70,0,5000
 142068,Naouirou Ahamada,CMF,70,0,5000
 182451,Nariman Akhundzada,CF,70,0,5000
 16892735,Nasser Al Dawsari,DMF,70,0,5000
@@ -6414,7 +6330,6 @@ id,name,pos,ovr,img,price
 119921,Nicolás Benedetti,AMF,71,0,5000
 117969,Nicolas Cozza,LB,70,0,5000
 117982,Nicolás Fernández,RB,70,0,5000
-119972,Nicolás Gil,CB,70,0,5000
 107511,Nicolás Giraldo,LB,70,0,5000
 174473,Nicolás Goitea,CB,70,0,5000
 117984,Nicolás Guerra,CF,70,0,5000
@@ -6451,7 +6366,6 @@ id,name,pos,ovr,img,price
 111085,Ogawa Ryoya,LB,70,0,5000
 124106,Ogiwara Takuya,LB,70,0,5000
 124580,Oğulcan Ülgün,CMF,70,0,5000
-50454102,Oh Se-Hun,CF,70,0,5000
 143276,Okugawa Masaya,RWF,70,0,5000
 122809,Ole Romeny,CF,70,0,5000
 173702,Oleksii Hutsuliak,RWF,70,0,5000
@@ -6463,7 +6377,6 @@ id,name,pos,ovr,img,price
 117686,Omar Bertel,LB,72,0,5000
 151549,Omari Kellyman,RWF,70,0,5000
 16883160,Omid Alishah,RWF,70,0,5000
-50447321,Omid Noorafkan,LB,70,0,5000
 120383,Oriol Rey,CMF,70,0,5000
 84065025,Osama Faisal,CF,70,0,5000
 141615,Óscar Aranda,LWF,70,0,5000
@@ -6475,7 +6388,6 @@ id,name,pos,ovr,img,price
 157290,Oscar Schwartau,RWF,70,0,5000
 163076,Oscar Verhoeven,RB,70,0,5000
 167748,Óscar Zambrano,DMF,70,0,5000
-50467215,Oston Urunov,LWF,70,0,5000
 59200,Osvaldo Bosso,CB,70,0,5000
 167806,Oswin Appollis,LMF,70,0,5000
 144434,Ousmane Diakité,DMF,70,0,5000
@@ -6502,7 +6414,6 @@ id,name,pos,ovr,img,price
 118527,Paul Smyth,RMF,70,0,5000
 113449,Paulinho,LB,70,0,5000
 109378,Paulo Henrique,LB,70,0,5000
-50462107,Payam Niazmand,GK,70,0,5000
 148968,Pedro Alemañ,AMF,70,0,5000
 132757,Pedro Amaral,LB,70,0,5000
 145677,Pedro Bravo,DMF,70,0,5000
@@ -6533,7 +6444,6 @@ id,name,pos,ovr,img,price
 16930356,Rafael Rodrigues,LB,70,0,5000
 127173,Rafael Santos,LB,70,0,5000
 143038,Raheem Edwards,LB,70,0,5000
-180210,Ramadhan Hamid,GK,70,0,5000
 117775,Ramiro González,CB,70,0,5000
 116381,Ramiro Vaca,AMF,70,0,5000
 105144,Ramón Ábila,CF,70,0,5000
@@ -6551,7 +6461,6 @@ id,name,pos,ovr,img,price
 136835,Reggie Cannon,RB,70,0,5000
 102272,Reginaldo Lopes,RB,70,0,5000
 173651,Relebohile Mofokeng,LWF,70,0,5000
-108166,Remi Matthews,GK,70,0,5000
 16917617,Renan,CB,70,0,5000
 117404,Renzo Garcés,CB,70,0,5000
 151368,Renzo Malanca,CB,70,0,5000
@@ -6606,9 +6515,7 @@ id,name,pos,ovr,img,price
 60924,Ryan Thomas,CMF,70,0,5000
 16901991,S. van der Water,RWF,70,0,5000
 132415,Saad Agouzoul,CB,70,0,5000
-50391552,Saad Al Sheeb,GK,70,0,5000
 183111,Saad El Morsli,LMF,70,0,5000
-50447935,Saad Natiq,CB,70,0,5000
 139768,Saba Sazonov,CB,70,0,5000
 16889556,Saeid Ezatolahi,DMF,70,0,5000
 84017176,Saïd Bakari,RB,70,0,5000
@@ -6631,14 +6538,11 @@ id,name,pos,ovr,img,price
 136277,Sambou Soumano,CF,70,0,5000
 16888946,Sami Al Naji,SS,70,0,5000
 126077,Samuel Mráz,CF,70,0,5000
-50478820,Samuel Silvera,LWF,70,0,5000
 109536,Samuel Yohou,CB,70,0,5000
 177906,Samuele Inácio,SS,70,0,5000
 140632,Samuele Vitale,GK,70,0,5000
 151745,Santi García,AMF,70,0,5000
-159803,Santiago Córdoba,CF,70,0,5000
 173077,Santiago Esquivel,DMF,70,0,5000
-162973,Santiago López,LWF,70,0,5000
 130533,Santiago Pierotti,AMF,70,0,5000
 168959,Santiago Sosa,DMF,70,0,5000
 169288,Santino Barbi,GK,70,0,5000
@@ -6667,7 +6571,6 @@ id,name,pos,ovr,img,price
 153010,Sergio Oregel Jr.,CMF,70,0,5000
 116582,Sergio Ruiz,CMF,70,0,5000
 186330,Sergio Vasquez,DMF,70,0,5000
-50390673,Seyed H. Hosseini,GK,70,0,5000
 40701,Shane Duffy,CB,70,0,5000
 168012,Shavy Babicka,RWF,70,0,5000
 132546,Shawn Adewoye,CB,70,0,5000
@@ -6684,7 +6587,6 @@ id,name,pos,ovr,img,price
 144928,Simon Omossola,GK,70,0,5000
 147130,Simón Rivero,CMF,70,0,5000
 155652,Simone Pafundi,AMF,70,0,5000
-109153,Simone Perilli,GK,70,0,5000
 108401,Simone Pontisso,CMF,70,0,5000
 46229,Simone Romagnoli,CB,70,0,5000
 152049,Sinclair Armstrong,CF,71,0,5000
@@ -6742,7 +6644,6 @@ id,name,pos,ovr,img,price
 111689,Thomas Deng,CB,70,0,5000
 142948,Thomas Hasal,GK,70,0,5000
 162713,Thomas Jørgensen,CMF,72,0,5000
-143195,Thomas McGill,GK,70,0,5000
 112457,Thomas Oude Kotte,CB,70,0,5000
 110586,Thomas Ouwejan,LB,70,0,5000
 107897,Thomas Robinet,CF,70,0,5000
@@ -6761,9 +6662,7 @@ id,name,pos,ovr,img,price
 157559,Tobias Storm,RB,69,0,5000
 164572,Toby Collyer,DMF,70,0,5000
 84018402,Toby Sibbick,CB,70,0,5000
-113984,Tom Glover,GK,70,0,5000
 101355,Tom Heaton,GK,70,0,5000
-159819,Tom Hülsmann,GK,70,0,5000
 104731,Tom King,GK,70,0,5000
 113665,Tomás Alarcón,DMF,71,0,5000
 16890138,Tomás Andrade,AMF,70,0,5000
@@ -6796,7 +6695,6 @@ id,name,pos,ovr,img,price
 165289,Unai Egiluz,CB,70,0,5000
 173806,Urie-Michel Mboula,CB,70,0,5000
 57407,Usami Takashi,AMF,70,0,5000
-50437814,Utkir Yusupov,GK,70,0,5000
 173590,Valentín Dávila,CF,70,0,5000
 140876,Valentin Mihăilă,LWF,70,0,5000
 124521,Van Wermeskerken Sai,RB,69,0,5000
@@ -6822,7 +6720,6 @@ id,name,pos,ovr,img,price
 166803,Walter Núñez,LWF,70,0,5000
 16841115,Wang Gang,RB,70,0,5000
 16906187,Wang Haijian,DMF,70,0,5000
-50439492,Wang Shangyuan,DMF,70,0,5000
 169952,Warren Madrigal,CF,70,0,5000
 16892814,Wei Zhen,CB,70,0,5000
 102913,Wessel Dammers,CB,71,0,5000
@@ -6836,7 +6733,6 @@ id,name,pos,ovr,img,price
 114683,Xeka,CMF,70,0,5000
 16888743,Xie Pengfei,RMF,70,0,5000
 47241,Ximo Navarro,RB,70,0,5000
-50461414,Xojiakbar Alijonov,RB,70,0,5000
 16912727,Xue Qinghao,GK,70,0,5000
 136225,Yair Arismendi,LMF,70,0,5000
 126468,Yalçın Kayan,CMF,70,0,5000
@@ -6850,15 +6746,12 @@ id,name,pos,ovr,img,price
 128408,Yan Mosquera,CB,70,0,5000
 84012266,Yan Valery,RB,70,0,5000
 16896501,Yang Liyu,RWF,70,0,5000
-50502901,Yang Zexiang,RB,70,0,5000
 138134,Yanis Cimignani,LMF,70,0,5000
 109957,Yanis Rahmani,LMF,70,0,5000
 161861,Yanis Zouaoui,LB,70,0,5000
 104496,Yann Bodiger,DMF,70,0,5000
 16836128,Yasser Al Shahrani,LB,70,0,5000
 132385,Yasser Larouci,LB,70,0,5000
-50476724,Yazan Al Naimat,CF,70,0,5000
-124262,Yéiler Góez,CMF,70,0,5000
 109615,Yeison Gordillo,DMF,70,0,5000
 126953,Yerco Oyanedel,LB,70,0,5000
 120265,Yesus Cabrera,AMF,70,0,5000
@@ -7076,7 +6969,7 @@ id,name,pos,ovr,img,price
 172296,Beñat Gerenabarrena,CMF,69,0,5000
 160132,Bernt Klaverboer,GK,69,0,5000
 177733,Bert Esselink,CB,69,0,5000
-147228,Bilal Brahimi,RWF,67,0,5000
+147228,Bilal Brahimi,RWF,71,0,5000
 183351,Bilal Soufi,CB,69,0,5000
 84045758,Bill Antonio,RWF,69,0,5000
 133743,Billy Koumetio,CB,69,0,5000
@@ -7116,7 +7009,7 @@ id,name,pos,ovr,img,price
 127169,Caetano,CB,69,0,5000
 148570,Caleb Wiley,LB,69,0,5000
 118200,Callum Burton,GK,69,0,5000
-114063,Callum Elder,LB,69,0,5000
+114063,Callum Elder,LB,72,0,5000
 157198,Callum Wright,AMF,69,0,5000
 175405,Calum Ward,GK,71,0,5000
 121425,Calvin Miller,LWF,69,0,5000
@@ -7588,7 +7481,7 @@ id,name,pos,ovr,img,price
 61505,Johan Wallens,GK,69,0,5000
 167433,John Iredale,CF,69,0,5000
 170195,John Koutroumbis,RB,69,0,5000
-152299,Johnny Kenny,CF,69,0,5000
+152299,Johnny Kenny,CF,73,0,5000
 152361,Joider Micolta,LWF,69,0,5000
 147369,Jon Magunazelaia,AMF,69,0,5000
 156835,Jonah Ayunga,CF,69,0,5000
@@ -7778,7 +7671,7 @@ id,name,pos,ovr,img,price
 178002,Lucas Ferreira,AMF,69,0,5000
 160879,Lucas Gómez,CMF,69,0,5000
 101362,Lucas Pirard,GK,69,0,5000
-144587,Lucas Soto,CMF,69,0,5000
+144587,Lucas Soto,CMF,74,0,5000
 181696,Lucas Villalba,RWF,70,0,5000
 135031,Luciano Arriagada,CF,69,0,5000
 141916,Luciano Cingolani,RWF,69,0,5000
@@ -8066,7 +7959,7 @@ id,name,pos,ovr,img,price
 16963957,Oussama Suhaili,LB,69,0,5000
 16923583,Oybek Bozorov,LWF,69,0,5000
 140343,Pablo García,LB,69,0,5000
-147389,Pablo Tomeo,CB,69,0,5000
+147389,Pablo Tomeo,CB,71,0,5000
 16962522,Panagiotis Kikianis,CB,69,0,5000
 161444,Panos Katseris,RMF,70,0,5000
 133051,Pape Meïssa Ba,CF,69,0,5000
@@ -8521,7 +8414,7 @@ id,name,pos,ovr,img,price
 148053,AJ Marcucci,GK,68,0,5000
 16835704,Akbar Turaev,GK,68,0,5000
 114799,Akim Abdallah,LB,68,0,5000
-50454121,Akmal Mozgovoy,CMF,68,0,5000
+50454121,Akmal Mozgovoy,CMF,70,0,5000
 16883345,Akramjon Komilov,LB,68,0,5000
 16912910,Ala Zhir,CB,68,0,5000
 184389,Albert Orriols,CMF,68,0,5000
@@ -8707,7 +8600,6 @@ id,name,pos,ovr,img,price
 173607,Carlos Morales,RMF,68,0,5000
 161590,Carlos Puga,RB,68,0,5000
 126954,Carlos Salomón,CB,68,0,5000
-169877,Carlos Vivas,CB,70,0,5000
 159602,Casper Terho,RWF,68,0,5000
 167896,Cedric Hatenboer,CMF,68,0,5000
 138475,Cemali Sertel,LB,68,0,5000
@@ -9948,7 +9840,7 @@ id,name,pos,ovr,img,price
 152942,Zak Swanson,RB,68,0,5000
 146348,Žan Zaletel,CB,68,0,5000
 171137,Zikri Khalili,RB,68,0,5000
-84032484,Zineddine Belaïd,CB,68,0,5000
+84032484,Zineddine Belaïd,CB,71,0,5000
 108991,Zinédine Machach,AMF,68,0,5000
 171064,Zouhair El Moutaraji,LWF,68,0,5000
 177765,Zoumana Keita,CB,68,0,5000
@@ -10350,7 +10242,7 @@ id,name,pos,ovr,img,price
 157172,Giacomo Faticanti,DMF,67,0,5000
 138004,Giacomo Olzer,AMF,67,0,5000
 140173,Gian Marco Crespi,GK,67,0,5000
-160930,Gilberto,RB,67,0,5000
+160930,Gilberto,RB,73,0,5000
 178021,Giorgi Abuashvili,LWF,68,0,5000
 145703,Giovanni Corradini,DMF,67,0,5000
 141747,Giovanni Garofani,GK,67,0,5000
@@ -10588,7 +10480,7 @@ id,name,pos,ovr,img,price
 61355,Katayama Eiichi,RB,67,0,5000
 176967,Kauã Moraes,RB,67,0,5000
 160235,Kauan Rodrigues,AMF,67,0,5000
-16938147,Kauan Santos,RB,67,0,5000
+16938147,Kauan Santos,RB,71,0,5000
 131961,Kawamoto Riyo,SS,67,0,5000
 153208,Kawan,CB,67,0,5000
 16094,Kawanami Goro,GK,67,0,5000
@@ -10858,7 +10750,7 @@ id,name,pos,ovr,img,price
 126742,Murata Toma,RMF,67,0,5000
 172759,Murilo Souza,DMF,67,0,5000
 16931692,Murodbek Rahmatov,DMF,67,0,5000
-50476933,Musab Al Juwayr,CMF,67,0,5000
+50476933,Musab Al Juwayr,CMF,73,0,5000
 165705,Mustafa Hekimoğlu,CF,67,0,5000
 170788,MyKhi Joyner,LMF,67,0,5000
 164614,Mylian Jiménez,CMF,67,0,5000
@@ -11451,7 +11343,7 @@ id,name,pos,ovr,img,price
 167953,Choi Seung-Gu,RB,66,0,5000
 174533,Chris Applewhite,CB,66,0,5000
 131378,Chris Mochrie,AMF,66,0,5000
-135321,Christian,CF,66,0,5000
+135321,Christian,CF,73,0,5000
 187488,Christian Imga,LWF,66,0,5000
 124760,Christophe Janssens,LB,66,0,5000
 174113,Christopher Olivier,RB,66,0,5000
@@ -18144,7 +18036,46 @@ id,name,pos,ovr,img,price
 16964035,Tin Razak,GK,52,0,5000
 16964138,Tran Duc Duy,GK,52,0,5000
 187594,Pipat Thonkanya,CF,51,0,5000
-16936829,Kyle Hudlin,CF,66,0,5000
-16851,Nakajima Shoya,LWF,67,0,5000
 126133,Facundo Colidio,CF,74,0,5000
 153065,Alan Lescano,AMF,74,0,5000
+47002,Hakim Ziyech,RWF,74,0,5000
+131774,Higor Meritão,CMF,72,0,5000
+118302,Niclas Eliasson,RMF,73,0,5000
+159503,Chico da Costa,CF,71,0,5000
+153323,Renato Marques,CF,71,0,5000
+47470,Mayke,RB,73,0,5000
+131910,Ronald Lopes,CMF,72,0,5000
+127754,Fernando Sobral,CMF,72,0,5000
+122718,Cacá,CB,72,0,5000
+108654,Zé Ivaldo,CB,72,0,5000
+45958,Léo Vieira,GK,72,0,5000
+130506,Dylan Borrero,LWF,71,0,5000
+159779,Newton,CMF,70,0,5000
+60198,Guido Herrera,GK,75,0,5000
+115528,Vitão,CB,74,0,5000
+152597,Gabriel Xavier,CB,72,0,5000
+115056,Iago Borduchi,LB,72,0,5000
+61450,Everaldo,CF,72,0,5000
+132922,Walter Clar,LB,71,0,5000
+182268,Ryan Augusto,RB,70,0,5000
+123091,Igor Cariús,LB,70,0,5000
+103273,Walace,DMF,73,0,5000
+41517,Lucas Mugni,AMF,73,0,5000
+111388,Neris,CB,72,0,5000
+138522,Calebe,RWF,70,0,5000
+133376,Bruno Gomes,DMF,72,0,5000
+133237,Bruno Duarte,CF,72,0,5000
+126883,Andrew,GK,73,0,5000
+46611,Matheus Dória,CB,73,0,5000
+141109,Braian Aguirre,RB,72,0,5000
+58792,Willian Oliveira,DMF,72,0,5000
+136031,Antonio Galeano,RWF,71,0,5000
+185529,Franco Rossi,CF,70,0,5000
+138175,Marco Moreno,CB,70,0,5000
+103350,Yago Felipe,CMF,71,0,5000
+144150,Alejo Véliz,CF,73,0,5000
+123788,Johan Carbonero,LWF,74,0,5000
+122283,Adonis Frías,CB,75,0,5000
+103651,David Terans,SS,75,0,5000
+106631,Rodinei,RB,73,0,5000
+140619,Vanderlan,LB,72,0,5000
