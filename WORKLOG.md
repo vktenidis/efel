@@ -408,3 +408,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 8 Δεκεμβρίου 2026 · efel-prod230 · Σημαίες εθνικότητας (Claude)
 - `assets/flags/<iso>.webp`: 138 σημαίες σε 96×96 WebP από το flag-icons (MIT, βλ. `assets/flags/LICENSE.txt`), μόνο όσες χρειάζονται. `NAT_CODE`: όνομα pesdb → κωδικός (Αγγλία/Σκωτία/Ουαλία/Β. Ιρλανδία ξεχωριστά, Κόσοβο xk).
 - Κάρτα EFEL: σημαία σε κύκλο στη δεξιά πλευρά, απέναντι από το σήμα συλλόγου. Στοιχεία παίκτη: σημαία δίπλα στην εθνικότητα.
+
+## 8 Δεκεμβρίου 2026 · efel-prod232 · Ibrahim Maza 75 / 29.000 (Claude)
+- Screenshot παιχνιδιού από τον Billy: Ibrahim Maza AMF 75, 29.000 GP (ο κατάλογος είχε 71 / 13.000 από την ανάγνωση των βίντεο). Διόρθωση σε βάση (players), `standard.json`, `supabase/players.csv`.
