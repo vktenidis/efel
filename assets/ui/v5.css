@@ -2136,3 +2136,13 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 #view[data-route="paper"] .pcols.solo{grid-template-columns:1fr}
 #view[data-route="paper"] .pcols.solo > div{border-left:0;padding-left:0}
 @media(max-width:600px){#view[data-route="paper"] .pbriefs{grid-template-columns:1fr}}
+/* efel-prod211: ιστορίες μεταγραφών */
+.nc[data-act="story"],.feed li[data-act="story"]{cursor:pointer}
+.nc[data-act="story"] .nc-b::after{content:"Διάβασε την ιστορία ›";display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--gold,#f5c542)}
+.story-box{max-width:560px}
+.story{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line,#2a3443)}
+.story:first-of-type{border-top:0}
+.story-k{display:flex;align-items:center;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+.story h3{margin:4px 0 6px;font-size:19px}
+.story p{margin:0;line-height:1.55}
+@media (max-width:520px){.story{grid-template-columns:1fr;justify-items:center;text-align:left}.story-b{width:100%}}
