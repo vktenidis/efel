@@ -1318,8 +1318,9 @@ function vMarket(){
     f.g&&GNAME[f.g],f.pos,
     pmin!=null&&`Τιμή ≥ ${pmin.toLocaleString('el-GR')} εκατ. €`,
     pmax!=null&&`Τιμή ≤ ${pmax.toLocaleString('el-GR')} εκατ. €`,
-    omin!=null&&`OVR ≥ ${omin}`,omax!=null&&`OVR ≤ ${omax}`
+    omin!=null&&`OVR ≥ ${omin}`,omax!=null&&`OVR ≤ ${omax}`,f.nat,...(f.skills||[])
   ].filter(Boolean);
+  const PXD=loadPX(),hasPX=Object.keys(PXD).length>0;
   const SL=shortSet();let rows=S.cat.filter(p=>{const o=ownerOf(p.id);
     if(!o&&!p.disc&&p.ovr<(cfg().minOvr||0)&&!SL.has(p.id)&&!S.bids.some(b=>b.pid===p.id))return false;
     if(!o&&!p.disc&&!(Number(p.gp)>0))return false;
@@ -1329,6 +1330,7 @@ function vMarket(){
     if(f.tier&&tierKey(p.price)!==f.tier)return false;
     if(pmin!=null&&euros(p.price)<pmin*1e6)return false;if(pmax!=null&&euros(p.price)>pmax*1e6)return false;
     if(omin!=null&&(p.efhubBase??p.ovr)<omin)return false;if(omax!=null&&(p.efhubBase??p.ovr)>omax)return false;
+    if(f.nat&&PXD[p.id]?.n!==f.nat)return false;if(f.skills?.length&&!f.skills.every(k=>PXD[p.id]?.s?.includes(k)))return false;
     if(f.av==='short'&&!SL.has(p.id))return false;if(f.av==='free'&&o)return false;if(f.av==='human'&&!(o&&!o.is_auto))return false;if(f.av==='auto'&&!(o&&o.is_auto))return false;if(f.av==='mine'&&!(o&&mt&&o.id===mt.id))return false;
     if(f.afford&&!o&&p.price>free)return false;return true});
   const so={ovr:(a,b)=>(b.efhubBase??b.ovr)-(a.efhubBase??a.ovr)||b.price-a.price,pdesc:(a,b)=>b.price-a.price||b.ovr-a.ovr,pasc:(a,b)=>a.price-b.price||b.ovr-a.ovr,value:(a,b)=>(b.ovr/b.price)-(a.ovr/a.price)||b.ovr-a.ovr,name:(a,b)=>a.name.localeCompare(b.name)}[f.sort]||null;
@@ -1367,7 +1369,9 @@ function vMarket(){
     <label>έως (εκατ. €)<input id="fpmax" type="number" min="0" step="0.1" value="${esc(f.pmax)}" placeholder="π.χ. 80"></label>
     <label>OVR από<input id="fomin" type="number" min="40" max="99" value="${esc(f.omin)}" placeholder="π.χ. 75"></label>
     <label>έως<input id="fomax" type="number" min="40" max="99" value="${esc(f.omax)}"></label>
+    ${hasPX?`<label>Εθνικότητα<select id="fnat"><option value="">Όλες</option>${pxNations().map(x=>`<option value="${esc(x)}" ${f.nat===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
    </div>
+   ${hasPX?`<div class="fskills"><div class="small"><b>Skills</b> · διάλεξε ένα ή περισσότερα· βγαίνουν παίκτες που τα έχουν όλα${(f.skills||[]).length?` · <button class="lnk" data-act="fskill" data-id="">καθαρισμός</button>`:''}</div><div class="fchips">${pxSkills().map(k=>`<button class="fchip ${(f.skills||[]).includes(k)?'on':''}" aria-pressed="${(f.skills||[]).includes(k)}" data-act="fskill" data-id="${esc(k)}">${esc(k)}</button>`).join('')}</div><p class="small muted" style="margin:4px 0 0">Εθνικότητα και skills προέρχονται από το pesdb και μπορεί να έχουν λάθη. Έλεγξε την κάρτα στο παιχνίδι πριν κάνεις προσφορά.</p></div>`:''}
    </details>
    <div class="fgrid market-sort">
     <label>Διαθεσιμότητα<select id="fav">${[['free','Μόνο ελεύθεροι'],['all','Όλοι'],['short','★ Λίστα παρακολούθησης'],['human','Σε managers'],['auto','Σε αυτόματους συλλόγους'],['mine','Οι δικοί μου']].map(([v,l])=>`<option value="${v}" ${f.av===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -1476,12 +1480,13 @@ const A={
       run:()=>w(()=>rpc('efel_release',{p_player:npid(pid)}),'Αποδεσμεύτηκε')})},
   offer(pid){A.offerM(pid)},
   ftier(k){S.mf.tier=k||'';S.mf.offset=0;render(true)},
+  fskill(k){const a=new Set(S.mf.skills||[]);if(!k)a.clear();else if(a.has(k))a.delete(k);else a.add(k);S.mf.skills=[...a];S.mf.offset=0;render(true)},
   fview(v){S.mf.view=v;render(true)},
   retryLoad(){return loadAll()},
   /* prod125: η σελίδα αλλάζει χωρίς να σε πετάει στην αναζήτηση· από την κάτω μπάρα πας στην αρχή των αποτελεσμάτων */
   fpage(i,el){const bottom=!!el?.closest('.pager-bottom');S.mf.offset=Math.max(0,Number(i)||0);render(true);if(bottom)$('#mres')?.scrollIntoView({block:'start'})},
   fsearch(){const q=$('#fq');if(q)S.mf.q=q.value;S.mf.offset=0;S.mfPending=false;render(true);$('#fq')?.blur();$('#mres')?.scrollIntoView({block:'start',behavior:'smooth'})},
-  freset(){S.mf={...S.mf,q:'',g:'',pos:'',tier:'',pmin:'',pmax:'',omin:'',omax:'',av:'free',sort:'pdesc',afford:false,offset:0};S.mfPending=false;render(true)},
+  freset(){S.mf={...S.mf,nat:'',skills:[],q:'',g:'',pos:'',tier:'',pmin:'',pmax:'',omin:'',omax:'',av:'free',sort:'pdesc',afford:false,offset:0};S.mfPending=false;render(true)},
   closeOffer(){S.offerFor=null;render(true)},
   sendOffer(){const mt=myTeam(),pid=S.offerFor,o=ownerOf(pid),eur=readEuros('ogp'),swap=$('#oswap').value||null;
     if(!o||eur===null)return;const g=eur/EUR_PER_UNIT;if(!g&&!swap)return toast('Βάλε ποσό ή παίκτη σε ανταλλαγή');
@@ -1670,7 +1675,7 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='fq'){e.preven
 document.addEventListener('change',e=>{const t=e.target;if(/^(pr|fp)_/.test(t.id||'')&&t.closest('.proofbtn')){const f=t.files?.[0],sp=t.closest('.proofbtn').querySelector('span');t.closest('.proofbtn').classList.toggle('ok',!!f);if(sp)sp.innerHTML=f?'📷 ✓ Έτοιμο':'📷 Screenshot <b>*</b>'}});
 document.addEventListener('change',e=>{if(e.target.id==='simHuman')S.simHuman=e.target.checked;if(e.target.id==='avf'){const f=e.target.files[0];if(!f)return;if(f.size>2e6)return toast('Η φωτογραφία πρέπει να είναι έως 2MB');const P=S.prof?.[S.me]||{},path=`${S.me}/avatar-${Date.now()}.${f.type.split('/')[1]||'jpg'}`;toast('Ανέβασμα…');
     sb.storage.from('avatars').upload(path,f,{upsert:true,contentType:f.type}).then(({error})=>{if(error)return toast('Δεν ανέβηκε: '+error.message);const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;closeM();
-      w(()=>rpc('efel_update_profile',{p_name:'',p_efname:P.efootball_name||'',p_platform:P.platform||'',p_contact:P.contact||'',p_avatar:url}),'Η φωτογραφία σου ανέβηκε')})}if(e.target.id==='fsel'&&S.lu){S.lu.f=e.target.value;S.lu.dirty=1;S.sel=null;render(true)}{const M={fg:'g',fpos:'pos',fpmin:'pmin',fpmax:'pmax',fomin:'omin',fomax:'omax',fsort:'sort',fav:'av'};if(M[e.target.id]){S.mf[M[e.target.id]]=e.target.value;S.mf.offset=0;mfPend()}if(e.target.id==='faff'){S.mf.afford=e.target.checked;mfPend()}}});
+      w(()=>rpc('efel_update_profile',{p_name:'',p_efname:P.efootball_name||'',p_platform:P.platform||'',p_contact:P.contact||'',p_avatar:url}),'Η φωτογραφία σου ανέβηκε')})}if(e.target.id==='fsel'&&S.lu){S.lu.f=e.target.value;S.lu.dirty=1;S.sel=null;render(true)}{const M={fnat:'nat',fg:'g',fpos:'pos',fpmin:'pmin',fpmax:'pmax',fomin:'omin',fomax:'omax',fsort:'sort',fav:'av'};if(M[e.target.id]){S.mf[M[e.target.id]]=e.target.value;S.mf.offset=0;mfPend()}if(e.target.id==='faff'){S.mf.afford=e.target.checked;mfPend()}}});
 document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches('.market-filters'))S.mf.filters=event.target.open;if(event.target.matches('.scout-drawer'))S.scoutOpen=event.target.open},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.office-bubble:popover-open')&&!$('#ov').hidden)closeM()});
@@ -4066,7 +4071,10 @@ const NAT_GR={Afghanistan:'Αφγανό',Albania:'Αλβανό',Algeria:'Αλγ�
 const POS_GR={GK:'τερματοφύλακα',CB:'κεντρικό αμυντικό',LB:'αριστερό μπακ',RB:'δεξί μπακ',DMF:'αμυντικό χαφ',CMF:'κεντρικό χαφ',AMF:'επιθετικό μέσο',LMF:'αριστερό χαφ',RMF:'δεξί χαφ',LWF:'αριστερό εξτρέμ',RWF:'δεξί εξτρέμ',SS:'δεύτερο επιθετικό',CF:'σέντερ φορ'};
 const LINE_GR={GK:'στην εστία',DEF:'στην άμυνα',MID:'στη μεσαία γραμμή',FWD:'στην επίθεση'};
 const LINE_ADJ={GK:'ασφαλή εστία',DEF:'ισχυρή άμυνα',MID:'δυνατή μεσαία γραμμή',FWD:'ισχυρή επίθεση'};
-let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod211').then(d=>{PX=d||{}}).catch(()=>{})}return PX}
+let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod211').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&location.hash.startsWith('#market'))render(true)}).catch(()=>{})}return PX}
+let PXN=null,PXS=null;
+const pxNations=()=>PXN||(PXN=[...new Set(Object.values(PX||{}).map(x=>x.n).filter(Boolean))].sort((a,b)=>a.localeCompare(b)));
+const pxSkills=()=>PXS||(PXS=[...new Set(Object.values(PX||{}).flatMap(x=>x.s||[]))].sort((a,b)=>a.localeCompare(b)));
 /* άρθρο συλλόγου: οι ελληνικοί σύλλογοι που είναι αρσενικού γένους */
 const MASC_CLUB=/^(PAOK|ΠΑΟΚ|Olympiacos|Ολυμπιακός|Aris|Άρης|OFI|ΟΦΗ|Panathinaikos|Παναθηναϊκός|Atromitos|Ατρόμητος|Panionios|Πανιώνιος|Asteras|Αστέρας)/i;
 const cG=id=>MASC_CLUB.test(team(id)?.name||'')?'του':'της';
