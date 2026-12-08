@@ -11347,14 +11347,11 @@
     },
     "s125984": {
       "name": "Jens Cajuste",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Jens_Cajuste%2C_Lens_-_Reims_(12-05-2023)_(cropped).jpg?width=320",
-      "commonsFile": "Jens Cajuste, Lens - Reims (12-05-2023) (cropped).jpg",
-      "author": "Supporterhéninois",
-      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "source": "https://commons.wikimedia.org/wiki/File:Jens_Cajuste,_Lens_-_Reims_(12-05-2023)_(cropped).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s125984.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Jens Cajuste",
-      "wikidata": "Q42393774"
+      "restrictions": ""
     },
     "s107085": {
       "name": "Jerry St. Juste",
