@@ -2188,3 +2188,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pnl.pace.pace-round .pace-act{margin:6px 0 4px}
 .pnl.pace.pace-round .pace-act button:not(.ghost):not([disabled]){width:100%;min-height:54px;font:800 18px "Fira Sans";letter-spacing:.2px;background:#ffd56a;color:#1d1600;border:0;border-radius:12px}
 .pnl.pace.pace-round .pace-act button.ghost{width:100%;min-height:50px;font:700 16px "Fira Sans";color:#4cd28a;border-color:#4cd28a}
+/* 08/12: διαχειριστής, πάτημα εκ μέρους συλλόγου */
+button.pace-club{padding:0;background:transparent;cursor:pointer;min-height:0}
+button.pace-club:hover{opacity:1;border-color:#ffd56a}
+.pace-adm{margin:6px 0 0;color:#ffd56a}
