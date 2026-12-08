@@ -369,5 +369,5 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 8 Δεκεμβρίου 2026 · efel-prod218 · Φωτογραφία Tino Livramento (Claude)
 - Νέα φωτογραφία από τον Billy για τον Tino Livramento (`s144578-v3.webp`).
 
-## 8 Δεκεμβρίου 2026 · efel-prod219 · Φωτογραφία Joel Godoy (Claude)
-- Νέα φωτογραφία από τον Billy για τον Joel Godoy (`s169975.webp`), στη θέση της κάρτας με το γενικό πρόσωπο.
+## 8 Δεκεμβρίου 2026 · efel-prod219 · Φωτογραφίες Joel Godoy, Furuhashi Kyogo (Claude)
+- Νέα φωτογραφία από τον Billy για τον Joel Godoy (`s169975.webp`) και τον Furuhashi Kyogo (`s121750.webp`), στη θέση της κάρτας με το γενικό πρόσωπο.
