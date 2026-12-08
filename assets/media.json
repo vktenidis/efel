@@ -4581,14 +4581,11 @@
     },
     "s140230": {
       "name": "Kerem Aktürkoğlu",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Kerem_Akt%C3%BCrko%C4%9Flu_9_Fenerbah%C3%A7e_20260805_(11).JPG?width=320",
-      "commonsFile": "Kerem Aktürkoğlu 9 Fenerbahçe 20260805 (11).JPG",
-      "author": "User:Zafer",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Kerem_Akt%C3%BCrko%C4%9Flu_9_Fenerbah%C3%A7e_20260805_(11).JPG",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s140230.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Kerem Aktürkoğlu",
-      "wikidata": "Q97725322"
+      "restrictions": ""
     },
     "s133108": {
       "name": "Kevin Danso",
@@ -17654,14 +17651,11 @@
     },
     "s60365": {
       "name": "Rafael Delgado",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Rafael_Marcelo_Delgado.png?width=320",
-      "commonsFile": "Rafael Marcelo Delgado.png",
-      "author": "David Gabay from Argentina",
-      "license": "https://creativecommons.org/licenses/by-sa/2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Rafael_Marcelo_Delgado.png",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s60365.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Rafael Delgado",
-      "wikidata": "Q6097215"
+      "restrictions": ""
     },
     "s104054": {
       "name": "Raúl de Tomás",
