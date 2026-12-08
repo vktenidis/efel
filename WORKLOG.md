@@ -356,3 +356,8 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod215 · Ανακάλυψη ΠΑΟΚ: Djibril Coulibaly (Claude)
 - Φωτογραφία από τον Billy για το αίτημα 44 της ΠΑΟΚ: Djibril Coulibaly (`s174158`, CMF 69, 11.000 GP). Από την ίδια οθόνη σωστοί οι Xavier Mandza (CB 69, 11.000)· Zoumana Diallo (CF 65) GP 4.000 όπως στον κατάλογο.
+
+## 8 Δεκεμβρίου 2026 · efel-prod216 · Πρόσωπα στο κέντρο του κύκλου (Claude)
+- Έλεγχος όλων των δικών μας φωτογραφιών που φαίνονται στις κάρτες (ανακαλύψεις και τοπικές φωτογραφίες, όχι οι κάρτες του παιχνιδιού): 16 είχαν το πρόσωπο μικρό, ψηλά ή κομμένο. Νέο κάδρο 400×400 με το πρόσωπο στο κέντρο· όπου το πρόσωπο άγγιζε την άκρη, το κενό γεμίζει με θολό φόντο.
+- Ανακαλύψεις από τις αρχικές φωτογραφίες του Billy: Xavier Mandza, Pape Fall, Chamsedin Kouranfal. Από τα υπάρχοντα αρχεία: Abraham, Livramento, T. Adams, Ramsdale, Brobbey, Ajorque, Udol, Oosterwolde, F. Moura, Lasheen, Ihattaren, Colpani, de la Cruz.
+- Νέα ονόματα αρχείων (`s<id>-v2.webp`), γιατί η cache εικόνων του service worker κρατά τα παλιά URL.
