@@ -11914,14 +11914,11 @@
     },
     "s44636": {
       "name": "Luis Muriel",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/FWC_2018_-_Round_of_16_-_COL_v_ENG_-_Luis_Muriel.jpg?width=320",
-      "commonsFile": "FWC 2018 - Round of 16 - COL v ENG - Luis Muriel.jpg",
-      "author": "Voltmetro",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:FWC_2018_-_Round_of_16_-_COL_v_ENG_-_Luis_Muriel.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s44636.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Luis Muriel",
-      "wikidata": "Q1032597"
+      "restrictions": ""
     },
     "s120102": {
       "name": "Luis Sinisterra",
