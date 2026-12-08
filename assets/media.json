@@ -7595,14 +7595,11 @@
     },
     "s140306": {
       "name": "Cristian Medina",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Cristian_Medina%2C_2024_Summer_Olympics.jpg?width=320",
-      "commonsFile": "Cristian Medina, 2024 Summer Olympics.jpg",
-      "author": "Argentina.gob.ar",
-      "license": "https://creativecommons.org/licenses/by/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Cristian_Medina,_2024_Summer_Olympics.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s140306.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Cristian Medina",
-      "wikidata": "Q85713528"
+      "restrictions": ""
     },
     "s104710": {
       "name": "Dani Ceballos",
