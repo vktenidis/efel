@@ -328,3 +328,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Συγχρονίστηκαν `standard.json` (18.080 κάρτες) και `supabase/players.csv`.
 - Εκκρεμεί: οι 69άρες δεν καλύπτονται από τα βίντεο· 4 τιμές με μία μόνο ανάγνωση για έλεγχο στο παιχνίδι (Julian Hall 24.000;, Daniel Grimshaw και Fodé Doucouré 7.900;, Giorgi Guliashvili 7.300/7.500/7.900)· 29 ζεύγη διαφορετικών παικτών με ίδιο όνομα (Danilo, Luis Suárez, André Silva, Hugo, Marcinho κ.ά.) δεν ξεχωρίστηκαν και κρατούν τιμή καταλόγου.
 - Ανακαλύψεις (Billy 8/12): το screenshot από το παιχνίδι (Μεταγραφές, με τιμή και rating) είναι πλέον υποχρεωτικό· το link του pesdb μένει προαιρετικό για αυτόματο ID. Έλεγχος και στη βάση (`supabase/49_scout_screenshot_required.sql`, `efel_scout_request`) και στη φόρμα· νέο κείμενο στους κανόνες.
+
+## 8 Δεκεμβρίου 2026 · efel-prod210 · Ανακάλυψη Barcelona: Nordine Kandil (Claude)
+- Φωτογραφία από τον Billy για το αίτημα 40 της Barcelona: Nordine Kandil (`s147635`, LMF 69, 7.500 GP). Τα στοιχεία του καταλόγου επιβεβαιώθηκαν με το screenshot του παιχνιδιού, όπως και των Ilyes Housni (CF 67, 5.300) και Yanis Kouini (GK 59, 3.000) από την ίδια οθόνη.
