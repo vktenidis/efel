@@ -1351,12 +1351,9 @@
     },
     "s144578": {
       "name": "Tino Livramento",
-      "path": "assets/players/s144578-v2.webp",
-      "commonsFile": "Tino Livramento 07112026 (3).jpg",
-      "author": "Timmy96",
-      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Tino_Livramento_07112026_(3).jpg",
-      "changes": "Resized and converted to WebP. Display crop. 08/12/2026: νέο κάδρο με το πρόσωπο στο κέντρο του κύκλου.",
+      "path": "assets/players/s144578-v3.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Tino Livramento 07112026 (3).jpg",
       "restrictions": ""
     },

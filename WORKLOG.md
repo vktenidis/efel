@@ -365,3 +365,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 8 Δεκεμβρίου 2026 · efel-prod217 · Καλύτερες φωτογραφίες για 6 παίκτες (Claude)
 - Νέες φωτογραφίες από τον Billy (πορτρέτα) για Brian Brobbey, Tyler Adams, Matthieu Udol, Nicolás de la Cruz, Chamsedin Kouranfal, Tammy Abraham, αντί για τα θολά κάδρα από Wikimedia (`s<id>-v3.webp`).
 - 43 κάρτες 70+ έδειχναν σκέτο περίγραμμα (`efel-placeholder`): οι 41 νέοι από τα βίντεο και οι Colidio, Lescano. Μπήκαν στο `assets/efhub-card-ids.json`, ώστε να δείχνουν την κάρτα του παιχνιδιού· αν το efootballhub δεν έχει εικόνα, μένει το περίγραμμα.
+
+## 8 Δεκεμβρίου 2026 · efel-prod218 · Φωτογραφία Tino Livramento (Claude)
+- Νέα φωτογραφία από τον Billy για τον Tino Livramento (`s144578-v3.webp`).
