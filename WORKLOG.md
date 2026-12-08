@@ -350,3 +350,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod213 · Ανακάλυψη ΠΑΟΚ: Sato Ryunosuke (Claude)
 - Φωτογραφία από τον Billy για το αίτημα 41 της ΠΑΟΚ: Sato Ryunosuke (`s160612`, SS 69, 9.000 GP· σωστός στον κατάλογο, επιβεβαιώθηκε με screenshot του παιχνιδιού).
+
+## 8 Δεκεμβρίου 2026 · efel-prod214 · Νέα φωτογραφία Wilfred Ndidi (Claude)
+- Φωτογραφία από τον Billy για τον Wilfred Ndidi (`s114961`, Barcelona): τοπικό αρχείο 400×400 WebP αντί για τη μικρογραφία του Wikimedia Commons.
