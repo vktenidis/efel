@@ -39010,13 +39010,11 @@
     },
     "s110645": {
       "name": "Issa Diop",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Issa_Diop_%282018-04-21%29.jpg?width=320",
-      "commonsFile": "Issa Diop (2018-04-21).jpg",
-      "author": "Gaillac",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Issa_Diop_(2018-04-21).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
-      "reviewStatus": "commons_football_context_match"
+      "path": "assets/players/s110645.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
+      "identity": "Issa Diop",
+      "restrictions": ""
     },
     "s130308": {
       "name": "Sean Johnson",
