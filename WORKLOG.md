@@ -374,3 +374,8 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod220 · Φωτογραφία Andréas Hountondji (Claude)
 - Νέα φωτογραφία από τον Billy για τον Andréas Hountondji (`s134424.webp`).
+
+## 8 Δεκεμβρίου 2026 · efel-prod221 · Εθνικότητα και skills στην κάρτα παίκτη, 3 φωτογραφίες (Claude)
+- Στα στοιχεία παίκτη: γραμμή «Εθνικότητα» και κουμπί «Skills (N)» που ανοίγει αναδυόμενο με τη λίστα και σημείωση ότι τα skills (pesdb.net) μπορεί να είναι λάθος. Εμφανίζονται μόνο όταν υπάρχουν δεδομένα στο `assets/player-extra.json`.
+- Το `player-extra.json` φορτώνει με την εκκίνηση, ώστε να υπάρχει και στο πρώτο άνοιγμα κάρτας.
+- Νέες φωτογραφίες από τον Billy: Malcom (`s16878336.webp`), Milton Delgado (`s168983.webp`), Luis Quiñones (`s106267.webp`).
