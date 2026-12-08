@@ -2163,3 +2163,17 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .px-skills{margin:10px 0 4px}
 .px-skills .fan-trigger{font-weight:700}
 .px-note{margin:10px 0 0}
+
+/* efel-prod228: έκτακτο πρωτοσέλιδου και αρχείο φύλλων */
+.pflash{margin:0 0 14px;padding:12px 14px;border:2px solid #d4202a;border-radius:10px;background:linear-gradient(135deg,#3a0d12,#1a0c10);box-shadow:0 0 0 3px #d4202a22}
+.pflash-k{display:inline-block;background:#d4202a;color:#fff;font-weight:900;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-right:8px;animation:pflash 1.6s ease-in-out infinite}
+.pflash b{font-size:1.15rem;color:#fff}
+.pflash p{margin:8px 0 0;line-height:1.45;color:#f2dcdc}
+@keyframes pflash{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pflash-k{animation:none}}
+.parchive{margin:18px 0 8px;padding-top:12px;border-top:1px dashed #4a6178}
+.parchive h4{margin:0 0 8px}
+.parch-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid #3a5068;border-radius:10px;background:#101d2a;color:inherit;cursor:pointer}
+.parch-item span{font-size:.8rem;color:#9fb3c6}
+.parch-item b{font-size:1rem}
+.paper-old .card.paper{margin:0}
