@@ -2146,3 +2146,15 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .story h3{margin:4px 0 6px;font-size:19px}
 .story p{margin:0;line-height:1.55}
 @media (max-width:520px){.story{grid-template-columns:1fr;justify-items:center;text-align:left}.story-b{width:100%}}
+/* efel-prod212: μενού θέσης στο γήπεδο */
+.slot-menu{max-width:520px}
+.slot-menu-g{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.slotpos-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 12px}
+.slotpos-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#2a3443);background:rgba(255,255,255,.04);color:inherit;min-height:0}
+.slotpos-b b{font-size:18px;letter-spacing:.03em}
+.slotpos-b small{font-size:11.5px;opacity:.75;line-height:1.3}
+.slotpos-b.on{border-color:#2fd05a;background:rgba(47,208,90,.12);box-shadow:inset 0 0 0 1px #2fd05a}
+.slotpos-b.on b::after{content:" ✓";color:#2fd05a}
+.slotpos .sq-pick-h small{font-weight:400;opacity:.7;margin-left:6px}
+.slot-menu-a{gap:8px;flex-wrap:wrap}
+@media (max-width:520px){.slot-menu-g{grid-template-columns:1fr;justify-items:center}.slot-menu-g>div:last-child{width:100%}}
