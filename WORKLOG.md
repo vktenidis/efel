@@ -411,3 +411,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod232 · Ibrahim Maza 75 / 29.000 (Claude)
 - Screenshot παιχνιδιού από τον Billy: Ibrahim Maza AMF 75, 29.000 GP (ο κατάλογος είχε 71 / 13.000 από την ανάγνωση των βίντεο). Διόρθωση σε βάση (players), `standard.json`, `supabase/players.csv`.
+
+## 8 Δεκεμβρίου 2026 · efel-prod233 · Φωτογραφίες Krejčí, Szymański, Cajuste (Claude)
+- Νέες φωτογραφίες από τον Billy: Ladislav Krejčí (`s132344.webp`), Sebastian Szymański (`s132059.webp`), Jens Cajuste (`s125984.webp`).
