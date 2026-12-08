@@ -2158,3 +2158,8 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .slotpos .sq-pick-h small{font-weight:400;opacity:.7;margin-left:6px}
 .slot-menu-a{gap:8px;flex-wrap:wrap}
 @media (max-width:520px){.slot-menu-g{grid-template-columns:1fr;justify-items:center}.slot-menu-g>div:last-child{width:100%}}
+
+/* efel-prod221: skills (pesdb) στην κάρτα παίκτη */
+.px-skills{margin:10px 0 4px}
+.px-skills .fan-trigger{font-weight:700}
+.px-note{margin:10px 0 0}
