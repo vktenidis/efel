@@ -369,5 +369,5 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 8 Δεκεμβρίου 2026 · efel-prod218 · Φωτογραφία Tino Livramento (Claude)
 - Νέα φωτογραφία από τον Billy για τον Tino Livramento (`s144578-v3.webp`).
 
-## 8 Δεκεμβρίου 2026 · efel-prod219 · Φωτογραφίες Joel Godoy, Furuhashi Kyogo, Frank Onyeka, Josh King (Claude)
-- Νέα φωτογραφία από τον Billy για τον Joel Godoy (`s169975.webp`) τον Furuhashi Kyogo (`s121750.webp`), τον Frank Onyeka (`s120452.webp`) και τον Josh King (`s168293.webp`), στη θέση της κάρτας με το γενικό πρόσωπο.
+## 8 Δεκεμβρίου 2026 · efel-prod219 · Φωτογραφίες Joel Godoy, Furuhashi Kyogo, Frank Onyeka, Josh King, Kassoum Ouattara (Claude)
+- Νέα φωτογραφία από τον Billy για τον Joel Godoy (`s169975.webp`) τον Furuhashi Kyogo (`s121750.webp`), τον Frank Onyeka (`s120452.webp`), τον Josh King (`s168293.webp`) και τον Kassoum Ouattara (`s157030.webp`), στη θέση της κάρτας με το γενικό πρόσωπο.

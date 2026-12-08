@@ -28914,14 +28914,11 @@
     },
     "s157030": {
       "name": "Kassoum Ouattara",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Kassoum_Ouattara%2C_AS_Monaco%2C_2025_(cropped).jpg?width=320",
-      "commonsFile": "Kassoum Ouattara, AS Monaco, 2025 (cropped).jpg",
-      "author": "Sebalston",
-      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "source": "https://commons.wikimedia.org/wiki/File:Kassoum_Ouattara,_AS_Monaco,_2025_(cropped).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s157030.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Kassoum Ouattara",
-      "wikidata": "Q118353095"
+      "restrictions": ""
     },
     "s116324": {
       "name": "Keegan Rosenberry",
