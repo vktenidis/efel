@@ -9308,14 +9308,11 @@
     },
     "s132059": {
       "name": "Sebastian Szymański",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastian_Szyma%C5%84ski_2019.jpg?width=320",
-      "commonsFile": "Sebastian Szymański 2019.jpg",
-      "author": "Антон Зайцев",
-      "license": "https://creativecommons.org/licenses/by-sa/3.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Sebastian_Szyma%C5%84ski_2019.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s132059.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Sebastian Szymański",
-      "wikidata": "Q25935553"
+      "restrictions": ""
     },
     "s107481": {
       "name": "Seko Fofana",
@@ -39644,6 +39641,14 @@
       "author": "Φωτογραφία από τον διοργανωτή",
       "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "discovery": true
+    },
+    "s132344": {
+      "name": "Ladislav Krejčí",
+      "path": "assets/players/s132344.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
+      "identity": "Ladislav Krejčí",
+      "restrictions": ""
     }
   },
   "clubs": {
