@@ -436,3 +436,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Billy: ο κανόνας «μένει η χαμηλότερη κάρτα» ισχύει για τον **ίδιο παίκτη** με δύο εκδόσεις (π.χ. Son 83/78, Maza 75/71). **Διαφορετικοί παίκτες με το ίδιο όνομα** μένουν και οι δύο στον κατάλογο.
 - Έλεγχος των αναγνώσεων των βίντεο (`clusters.json`): 29 κάρτες του καταλόγου είχαν δύο αναγνώσεις. Οι περισσότερες είναι εκδόσεις του ίδιου παίκτη. Διορθώσεις: Claudinho (CMF) 74 / 22.000 (είχε πάρει τιμές του Claudinho RB 70), Ilan Kebbal θέση AMF (κάρτα 71), Juan Rodríguez (CB 72) 14.000, Killian Sardella 18.000.
 - Συνώνυμοι που υπάρχουν στο παιχνίδι αλλά λείπουν από τον κατάλογο (χρειάζονται ID): Claudinho RB 70 (9.800), Gabriel Pereira CB 74 (20.000), Alan Franco 74 (15.000), Arthur CMF 76 (32.000), Leonardo CF 70 (7.500), Pedro Henrique CB 72 (14.000) και CF 71 (8.000), Rodrigues CB 73 (14.000).
+
+## 9 Δεκεμβρίου 2026 · efel-prod238 · Φωτογραφίες Salvio, Merentiel, Delgado, Aktürkoğlu (Claude)
+- Νέες φωτογραφίες από τον Billy: Eduardo Salvio (`s41083.webp`), Miguel Merentiel (`s118157.webp`), Rafael Delgado (`s60365.webp`), Kerem Aktürkoğlu (`s140230.webp`).
