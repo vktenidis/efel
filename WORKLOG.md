@@ -371,3 +371,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod219 · Φωτογραφίες Joel Godoy, Furuhashi Kyogo, Frank Onyeka, Josh King, Kassoum Ouattara, Issa Diop, Yussuf Poulsen, Luis Muriel, Cristian Medina (Claude)
 - Νέα φωτογραφία από τον Billy για τον Joel Godoy (`s169975.webp`) τον Furuhashi Kyogo (`s121750.webp`), τον Frank Onyeka (`s120452.webp`), τον Josh King (`s168293.webp`), τον Kassoum Ouattara (`s157030.webp`), τον Issa Diop (`s110645.webp`), τον Yussuf Poulsen (`s105057.webp`), τον Luis Muriel (`s44636.webp`) και τον Cristian Medina (`s140306.webp`), στη θέση της κάρτας με το γενικό πρόσωπο.
+
+## 8 Δεκεμβρίου 2026 · efel-prod220 · Φωτογραφία Andréas Hountondji (Claude)
+- Νέα φωτογραφία από τον Billy για τον Andréas Hountondji (`s134424.webp`).
