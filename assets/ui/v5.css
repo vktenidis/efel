@@ -2183,3 +2183,8 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .e5d-flag img{width:100%;height:100%;object-fit:cover;display:block}
 .kv b.nat-b,.nat-b{display:flex;align-items:center;gap:8px}
 .nat-flag{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+/* 08/12: «Ολοκλήρωσα τις προσφορές μου» πάνω πάνω στην αρχική */
+.pnl.pace.pace-round{border:2px solid #ffd56a;background:linear-gradient(180deg,#2a2410,#14202c 70%);box-shadow:0 0 0 3px #ffd56a22;margin-bottom:12px}
+.pnl.pace.pace-round .pace-act{margin:6px 0 4px}
+.pnl.pace.pace-round .pace-act button:not(.ghost):not([disabled]){width:100%;min-height:54px;font:800 18px "Fira Sans";letter-spacing:.2px;background:#ffd56a;color:#1d1600;border:0;border-radius:12px}
+.pnl.pace.pace-round .pace-act button.ghost{width:100%;min-height:50px;font:700 16px "Fira Sans";color:#4cd28a;border-color:#4cd28a}
