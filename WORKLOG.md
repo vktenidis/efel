@@ -353,3 +353,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod214 · Νέα φωτογραφία Wilfred Ndidi (Claude)
 - Φωτογραφία από τον Billy για τον Wilfred Ndidi (`s114961`, Barcelona): τοπικό αρχείο 400×400 WebP αντί για τη μικρογραφία του Wikimedia Commons.
+
+## 8 Δεκεμβρίου 2026 · efel-prod215 · Ανακάλυψη ΠΑΟΚ: Djibril Coulibaly (Claude)
+- Φωτογραφία από τον Billy για το αίτημα 44 της ΠΑΟΚ: Djibril Coulibaly (`s174158`, CMF 69, 11.000 GP). Από την ίδια οθόνη σωστοί οι Xavier Mandza (CB 69, 11.000)· Zoumana Diallo (CF 65) GP 4.000 όπως στον κατάλογο.
