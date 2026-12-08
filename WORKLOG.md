@@ -347,3 +347,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Ομαλές μεταβάσεις: όταν αλλάζει σχηματισμός ή μετακινούνται παίκτες, οι κάρτες γλιστρούν στη νέα θέση (FLIP με Web Animations, όχι με prefers-reduced-motion).
 - Βάση: `efel_save_squad(p_f, p_xi, p_bench, p_pos default null)` με τους νέους σχηματισμούς και έλεγχο θέσεων (`supabase/50_formations_slot_pos.sql`)· οι παλιές σελίδες συνεχίζουν να αποθηκεύουν.
 - Ελέγχθηκε με Playwright (390/1440, κάρτες και PES): 5-2-1-2, LB→CB, αποθήκευση με p_pos, χωρίς σφάλματα σελίδας.
+
+## 8 Δεκεμβρίου 2026 · efel-prod213 · Ανακάλυψη ΠΑΟΚ: Sato Ryunosuke (Claude)
+- Φωτογραφία από τον Billy για το αίτημα 41 της ΠΑΟΚ: Sato Ryunosuke (`s160612`, SS 69, 9.000 GP· σωστός στον κατάλογο, επιβεβαιώθηκε με screenshot του παιχνιδιού).
