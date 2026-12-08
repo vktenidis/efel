@@ -36411,14 +36411,10 @@
     },
     "s133435": {
       "name": "Simon Ngapandouetnbu",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Lens_-_Marseille_%2803-02-2021%29_29.jpg?width=320",
-      "commonsFile": "Lens - Marseille (03-02-2021) 29.jpg",
-      "author": "Supporterhéninois",
-      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Lens_-_Marseille_(03-02-2021)_29.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
-      "identity": "Wikidata Q72044205",
-      "reviewStatus": "candidate_needs_identity_review"
+      "path": "assets/players/s133435.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (08/12/2026): κάδρο προσώπου, 400×400 WebP.",
+      "discovery": true
     },
     "s134782": {
       "name": "Sontje Hansen",

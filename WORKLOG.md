@@ -331,3 +331,4 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 8 Δεκεμβρίου 2026 · efel-prod210 · Ανακάλυψη Barcelona: Nordine Kandil (Claude)
 - Φωτογραφία από τον Billy για το αίτημα 40 της Barcelona: Nordine Kandil (`s147635`, LMF 69, 7.500 GP). Τα στοιχεία του καταλόγου επιβεβαιώθηκαν με το screenshot του παιχνιδιού, όπως και των Ilyes Housni (CF 67, 5.300) και Yanis Kouini (GK 59, 3.000) από την ίδια οθόνη.
+- Ανακάλυψη Manchester United: φωτογραφία για τον Simon Ngapandouetnbu (`s133435`, GK 69, 9.000 GP· στο παιχνίδι υπάρχουν δύο ίδιες κάρτες 69/9.000, Καμερούν και Montpellier, στον κατάλογο μία). Από την ίδια οθόνη: W. Ndollo Bille GP 3.800→3.600 (αξία λίγκας μένει στο κατώτατο).
