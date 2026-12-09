@@ -765,6 +765,7 @@ function matchHTML(id){const m=S.allMatches.find(x=>x.id===id);if(!m)return '';c
     const club=team(id),uid=club?.manager;
     return `<div class="match-manager"><small>${i?'Φιλοξενούμενος':'Γηπεδούχος'}</small>${uid?mgrLine(uid):`<span>${club?.is_auto?'Αυτόματος σύλλογος':'Χωρίς manager'}</span>`}</div>`;
   }).join('')}</div>
+  <div class="row tc-row" style="gap:8px;justify-content:center;margin:6px 0 8px">${[m.home,m.away].map(id=>(team(id)?.roster||[]).length?`<button class="ghost sm" data-act="teamCheck" data-id="${esc(id)}">Έλεγχος ομάδας · ${esc(team(id).abbr||tname(id))}</button>`:'').join('')}</div>
   ${fin?`<p style="text-align:center;margin:4px 0 8px;font-weight:700">${m.hs>m.as?tname(m.home)+' νίκησε':m.hs<m.as?tname(m.away)+' νίκησε':'Ισοπαλία'}</p>`:''}
   ${opM?`<div class="note small" style="margin:6px 0">Αντίπαλος: ${mgrLine(opM)}${opP.efootball_name?` · eFootball: <b>${esc(opP.efootball_name)}</b>`:''}${opP.contact?` · ${esc(opP.contact)}`:''}</div>`:''}
   <table class="cmp"><tbody>
@@ -817,6 +818,7 @@ function teamHTML(id){const t=team(id);if(!t)return '';const st=standings(t.leag
   ${!t.is_auto?friendlyProgress(t):''}
   <div class="req-in-card">${reqBlock(t)}</div>
   ${myTeam()&&t.manager&&t.manager!==S.me?`<button class="ghost" data-act="thread" data-id="${esc(t.manager)}">Μήνυμα στον manager</button>`:''}
+  ${(t.roster||[]).length?`<button class="ghost" data-act="teamCheck" data-id="${esc(t.id)}">Έλεγχος ομάδας</button>`:''}
   ${top.length?`<h4 class="club-heading">Πιο ακριβοί παίκτες</h4><div class="top-values">${top.map(p=>`<button class="value-player" data-act="pinfo" data-id="${esc(p.id)}"><span class="pos ${grp(p.pos)}">${esc(p.pos)}</span><strong>${esc(p.name)}</strong><span title="${exactMoney(p.price)}">${euroLabel(p.price)}</span></button>`).join('')}</div>`:''}
   <h4 class="club-heading">Αποτελέσματα</h4>${ms.length?`<div class="club-results">${ms.map(({m,info})=>clubResult(m,id,info)).join('')}</div>`:'<p class="small muted">Κανένας αγώνας ακόμα.</p>'}
   ${nxt?`<p class="small muted">Επόμενος αγώνας · ${nxt.tagreed?fmtDT(nxt.tagreed):'Αναμονή ώρας'} · ${tlink(nxt.home===id?nxt.away:nxt.home)} <button class="ghost" data-act="mcard" data-id="${nxt.id}">Καρτέλα αγώνα</button></p>`:''}
@@ -4231,7 +4233,8 @@ lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
   const L=S.lu,sel=S.sel;return `<div class="pitch big club4 cards">${FORM[L.f].map(([pos0,x,y],i)=>{const pos=slotPos(L,i);const id=L.xi[i],p=id?pl(id):null,bad=p&&grp(p.pos)!==grp(pos);
     return `<button class="${p?'pcs':'slot e'} ${bad?'bad':''} ${sel&&sel.k==='x'&&sel.i===i?'sel':''}" style="left:${x}%;top:${pcY(y)}%" data-act="slot" data-id="${i}" ${p?`data-drag-pid="${esc(p.id)}" data-drag-name="${esc(p.name)}"`:''} aria-label="${pos}${p?': '+esc(p.name):''}">${p?pitchCard(p,pos,pcW(true)):`<b>+</b><span>Κενό</span><i>${pos}</i>`}</button>`}).join('')}</div>`}}
 /* efel-prod261 (Billy 9/12): «Έλεγχος ομάδας». Σχεδόν ολόκληρη οθόνη με το γήπεδο του συλλόγου, αλλά με τις πρωτότυπες κάρτες του eFootball
-   (όπως φαίνονται στο παιχνίδι) αντί για τις κάρτες της EFEL, για να ελέγχει ο manager ότι έχει στο παιχνίδι τις σωστές. Πάνω αριστερά το κουμπί
+   (όπως φαίνονται στο παιχνίδι) αντί για τις κάρτες της EFEL, για να ελέγχει ο manager ότι έχει στο παιχνίδι τις σωστές. Ανοίγει για τη δική του
+   ομάδα από την Ενδεκάδα, και για κάθε ομάδα από την καρτέλα ομάδας και την καρτέλα αγώνα (για να βλέπει αν ο αντίπαλος παίζει με τις σωστές κάρτες). Πάνω αριστερά το κουμπί
    «Αλλαγές» ανοίγει πλαίσιο με τους αναπληρωματικούς και το υπόλοιπο ρόστερ, πάλι σε πρωτότυπες κάρτες. Αν η κάρτα του efHUB δεν φορτώσει,
    μπαίνει η δική μας μικρογραφία (sprite) ή το πρόσωπο. */
 function origMini(p,w){const st=STANDARD_CARD_DISPLAY[p.id],id=st?st.cardId:(EFHUB_IDS.has(p.id)?String(p.id).slice(1):null),h=Math.round(w*17/12),ok=id!=null&&/^\d+$/.test(String(id));
@@ -4249,7 +4252,7 @@ function teamCheckHTML(mt){const L=S.lu&&S.lu.t===mt.id?S.lu:getLU(mt),mob=windo
      ${bench.length?`<div class="tc-grid">${bench.map(sub).join('')}</div>`:'<p class="small muted">Δεν έχεις ορίσει αναπληρωματικούς.</p>'}
      ${rest.length?`<div class="tc-subs-h"><b>Υπόλοιπο ρόστερ</b></div><div class="tc-grid">${rest.map(sub).join('')}</div>`:''}</div>
    </div></div>`}
-A.teamCheck=function(){const mt=myTeam();if(!mt)return;openM(teamCheckHTML(mt))};
+A.teamCheck=function(id){const mt=id?team(id):myTeam();if(!mt)return;openM(teamCheckHTML(mt))};
 A.tcSubs=function(){const b=$('#ov .tc-subs'),t=$('#ov .tc-subs-btn');if(!b)return;b.hidden=!b.hidden;t?.setAttribute('aria-expanded',String(!b.hidden))};
 pitchToggle=function(){const s=pitchStyle();return `<span class="ptog" role="group" aria-label="Εμφάνιση γηπέδου"><button class="${s==='pes'?'on':''}" data-act="pstyle" data-id="pes">PES</button><button class="${s==='faces'?'on':''}" data-act="pstyle" data-id="faces">Κάρτες</button></span>`};
 /* efel-prod257 (Billy 8/12): ιστορίες μεταγραφών. Πάτημα σε νέο μεταγραφής ή ανακάλυψης ανοίγει καρτέλα με την κάρτα και 3 προτάσεις.
