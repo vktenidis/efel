@@ -1534,14 +1534,11 @@
     },
     "s154109": {
       "name": "Mohanad Lasheen",
-      "path": "assets/players/s154109-v2.webp",
-      "commonsFile": "Mohanad_Lasheen_Argentina_v_Egypt_7_July_2026-196.jpg",
-      "author": "Bryan Berlin",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Mohanad_Lasheen_Argentina_v_Egypt_7_July_2026-196.jpg",
-      "changes": "Resized and converted to WebP. Display crop. 08/12/2026: νέο κάδρο με το πρόσωπο στο κέντρο του κύκλου.",
+      "path": "assets/players/s154109-v3.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP. Ο παίκτης κόπηκε από το αρχικό φόντο και μπήκε σε ενιαίο φόντο EFEL (σκούρο μπλε).",
       "identity": "Mohanad Lasheen",
-      "restrictions": "personality"
+      "restrictions": ""
     },
     "s127802": {
       "name": "Mohamed Ihattaren",
@@ -1556,14 +1553,11 @@
     },
     "s84040189": {
       "name": "Mohanad Lasheen",
-      "path": "assets/players/s154109.webp",
-      "commonsFile": "Mohanad_Lasheen_Argentina_v_Egypt_7_July_2026-196.jpg",
-      "author": "Bryan Berlin",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Mohanad_Lasheen_Argentina_v_Egypt_7_July_2026-196.jpg",
-      "changes": "Resized and converted to WebP. Display crop.",
+      "path": "assets/players/s154109-v3.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP. Ο παίκτης κόπηκε από το αρχικό φόντο και μπήκε σε ενιαίο φόντο EFEL (σκούρο μπλε).",
       "identity": "Mohanad Lasheen",
-      "restrictions": "personality"
+      "restrictions": ""
     },
     "s44840": {
       "name": "Virgil van Dijk",
