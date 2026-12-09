@@ -2119,7 +2119,7 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pitch.cards .pc-pos small{font:700 10px/1 "Fira Sans",sans-serif;color:#ffd0d0;letter-spacing:0}
 .pitch.club4.cards{aspect-ratio:4/5;height:auto;max-height:none}
 @media (max-width:760px){
-  .pitch.club4.cards{height:min(54vh,128vw);width:100%;aspect-ratio:auto}
+  .pitch.club4.cards{height:min(68vh,150vw);width:100%;aspect-ratio:auto}
 }
 @media (max-width:560px){
   .pitch.cards .pc-pos{font-size:12px;padding:2px 5px;border-radius:5px}
@@ -2252,3 +2252,5 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .pnl.kick-banner{display:flex;align-items:center;gap:10px;border:1px solid #ffd56a88;background:linear-gradient(90deg,#2a2410,#14202c);margin-bottom:12px}
 .kick-banner>div{flex:1;display:flex;flex-direction:column;gap:2px}.kick-banner b{color:#ffd56a;font-size:16px}
 @media(max-width:480px){.kmoney{display:none}.kickoff h2{font-size:24px}.kickoff .kbig{font-size:32px}.khero{flex-direction:column;text-align:center}}
+/* 09/12: οι κάρτες του γηπέδου μικραίνουν όσο χρειάζεται για να μη συμπίπτουν (fitPitchCards) */
+.pitch.cards .pcs>.pcx,.pitch.cards .pcs>.pc-pos{zoom:var(--pcz,1)}

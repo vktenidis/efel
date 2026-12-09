@@ -5326,14 +5326,11 @@
     },
     "s83998298": {
       "name": "Yves Bissouma",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Bissouma_2018.jpg?width=320",
-      "commonsFile": "Bissouma 2018.jpg",
-      "author": "James Boyes from UK",
-      "license": "https://creativecommons.org/licenses/by/2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Bissouma_2018.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s83998298.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Yves Bissouma",
-      "wikidata": "Q22683033"
+      "restrictions": ""
     },
     "s84000956": {
       "name": "Aaron Wan-Bissaka",
@@ -9137,14 +9134,11 @@
     },
     "s126415": {
       "name": "Reinildo Mandava",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Reinildo_Mandava_(cropped).jpg?width=320",
-      "commonsFile": "Reinildo Mandava (cropped).jpg",
-      "author": "Werner100359",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Reinildo_Mandava_(cropped).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s126415.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Reinildo Mandava",
-      "wikidata": "Q24451748"
+      "restrictions": ""
     },
     "s153210": {
       "name": "Renato Veiga",
@@ -12300,14 +12294,11 @@
     },
     "s124026": {
       "name": "Morten Frendrup",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Morten_Frendrup%2C_FC_Salzburg_gegen_Br%C3%B8ndby_IF_(Championsleague_Play_off_Hinspiel_17._August_2021).jpg?width=320",
-      "commonsFile": "Morten Frendrup, FC Salzburg gegen Brøndby IF (Championsleague Play off Hinspiel 17. August 2021).jpg",
-      "author": "Werner100359",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Morten_Frendrup,_FC_Salzburg_gegen_Br%C3%B8ndby_IF_(Championsleague_Play_off_Hinspiel_17._August_2021).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s124026.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Morten Frendrup",
-      "wikidata": "Q52158000"
+      "restrictions": ""
     },
     "s127322": {
       "name": "Mykhailo Mudryk",
@@ -39647,6 +39638,14 @@
       "author": "Φωτογραφία από τον διοργανωτή",
       "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Gastón Verón",
+      "restrictions": ""
+    },
+    "s108726": {
+      "name": "Mauro Pittón",
+      "path": "assets/players/s108726.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
+      "identity": "Mauro Pittón",
       "restrictions": ""
     }
   },
