@@ -565,7 +565,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod238').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod239').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -600,8 +600,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod238').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod238').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod239').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod239').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});loadPX();
   }
   return cataloguePromise;
@@ -699,7 +699,7 @@ function ask(o){S.pend=o.run;const p=pl(o.pid);const amount=n=>n!=null&&Number.i
 const SN={speed:'Speed',acceleration:'Acceleration',finishing:'Finishing',lowPass:'Low Pass',dribbling:'Dribbling',physicalContact:'Physical Contact',defensiveAwareness:'Defensive Awareness',stamina:'Stamina',gkAwareness:'GK Awareness',gkCatching:'GK Catching',gkParrying:'GK Parrying',gkReflexes:'GK Reflexes',gkReach:'GK Reach',jump:'Jump'};
 const plink=pid=>`<button class="lnk" data-act="pinfo" data-id="${esc(pid)}">${esc(pl(pid).name)}${dupTag(pid)}</button>`;
 function pcardHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid);
-  return `<div class="pcard">${efelCard(pid,130)}<div class="o"><small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${academyTag(p)}${legendTags(pid)}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div></div>`}
+  return `<div class="pcard">${efelCard(pid,130)}<div class="o"><small>${esc(p.pos)}</small></div><h3>${esc(p.name)}</h3><div class="s">${d?esc(d.ps)+' · ':''}${o?esc(o.name):'Ελεύθερος'}${academyTag(p)}${legendTags(pid)}</div><div class="s">Αξία EFEL ${leagueMoney(p.price)}</div>${formLine(pid)}</div>`}
 function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),mt=myTeam(),r=o&&(o.roster||[]).find(x=>x.pid===pid);
   const season=cfg().phase==='season'&&buyOpen();let act='';
   const sg=sagaOf(pid);
@@ -737,7 +737,7 @@ const FORM={'4-4-2':[['GK',50,90],['LB',16,70],['CB',38,74],['CB',61,74],['RB',8
  '5-2-2-1':[['GK',50,90],['LB',12,66],['CB',30,70],['CB',50,70],['CB',69,70],['RB',87,66],['DMF',38,50],['DMF',61,50],['LMF',20,34],['RMF',80,34],['CF',50,16]],
  '5-2-1-2':[['GK',50,90],['LB',12,66],['CB',30,70],['CB',50,70],['CB',69,70],['RB',87,66],['DMF',38,50],['DMF',61,50],['AMF',50,34],['CF',38,16],['CF',61,16]],
  '3-5-2':[['GK',50,90],['CB',26,74],['CB',50,77],['CB',74,74],['LMF',10,46],['DMF',34,56],['AMF',50,38],['DMF',66,56],['RMF',90,46],['CF',38,17],['CF',62,17]]};
-/* efel-prod238 (Billy 8/12): οι 15 σχηματισμοί του eFootball (θέσεις από τα screenshots του παιχνιδιού)· το 3-5-2 μένει μόνο για παλιές ενδεκάδες.
+/* efel-prod239 (Billy 8/12): οι 15 σχηματισμοί του eFootball (θέσεις από τα screenshots του παιχνιδιού)· το 3-5-2 μένει μόνο για παλιές ενδεκάδες.
    Κάθε θέση της ενδεκάδας αλλάζει μέσα στην ίδια γραμμή (π.χ. LB → CB), όπως στο Position Settings του παιχνιδιού· αποθηκεύεται στο lineup.pos. */
 const FORM_GAME=['4-4-2','4-3-3','4-3-2-1','4-3-1-2','4-2-3-1','4-2-1-3','4-1-4-1','4-1-2-3','3-4-3','3-2-4-1','3-2-3-2','3-1-4-2','5-3-2','5-2-2-1','5-2-1-2'];
 const POS_LINE={GK:['GK'],DEF:['LB','CB','RB'],MID:['LMF','DMF','CMF','AMF','RMF'],FWD:['LWF','SS','CF','RWF']};
@@ -1757,7 +1757,7 @@ function badges(uid){const out=[],mt=S.all.find(t=>t.manager===uid);if(!mt)retur
   const allPaid=S.all.flatMap(t=>(t.roster||[]).map(r=>({t,r}))).sort((a,b)=>b.r.paid-a.r.paid)[0];if(allPaid&&allPaid.t.id===mt.id)out.push(['💰','Μεταγραφή-ρεκόρ']);
   const t=(S.archive||[]).filter(a=>a.manager_id===uid&&a.position===1).length;if(t)out.push(['🏆',t+(t>1?' τίτλοι':' τίτλος')]);
   return out}
-/* efel-prod238 (Billy 8/12): η καριέρα μετρά από την πραγματική έναρξη της λίγκας (5/12)· οι αναθέσεις της δοκιμαστικής περιόδου δεν φαίνονται */
+/* efel-prod239 (Billy 8/12): η καριέρα μετρά από την πραγματική έναρξη της λίγκας (5/12)· οι αναθέσεις της δοκιμαστικής περιόδου δεν φαίνονται */
 const CAREER_FROM=Date.parse('2026-12-05T12:00:00Z');
 function careerHTML(uid){const h=(S.mgrHist||[]).filter(x=>x.user_id===uid&&Date.parse(x.started_at)>=CAREER_FROM).sort((a,b)=>Date.parse(a.started_at)-Date.parse(b.started_at)),b=badges(uid);
   return `<div class="small muted" style="margin:10px 0 4px">Καριέρα</div><div class="ros">${h.map(x=>`<div><span>${crest(team(sid(x.club_id)),16)} ${tname(sid(x.club_id))}</span><span class="muted small">από ${new Date(x.started_at).toLocaleDateString('el-GR')}${x.ended_at?' ως '+new Date(x.ended_at).toLocaleDateString('el-GR'):' · σήμερα'}${x.end_reason==='relegated'?' · <b class="cL">υποβιβασμός · απόλυση</b>':''}</span></div>`).join('')||'<div class="muted small">—</div>'}</div>
@@ -1814,7 +1814,7 @@ function paperFront(){const f=S.paperFront;if(!f||!f.head)return null;const n=Da
   if(f.from&&n<Date.parse(f.from))return null;if(f.until&&n>=Date.parse(f.until))return null;return f}
 function paperFrontHTML(f){const t=f.club!=null?team(sid(f.club)):null,ph=/^[a-z0-9-]+\.webp$/.test(f.photo||'')?f.photo:'transfers.webp';
   return `${paperFlashHTML(f.flash)}<img class="paper-photo" src="assets/ui/${ph}" alt="Φωτογραφία πρωτοσέλιδου"><div class="pkicker">${esc(f.kicker||'Αποκλειστικό')}</div><div class="pheadrow">${t?crest(t,46):''}<h1 class="headline">${esc(f.head)}</h1>${t?crest(t,46):''}</div><div class="particle">${(Array.isArray(f.body)?f.body:[]).map((x,i)=>`<p${i?'':' class="lead"'}>${esc(x)}</p>`).join('')}</div>`}
-/* efel-prod238 (Billy 8/12): «έκτακτο» πάνω στο πρωτοσέλιδο (paper_front.flash = {kicker, head, text}) χωρίς να χάνεται το άρθρο,
+/* efel-prod239 (Billy 8/12): «έκτακτο» πάνω στο πρωτοσέλιδο (paper_front.flash = {kicker, head, text}) χωρίς να χάνεται το άρθρο,
    και αρχείο με τα προηγούμενα φύλλα (config.paper_archive = [{no, date, front, briefs}]). */
 function paperFlashHTML(x){if(!x||!x.head)return '';return `<div class="pflash"><span class="pflash-k">${esc(x.kicker||'Έκτακτο')}</span><b>${esc(x.head)}</b>${x.text?`<p>${esc(x.text)}</p>`:''}</div>`}
 function paperArchiveHTML(){const L=(S.paperArchive||[]).slice().sort((a,b)=>(b.no||0)-(a.no||0));if(!L.length)return '';
@@ -2206,7 +2206,7 @@ function renderHeader(){const mt=myTeam(),c=cfg();
   $('#gpchip').textContent=mt?euroLabel(S.fin?.free??mt.budget):'—';
   updateBell();}
 /* prod115: σκόρερ, Χρυσή Μπάλα, πιο δραστήριοι, club legends, Hall of Fame */
-S.mscor=[];S.top=[];S.awards=[];S.legends=[];S.lives=[];
+S.mscor=[];S.top=[];S.awards=[];S.legends=[];S.lives=[];S.form=[];
 /* prod116: live μετάδοση — «Παίζω live», σήμα LIVE, προβολή μέσα στην εφαρμογή */
 function liveOf(kind,id){return (S.lives||[]).filter(x=>String(kind==='f'?x.friendly_id:x.match_id)===String(id).replace(/^s/,''))}
 function liveEmbed(url){try{const u=new URL(url),h=u.hostname.replace(/^www\.|^m\./,''),parts=u.pathname.split('/').filter(Boolean),host=location.hostname||'localhost';
@@ -2221,8 +2221,15 @@ function liveBox(kind,id,fin,mine){const L=liveOf(kind,id);let h='';
 async function loadHonours(){if(!sb)return;
   try{const {data,error}=await sb.from('match_scorers').select('match_id,club_id,player_id,goals').limit(2000);S.scorOK=!error;if(!error)S.mscor=data||[]}catch(e){S.scorOK=false}
   try{S.top=(await rpc('efel_top_scorers'))||[]}catch(e){S.top=[]}
+  try{S.form=(await rpc('efel_form_all'))||[]}catch(e){S.form=[]}
   try{const {data}=await sb.from('season_awards').select('season_no,kind,club_id,player_id,manager_id,value,amount').order('season_no',{ascending:false});S.awards=data||[]}catch(e){}
   try{const {data}=await sb.from('club_legends').select('player_id,club_id,reason,season_no');S.legends=data||[]}catch(e){}}
+/* Φόρμα παικτών (53_player_form.sql): βασικός και σκόρερ στους τελευταίους αγώνες πρωταθλήματος· οι αυτόματοι πληρώνουν παραπάνω */
+function formOf(pid){const id=String(pid).replace(/^s/,'');return (S.form||[]).find(f=>String(f.player_id)===id&&f.pct>0)||null}
+function formWhy(f){return `βασικός σε ${f.starts} από τους ${f.played} τελευταίους αγώνες πρωταθλήματος${f.goals?`, ${f.goals} γκολ`:''}`}
+function formTag(pid){const f=formOf(pid);return f?` <span class="tag form-tag" title="Φόρμα +${f.pct}%: ${esc(formWhy(f))}">🔥 Φόρμα +${f.pct}%</span>`:''}
+function formDot(pid){const f=formOf(pid);return f?` <i class="form-dot" title="Φόρμα +${f.pct}%">🔥+${f.pct}%</i>`:''}
+function formLine(pid){const f=formOf(pid);return f?`<div class="s form-line">🔥 <b>Φόρμα +${f.pct}%</b> · ${esc(formWhy(f))}. Οι αυτόματοι σύλλογοι πληρώνουν έως ${f.pct}% παραπάνω για αυτόν.</div>`:''}
 function isLegend(pid,cid){const id=String(pid).replace(/^s/,'');return (S.legends||[]).some(l=>String(l.player_id)===id&&String(l.club_id)===String(cid).replace(/^s/,''))}
 function legendTags(pid){const id=String(pid).replace(/^s/,'');const L=(S.legends||[]).filter(l=>String(l.player_id)===id),G=(S.awards||[]).filter(a=>a.kind==='golden_ball'&&String(a.player_id)===id);
   return L.map(l=>` <span class="tag legend-tag">Club legend · ${esc(tname(sid(l.club_id)))}</span>`).join('')+G.map(a=>` <span class="tag gb-tag">Χρυσή Μπάλα ${a.season_no}</span>`).join('')}
@@ -2362,7 +2369,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod238')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod239')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -2450,7 +2457,7 @@ function scoutAct(p){const mt=myTeam(),o=ownerOf(p.id),c=cfg(),draft=c.phase!=='
   return `<button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" title="${!o&&!draft?'Ελεύθερος: αγοράζεται όταν ανοίξει η μεταγραφική':''}">Κάρτα ${ico('chev')}</button>`}
 function ownTag(p){const o=ownerOf(p.id);return o?`<span class="own">${crest(o,16)} ${esc(o.abbr||o.name)}</span>`:'<span class="own fr">Ελεύθερος</span>'}
 function scoutRow(p){return `<div class="srow">${starBtn(p.id)}<button class="cbtn sface" data-act="pinfo" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${faceImg(p,52)}</button>
-  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${academyTag(p)}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>OVR</small><b>${p.efhubBase??p.ovr}</b></span></div>${ownTag(p)}</div>
+  <div class="s-n"><button class="lnk nm" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}${dupTag(p.id)}</button>${academyTag(p)}${formTag(p.id)}<div class="s-m"><span class="posb ${grp(p.pos)}">${esc(p.pos)}</span><span class="ovrb"><small>OVR</small><b>${p.efhubBase??p.ovr}</b></span></div>${ownTag(p)}</div>
   <div class="s-v"><div class="v1">${ico('coins')}<span><small>EFEL</small>${leagueMoney(p.price)}</span></div></div>
   <div class="s-a">${scoutAct(p)}</div></div>`}
 function topTarget(rows){const mt=myTeam(),saved=shortSet();const eligible=rows.filter(p=>p.ovr&&!(mt&&ownerOf(p.id)?.id===mt.id));return eligible.filter(p=>saved.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||eligible[0]}
@@ -2747,7 +2754,7 @@ function benchInit(mt){const xi=new Set(S.lu.xi.filter(Boolean)),ids=(mt.roster|
   return order.slice(0,12)}
 function benchSync(mt){const L=S.lu,xi=new Set(L.xi.filter(Boolean)),ids=new Set((mt.roster||[]).map(r=>r.pid));L.bench=(L.bench||[]).filter(id=>ids.has(id)&&!xi.has(id)).slice(0,12)}
 function squadRow(mt,p,num,kind){const r=rosterRow(mt,p.id),z=grp(p.pos),sel=S.sel&&S.sel.k==='b'&&S.sel.pid===p.id;
-  return `<div class="sqr ${sel?'sel':''}"><button class="squad-drag" data-drag-pid="${esc(p.id)}" aria-label="Σύρε τον παίκτη ${esc(p.name)}" title="Σύρε για αλλαγή θέσης">⋮⋮</button><button class="sqb" data-act="bench" data-id="${esc(p.id)}"><span class="sqn" style="--zc:${ZC[z]}">${num}</span><span class="sqp">${esc(p.pos)}</span><span class="sqm">${esc(p.name)}</span><span class="sqo">${p.efhubBase??p.ovr}</span>${condArrow(r)}</button><button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" aria-label="Κάρτα ${esc(p.name)}">Κάρτα</button></div>`}
+  return `<div class="sqr ${sel?'sel':''}"><button class="squad-drag" data-drag-pid="${esc(p.id)}" aria-label="Σύρε τον παίκτη ${esc(p.name)}" title="Σύρε για αλλαγή θέσης">⋮⋮</button><button class="sqb" data-act="bench" data-id="${esc(p.id)}"><span class="sqn" style="--zc:${ZC[z]}">${num}</span><span class="sqp">${esc(p.pos)}</span><span class="sqm">${esc(p.name)}${formDot(p.id)}</span><span class="sqo">${p.efhubBase??p.ovr}</span>${condArrow(r)}</button><button class="sbtn sm" data-act="pinfo" data-id="${esc(p.id)}" aria-label="Κάρτα ${esc(p.name)}">Κάρτα</button></div>`}
 squadBench=function(mt){const L=S.lu;if(!L.bench)L.bench=benchInit(mt);benchSync(mt);
   const xi=L.xi.map((id,i)=>id?{p:pl(id),i}:null).filter(Boolean).sort((a,b)=>ZORD(FORM[L.f][a.i][0])-ZORD(FORM[L.f][b.i][0])||FORM[L.f][a.i][2]-FORM[L.f][b.i][2]||FORM[L.f][a.i][1]-FORM[L.f][b.i][1]),inXI=new Set(L.xi.filter(Boolean)),bench=L.bench.map(pl);
   const res=(mt.roster||[]).map(r=>r.pid).filter(id=>!inXI.has(id)&&!L.bench.includes(id)).map(pl).sort((a,b)=>ZORD(a.pos)-ZORD(b.pos)||b.ovr-a.ovr);
@@ -3516,7 +3523,7 @@ const ASTX=(()=>{
   const nm=()=>esc(PERS.name()),pick=a=>a[Math.floor(Math.random()*a.length)];
   function money(){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');const f=astFin()||{};
     return say(`${pick([`Κάτσε να σου ανοίξω τα οικονομικά, ${nm()}, ένα λεπτό…`,`Για να δω το ταμείο… Ορίστε, ${nm()}:`,`Ένα λεπτό να βρω τα χαρτιά της διοίκησης… Λοιπόν:`])}<br>Ελεύθερα: <b>${exactMoney(f.free??mt.budget)}</b><br>Σε προσφορές: ${exactMoney(f.in_bids||0)} · Σε προτάσεις: ${exactMoney(f.in_offers||0)} · Απόθεμα ρόστερ: ${exactMoney(f.reserve||0)}`,[['Οικονομικά',()=>go('club:finance')]])}
-  /* efel-prod238 (Billy 8/12): ο Μάκης εξηγεί. «Τι είναι / πώς λειτουργεί / γιατί / εξήγησε» για βασικά θέματα απαντιούνται εδώ,
+  /* efel-prod239 (Billy 8/12): ο Μάκης εξηγεί. «Τι είναι / πώς λειτουργεί / γιατί / εξήγησε» για βασικά θέματα απαντιούνται εδώ,
      με τα πραγματικά νούμερα της λίγκας και του συλλόγου· ό,τι δεν καλύπτεται πάει στον έξυπνο βοηθό. */
   const EXQ=K('τι ειναι','τι σημαινει','τι ειναι το','τι ειναι η','τι ειναι οι','πως λειτουργει','πως λειτουργουν','πως δουλευει','πως δουλευουν','πως γινεται','εξηγησε','εξηγησε μου','εξηγηση','γιατι','τι ισχυει','πως παιρνω','πως κανω','πως παει','τι γινεται σε','τι γινεται αν','τι γινεται οταν','τι γινεται με','ποιοι ειναι οι κανονες','κανονας','κανονες','δεν καταλαβαινω','δεν καταλαβα','τι παιζει με','ti einai','giati','pos leitourgei','eksigise','explain','what is','why');
   const isExplain=t=>has(t,EXQ);
@@ -3939,7 +3946,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod238" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod239" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -3954,7 +3961,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod238" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod238" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod239" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod239" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);
@@ -4078,7 +4085,7 @@ document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLI
    2) τα κουμπιά ενεργειών απενεργοποιούνται με ένδειξη.
    Δεν φαίνονται όσα ο server δίνει μόνο στον ίδιο τον manager (κρυφές προσφορές, ειδοποιήσεις, μηνύματα). */
 const VA_MSG='Προβολή ως σύλλογος: μόνο ανάγνωση, η ενέργεια δεν εκτελέστηκε. Γύρνα «Ως διαχειριστής» για κανονική χρήση.';
-const VA_READ=new Set(['efel_finance','efel_schedule','efel_window_dates','efel_top_scorers','efel_levels','efel_saga_view','efel_pace_status','efel_emergency_list','efel_vapid_public','efel_seen','efel_admin_identities','efel_notifications_read','efel_push_subscribe','efel_push_unsubscribe','efel_admin_act_as']);
+const VA_READ=new Set(['efel_form_all','efel_trophy_cabinet','efel_finance','efel_schedule','efel_window_dates','efel_top_scorers','efel_levels','efel_saga_view','efel_pace_status','efel_emergency_list','efel_vapid_public','efel_seen','efel_admin_identities','efel_notifications_read','efel_push_subscribe','efel_push_unsubscribe','efel_admin_act_as']);
 const VA_BLOCK=new Set(['accept','bid','bidAsk','unbid','buy','clause','counter','release','renew','offer','offerM','sendOffer','scout','scoutSend','scoutWithdraw','sagaBid','sagaBidGo','sagaChoose','sagaOut','emGo','emSign','frNew','frSlots','slot','slot2','slotEdit','pick','sqPick','save','autoLU','bench','editScore','postMatch','cpNew','cpDefend','fbNew','leaveAsk','rq','paceGo','paceVote','reopen','confirmAct','actConfirm']);
 S.viewAs=null;S.vaAct=null;
 /* 06/12 (Claude) · διακόπτης «Ενέργειες ως σύλλογος» (supabase/42_admin_act_as.sql): μόνο αν τον ανοίξει ρητά ο διαχειριστής,
@@ -4130,19 +4137,19 @@ lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
   const L=S.lu,sel=S.sel;return `<div class="pitch big club4 cards">${FORM[L.f].map(([pos0,x,y],i)=>{const pos=slotPos(L,i);const id=L.xi[i],p=id?pl(id):null,bad=p&&grp(p.pos)!==grp(pos);
     return `<button class="${p?'pcs':'slot e'} ${bad?'bad':''} ${sel&&sel.k==='x'&&sel.i===i?'sel':''}" style="left:${x}%;top:${pcY(y)}%" data-act="slot" data-id="${i}" ${p?`data-drag-pid="${esc(p.id)}" data-drag-name="${esc(p.name)}"`:''} aria-label="${pos}${p?': '+esc(p.name):''}">${p?pitchCard(p,pos,pcW(true)):`<b>+</b><span>Κενό</span><i>${pos}</i>`}</button>`}).join('')}</div>`}}
 pitchToggle=function(){const s=pitchStyle();return `<span class="ptog" role="group" aria-label="Εμφάνιση γηπέδου"><button class="${s==='pes'?'on':''}" data-act="pstyle" data-id="pes">PES</button><button class="${s==='faces'?'on':''}" data-act="pstyle" data-id="faces">Κάρτες</button></span>`};
-/* efel-prod238 (Billy 8/12): ιστορίες μεταγραφών. Πάτημα σε νέο μεταγραφής ή ανακάλυψης ανοίγει καρτέλα με την κάρτα και 3 προτάσεις.
+/* efel-prod239 (Billy 8/12): ιστορίες μεταγραφών. Πάτημα σε νέο μεταγραφής ή ανακάλυψης ανοίγει καρτέλα με την κάρτα και 3 προτάσεις.
    Εθνικότητα και skills από το assets/player-extra.json ({"s<id>":{"n":"Cameroon","s":["Double Touch",…]}}), όταν υπάρχει. */
 const NAT_GR={'Côte d\'Ivoire':'Ιβοριανό','Malaysia':'Μαλαισιανό','Cabo Verde':'Πρασινοακρωτηριανό','Syria':'Σύρο','The Gambia':'Γκαμπιανό','IR Iran':'Ιρανό','United Arab Emirates':'Εμιρατιανό','Mauritania':'Μαυριτανό','Uganda':'Ουγκαντέζο','Malta':'Μαλτέζο','Thailand':'Ταϊλανδό','Azerbaijan':'Αζέρο','Moldova':'Μολδαβό','Guatemala':'Γουατεμαλτέκο','Dominican Republic':'Δομινικανό','Tanzania':'Τανζανό','Madagascar':'Μαδαγασκαριανό','Philippines':'Φιλιππινέζο','Luxembourg':'Λουξεμβούργιο','El Salvador':'Σαλβαδοριανό','Vietnam':'Βιετναμέζο','Turkmenistan':'Τουρκμένο','Bangladesh':'Μπαγκλαντεσιανό','Palestine':'Παλαιστίνιο','Latvia':'Λετονό','Andorra':'Ανδορρανό','India':'Ινδό','Lithuania':'Λιθουανό','Trinidad and Tobago':'Τρινιδαδιανό',Afghanistan:'Αφγανό',Albania:'Αλβανό',Algeria:'Αλγερινό',Angola:'Αγκολέζο',Argentina:'Αργεντινό',Armenia:'Αρμένιο',Australia:'Αυστραλό',Austria:'Αυστριακό',Belgium:'Βέλγο',Benin:'Μπενινέζο',Bolivia:'Βολιβιανό','Bosnia and Herzegovina':'Βόσνιο',Brazil:'Βραζιλιάνο',Bulgaria:'Βούλγαρο','Burkina Faso':'Μπουρκινέζο',Cameroon:'Καμερουνέζο',Canada:'Καναδό','Cape Verde':'Πρασινοακρωτηριανό',Chile:'Χιλιανό',China:'Κινέζο','China PR':'Κινέζο',Colombia:'Κολομβιανό',Congo:'Κονγκολέζο','DR Congo':'Κονγκολέζο','Congo DR':'Κονγκολέζο','Costa Rica':'Κοσταρικανό',Croatia:'Κροάτη',Cyprus:'Κύπριο','Czech Republic':'Τσέχο',Czechia:'Τσέχο',Denmark:'Δανό',Ecuador:'Ισημερινό',Egypt:'Αιγύπτιο',England:'Άγγλο',Estonia:'Εσθονό',Finland:'Φινλανδό',France:'Γάλλο',Gabon:'Γκαμπονέζο',Gambia:'Γκαμπιανό',Georgia:'Γεωργιανό',Germany:'Γερμανό',Ghana:'Γκανέζο',Greece:'Έλληνα',Guinea:'Γουινέο','Guinea-Bissau':'Γουινέο',Haiti:'Αϊτινό',Honduras:'Ονδουρανό',Hungary:'Ούγγρο',Iceland:'Ισλανδό',Indonesia:'Ινδονήσιο',Iran:'Ιρανό',Iraq:'Ιρακινό',Ireland:'Ιρλανδό','Republic of Ireland':'Ιρλανδό',Israel:'Ισραηλινό',Italy:'Ιταλό','Ivory Coast':'Ιβοριανό',"Côte d'Ivoire":'Ιβοριανό',Jamaica:'Τζαμαϊκανό',Japan:'Ιάπωνα',Jordan:'Ιορδανό',Kazakhstan:'Καζάχο',Kenya:'Κενυάτη',Korea:'Νοτιοκορεάτη','Korea Republic':'Νοτιοκορεάτη','South Korea':'Νοτιοκορεάτη',Kosovo:'Κοσοβάρο',Mali:'Μαλιανό',Mexico:'Μεξικανό',Montenegro:'Μαυροβούνιο',Morocco:'Μαροκινό',Mozambique:'Μοζαμβικανό',Netherlands:'Ολλανδό','New Zealand':'Νεοζηλανδό',Nigeria:'Νιγηριανό','North Macedonia':'Βορειομακεδόνα','Northern Ireland':'Βορειοϊρλανδό',Norway:'Νορβηγό',Panama:'Παναμέζο',Paraguay:'Παραγουανό',Peru:'Περουβιανό',Poland:'Πολωνό',Portugal:'Πορτογάλο',Qatar:'Καταριανό',Romania:'Ρουμάνο',Russia:'Ρώσο','Saudi Arabia':'Σαουδάραβα',Scotland:'Σκωτσέζο',Senegal:'Σενεγαλέζο',Serbia:'Σέρβο',Slovakia:'Σλοβάκο',Slovenia:'Σλοβένο','South Africa':'Νοτιοαφρικανό',Spain:'Ισπανό',Suriname:'Σουριναμέζο',Sweden:'Σουηδό',Switzerland:'Ελβετό',Togo:'Τογκολέζο',Tunisia:'Τυνήσιο',Turkey:'Τούρκο','Türkiye':'Τούρκο',Ukraine:'Ουκρανό','United States':'Αμερικανό',USA:'Αμερικανό',Uruguay:'Ουρουγουανό',Uzbekistan:'Ουζμπέκο',Venezuela:'Βενεζουελάνο',Wales:'Ουαλό',Zambia:'Ζάμπιο',Zimbabwe:'Ζιμπάμπουε'};
 const POS_GR={GK:'τερματοφύλακα',CB:'κεντρικό αμυντικό',LB:'αριστερό μπακ',RB:'δεξί μπακ',DMF:'αμυντικό χαφ',CMF:'κεντρικό χαφ',AMF:'επιθετικό μέσο',LMF:'αριστερό χαφ',RMF:'δεξί χαφ',LWF:'αριστερό εξτρέμ',RWF:'δεξί εξτρέμ',SS:'δεύτερο επιθετικό',CF:'σέντερ φορ'};
 const LINE_GR={GK:'στην εστία',DEF:'στην άμυνα',MID:'στη μεσαία γραμμή',FWD:'στην επίθεση'};
 const LINE_ADJ={GK:'ασφαλή εστία',DEF:'ισχυρή άμυνα',MID:'δυνατή μεσαία γραμμή',FWD:'ισχυρή επίθεση'};
-/* efel-prod238 (Billy 8/12): σημαία εθνικότητας σε κύκλο (assets/flags, flag-icons MIT) στη δεξιά πλευρά της κάρτας EFEL και στα στοιχεία παίκτη */
+/* efel-prod239 (Billy 8/12): σημαία εθνικότητας σε κύκλο (assets/flags, flag-icons MIT) στη δεξιά πλευρά της κάρτας EFEL και στα στοιχεία παίκτη */
 const NAT_CODE={"Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az","Bangladesh":"bd","Belgium":"be","Benin":"bj","Bolivia":"bo","Bosnia and Herzegovina":"ba","Brazil":"br","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cabo Verde":"cv","Cameroon":"cm","Canada":"ca","Central African Rep.":"cf","Chile":"cl","China PR":"cn","Colombia":"co","Comoros":"km","Congo":"cg","Congo DR":"cd","Costa Rica":"cr","Croatia":"hr","Curaçao":"cw","Cyprus":"cy","Czechia":"cz","Côte d'Ivoire":"ci","Denmark":"dk","Dominican Republic":"do","Ecuador":"ec","Egypt":"eg","El Salvador":"sv","England":"gb-eng","Equatorial Guinea":"gq","Estonia":"ee","Faroe Islands":"fo","Finland":"fi","France":"fr","Gabon":"ga","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr","Guatemala":"gt","Guinea":"gn","Guinea-Bissau":"gw","Guyana":"gy","Haiti":"ht","Honduras":"hn","Hong Kong, China":"hk","Hungary":"hu","IR Iran":"ir","Iceland":"is","India":"in","Indonesia":"id","Iraq":"iq","Israel":"il","Italy":"it","Jamaica":"jm","Japan":"jp","Jordan":"jo","Kenya":"ke","Korea Republic":"kr","Korea DPR":"kp","Kosovo":"xk","Latvia":"lv","Liberia":"lr","Lithuania":"lt","Luxembourg":"lu","Madagascar":"mg","Malaysia":"my","Mali":"ml","Malta":"mt","Mauritania":"mr","Mexico":"mx","Moldova":"md","Montenegro":"me","Morocco":"ma","Mozambique":"mz","Netherlands":"nl","New Zealand":"nz","Niger":"ne","Nigeria":"ng","North Macedonia":"mk","Northern Ireland":"gb-nir","Norway":"no","Palestine":"ps","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa","Republic of Ireland":"ie","Romania":"ro","Russia":"ru","Saint Lucia":"lc","Saudi Arabia":"sa","Scotland":"gb-sct","Senegal":"sn","Serbia":"rs","Sierra Leone":"sl","Slovakia":"sk","Slovenia":"si","South Africa":"za","Spain":"es","St Kitts and Nevis":"kn","Suriname":"sr","Sweden":"se","Switzerland":"ch","Syria":"sy","Tanzania":"tz","Thailand":"th","The Gambia":"gm","Togo":"tg","Trinidad and Tobago":"tt","Tunisia":"tn","Turkmenistan":"tm","Türkiye":"tr","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United States":"us","Uruguay":"uy","Uzbekistan":"uz","Venezuela":"ve","Vietnam":"vn","Wales":"gb-wls","Zambia":"zm","Zimbabwe":"zw"};
 function natFlagImg(n,cls){const c=n&&NAT_CODE[n];return c?`<img class="${cls}" src="assets/flags/${c}.webp" alt="${esc(n)}" title="${esc(n)}" loading="lazy" decoding="async">`:''}
 function natFlag(pid){const n=loadPX()[pid]?.n;const f=natFlagImg(n,'');return f?`<span class="e5d-flag">${f}</span>`:''}
-let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod238').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&location.hash.startsWith('#market'))render(true)}).catch(()=>{})}return PX}
+let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod239').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&location.hash.startsWith('#market'))render(true)}).catch(()=>{})}return PX}
 let PXN=null,PXS=null;
-/* efel-prod238 (Billy 8/12): εθνικότητα και skills στην κάρτα παίκτη, από το player-extra.json (pesdb). Χωρίς δεδομένα δεν εμφανίζεται τίποτα. */
+/* efel-prod239 (Billy 8/12): εθνικότητα και skills στην κάρτα παίκτη, από το player-extra.json (pesdb). Χωρίς δεδομένα δεν εμφανίζεται τίποτα. */
 function pxNatRow(pid){const x=loadPX()[pid];return x&&x.n?`<div>Εθνικότητα<b class="nat-b">${natFlagImg(x.n,'nat-flag')}${esc(x.n)}</b></div>`:''}
 function pxSkillsRow(pid){const x=loadPX()[pid],L=x&&Array.isArray(x.s)?x.s:[];if(!L.length)return '';
   return `<div class="px-skills">${helpBubble('Skills',`<div class="sks">${L.map(s=>`<span>${esc(s)}</span>`).join('')}</div><p class="small muted px-note">Τα skills προέρχονται από το pesdb.net και μπορεί να περιέχουν λάθη. Έλεγξε την κάρτα στο παιχνίδι.</p>`,`Skills (${L.length})`)}</div>`}
@@ -4184,7 +4191,7 @@ function storyBlock(e){const p=pl(e.pid),[s1,s2,s3]=storyText(e);
   return `<article class="story"><div class="story-card">${efelCard(e.pid,120)}</div><div class="story-b"><div class="story-k">${crest(team(e.to),22)} ${e.kind==='discovery'?'Ανακάλυψη':'Μεταγραφή'} · ${tname(e.to)}</div><h3>${esc(p.name)}</h3><p>${s1} ${s2} ${s3}</p></div></article>`}
 A.story=id=>{const [ni,ii]=String(id).split(':').map(Number),n=S.news[ni],ev=storyEvents(n);if(!ev.length)return;const list=Number.isInteger(ii)?[ev[ii]]:ev;loadPX();
   openM(`<div class="box story-box"><div class="bh">${n.type==='round'?`Γύρος ${n.round} · ${ev.length} μεταγραφές`:list[0].kind==='discovery'?'Ανακάλυψη':'Μεταγραφή'}<small>${ago(n.ts)}</small></div>${list.map(storyBlock).join('')}<div class="row" style="justify-content:flex-end"><button data-act="closeM">Κλείσιμο</button></div></div>`)};
-/* efel-prod238: ταπ σε παίκτη του γηπέδου → μενού όπως στο eFootball: θέση στην ενδεκάδα, αλλαγή παίκτη, κάρτα */
+/* efel-prod239: ταπ σε παίκτη του γηπέδου → μενού όπως στο eFootball: θέση στην ενδεκάδα, αλλαγή παίκτη, κάρτα */
 const POS_NAME={GK:'Τερματοφύλακας',LB:'Αριστερό μπακ',CB:'Κεντρικός αμυντικός',RB:'Δεξί μπακ',LMF:'Αριστερό χαφ',DMF:'Αμυντικό χαφ',CMF:'Κεντρικό χαφ',AMF:'Επιθετικός μέσος',RMF:'Δεξί χαφ',LWF:'Αριστερό εξτρέμ',SS:'Δεύτερος επιθετικός',CF:'Σέντερ φορ',RWF:'Δεξί εξτρέμ'};
 function slotPosChips(L,i,p){const base=FORM[L.f][i][0],cur=slotPos(L,i),opts=POS_LINE[grp(base)];if(opts.length<2)return '';
   return `<div class="slotpos"><div class="sq-pick-h">Θέση στην ενδεκάδα <small>όπως θα τον έχεις στο ματς</small></div><div class="slotpos-l">${opts.map(o=>`<button type="button" class="slotpos-b${o===cur?' on':''}" aria-pressed="${o===cur}" data-act="slotPosSet" data-id="${i}|${o}"><b>${o}</b><small>${POS_NAME[o]}${p&&p.pos===o?' · φυσική θέση':''}${o===base&&o!==cur?' · του σχηματισμού':''}</small></button>`).join('')}</div></div>`}
@@ -4199,10 +4206,103 @@ Object.assign(A,{
   slotChange(i){closeM();squadPickSlot(+i)}
 });
 {const base=A.slot;A.slot=function(i){const k=+i,pid=S.lu?.xi[k];if(pid&&!S.sel)return slotMenu(k);return base.call(this,i)}}
-/* efel-prod238: ομαλές μεταβάσεις στο γήπεδο (FLIP): όταν αλλάζει σχηματισμός ή θέσεις, οι κάρτες γλιστρούν στη νέα τους θέση */
+/* efel-prod239: ομαλές μεταβάσεις στο γήπεδο (FLIP): όταν αλλάζει σχηματισμός ή θέσεις, οι κάρτες γλιστρούν στη νέα τους θέση */
 {const base=render;render=function(force){const snap=new Map();if(S.route==='squad'||/^#(squad|club)/.test(location.hash))for(const el of document.querySelectorAll('#view .pitch [data-drag-pid],#view .pes [data-drag-pid]')){const r=el.getBoundingClientRect();snap.set(el.dataset.dragPid,[r.left+r.width/2,r.top+r.height/2])}
   const out=base.apply(this,arguments);
   if(snap.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>{for(const el of document.querySelectorAll('#view .pitch [data-drag-pid],#view .pes [data-drag-pid]')){const o=snap.get(el.dataset.dragPid);if(!o)continue;const r=el.getBoundingClientRect(),dx=o[0]-(r.left+r.width/2),dy=o[1]-(r.top+r.height/2);if(Math.abs(dx)+Math.abs(dy)<2)continue;try{el.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}catch{}}});
   return out}}
+/* ---------- Κύπελλο EFEL και Τροπαιοθήκη (54_cup.sql, 55_trophy_cabinet.sql · αποφάσεις Billy 9/12) ----------
+   Αν η βάση δεν έχει ακόμα τους πίνακες/συναρτήσεις, δεν φαίνεται τίποτα (S.cupOK=false, S.cab={}). */
+S.cup=[];S.cupAll=[];S.cupCfg={};S.cupOK=false;S.cab={};
+const CUP_RN={1:'Προημιτελικοί',2:'Ημιτελικοί',3:'Τελικός'},CUP_R1={1:'Προημιτελικός',2:'Ημιτελικός',3:'Τελικός'};
+async function loadCup(){if(!sb)return;
+  try{const [t,c]=await Promise.all([sb.from('cup_ties').select('*').order('season_no').order('round').order('slot'),sb.from('config').select('key,value').in('key',['season_no','cup_win_bonus','cup_prize_winner','cup_prize_finalist'])]);
+    if(t.error)throw t.error;const k={};for(const r of c.data||[])k[r.key]=r.value;S.cupCfg=k;
+    S.cupAll=(t.data||[]).map(x=>({...x,home:sid(x.home),away:sid(x.away),winner:sid(x.winner),pens:sid(x.pens),reported_by:sid(x.reported_by)}));
+    S.cup=S.cupAll.filter(x=>x.season_no===(+k.season_no||1));S.cupOK=true}catch(e){S.cupOK=false;S.cup=[];S.cupAll=[]}
+  try{const d=await rpc('efel_trophy_cabinet');const m={};for(const r of d||[])m[r.user_id]=r;S.cab=m}catch(e){S.cab={}}
+  if(S.loaded)render(true)}
+{const base=loadHonours;loadHonours=async function(){await base.apply(this,arguments);await loadCup()}}
+function cupSide(c,home){if(!c||!team(c))return '<span class="small muted">Νικητής προηγούμενου γύρου</span>';return home?`${tlink(c)} ${crest(team(c),42)}`:`${crest(team(c),42)}${tlink(c)}`}
+function cupTieRow(t,mt){const id=mt?.id,ready=t.home&&t.away,mine=id&&ready&&(t.home===id||t.away===id);let act='';
+  const sc=t.hg!=null?`<b>${t.hg} - ${t.ag}</b>`:'<span class="muted">vs</span>';
+  const through=t.hg!=null&&t.hg===t.ag&&t.pens?`<span class="small muted">Στα πέναλτι πέρασε η ${tname(t.pens)}</span>`:'';
+  if(mine){
+    if(t.status==='open'||t.status==='disputed')act=`${t.status==='disputed'?'<span class="tag n">Διαφωνία</span> ':''}${stepper('ch_'+t.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('ca_'+t.id,'Γκολ φιλοξενούμενου')}<select id="cw_${t.id}" class="cup-pens" aria-label="Ποια ομάδα πέρασε, αν ο αγώνας κρίθηκε στα πέναλτι"><option value="">Αν πήγε στα πέναλτι: ποιος πέρασε;</option><option value="${esc(t.home)}">${tname(t.home)}</option><option value="${esc(t.away)}">${tname(t.away)}</option></select><label class="proofbtn"><input type="file" id="cp_${t.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="cupReport" data-id="${t.id}">Δήλωση σκορ</button>`;
+    else if(t.status==='reported')act=t.reported_by!==id?`<span class="small muted">Το δήλωσε η ${tname(t.reported_by)}. Είναι σωστό;</span><button data-act="cupConfirm" data-id="${t.id}">Επιβεβαίωση</button><button class="ghost" data-act="cupDispute" data-id="${t.id}">Λάθος</button>`:'<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>';
+    else if(t.status==='final'){const my=(t.paid||{})[id];act=my?`<span class="small">Έσοδα <b>+${exactMoney(my)}</b></span>`:''}}
+  if(S.owner&&ready){
+    if(t.status==='reported')act+=`<button class="ghost" data-act="cupConfirm" data-id="${t.id}">Επικύρωση (admin)</button>`;
+    if(['open','reported','disputed'].includes(t.status))act+=`<button class="ghost" data-act="cupAdmin" data-id="${t.id}">Ορισμός σκορ (admin)</button>`;
+    if(t.status==='final')act+=`<button class="ghost" data-act="cupReopen" data-id="${t.id}">Άνοιγμα ξανά (admin)</button>`}
+  if(t.proof_url&&httpsURL(t.proof_url))act+=`<a class="small" href="${esc(httpsURL(t.proof_url))}" target="_blank" rel="noopener">📷</a>`;
+  const lab={pending:'Περιμένει ομάδες',open:'Προς διεξαγωγή',reported:'Σκορ προς επιβεβαίωση',disputed:'Διαφωνία',final:t.by_admin?'Απόφαση διοργάνωσης':'Ολοκληρώθηκε'}[t.status];
+  return `<div class="match fr cup-tie${t.status==='final'?' done':''}"><div class="h">${cupSide(t.home,true)}</div><div class="score">${sc}</div><div class="a">${cupSide(t.away,false)}</div><div class="mact"><span class="tag">${lab}</span>${through}${act}</div></div>`}
+function cupHTML(){if(!S.cupOK||!S.cup.length)return '';const mt=myTeam(),k=S.cupCfg||{},fin=S.cup.find(t=>t.round===3),champ=fin&&fin.status==='final'?fin.winner:null;
+  const rules=`<p class="small muted">Νοκ άουτ με τους 8 συλλόγους, μονός αγώνας. Ένας δηλώνει το σκορ με screenshot και ο αντίπαλος το επιβεβαιώνει, όπως στο πρωτάθλημα. Αν ο αγώνας έρθει ισόπαλος, παίζεται παράταση και πέναλτι μέσα στο παιχνίδι: δηλώνετε το τελικό σκορ και, αν κρίθηκε στα πέναλτι, ποια ομάδα πέρασε. Κάθε πρόκριση δίνει <b>${exactMoney(+k.cup_win_bonus||0)}</b>, ο κυπελλούχος παίρνει επιπλέον <b>${exactMoney(+k.cup_prize_winner||0)}</b> και ο φιναλίστ <b>${exactMoney(+k.cup_prize_finalist||0)}</b>. Το Κύπελλο δεν μετρά στη βαθμολογία.</p>`;
+  return `<section class="pnl cup" id="cupSec"><div class="ph">${ico('star','gold')}<b>Κύπελλο EFEL</b><span class="small muted cup-season">Σεζόν ${S.cup[0].season_no}</span></div>
+   <div class="friendly-help">${helpBubble('Πώς λειτουργεί το Κύπελλο;',rules)}</div>
+   ${champ?`<div class="cup-champ">🏆 Κυπελλούχος: ${tlink(champ)}</div>`:''}
+   ${[1,2,3].map(r=>`<div class="cup-round"><h3>${CUP_RN[r]}</h3>${S.cup.filter(t=>t.round===r).map(t=>cupTieRow(t,mt)).join('')}</div>`).join('')}</section>`}
+{const base=vMatches;vMatches=function(){const h=base.apply(this,arguments),c=cupHTML();if(!c)return h;const at='<section class="pnl frs">';return h.includes(at)?h.replace(at,c+at):h+c}}
+{const base=myTodoItems;myTodoItems=function(mt){const L=base.apply(this,arguments),id=mt?.id;if(!id)return L;
+  for(const t of S.cup||[]){if(!t.home||!t.away||(t.home!==id&&t.away!==id))continue;const op=team(t.home===id?t.away:t.home)?.name||'';
+    if(t.status==='reported'&&t.reported_by!==id)L.push({t:`Επιβεβαίωσε το σκορ Κυπέλλου ${t.hg}-${t.ag}`,s:`${esc(team(t.home)?.name||'')} - ${esc(team(t.away)?.name||'')}`,a:'#matches',row:`<div><span>Επιβεβαίωσε το σκορ Κυπέλλου <b>${tname(t.home)} ${t.hg}-${t.ag} ${tname(t.away)}</b></span><button style="min-height:34px;padding:0 10px" data-act="cupConfirm" data-id="${t.id}">Σωστό</button></div>`});
+    else if(t.status==='open'||t.status==='disputed')L.push({t:`Κύπελλο EFEL: ${CUP_R1[t.round]} με ${op}`,s:t.status==='disputed'?'Διαφωνία στο σκορ: δηλώστε το ξανά':'Κανονίστε ώρα, παίξτε και δηλώστε το σκορ',a:'#matches'})}
+  return L}}
+function cupAdminHTML(){if(!S.cupOK)return '';const n=r=>S.cup.filter(t=>t.round===r),d=r=>n(r).filter(t=>t.status==='final').length;
+  return `<section class="card" id="cupAdmin"><h2>Κύπελλο EFEL</h2>${S.cup.length?`<p class="small">Προημιτελικοί ${d(1)}/4 · Ημιτελικοί ${d(2)}/2 · Τελικός ${d(3)}/1</p><p class="small muted">Τα ζευγάρια και τα σκορ είναι στους Αγώνες. Εκεί ορίζεις σκορ για αγώνα που δεν παίχτηκε ή ξανανοίγεις αγώνα που έκλεισε λάθος.</p><button class="ghost" data-act="cupGo">Στους αγώνες του Κυπέλλου</button>`:`<p class="small">Η κλήρωση βγάζει τυχαία 4 προημιτελικούς με τους 8 συλλόγους της λίγκας και στέλνει ειδοποίηση σε όλους. Γίνεται μία φορά τη σεζόν.</p><button data-act="cupDraw">Κλήρωση Κυπέλλου</button>`}</section>`}
+{const base=vAdmin;vAdmin=function(){const h=base.apply(this,arguments);if(!S.owner)return h;const c=cupAdminHTML(),at='<section class="card"><h2>Οικονομία τριών σεζόν</h2>';return !c?h:h.includes(at)?h.replace(at,c+at):h+c}}
+Object.assign(A,{
+  cupGo(){goHash('#matches');render(true);setTimeout(()=>$('#cupSec')?.scrollIntoView({behavior:'smooth',block:'start'}),60)},
+  async cupDraw(){if(!confirm('Κλήρωση Κυπέλλου EFEL για αυτή τη σεζόν; Γίνεται μία φορά και ειδοποιούνται όλοι οι managers.'))return;await w(()=>rpc('efel_admin_cup_draw'),'Η κλήρωση έγινε')},
+  async cupReport(id){const hs=$('#ch_'+id)?.value,as=$('#ca_'+id)?.value;if(hs===''||as===''||hs==null||as==null)return toast('Συμπλήρωσε και τα δύο σκορ');
+    const t=(S.cup||[]).find(x=>String(x.id)===String(id)),pw=$('#cw_'+id)?.value||'';
+    if(+hs===+as&&!pw)return toast('Ισόπαλο σκορ: διάλεξε ποια ομάδα πέρασε στα πέναλτι.');
+    const file=$('#cp_'+id)?.files?.[0];if(!file&&!t?.proof_url)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
+    await w(async()=>{const proof=await uploadProof(file,'c'+id);await rpc('efel_cup_report',{p_tie:+id,p_hg:+hs,p_ag:+as,p_pens:+hs===+as?+pw:null,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο')},
+  async cupConfirm(id){await w(()=>rpc('efel_cup_confirm',{p_tie:+id}),'Ο αγώνας Κυπέλλου επιβεβαιώθηκε')},
+  async cupDispute(id){await w(()=>rpc('efel_cup_dispute',{p_tie:+id}),'Καταγράφηκε η διαφωνία. Δηλώστε ξανά το σωστό σκορ')},
+  cupAdmin(id){const t=(S.cup||[]).find(x=>String(x.id)===String(id));if(!t)return;
+    openM(`<div class="box"><div class="bh">Ορισμός σκορ<small>${CUP_R1[t.round]} Κυπέλλου</small></div><p class="small">${tname(t.home)} – ${tname(t.away)}. Το σκορ μπαίνει ως απόφαση διοργάνωσης και ο νικητής προκρίνεται αμέσως.</p>
+      <div class="row" style="align-items:center;gap:8px">${stepper('cah_'+t.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('caa_'+t.id,'Γκολ φιλοξενούμενου')}</div>
+      <select id="caw_${t.id}" class="cup-pens" style="margin-top:10px" aria-label="Ποια ομάδα πέρασε, αν ο αγώνας κρίθηκε στα πέναλτι"><option value="">Αν πήγε στα πέναλτι: ποιος πέρασε;</option><option value="${esc(t.home)}">${tname(t.home)}</option><option value="${esc(t.away)}">${tname(t.away)}</option></select>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" data-act="closeM">Άκυρο</button><button data-act="cupAdminGo" data-id="${t.id}">Καταχώριση</button></div></div>`)},
+  async cupAdminGo(id){const h=$('#cah_'+id)?.value,a=$('#caa_'+id)?.value,pw=$('#caw_'+id)?.value||'';if(h===''||a===''||h==null||a==null)return toast('Συμπλήρωσε και τα δύο σκορ');
+    if(+h===+a&&!pw)return toast('Ισόπαλο σκορ: διάλεξε ποια ομάδα πέρασε στα πέναλτι.');
+    if(await w(()=>rpc('efel_admin_cup_set',{p_tie:+id,p_hg:+h,p_ag:+a,p_pens:+h===+a?+pw:null}),'Καταχωρήθηκε'))closeM()},
+  async cupReopen(id){if(!confirm('Ο αγώνας ανοίγει ξανά: τα πριμ επιστρέφουν και ο νικητής βγαίνει από τον επόμενο γύρο. Συνέχεια;'))return;await w(()=>rpc('efel_admin_cup_reopen',{p_tie:+id}),'Ο αγώνας άνοιξε ξανά')}
+});
+/* Τροπαιοθήκη: τρόπαια και ρεκόρ καριέρας κάθε manager, από όλες τις σεζόν */
+const TROPHY={champion:['🏆','Πρωτάθλημα'],cup:['🥇','Κύπελλο EFEL'],golden_ball:['⚽','Χρυσή Μπάλα'],runner_up:['🥈','2η θέση'],cup_finalist:['🥈','Φιναλίστ Κυπέλλου'],most_played:['🔥','Πιο δραστήριος'],board:['🎯','Στόχος διοίκησης']};
+function recLine(r){const opp=r.opp!=null?tname(sid(r.opp)):'',where=r.comp==='cup'?'Κύπελλο':'πρωτάθλημα',ssn=r.season?`, σεζόν ${r.season}`:'';
+  switch(r.kind){
+    case 'biggest_win':return `⚽ Μεγαλύτερη νίκη: <b>${r.f}-${r.a}</b> με ${opp} (${where}${ssn})`;
+    case 'most_goals':return `🎯 Περισσότερα γκολ σε αγώνα: <b>${r.f}</b> (${r.f}-${r.a} με ${opp}${ssn})`;
+    case 'win_streak':return `🔥 Σερί νικών: <b>${r.value}</b>`;
+    case 'unbeaten':return `🛡️ Αήττητο σερί: <b>${r.value} αγώνες</b>`;
+    case 'best_season':return `📊 Καλύτερη σεζόν: <b>${r.position}η θέση</b>, ${r.value} β. (σεζόν ${r.season})`;
+    case 'record_signing':return `💰 Ακριβότερη αγορά: ${plink(spid(r.player))} · <b>${exactMoney(r.value)}</b>`;
+    case 'record_sale':return `💸 Ακριβότερη πώληση: ${plink(spid(r.player))} · <b>${exactMoney(r.value)}</b>`;
+    default:return ''}}
+function cabinetHTML(uid){const c=S.cab?.[uid];if(!c)return '';const T=c.trophies||[],R=(c.records||[]).map(recLine).filter(Boolean),k=c.career||{};
+  return `<div class="cab"><div class="small muted cab-h">Τροπαιοθήκη</div>
+    ${T.length?`<div class="cab-t">${T.map(t=>{const d=TROPHY[t.kind]||['🏅',t.kind];return `<span class="cab-trophy k-${esc(t.kind)}" title="${esc(d[1])} · σεζόν ${t.season}${team(sid(t.club))?' · '+tname(sid(t.club)):''}"><i>${d[0]}</i><b>${esc(d[1])}</b><small>Σεζόν ${t.season}</small></span>`}).join('')}</div>`:'<p class="small muted cab-empty">Κανένα τρόπαιο ακόμα. Η πρώτη σεζόν γράφεται τώρα.</p>'}
+    ${R.length?`<div class="small muted cab-h">Ρεκόρ καριέρας (όλες οι σεζόν)</div>${R.map(x=>`<div class="hli">${x}</div>`).join('')}`:''}
+    ${k.n?`<p class="small muted cab-car">Καριέρα: ${k.n} αγώνες · ${k.w}-${k.d}-${k.l} · γκολ ${k.gf}:${k.ga} (πρωτάθλημα και Κύπελλο)</p>`:''}</div>`}
+/* Η ομάδα μου: ποιοι παίκτες είναι σε φόρμα (οι βασικοί είναι στο γήπεδο, όχι στη λίστα) */
+{const base=squadBench;squadBench=function(mt){const h=base.apply(this,arguments),L=(S.form||[]).filter(f=>mt&&String(f.club_id)===String(mt.id).replace(/^s/,'')&&f.pct>0).sort((a,b)=>b.pct-a.pct);if(!L.length)return h;
+  const line=`<div class="form-list small"><b>🔥 Σε φόρμα</b> ${L.map(f=>`<button class="lnk" data-act="pinfo" data-id="${esc(spid(f.player_id))}">${esc(pl(spid(f.player_id)).name)} +${f.pct}%</button>`).join(' · ')}<span class="muted"> · οι αυτόματοι σύλλογοι πληρώνουν παραπάνω για αυτούς</span></div>`,at='<div class="sqh"><b>Αναπληρωματικοί</b>';
+  return h.includes(at)?h.replace(at,line+at):h+line}}
+{const base=mgrCard;mgrCard=function(uid){const h=base.apply(this,arguments),x=cabinetHTML(uid);return x?h.replace(/<\/div>\s*$/,x+'</div>'):h}}
+function fameCupHTML(){const W=(S.cupAll||[]).filter(t=>t.round===3&&t.status==='final'&&t.winner).sort((a,b)=>b.season_no-a.season_no);
+  const sec=(t,body,empty)=>`<section class="card fame-sec"><h2>${t}</h2>${body||`<p class="small muted">${empty}</p>`}</section>`;
+  const cups=S.cupOK?sec('🥇 Κυπελλούχοι',W.map(t=>{const l=t.winner===t.home?t.away:t.home;return `<div class="fame-row">${crest(team(t.winner),34)}<div><b>Σεζόν ${t.season_no}</b> · ${tlink(t.winner)}<small>Τελικός ${t.hg}-${t.ag} με ${tname(l)}${t.hg===t.ag?' (στα πέναλτι)':''}</small></div></div>`}).join(''),'Το πρώτο Κύπελλο δεν έχει κριθεί ακόμα.'):'';
+  const LAB={biggest_win:'Μεγαλύτερη νίκη',most_goals:'Περισσότερα γκολ σε αγώνα',win_streak:'Σερί νικών',unbeaten:'Αήττητο σερί',record_signing:'Ακριβότερη αγορά',record_sale:'Ακριβότερη πώληση'};
+  const best={};for(const [uid,c] of Object.entries(S.cab||{}))for(const r of c.records||[]){if(!LAB[r.kind])continue;const b=best[r.kind];if(!b||r.value>b.r.value||(r.value===b.r.value&&(r.f||0)>(b.r.f||0)))best[r.kind]={uid,r}}
+  const val=r=>r.kind==='biggest_win'?`${r.f}-${r.a} με ${tname(sid(r.opp))}`:r.kind==='most_goals'?`${r.f} γκολ (${r.f}-${r.a} με ${tname(sid(r.opp))})`:r.kind==='win_streak'?`${r.value} νίκες`:r.kind==='unbeaten'?`${r.value} αγώνες`:`${esc(pl(spid(r.player)).name)} · ${exactMoney(r.value)}`;
+  const rows=Object.keys(LAB).filter(k=>best[k]).map(k=>{const {uid,r}=best[k];return `<div class="fame-row">${avatar(uid,34)}<div><b>${LAB[k]}</b> · ${val(r)}<small><button class="lnk" data-act="mgr" data-id="${esc(uid)}">${esc(S.names[uid]||'Manager')}</button></small></div></div>`}).join('');
+  return cups+(Object.keys(S.cab||{}).length?sec('📈 Ρεκόρ της EFEL',rows,'Τα ρεκόρ γράφονται με τους πρώτους αγώνες.'):'')}
+{const base=vFame;vFame=function(){const h=base.apply(this,arguments),x=fameCupHTML();if(!x)return h;const at='<section class="card fame-sec"><h2>⚽ Χρυσές Μπάλες</h2>';return h.includes(at)?h.replace(at,x+at):h+x}}
 boot();
 }

@@ -1810,6 +1810,10 @@ button.chat-person:disabled{cursor:default}
 .ec-legend { position:absolute; z-index:5; top:calc(4px*var(--s)); left:50%; transform:translateX(-50%); white-space:nowrap; padding:calc(3px*var(--s)) calc(8px*var(--s)); border:1px solid #fff0bd; background:#e7bf6b; color:#201506; font:900 calc(10px*var(--s))/1 "Fira Sans",sans-serif; letter-spacing:.05em; }
 .legend-tag,.gb-tag { border:1px solid #bd9852; background:#483718; color:#ffe4a0; }
 .gb-tag { background:#554118; color:#fff0bd; }
+.form-tag { border:1px solid #c8642c; background:#4a2414; color:#ffd2b0; white-space:nowrap; }
+.form-dot { font-style:normal; font-size:11.5px; font-weight:700; color:#ffb98a; white-space:nowrap; }
+.form-list { margin:10px 0; padding:8px 10px; border:1px solid #c8642c; border-radius:10px; background:rgba(74,36,20,.55); line-height:1.5; }
+.pcard .form-line { margin-top:6px; font-size:12.5px; line-height:1.35; color:#ffd2b0; }
 .live-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:10px 0; }
 .livebadge { display:inline-flex; align-items:center; padding:5px 9px; border:1px solid #ef7c7c; border-radius:99px; background:#521f2b; color:#ffe4e4; font-weight:800; font-size:12px; }
 .live-view,.post-match { border:1px solid #587488; background:linear-gradient(145deg,#20374a,#0d1c2c); }
@@ -2192,3 +2196,22 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 button.pace-club{padding:0;background:transparent;cursor:pointer;min-height:0}
 button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .pace-adm{margin:6px 0 0;color:#ffd56a}
+
+/* Κύπελλο EFEL και Τροπαιοθήκη (54_cup.sql, 55_trophy_cabinet.sql) */
+.pnl.cup { margin-top:14px; }
+.pnl.cup .ph { display:flex; align-items:center; gap:8px; }
+.pnl.cup .cup-season { margin-left:auto; }
+.cup-champ { margin:10px 0 4px; padding:10px 12px; border:1px solid #bd9852; border-radius:10px; background:#3a2c12; color:#ffe4a0; font-weight:700; }
+.cup-round h3 { margin:14px 0 8px; font-size:14px; letter-spacing:.04em; text-transform:uppercase; color:var(--gold2); }
+.cup-tie.done { opacity:.92; }
+.cup-tie .cup-pens, select.cup-pens { min-height:42px; max-width:100%; padding:0 8px; border-radius:6px; border:1px solid #2a3d60; background:#16243f; color:#e9eef7; font-size:13px; }
+.cab { margin-top:12px; }
+.cab-h { margin:10px 0 6px; }
+.cab-t { display:flex; flex-wrap:wrap; gap:8px; }
+.cab-trophy { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:center; padding:7px 10px; border:1px solid #425a69; border-radius:10px; background:#0b1c2b; }
+.cab-trophy i { grid-row:1 / span 2; font-style:normal; font-size:24px; line-height:1; }
+.cab-trophy b { font-size:13px; line-height:1.2; }
+.cab-trophy small { color:#bcd1d9; font-size:11.5px; }
+.cab-trophy.k-champion, .cab-trophy.k-cup, .cab-trophy.k-golden_ball { border-color:#bd9852; background:#3a2c12; }
+.cab-trophy.k-champion b, .cab-trophy.k-cup b, .cab-trophy.k-golden_ball b { color:#ffe4a0; }
+.cab-car, .cab-empty { margin:8px 0 0; }
