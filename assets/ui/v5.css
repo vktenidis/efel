@@ -2215,3 +2215,40 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .cab-trophy.k-champion, .cab-trophy.k-cup, .cab-trophy.k-golden_ball { border-color:#bd9852; background:#3a2c12; }
 .cab-trophy.k-champion b, .cab-trophy.k-cup b, .cab-trophy.k-golden_ball b { color:#ffe4a0; }
 .cab-car, .cab-empty { margin:8px 0 0; }
+/* 09/12: έναρξη σεζόν, σύνοψη χτισίματος */
+.box.kickoff{position:relative;overflow:hidden;max-width:560px;background:linear-gradient(170deg,#101c2b,#0b1420 60%,#151005);border:1px solid #ffd56a55}
+.box.kickoff .ks{display:none;min-height:340px;animation:kin .45s ease both}
+.box.kickoff[data-step="1"] .s1,.box.kickoff[data-step="2"] .s2,.box.kickoff[data-step="3"] .s3,.box.kickoff[data-step="4"] .s4{display:block}
+@keyframes kin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kickoff .kk{padding:4px 56px 0 0;font:700 12px "Fira Sans";letter-spacing:1.6px;text-transform:uppercase;color:#ffd56a;margin-bottom:6px}
+.kickoff h2{font:900 28px "Fira Sans Condensed";margin:0 0 12px}
+.kickoff h3{font:800 17px "Fira Sans Condensed";margin:0 0 4px;color:#ffd56a}
+.kickoff p{margin:0 0 6px;line-height:1.4}
+.kcrests{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 16px}
+.kstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kstat{background:#ffffff0d;border:1px solid #ffffff14;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.kstat b{font:900 24px "Fira Sans Condensed";color:#fff}.kstat span{font-size:12px;color:#9fb2c8}
+.khero{display:flex;gap:14px;align-items:center;margin-bottom:12px}.khero>div:last-child{flex:1;min-width:0}
+.kfact{background:#ffffff0d;border-left:3px solid #ffd56a;border-radius:8px;padding:8px 10px;margin-top:8px}
+.ktable{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.krow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#ffffff0a}
+.krow.me{background:#ffd56a1f;box-shadow:inset 0 0 0 1px #ffd56a66}
+.kpos{width:16px;font-weight:800;color:#9fb2c8;text-align:center}
+.kname{flex:1;min-width:0;display:flex;flex-direction:column}.kname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow small{font-size:10.5px;color:#9fb2c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.knum{display:flex;flex-direction:column;align-items:flex-end;min-width:44px}.knum b{font-size:14px}
+.ks.s4{text-align:center;padding-top:18px}
+.kickoff .kbig{font-size:40px;margin:4px 0 12px;background:linear-gradient(90deg,#ffd56a,#fff,#ffd56a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:kpop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes kpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.klead{font-size:16px}
+.kmatch{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto;padding:10px 14px;border-radius:14px;background:#ffffff0d;border:1px solid #ffd56a55;max-width:420px}
+.kmatch span{display:flex;flex-direction:column}.kmatch small{font-size:11px;color:#ffd56a;text-transform:uppercase;letter-spacing:1px}
+.knav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.kdots{display:flex;gap:6px;margin-right:auto}.kdots i{width:8px;height:8px;border-radius:50%;background:#ffffff33}
+.kickoff[data-step="1"] .kdots i:nth-child(1),.kickoff[data-step="2"] .kdots i:nth-child(2),.kickoff[data-step="3"] .kdots i:nth-child(3),.kickoff[data-step="4"] .kdots i:nth-child(4){background:#ffd56a}
+.kickoff .knext{background:#ffd56a;color:#1d1600;border:0;font-weight:800;min-width:120px}
+.kickoff .kgo,.kickoff .kclose{display:none}
+.kickoff[data-step="4"] .knext{display:none}.kickoff[data-step="4"] .kgo{display:inline-flex;background:#ffd56a;color:#1d1600;border:0;font-weight:800}.kickoff[data-step="4"] .kclose{display:inline-flex}
+.pnl.kick-banner{display:flex;align-items:center;gap:10px;border:1px solid #ffd56a88;background:linear-gradient(90deg,#2a2410,#14202c);margin-bottom:12px}
+.kick-banner>div{flex:1;display:flex;flex-direction:column;gap:2px}.kick-banner b{color:#ffd56a;font-size:16px}
+@media(max-width:480px){.kmoney{display:none}.kickoff h2{font-size:24px}.kickoff .kbig{font-size:32px}.khero{flex-direction:column;text-align:center}}
