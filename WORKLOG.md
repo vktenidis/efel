@@ -521,3 +521,4 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Δύο περιμένουν επιβεβαίωση ονόματος (η 12η με φανέλα Fiorentina και η 16η με φανέλα Braga): οι 20 εικόνες αντιστοιχούν σε 23 ονόματα ως τον Caio Canedo, άρα τρία ονόματα δεν έχουν φωτογραφία.
 - Billy (16:57): η 12η είναι όντως ο Mastantuono· νέα φωτογραφία και για τον Sergio Padt. Σύνολο 20.
 - Gabriel Jesus με άκοπη φωτογραφία: 15 παίκτες είχαν παλιά αποθηκευμένη φωτογραφία Commons (όχι hotlink) και κάρτα eFootball με πρόσωπο, και ο κανόνας της prod248 κοίταζε μόνο τα hotlinks. Τώρα φωτογραφία τρίτων δείχνεται μόνο με `silhouette`· και οι 15 ελέγχθηκαν, καμία σιλουέτα, άρα γυρίζουν στο πρόσωπο της κάρτας (Müller, Ramsdale, Jesus, Aspas, Oosterwolde, Ajorque, Kempf, Alvarado, Colpani, Moura, Cillessen, Trippier, Ingvartsen, Gill, Ihattaren).
+- Billy (17:02): Stiven Mendoza, Adrian Bajrami (η φωτογραφία με τη φανέλα της Braga), Caio Canedo. Σύνολο 23 φωτογραφίες, όλα τα ονόματα ως τον Caio Canedo.
