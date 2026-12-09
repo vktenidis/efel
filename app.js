@@ -4357,9 +4357,11 @@ function fitPitchCards(){for(const p of document.querySelectorAll('.pitch.cards'
         Οριζόντια ως τις άκρες· κάθετα οι γραμμές απέχουν ολόκληρη κάρτα μόνο όπου δύο παίκτες θα έπεφταν ο ένας στον άλλον */
   const xmin=Math.min(...X0),xmax=Math.max(...X0),lv=[...new Set(Y0.map(y=>Math.round(y)))].sort((a,b)=>a-b),li=Y0.map(y=>lv.indexOf(Math.round(y)));
   const tgE=(p.closest('.xiw')||p.parentElement)?.querySelector('.ptog'),pr=p.getBoundingClientRect(),tr=tgE?.getBoundingClientRect(),tg=tr&&tr.bottom>pr.top&&tr.top<pr.top+60?{left:tr.left-pr.left,bottom:tr.bottom-pr.top}:null;
+  /* οι κάρτες μένουν μέσα στις λευκές γραμμές του γηπέδου (.pitch.cards::before, inset 2.5% / 3%) */
+  const iy=H*.025+4,ix=W*.03+3;
   let done=false;
   for(let k=1;k>=.5&&!done;k-=.025){const hw=ws.map(w=>w*k/2),BH=k*(ch+lh)+G;
-    const aL=Math.max(...hw.filter((_,i)=>X0[i]-xmin<1))+3,aR=Math.max(...hw.filter((_,i)=>xmax-X0[i]<1))+3;
+    const aL=Math.max(...hw.filter((_,i)=>X0[i]-xmin<1))+ix,aR=Math.max(...hw.filter((_,i)=>xmax-X0[i]<1))+ix;
     const X=xmax-xmin>1?X0.map(x=>aL+(x-xmin)/(xmax-xmin)*(W-aL-aR)):X0.slice();
     const hit=(a,b)=>Math.abs(X[a]-X[b])<hw[a]+hw[b]+G;let bad=false;
     for(let a=0;a<n&&!bad;a++)for(let b=a+1;b<n;b++)if(li[a]===li[b]&&hit(a,b)){bad=true;break}
@@ -4367,7 +4369,7 @@ function fitPitchCards(){for(const p of document.querySelectorAll('.pitch.cards'
     const Y=lv.map(()=>0);for(let j=1;j<lv.length;j++){let y=0;for(let i=0;i<j;i++){let need=Math.min(BH,(lv[j]-lv[i])*.5);
         for(let a=0;a<n&&need<BH;a++)if(li[a]===i)for(let b=0;b<n;b++)if(li[b]===j&&hit(a,b)){need=BH;break}
         y=Math.max(y,Y[i]+need)}Y[j]=y}
-    let top=k*ch/2+4;const bot=k*(ch/2+lh)+4,span=Y[Y.length-1];
+    let top=k*ch/2+iy;const bot=k*(ch/2+lh)+iy,span=Y[Y.length-1];
     /* ο διακόπτης PES/Κάρτες κάθεται πάνω δεξιά: η πρώτη γραμμή κατεβαίνει όσο χρειάζεται για να μην κρυφτεί κάρτα από κάτω του */
     if(tg)for(let a=0;a<n;a++)if(X[a]+hw[a]>tg.left-4)top=Math.max(top,tg.bottom+k*ch/2+5-Y[li[a]]);
     if(top+span+bot>H)continue;
