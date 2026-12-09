@@ -3,12 +3,12 @@
 -- όσοι έχουν κάτω από 23 δεν θα δήλωναν σκορ, θα έμπαιναν παίκτες έκτακτης ανάγκης και το όριο των 25 θα παρακαμπτόταν.
 -- Μόνο όσο είναι ανοιχτή η μεταγραφική της έναρξης (config.pace.pre_close_at):
 --   * κάθε συμφωνία κλείνει pre_close_lead_min (30) λεπτά πριν κλείσει η μεταγραφική, όλες μαζί (transfer_sagas.fast),
---   * διεκδίκηση: στο πρώτο μισό του χρόνου ως το κλείσιμο, με βήμα saga_step_pct_pre (+20%)· το δεύτερο μισό μένει για απάντηση,
+--   * διεκδίκηση: στο πρώτο μισό του χρόνου ως το κλείσιμο, με βήμα +35% (saga_step_claim)· ο πρώτος αγοραστής αμύνεται με +15% (saga_step_defend), και τα ίδια ποσοστά ισχύουν σε όλη τη σεζόν· το δεύτερο μισό μένει για απάντηση,
 --   * με περισσότερες από μία προσφορές κερδίζει η υψηλότερη (χωρίς τις 12 ώρες επιλογής του πωλητή),
 --   * στα τελευταία 30 λεπτά η αγορά ελεύθερου και η αποδοχή πρότασης γίνονται αμέσως, χωρίς διεκδίκηση,
 --   * παίκτες στο ρόστερ + συμφωνίες σε εξέλιξη δεν ξεπερνούν το όριο του χτισίματος (25).
 -- Στην υπόλοιπη σεζόν δεν αλλάζει τίποτα (48 ώρες, +10%). Κανόνας: καμία DELETE/UPDATE χωρίς WHERE.
-insert into config(key, value) values ('saga_step_pct_pre', '20'), ('pre_close_lead_min', '30') on conflict (key) do nothing;
+insert into config(key, value) values ('saga_step_claim', '35'), ('saga_step_defend', '15'), ('pre_close_lead_min', '30') on conflict (key) do nothing;
 alter table public.transfer_sagas add column if not exists fast boolean not null default false;
 
 create or replace function public.efel_pre_close_at()
@@ -77,20 +77,21 @@ CREATE OR REPLACE FUNCTION public.efel_saga_bid(p_saga bigint, p_amount integer)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c int := efel_require_club(); s transfer_sagas; b saga_bids; top int; need int; step int := coalesce(cfg_int('saga_step_pct'), 10);
+declare c int := efel_require_club(); s transfer_sagas; b saga_bids; top int; need int; step int;
         fr bigint; e text; leader int;
 begin
   perform efel_lock_clubs(array[c]);
   select * into s from transfer_sagas where id = p_saga for update;
   if not found or s.status <> 'open' or now() >= s.closes_at then raise exception 'Η συμφωνία δεν δέχεται πια προσφορές.'; end if;
   if c = s.seller_club then raise exception 'Είσαι ο πωλητής: διαλέγεις στο τέλος.'; end if;
-  if s.fast then step := coalesce(cfg_int('saga_step_pct_pre'), 20); end if;
   select max(amount) into top from saga_bids where saga_id = s.id and status = 'active';
   select club_id into leader from saga_bids where saga_id = s.id and status = 'active' order by amount desc, created_at limit 1;
+  select * into b from saga_bids where saga_id = s.id and club_id = c;
+  -- βήμα: ο πρώτος αγοραστής αμύνεται με saga_step_defend (+15%), κάθε άλλος διεκδικεί ή επιμένει με saga_step_claim (+35%)
+  step := case when b.kind = 'lead' then coalesce(cfg_int('saga_step_defend'), 15) else coalesce(cfg_int('saga_step_claim'), 35) end;
   need := ceil(top * (100 + step) / 100.0);
   if p_amount < need then raise exception '%', format('Η προσφορά πρέπει να είναι τουλάχιστον %s GP (+%s%%).', efel_fmt(need), step); end if;
-  select * into b from saga_bids where saga_id = s.id and club_id = c;
-  if found then
+  if b.id is not null then
     if b.status <> 'active' then raise exception 'Έχεις αποσυρθεί από αυτή τη συμφωνία.'; end if;
     if leader = c then raise exception 'Είσαι ήδη πρώτος.'; end if;
     if b.raised then raise exception 'Ανέβασες ήδη μία φορά.'; end if;
