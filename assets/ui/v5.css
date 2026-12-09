@@ -2120,9 +2120,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pitch.club4.cards{aspect-ratio:4/5;height:auto;max-height:none}
 .pitch.faces.cards:not(.club4){aspect-ratio:4/5;height:auto;max-height:none}
 @media (max-width:760px){
-  .pitch.club4.cards{height:min(88vh,165vw);width:100%;aspect-ratio:auto}
+  .pitch.club4.cards{height:min(90vh,185vw);width:100%;aspect-ratio:auto}
   /* γήπεδο της αρχικής με κάρτες: πιο ψηλό στο κινητό, για να χωράνε κάρτες που διαβάζονται */
-  .pitch.faces.cards:not(.club4){height:min(88vh,165vw);width:100%;max-width:none!important;aspect-ratio:auto}
+  .pitch.faces.cards:not(.club4){height:min(90vh,185vw);width:100%;max-width:none!important;aspect-ratio:auto}
 }
 @media (max-width:560px){
   .pitch.cards .pc-pos{font-size:12px;padding:2px 5px;border-radius:5px}
