@@ -526,3 +526,5 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 ## 9 Δεκεμβρίου 2026 · efel-prod251 · 10 φωτογραφίες για παίκτες με «γενικό» τρισδιάστατο πρόσωπο (Claude)
 - Νέα φωτογραφία από τον Billy, κομμένη στο σκούρο μπλε. Παίρνει τη θέση του προσώπου της κάρτας.
 - Billy (17:19): άλλες εννέα, όλοι με τρισδιάστατο πρόσωπο στην κάρτα (όχι σκαναρισμένο): Patrik Schick, Jonathan Burkardt, Thiago Silva, Pedro Gonçalves, Miguel Gutiérrez, Pavel Šulc, Eduardo Quaresma, Exequiel Zeballos, Jamie Gittens.
+- Billy (17:22): Diogo Leite, σιλουέτα χωρίς καμία φωτογραφία. Ο έλεγχος σιλουέτας είχε γίνει μόνο σε όσους είχαν φωτογραφία Commons· ξεκίνησε έλεγχος και στις υπόλοιπες κάρτες 70+ (3.242).
+- Στενά πορτρέτα (Leite, Schick, Quaresma, Zeballos, Quiñones): το κάδρο περιορίζεται μέσα στην εικόνα, για να γεμίζει το κεφάλι τον κύκλο αντί να αιωρείται.
