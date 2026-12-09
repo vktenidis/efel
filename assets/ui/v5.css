@@ -2104,6 +2104,8 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 /* γήπεδο με κάρτες EFEL (Billy 07/12): δικό τους κουμπί .pcs, για να μην πιάνουν οι κανόνες των κύκλων .pf/.slot.
    Μέγεθος κάρτας: --s (180px × s). Η θέση του παίκτη γράφεται μεγάλη κάτω από την κάρτα. */
 .pitch.cards{overflow:hidden}
+/* με κάρτες οι γραμμές πάνε πιο κοντά στην άκρη, ώστε όλες οι κάρτες να χωράνε μέσα στο γήπεδο */
+.pitch.cards::before{inset:2.5% 3%}.pitch.cards::after{left:3%;right:3%}
 .pitch.cards button.pcs{position:absolute;z-index:2;transform:translate(-50%,-50%);display:block;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0;cursor:pointer;line-height:0}
 .pitch.cards .pcs[data-drag-pid]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .pitch.cards .pcx{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:transform .15s}
@@ -2120,9 +2122,9 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pitch.club4.cards{aspect-ratio:4/5;height:auto;max-height:none}
 .pitch.faces.cards:not(.club4){aspect-ratio:4/5;height:auto;max-height:none}
 @media (max-width:760px){
-  .pitch.club4.cards{height:min(88vh,165vw);width:100%;aspect-ratio:auto}
+  .pitch.club4.cards{height:min(90vh,185vw);width:100%;aspect-ratio:auto}
   /* γήπεδο της αρχικής με κάρτες: πιο ψηλό στο κινητό, για να χωράνε κάρτες που διαβάζονται */
-  .pitch.faces.cards:not(.club4){height:min(88vh,165vw);width:100%;max-width:none!important;aspect-ratio:auto}
+  .pitch.faces.cards:not(.club4){height:min(90vh,185vw);width:100%;max-width:none!important;aspect-ratio:auto}
 }
 @media (max-width:560px){
   .pitch.cards .pc-pos{font-size:12px;padding:2px 5px;border-radius:5px}
