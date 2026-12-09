@@ -108,6 +108,10 @@
 .nc-photo .nc-m{position:relative;background:transparent!important}
 .nc-photo .nc-m.pl{background:radial-gradient(circle at 60% 35%,color-mix(in srgb,var(--tc) 45%,transparent),transparent 65%)!important}
 .nc-photo .nc-m.gx img{opacity:.92;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+/* efel-prod264 (Billy 10/12): στα «Νέα της λίγκας» το πρόσωπο μπαίνει σε κύκλο όπως στην κάρτα EFEL, με το φόντο του (π.χ. ανακάλυψης) και τη σημαία */
+.nc-fd{position:relative;line-height:0}
+.nc-fd .fdisc{width:clamp(84px,25vw,122px)!important;height:clamp(84px,25vw,122px)!important;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 8px 20px rgba(0,0,0,.6)}
+.nc-fd .nc-flag{position:absolute;right:-5%;bottom:1%;width:28%;height:28%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 2px 5px rgba(0,0,0,.6)}
 
 /* ---------- Budget ---------- */
 .bud h4{margin:16px 0 6px;font:800 13px "Fira Sans";color:#ffd766;text-transform:uppercase;letter-spacing:.6px}
