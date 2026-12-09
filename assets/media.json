@@ -17043,14 +17043,11 @@
     },
     "s160284": {
       "name": "Moise Bombito",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Moise_Bombito_Canada_v_Qatar_18_June_2026-156_(cropped).jpg?width=320",
-      "commonsFile": "Moise Bombito Canada v Qatar 18 June 2026-156 (cropped).jpg",
-      "author": "Bryan Berlin",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Moise_Bombito_Canada_v_Qatar_18_June_2026-156_(cropped).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s160284.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP.",
       "identity": "Moise Bombito",
-      "wikidata": "Q116146104"
+      "restrictions": ""
     },
     "s164451": {
       "name": "Mojmír Chytil",

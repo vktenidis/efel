@@ -474,5 +474,5 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Δοκιμές: τοπική Postgres από τα αρχεία του `supabase/` με 8 managers (κλείσιμο με 8/8 σε 27 ms, κλείσιμο με την ώρα, 7–8 προτάσεις, κλείσιμο μεταγραφικής στις 24 ώρες, όριο 25, το 61 δύο φορές χωρίς λάθος)· η σύνοψη με τα πραγματικά δεδομένα της ζωντανής βάσης (μόνο ανάγνωση)· Playwright 390/1280 px.
 - Ειδοποίηση στην Omonoia (20 παίκτες, 3 επιθετικοί· για αγώνα θέλει 23 και 4).
 
-## 9 Δεκεμβρίου 2026 · efel-prod242 · 9 νέες φωτογραφίες (Claude)
-- Από τον Billy: Raphael Onyedika, Gabriel Rojas, Dujon Sterling, Yeferson Soteldo, Pity Martínez, Milton Céliz, Gastón Verón, Alex Paulsen, Dante Vanzeir. Η αντιστοίχιση έγινε με τη σειρά που δόθηκαν και με τη φανέλα κάθε φωτογραφίας. Μία δέκατη φωτογραφία (φανέλα Nice) ήρθε χωρίς όνομα και δεν μπήκε.
+## 9 Δεκεμβρίου 2026 · efel-prod242 · 10 νέες φωτογραφίες (Claude)
+- Από τον Billy: Raphael Onyedika, Gabriel Rojas, Dujon Sterling, Yeferson Soteldo, Pity Martínez, Milton Céliz, Gastón Verón, Alex Paulsen, Dante Vanzeir. Η αντιστοίχιση έγινε με τη σειρά που δόθηκαν και με τη φανέλα κάθε φωτογραφίας. Η δέκατη (φανέλα Nice) είναι ο Moise Bombito, με όνομα από τον Billy.
