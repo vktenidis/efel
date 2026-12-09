@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
     const m = out.match(/\{[\s\S]*\}/);
     let parsed: unknown = {};
     try { parsed = m ? JSON.parse(m[0]) : {}; } catch { parsed = {}; }
-    if (!m || (parsed as any)?.intent === "other") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
+    if (!m || (parsed as any)?.intent === "other" || (parsed as any)?.intent === "rule") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
     return json({ intent: clean(parsed), left, ...(backup ? { tier: "backup" } : {}) });
   } catch (e) {
     console.error(String(e));
