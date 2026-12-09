@@ -2289,4 +2289,10 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .form-bar>summary{display:block!important;list-style:none;cursor:pointer;padding:0!important;margin:0!important;background:none!important;border:0!important;min-height:0!important}.form-bar>summary::-webkit-details-marker{display:none}
 .form-bar>summary .fb-h{margin-bottom:4px}
 .form-bar:not([open]) .fb-s{display:none}
+/* αναπληρωματικοί/ρεζέρβες (efel-prod256): πρόσωπο σε κύκλο με το χρώμα της ζώνης ως παχύ περίγραμμα, νούμερο σε μικρό σήμα */
+.sqface{position:relative;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;margin:-4px 0}
+.sqface .fdisc{box-shadow:0 0 0 3px var(--zc,#33476a),0 2px 6px rgba(0,0,0,.45)!important}
+.sqface>b{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;display:grid;place-items:center;background:var(--zc,#33476a);border:1.5px solid #fff;font:800 10px/1 "Fira Sans",sans-serif;color:#fff;text-shadow:0 1px 1px #000}
+.sqr .sqb:has(>.sqface){grid-template-columns:48px 36px minmax(0,1fr) auto auto auto;min-height:52px;padding-left:8px}
+@media (max-width:560px){.club4 .sqr .sqb:has(>.sqface){grid-template-columns:46px 30px minmax(0,1fr) auto auto auto;gap:5px}}
 
