@@ -515,3 +515,7 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Οι 251 φωτογραφίες Commons των παικτών με σιλουέτα κατέβηκαν από τον browser στον υπολογιστή του Billy (ένα αρχείο στα Downloads, με έγκρισή του). Εντοπισμός προσώπου (OpenCV YuNet), τετράγωνο κάδρο γύρω από το κεφάλι, κόψιμο με `rembg`, σκούρο μπλε φόντο.
 - 179 βγήκαν καθαρές και αποθηκεύτηκαν στο `assets/players/` (η άδεια και ο δημιουργός μένουν στο `media.json`, το `changes` γράφει την επεξεργασία). 72 απορρίφθηκαν με το μάτι ή λόγω μικρής ανάλυσης (θολές, δύο πρόσωπα, σκυφτό κεφάλι, αποτυχημένο κόψιμο): μένουν όπως ήταν και θέλουν φωτογραφία από τον Billy. Η λίστα στο project (`EFEL-katalogos-ekkremotites`).
 - Τρεμόπαιγμα: το `mediaImage` θυμάται ποιες εικόνες έχουν ήδη φορτώσει (`window.__efelImgOk`). Στο επόμενο σχέδιο της σελίδας μπαίνουν αμέσως (`decoding=sync`, χωρίς την εφεδρική εικόνα από κάτω), άρα δεν ξαναφαίνεται η εναλλαγή εφεδρικής και κανονικής.
+
+## 9 Δεκεμβρίου 2026 · efel-prod250 · 18 φωτογραφίες για σιλουέτες (Claude)
+- Billy (16:50): 20 φωτογραφίες με τη σειρά της λίστας των 72. Μπήκαν οι 18: Aliou Dieng, Anderson Lopes, Danilho Doekhi, Dániel Sallói, Ezequiel Unsain, Joaquín Correa, Nemanja Maksimović, Niklas Dorsch, Noah Atubolu, Victor Froholdt, Dinko Horkaš, Fábio Lima, Oumar Gonzalez, Serginho, Allan, Andrés Vombergar, Anis Hadj Moussa, Bartosz Mrozek.
+- Δύο περιμένουν επιβεβαίωση ονόματος (η 12η με φανέλα Fiorentina και η 16η με φανέλα Braga): οι 20 εικόνες αντιστοιχούν σε 23 ονόματα ως τον Caio Canedo, άρα τρία ονόματα δεν έχουν φωτογραφία.
