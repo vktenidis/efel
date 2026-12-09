@@ -3889,7 +3889,7 @@ const ASTX=(()=>{
       case 'result':return resultQ(club&&club.id!==mt?.id?club:null,false);
       case 'todo':return todo();case 'offers':return offersQ();case 'window':return windowQ();case 'pace':return paceQ();case 'leader':return leaderQ('');
       case 'market':return marketQ(T([i.position||'',i.max_price?'κατω απο '+i.max_price+' εκ':'',i.min_ovr?'πανω απο '+i.min_ovr:''].join(' ')),[i.position||'',i.max_price?'κάτω από '+i.max_price+' εκ':'',i.min_ovr?'πάνω από '+i.min_ovr:''].join(' '));
-      case 'rule':{const k=i.topic||'score';return {...say('Ανοίγω τη βοήθεια.'),run:()=>A.help(k)}}
+      case 'rule':{const k=i.topic||'score';/* 09/12: απάντηση από τον κανονισμό, η βοήθεια ως κουμπί */if(i.reply)return say(esc(i.reply),[['Βοήθεια',()=>A.help(k)]]);return {...say('Ανοίγω τη βοήθεια.'),run:()=>A.help(k)}}
       case 'squad':return squadQ(T({best:'καλυτεροι',priciest:'ακριβοτερη',count:'ποσους παικτες',inactive:'ενεργοποιηση',contracts:'συμβολαια'}[i.squad]||'καλυτεροι'))||HELP;
       case 'compare':{const a=i.player?await anyPlayer(T(i.player).split(' ')):null,b=i.player2?await anyPlayer(T(i.player2).split(' ')):null;return a&&b?{...say(`Σύγκριση ${esc(a.name)} – ${esc(b.name)}.`),run:()=>openM(compareHTML(a.id,b.id))}:say('Δεν βρήκα και τους δύο παίκτες.')}
       case 'message':return club?.manager?{...say(`Ανοίγω τη συζήτηση με τον manager της ${esc(club.name)}.`),run:()=>thread(club.manager)}:say('Δεν βρήκα manager για αυτόν τον σύλλογο.');
