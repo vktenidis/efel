@@ -1,0 +1,128 @@
+// EFEL · paper-writer (9/12/2026) · Ο Φαμπρίτσιο Ρουφιάνο γράφει μόνος του το νέο φύλλο της εφημερίδας.
+// Καλείται από τη βάση (pg_net, efel_paper_call) με το id μιας γραμμής του paper_editions σε κατάσταση "writing".
+// Παίρνει τα στοιχεία από το efel_paper_facts (μόνο πραγματικά δεδομένα), ζητά από το μοντέλο πρωτοσέλιδο και
+// «ένας-ένας οι σύλλογοι» σε JSON, τα ελέγχει και τα αποθηκεύει ως πρόχειρο με το efel_paper_save.
+// Η δημοσίευση γίνεται από τη βάση (efel_paper_tick ή η διοργάνωση), ποτέ από εδώ.
+// Πιστοποίηση: header x-efel-key = μυστικό του Vault (efel_push_key), όπως το push-send. Deploy με verify_jwt = false.
+// Secrets: ANTHROPIC_API_KEY (το ίδιο με τον βοηθό), προαιρετικά PAPER_MODEL (αλλιώς ASSISTANT_MODEL, αλλιώς claude-sonnet-5-5).
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false },
+});
+let key: string | null = null;
+
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
+
+const PHOTOS = ["paper.webp", "transfers.webp", "matches.webp", "market.webp", "club.webp", "tunnel.webp", "home.webp"];
+const DEFAULT_PHOTO: Record<string, string> = { round: "transfers.webp", kickoff: "tunnel.webp", md: "matches.webp" };
+
+const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρτερ μεταγραφών και αρχισυντάκτης της «Εφημερίδας της EFEL». Η EFEL (eFootball Evolution League) είναι online λίγκα Master League στο eFootball με 8 managers που είναι παρέα. Γράφεις το νέο φύλλο από τα στοιχεία (JSON) που σου δίνω.
+
+Κανόνες που δεν σπάνε:
+1. Μόνο τα στοιχεία. Κάθε όνομα, ποσό, OVR, σκορ, ώρα και αριθμός που γράφεις υπάρχει στο JSON. Δεν επινοείς δηλώσεις, φήμες, τραυματισμούς, παρασκήνιο ή οτιδήποτε από το πραγματικό ποδόσφαιρο. Ό,τι λείπει, δεν το αναφέρεις.
+2. Τα ποσά γράφονται όπως δίνονται (π.χ. «€34,1 εκ.»). Δεν κάνεις δικές σου πράξεις με ποσά· μόνο απλές συγκρίσεις που φαίνονται με το μάτι.
+3. Ύφος: ελληνικός αθλητικός Τύπος με χιούμορ και αυτοπεποίθηση. Πειράζεις τους managers με το όνομά τους (πεδίο manager) για πράγματα που φαίνονται στα στοιχεία: άδειο ταμείο, λίγοι παίκτες σε μια ζώνη, μονομαχία που χάθηκε για λίγα χιλιάρικα, προσφορές που δεν μέτρησαν. Πείραγμα παρέας, όχι προσβολή: χωρίς βρισιές και χωρίς σχόλια για πρόσωπα έξω από το παιχνίδι. Κάθε σύλλογος παίρνει και έναν καλό λόγο.
+4. Ανάλυση με ουσία: ποιος βγαίνει δυνατός και γιατί (avg_top11_ovr, βάθος ανά ζώνη στο by_zone, budget_left), τι λείπει σε ποιον, τι αξίζει να προσέξει ο αναγνώστης στη συνέχεια.
+5. Δεν αναφέρεις ποτέ: προτάσεις ή σχέδια αυτόματων συλλόγων, κρυφές προσφορές γύρου που δεν έχει κλείσει, εσωτερικά του συστήματος (βάση, κώδικας, μοντέλα). Δεν λες ποτέ ότι το κείμενο γράφτηκε αυτόματα. Μιλάς για τον εαυτό σου σε τρίτο πρόσωπο, αραιά («ο Ρουφιάνο το είχε πει»).
+6. Το previous_edition είναι οδηγός για ύφος και μήκος, όχι περιεχόμενο: μην επαναλάβεις τίτλους, αστεία ή φράσεις του, ούτε τίτλους από το older_heads.
+7. Σωστά ελληνικά με τόνους και στίξη. Ονόματα συλλόγων και παικτών ακριβώς όπως στα στοιχεία. Χωρίς emoji, χωρίς markdown.
+
+Τι γράφεις ανά είδος (πεδίο kind):
+- "round": κλείσιμο γύρου κρυφών προσφορών στο χτίσιμο. Κεντρικό θέμα το πιο δυνατό γεγονός του γύρου (round.won, round.battles, round.by_club), μετά ο απολογισμός και τι μένει για τον επόμενο γύρο.
+- "kickoff": τελείωσε το χτίσιμο και ξεκινά η σεζόν. Πανηγυρικό φύλλο: ο τελευταίος γύρος (round), ο απολογισμός όλου του χτισίματος (kickoff.build_totals, most_expensive, biggest_battle, best_discovery), ποιοι μπαίνουν φαβορί και ποιοι αουτσάιντερ, το πρόγραμμα της 1ης αγωνιστικής (kickoff.matchday_1) και ότι η μεταγραφική είναι ανοιχτή ως το kickoff.transfer_window_open_until.
+- "md": ολοκληρώθηκε αγωνιστική. Κεντρικό θέμα το αποτέλεσμα ή η ανατροπή της αγωνιστικής (matchday.results, scorers), μετά η βαθμολογία (matchday.table), οι σκόρερ και τι έρχεται (matchday.next_matchday).
+
+Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
+{"front":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["4 έως 6 παράγραφοι, 350-600 χαρακτήρες η καθεμία"],"club":id του συλλόγου-πρωταγωνιστή ή null,"photo":"ένα από ${PHOTOS.join(", ")}"},
+"briefs":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 70 χαρακτήρες","items":[{"club":id,"head":"ως 60 χαρακτήρες","text":"250-450 χαρακτήρες"}]}}
+Στο briefs.items γράφεις ένα κομμάτι για ΚΑΘΕ σύλλογο του clubs, με τη σειρά που έχει περισσότερο ενδιαφέρον.`;
+
+const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+const FORBIDDEN = /\bNPC\b|τεχνητ[ήη] νοημοσ|γλωσσικ[όο] μοντ[έε]λο/i;
+
+function shape(raw: any, facts: any) {
+  const ids = new Set<number>((facts?.clubs ?? []).map((c: any) => Number(c.id)));
+  const f = raw?.front ?? {};
+  const body = (Array.isArray(f.body) ? f.body : []).map((p: unknown) => str(p, 1200)).filter(Boolean).slice(0, 8);
+  const head = str(f.head, 120);
+  if (!head || body.length < 3) throw new Error("κενό πρωτοσέλιδο");
+  const front = {
+    kicker: str(f.kicker, 50) || "Αποκλειστικό",
+    head,
+    body,
+    club: ids.has(Number(f.club)) ? Number(f.club) : null,
+    photo: PHOTOS.includes(f.photo) ? f.photo : DEFAULT_PHOTO[facts?.kind] ?? "paper.webp",
+  };
+  const seen = new Set<number>();
+  const items = (Array.isArray(raw?.briefs?.items) ? raw.briefs.items : [])
+    .map((it: any) => ({ club: Number(it?.club), head: str(it?.head, 80), text: str(it?.text, 700) }))
+    .filter((it: any) => ids.has(it.club) && it.head && it.text && !seen.has(it.club) && seen.add(it.club));
+  const briefs = items.length >= Math.min(4, ids.size)
+    ? { kicker: str(raw?.briefs?.kicker, 50) || "Οι σύλλογοι ένας-ένας", head: str(raw?.briefs?.head, 90) || "Ένας-ένας οι σύλλογοι", items }
+    : null;
+  const all = [front.kicker, front.head, ...front.body, ...(briefs ? [briefs.head, ...items.flatMap((i: any) => [i.head, i.text])] : [])].join(" ");
+  if (FORBIDDEN.test(all)) throw new Error("απαγορευμένη αναφορά στο κείμενο");
+  return { front, briefs };
+}
+
+async function write(facts: unknown): Promise<{ raw: any; model: string }> {
+  const model = Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5";
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model,
+      max_tokens: 6000,
+      system: SYSTEM,
+      messages: [{ role: "user", content: "Στοιχεία για το νέο φύλλο:\n" + JSON.stringify(facts) }],
+    }),
+    signal: AbortSignal.timeout(135000),
+  });
+  if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 160));
+  const d = await r.json();
+  if (d.stop_reason && d.stop_reason !== "end_turn") throw new Error("το κείμενο κόπηκε (" + d.stop_reason + ")");
+  const text = (d.content ?? []).filter((c: any) => c?.type === "text").map((c: any) => c.text).join("");
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("η απάντηση δεν είχε JSON");
+  return { raw: JSON.parse(m[0]), model };
+}
+
+async function work(id: number) {
+  try {
+    const { data: ed } = await sb.from("paper_editions").select("id,key,status").eq("id", id).maybeSingle();
+    if (!ed || ed.status !== "writing") return;
+    const { data: facts, error: fe } = await sb.rpc("efel_paper_facts", { p_key: ed.key });
+    if (fe || !facts) throw new Error("στοιχεία: " + (fe?.message ?? "κενά"));
+    const { raw, model } = await write(facts);
+    const { front, briefs } = shape(raw, facts);
+    const { error: se } = await sb.rpc("efel_paper_save", { p_id: id, p_front: front, p_briefs: briefs, p_model: model });
+    if (se) throw new Error("αποθήκευση: " + se.message);
+    console.log("paper ok: " + ed.key + " · " + front.head);
+  } catch (e) {
+    console.error("paper fail: " + String(e));
+    await sb.rpc("efel_paper_fail", { p_id: id, p_error: String((e as Error)?.message ?? e).slice(0, 300) });
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "no-key" }, 503);
+  if (!key) {
+    const { data, error } = await sb.rpc("efel_push_config");
+    if (error || !data?.efel_push_key) return json({ error: "config" }, 500);
+    key = String(data.efel_push_key);
+  }
+  if (req.headers.get("x-efel-key") !== key) return json({ error: "forbidden" }, 403);
+  let id: number;
+  try { id = Number((await req.json()).id); } catch { return json({ error: "body" }, 400); }
+  if (!Number.isFinite(id)) return json({ error: "id" }, 400);
+  // Η βάση δεν περιμένει την απάντηση (pg_net, 8 δευτ.): η συγγραφή συνεχίζει στο παρασκήνιο.
+  const p = work(id);
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) EdgeRuntime.waitUntil(p);
+  else await p;
+  return json({ ok: true, id }, 202);
+});
