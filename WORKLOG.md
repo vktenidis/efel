@@ -476,3 +476,8 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 
 ## 9 Δεκεμβρίου 2026 · efel-prod242 · 10 νέες φωτογραφίες (Claude)
 - Από τον Billy: Raphael Onyedika, Gabriel Rojas, Dujon Sterling, Yeferson Soteldo, Pity Martínez, Milton Céliz, Gastón Verón, Alex Paulsen, Dante Vanzeir. Η αντιστοίχιση έγινε με τη σειρά που δόθηκαν και με τη φανέλα κάθε φωτογραφίας. Η δέκατη (φανέλα Nice) είναι ο Moise Bombito, με όνομα από τον Billy.
+
+## 9 Δεκεμβρίου 2026 · efel-prod243 · Κάρτες γηπέδου χωρίς επικάλυψη, φωτογραφίες διοργανωτή πάνω από το παλιό πρόσωπο (Claude)
+- Billy: στο γήπεδο με «Κάρτες» οι κάρτες έπεφταν η μία πάνω στην άλλη (4-2-3-1: CF/AMF, DMF/CB). `fitPitchCards()`: μετά από κάθε αλλαγή της σελίδας μετρά το γήπεδο και μικραίνει όλες τις κάρτες του μαζί (`--pcz`, CSS zoom) όσο χρειάζεται για να μη συμπίπτει καμία με άλλη ή με την άκρη. Στο κινητό το γήπεδο ψήλωσε (`min(68vh,150vw)`). Μέτρηση με Playwright σε 390/600/768/1024/1280/1600 px: 0 επικαλύψεις (πριν: 2–7, έως 36 px).
+- Billy: Aktürkoğlu και Krejčí έδειχναν την παλιά εικόνα. Αιτία: το `playerPortrait` προτιμούσε το παλιό πρόσωπο του καταλόγου (`img`) από το `media.json`. Τώρα οι φωτογραφίες του διοργανωτή (`assets/players/…`) προηγούνται, όπως οι ανακαλύψεις. Διορθώνονται μαζί Merentiel, Malcom, Gabriel Rojas.
+- Νέες φωτογραφίες από τον Billy: Mauro Pittón, Morten Frendrup, Yves Bissouma, Reinildo Mandava.
