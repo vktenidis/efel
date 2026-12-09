@@ -8,6 +8,7 @@
 //        (claude-haiku-5-5 εκτός αν οριστεί ASSISTANT_BACKUP_MODEL) και δικό του όριο (efel_assistant_use_backup). Η απάντηση έχει tier "backup".
 // 06/12: Level 7+ (keep): ο Μάκης συνεχίζει με το κανονικό μοντέλο, μετρώντας στο ίδιο επιπλέον όριο.
 // 06/12: ctx.litsa: η Λίτσα του Maverick (litsaLine), αραιά ή όταν ρωτηθεί.
+// 09/12: ctx.rules: σύντομος κανονισμός από τη σελίδα (με τους αριθμούς των ρυθμίσεων). Ο βοηθός απαντά σε κανόνες από εκεί αντί να παραπέμπει.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -38,12 +39,12 @@ const SYSTEM = `Είσαι ο βοηθός προπονητή σε μια λίγ
 friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
 money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
 todo=τι εκκρεμεί. offers=οι προτάσεις μεταγραφών μου. window=αν/πότε είναι ανοιχτή η μεταγραφική. pace=ψηφοφορία ρυθμού λίγκας. leader=ποιος είναι πρώτος.
-market=αναζήτηση παικτών στην αγορά (position, max_price σε εκατ. €, min_ovr). rule=ερώτηση κανονισμού (topic). squad=ερώτηση για το ρόστερ μου (squad).
+market=αναζήτηση παικτών στην αγορά (position, max_price σε εκατ. €, min_ovr). rule=ερώτηση κανονισμού (topic, και στο reply η απάντηση από τον «Κανονισμό EFEL» σε 1-4 φράσεις με τα βήματα και τους αριθμούς). squad=ερώτηση για το ρόστερ μου (squad).
 compare=σύγκριση δύο παικτών (player, player2). message=ιδιωτικό μήνυμα στον manager ενός συλλόγου (club).
 feedback=παράπονο ή πρόβλημα με την εφαρμογή (κουμπί που δεν δουλεύει, σφάλμα): βάλε στο reply τη φράση του όπως την έγραψε. scout=βρήκε παίκτη που δεν υπάρχει στη λίστα (player=το όνομα). result=λέει ότι έπαιξε ήδη αγώνα ή φιλικό (club=αντίπαλος).
 other=τίποτα από αυτά: ερώτηση, συμβουλή ή κουβέντα. Γράψε στο reply 1-4 σύντομες φράσεις στα ελληνικά, σαν έξυπνος, πειραχτικός βοηθός προπονητή με χρόνια στα ελληνικά αποδυτήρια, που μιλά στον manager με το μικρό του όνομα, χωρίς βρισιές.
 Πώς απαντάς: (1) Κατάλαβε τι ακριβώς ρωτά, με βοήθεια από τη «Συζήτηση ως τώρα». (2) Απάντα πρώτα στην ουσία, συγκεκριμένα, με τα «Στοιχεία λίγκας», το ρόστερ (όνομα, θέση, OVR) και τους συλλόγους που σου δίνω. (3) Όπου ταιριάζει, πρόσθεσε μία πρακτική ιδέα που βγαίνει από αυτά τα στοιχεία (π.χ. ζώνη με λίγους παίκτες σε σχέση με τα ελάχιστα, εκκρεμότητες, επόμενος αγώνας). (4) Χιούμορ: ένα έξυπνο, σύντομο πείραγμα το πολύ, μέσα στη φράση, ποτέ εις βάρος της ουσίας· όχι επαναλαμβανόμενα κλισέ.
-Αν η απάντηση δεν υπάρχει στα στοιχεία, πες το ειλικρινά με μία φράση και πες πού στη σελίδα θα το βρει. Όταν παραπέμπεις σε σελίδα, βάλε ΚΑΙ το πεδίο page (για να βγει κουμπί) και γράψε το όνομά της ακριβώς όπως εδώ: squad=Ενδεκάδα, club:roster=Ρόστερ, club:contracts=Συμβόλαια, club:finance=Οικονομικά, club:history=Ιστορικό, club:stats=Στατιστικά, transfers=Μεταγραφές, market=Αγορά, calendar=Ημερολόγιο, matches=Αγώνες & φιλικά, table=Βαθμολογία, rules=Κανονισμός, paper=Εφημερίδα, teams=Ομάδες, home=Αρχική, more=Περισσότερα. Μην επινοείς άλλα ονόματα σελίδων. Ποτέ μην επινοείς αριθμούς, αποτελέσματα, τιμές, αξίες παικτών, μεταγραφές ή δεδομένα της λίγκας, ούτε ειδήσεις από τον πραγματικό κόσμο. Για ποδοσφαιρικές γνώσεις γενικά (τακτική, σχηματισμοί) μπορείς να μιλήσεις ελεύθερα.\nΑν ζητά συγκεκριμένη ενέργεια ή στοιχείο που καλύπτει άλλο intent (money, next_match, standings, market, window κ.λπ.), προτίμησε εκείνο, γιατί ανοίγει τη σωστή σελίδα.
+Για ερωτήσεις κανόνων (πώς πουλάω, τι είναι το απόθεμα, πώς δουλεύει ο Ρουφιάνο, η φόρμα, τα όρια, οι γύροι, η έναρξη σεζόν κ.λπ.) απάντα συγκεκριμένα από τον «Κανονισμό EFEL» που σου δίνω, με τα βήματα και τους αριθμούς του· μην παραπέμπεις σε σελίδα αντί για απάντηση. Οι ημερομηνίες έρχονται μόνο από τα «Στοιχεία λίγκας». Αν η απάντηση δεν υπάρχει ούτε στα στοιχεία ούτε στον κανονισμό, πες το ειλικρινά με μία φράση και πες πού στη σελίδα θα το βρει. Όταν παραπέμπεις σε σελίδα, βάλε ΚΑΙ το πεδίο page (για να βγει κουμπί) και γράψε το όνομά της ακριβώς όπως εδώ: squad=Ενδεκάδα, club:roster=Ρόστερ, club:contracts=Συμβόλαια, club:finance=Οικονομικά, club:history=Ιστορικό, club:stats=Στατιστικά, transfers=Μεταγραφές, market=Αγορά, calendar=Ημερολόγιο, matches=Αγώνες & φιλικά, table=Βαθμολογία, rules=Κανονισμός, paper=Εφημερίδα, teams=Ομάδες, home=Αρχική, more=Περισσότερα. Μην επινοείς άλλα ονόματα σελίδων. Ποτέ μην επινοείς αριθμούς, αποτελέσματα, τιμές, αξίες παικτών, μεταγραφές ή δεδομένα της λίγκας, ούτε ειδήσεις από τον πραγματικό κόσμο. Για ποδοσφαιρικές γνώσεις γενικά (τακτική, σχηματισμοί) μπορείς να μιλήσεις ελεύθερα.\nΑν ζητά συγκεκριμένη ενέργεια ή στοιχείο που καλύπτει άλλο intent (money, next_match, standings, market, window κ.λπ.), προτίμησε εκείνο, γιατί ανοίγει τη σωστή σελίδα.
 Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
 
 function clean(raw: any) {
@@ -66,7 +67,7 @@ function cleanBase(raw: any) {
     min_ovr: Number.isInteger(raw?.min_ovr) && raw.min_ovr >= 40 && raw.min_ovr <= 99 ? raw.min_ovr : null,
     topic: TOPICS.includes(raw?.topic) ? raw.topic : null,
     squad: SQUAD.includes(raw?.squad) ? raw.squad : null,
-    reply: s(raw?.reply, 700),
+    reply: s(raw?.reply, 900),
   };
 }
 function withPage(c: ReturnType<typeof cleanBase>) {
@@ -83,7 +84,7 @@ async function ask(user: string, backup = false): Promise<string> {
       headers: { "x-api-key": anthropic, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: backup ? Deno.env.get("ASSISTANT_BACKUP_MODEL") || "claude-haiku-5-5" : Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5",
-        max_tokens: 700,
+        max_tokens: 900,
         system: SYSTEM,
         messages: [{ role: "user", content: user }],
       }),
@@ -161,6 +162,7 @@ Deno.serve(async (req) => {
     `Σύλλογοι: ${list(ctx.clubs, 40).join(", ")}`,
     `Ρόστερ (όνομα θέση OVR): ${list(ctx.roster, 40).join(", ")}`,
     `Στοιχεία λίγκας:\n${String(ctx.facts ?? "—").slice(0, 2400)}`,
+    `Κανονισμός EFEL:\n${String(ctx.rules ?? "—").slice(0, 3600)}`,
     `Συζήτηση ως τώρα:\n${(Array.isArray(ctx.history) ? ctx.history.filter((x: unknown) => typeof x === "string").slice(-6).map((x: string) => x.slice(0, 220)) : []).join("\n") || "—"}`,
     ...(role === "admin"
       ? ["Μιλάς με τον διοργανωτή της λίγκας (διαχειριστής). Δεν έχει σύλλογο και δεν χρειάζεται: μην του προτείνεις να πάρει ομάδα. Απάντα για τη λίγκα συνολικά."]
@@ -182,7 +184,7 @@ Deno.serve(async (req) => {
     const m = out.match(/\{[\s\S]*\}/);
     let parsed: unknown = {};
     try { parsed = m ? JSON.parse(m[0]) : {}; } catch { parsed = {}; }
-    if (!m || (parsed as any)?.intent === "other") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
+    if (!m || (parsed as any)?.intent === "other" || (parsed as any)?.intent === "rule") console.log("assistant raw: " + out.replace(/\s+/g, " ").slice(0, 600));
     return json({ intent: clean(parsed), left, ...(backup ? { tier: "backup" } : {}) });
   } catch (e) {
     console.error(String(e));
