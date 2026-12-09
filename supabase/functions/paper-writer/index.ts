@@ -37,9 +37,10 @@ const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρ�
 - "md": ολοκληρώθηκε αγωνιστική. Κεντρικό θέμα το αποτέλεσμα ή η ανατροπή της αγωνιστικής (matchday.results, scorers), μετά η βαθμολογία (matchday.table), οι σκόρερ και τι έρχεται (matchday.next_matchday).
 
 Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
-{"front":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["4 έως 6 παράγραφοι, 350-600 χαρακτήρες η καθεμία"],"club":id του συλλόγου-πρωταγωνιστή ή null,"photo":"ένα από ${PHOTOS.join(", ")}"},
-"briefs":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 70 χαρακτήρες","items":[{"club":id,"head":"ως 60 χαρακτήρες","text":"250-450 χαρακτήρες"}]}}
-Στο briefs.items γράφεις ένα κομμάτι για ΚΑΘΕ σύλλογο του clubs, με τη σειρά που έχει περισσότερο ενδιαφέρον.`;
+{"front":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["4 έως 5 παράγραφοι, 300-480 χαρακτήρες η καθεμία"],"club":id του συλλόγου-πρωταγωνιστή ή null,"photo":"ένα από ${PHOTOS.join(", ")}"},
+"briefs":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 70 χαρακτήρες","items":[{"club":id,"head":"ως 60 χαρακτήρες","text":"200-330 χαρακτήρες"}]}}
+Στο briefs.items γράφεις ένα κομμάτι για ΚΑΘΕ σύλλογο του clubs, με τη σειρά που έχει περισσότερο ενδιαφέρον.
+Κράτα αυστηρά τα μήκη: όλο το JSON μαζί ως 6.000 χαρακτήρες. Πυκνό κείμενο, όχι λίστες με όλους τους παίκτες.`;
 
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 const FORBIDDEN = /\bNPC\b|τεχνητ[ήη] νοημοσ|γλωσσικ[όο] μοντ[έε]λο/i;
@@ -76,7 +77,7 @@ async function write(facts: unknown): Promise<{ raw: any; model: string }> {
     headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model,
-      max_tokens: 6000,
+      max_tokens: 11000,
       system: SYSTEM,
       messages: [{ role: "user", content: "Στοιχεία για το νέο φύλλο:\n" + JSON.stringify(facts) }],
     }),
@@ -84,6 +85,7 @@ async function write(facts: unknown): Promise<{ raw: any; model: string }> {
   });
   if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 160));
   const d = await r.json();
+  console.log("paper usage: " + JSON.stringify(d.usage ?? {}));
   if (d.stop_reason && d.stop_reason !== "end_turn") throw new Error("το κείμενο κόπηκε (" + d.stop_reason + ")");
   const text = (d.content ?? []).filter((c: any) => c?.type === "text").map((c: any) => c.text).join("");
   const m = text.match(/\{[\s\S]*\}/);
