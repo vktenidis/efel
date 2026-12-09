@@ -39845,6 +39845,13 @@
       "identity": "Diogo Leite",
       "restrictions": "",
       "silhouette": true
+    },
+    "s174907": {
+      "name": "Nakamura Sota",
+      "path": "assets/players/s174907-v1.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (09/12/2026): κάδρο προσώπου, 400×400 WebP, ο παίκτης κομμένος σε διάφανο φόντο· το ιριδίζον μοβ φόντο ανακάλυψης το βάζει η σελίδα.",
+      "discovery": true
     }
   },
   "clubs": {
