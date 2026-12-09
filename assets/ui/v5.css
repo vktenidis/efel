@@ -2122,7 +2122,8 @@ body { background-image:linear-gradient(#08132199,#081321d9),url(tunnel.webp); b
 .pitch.club4.cards{aspect-ratio:4/5;height:auto;max-height:none}
 .pitch.faces.cards:not(.club4){aspect-ratio:4/5;height:auto;max-height:none}
 @media (max-width:760px){
-  .pitch.club4.cards{height:min(90vh,185vw);width:100%;aspect-ratio:auto}
+  /* «Η ομάδα μου»: το γήπεδο μένει κολλημένο πάνω (sticky) για να φαίνεται μαζί με τους αναπληρωματικούς· όχι πάνω από 56% της οθόνης */
+  .pitch.club4.cards{height:min(56vh,125vw);width:100%;aspect-ratio:auto}
   /* γήπεδο της αρχικής με κάρτες: πιο ψηλό στο κινητό, για να χωράνε κάρτες που διαβάζονται */
   .pitch.faces.cards:not(.club4){height:min(90vh,185vw);width:100%;max-width:none!important;aspect-ratio:auto}
 }
@@ -2259,3 +2260,20 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 @media(max-width:480px){.kmoney{display:none}.kickoff h2{font-size:24px}.kickoff .kbig{font-size:32px}.khero{flex-direction:column;text-align:center}}
 /* 09/12: οι κάρτες του γηπέδου μικραίνουν όσο χρειάζεται για να μη συμπίπτουν (fitPitchCards) */
 .pitch.cards .pcs>.pcx,.pitch.cards .pcs>.pc-pos{zoom:var(--pcz,1)}
+/* φόντα προσώπου που κερδίζονται (efel-prod254): η φωτογραφία ή το πρόσωπο της κάρτας είναι διάφανα, το χρώμα το βάζει ο κύκλος */
+.e5d-face.bgk-golden_ball,.fdisc.bgk-golden_ball{background:radial-gradient(circle at 32% 24%,#fffef6 0,rgba(255,255,255,0) 42%),conic-gradient(from 210deg at 50% 55%,#f6e6a6,#ffffff,#d9b44a,#fff3cf,#c79a2b,#fffaf0,#e8d08a,#f6e6a6)}
+.e5d-face.bgk-boot,.fdisc.bgk-boot{background:radial-gradient(circle at 50% 32%,#fff0a8 0,#f2c230 30%,#b8860b 62%,#4d3500 100%)}
+.e5d-face.bgk-glove,.fdisc.bgk-glove{background:radial-gradient(circle at 50% 30%,#f4fbff 0,#b9dcf2 32%,#5f93bd 66%,#1d3550 100%)}
+.e5d-face.bgk-wall,.fdisc.bgk-wall{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),linear-gradient(165deg,#dfe5ea 0,#8a96a3 45%,#39424c 100%)}
+.e5d-face.bgk-maestro,.fdisc.bgk-maestro{background:radial-gradient(circle at 50% 32%,#7cf0c2 0,#17a673 34%,#0a5a3e 66%,#032619 100%)}
+.e5d-face.bgk-transfer,.fdisc.bgk-transfer{background:radial-gradient(circle at 50% 32%,#ff9ab0 0,#e0245e 36%,#8a0d36 68%,#2e0412 100%)}
+.e5d-face.bgk-legend,.fdisc.bgk-legend{background:radial-gradient(circle at 50% 32%,#b23a4c 0,#7a1426 45%,#330611 100%);box-shadow:inset 0 0 0 2px rgba(240,200,90,.85),inset 0 0 14px rgba(240,200,90,.35)}
+.e5d-face.bgk-form,.fdisc.bgk-form{background:radial-gradient(circle at 50% 92%,#fff0a0 0,#ffb020 22%,#ff5a14 46%,#a3200a 72%,#2c0802 100%)}
+.e5d-face.bgk-disc,.fdisc.bgk-disc{background:#3b1a7a url(bg-disc.webp) center/cover}
+
+/* πρόσωπο σε κύκλο στις λίστες, ίδιο με την κάρτα EFEL */
+.fdisc{display:inline-block;flex:none;position:relative;border-radius:50%;overflow:hidden;line-height:0;vertical-align:middle;background:#12202f;box-shadow:inset 0 0 0 1px rgba(160,180,205,.3)}
+.fdisc .eface,.fdisc img,.fdisc .media-wrap{width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;box-shadow:none!important;object-fit:cover;object-position:50% 25%;background-color:transparent}
+.fdisc .media-wrap:not(.efhub-crop)>img.e5d-gface{object-fit:cover;object-position:50% 40%;transform:scale(1.06)}
+.fdisc .media-wrap.efhub-crop{overflow:hidden}
+.fdisc .media-fallback{border-radius:50%;overflow:hidden}
