@@ -47,7 +47,7 @@ revoke all on public.cup_ties from anon, authenticated;
 grant select on public.cup_ties to authenticated;
 
 create or replace function public.efel_cup_round_name(p_round integer, p_gen boolean default false)
- returns text language sql immutable
+ returns text language sql immutable set search_path to 'public'
 as $function$
   select case p_round when 1 then case when p_gen then 'προημιτελικού' else 'Προημιτελικός' end
                       when 2 then case when p_gen then 'ημιτελικού' else 'Ημιτελικός' end
