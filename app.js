@@ -2263,10 +2263,11 @@ function formTag(pid){const f=formOf(pid);return f?` <span class="tag form-tag" 
 function formDot(pid){const f=formOf(pid);return f?` <i class="form-dot" title="Φόρμα +${f.pct}%">🔥+${f.pct}%</i>`:''}
 function formLine(pid){const f=formOf(pid),o=ownerOf(pid);if(!f&&(!o||o.is_auto))return '';const c=cfg(),mx=+c.formMax||25,hot=+c.badgeFormPct||15,v=f?Math.min(f.pct,mx):0;
   /* μπάρα φόρμας (efel-prod255): γεμίζει ως το ταβάνι, με σημάδι εκεί που ο παίκτης παίρνει το φόντο «Σε φόρμα» */
-  return `<div class="form-bar${v>=hot?' hot':''}" role="meter" aria-valuemin="0" aria-valuemax="${mx}" aria-valuenow="${v}" aria-label="Φόρμα +${v}%">
-    <div class="fb-h"><span>${v>=hot?'🔥 ':''}Φόρμα</span><b>+${v}%<small> / ${mx}%</small></b></div>
-    <div class="fb-t"><i style="width:${(v/mx*100).toFixed(1)}%"></i><em style="left:${(hot/mx*100).toFixed(1)}%" title="Από +${hot}% ο παίκτης παίρνει φόντο «Σε φόρμα»"></em></div>
-    <small class="fb-s">${f?`${esc(formWhy(f))}. Οι αυτόματοι πληρώνουν έως ${v}% παραπάνω.`:'Μετρούν οι 5 τελευταίοι αγώνες πρωταθλήματος· θέλει 3 συμμετοχές ως βασικός.'}</small></div>`}
+  /* ορατή μόνο η μπάρα· η εξήγηση ανοίγει πατώντας πάνω της (Billy 19:44) */
+  return `<details class="form-bar${v>=hot?' hot':''}"><summary aria-label="Φόρμα +${v}% από ${mx}%. Πάτα για εξήγηση">
+    <div class="fb-h"><span>${v>=hot?'🔥 ':''}Φόρμα</span><b>+${v}%</b></div>
+    <div class="fb-t"><i style="width:${(v/mx*100).toFixed(1)}%"></i><em style="left:${(hot/mx*100).toFixed(1)}%"></em></div></summary>
+    <small class="fb-s">${f?`${esc(formWhy(f))}.`:'Καμία φόρμα ακόμα.'} Μετρούν οι 5 τελευταίοι αγώνες πρωταθλήματος, με τουλάχιστον 3 ως βασικός: +1% ανά συμμετοχή, +4% ανά γκολ, clean sheets για τερματοφύλακα και άμυνα, νίκες για άμυνα και μέσους. Ταβάνι +${mx}%· από +${hot}% (το σημάδι) ο παίκτης παίρνει φόντο «Σε φόρμα».${f?` Οι αυτόματοι πληρώνουν έως ${v}% παραπάνω.`:''}</small></details>`}
 function isLegend(pid,cid){const id=String(pid).replace(/^s/,'');return (S.legends||[]).some(l=>String(l.player_id)===id&&String(l.club_id)===String(cid).replace(/^s/,''))}
 function legendTags(pid){const id=String(pid).replace(/^s/,'');const L=(S.legends||[]).filter(l=>String(l.player_id)===id),G=(S.awards||[]).filter(a=>a.kind==='golden_ball'&&String(a.player_id)===id);
   return L.map(l=>` <span class="tag legend-tag">Club legend · ${esc(tname(sid(l.club_id)))}</span>`).join('')+G.map(a=>` <span class="tag gb-tag">Χρυσή Μπάλα ${a.season_no}</span>`).join('')}
