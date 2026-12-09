@@ -523,5 +523,6 @@ order by (efel = 5000 and ovr >= 72) desc, ovr desc, name, id;
 - Gabriel Jesus με άκοπη φωτογραφία: 15 παίκτες είχαν παλιά αποθηκευμένη φωτογραφία Commons (όχι hotlink) και κάρτα eFootball με πρόσωπο, και ο κανόνας της prod248 κοίταζε μόνο τα hotlinks. Τώρα φωτογραφία τρίτων δείχνεται μόνο με `silhouette`· και οι 15 ελέγχθηκαν, καμία σιλουέτα, άρα γυρίζουν στο πρόσωπο της κάρτας (Müller, Ramsdale, Jesus, Aspas, Oosterwolde, Ajorque, Kempf, Alvarado, Colpani, Moura, Cillessen, Trippier, Ingvartsen, Gill, Ihattaren).
 - Billy (17:02): Stiven Mendoza, Adrian Bajrami (η φωτογραφία με τη φανέλα της Braga), Caio Canedo. Σύνολο 23 φωτογραφίες, όλα τα ονόματα ως τον Caio Canedo.
 
-## 9 Δεκεμβρίου 2026 · efel-prod251 · Φωτογραφία Julián Quiñones (Claude)
+## 9 Δεκεμβρίου 2026 · efel-prod251 · 10 φωτογραφίες για παίκτες με «γενικό» τρισδιάστατο πρόσωπο (Claude)
 - Νέα φωτογραφία από τον Billy, κομμένη στο σκούρο μπλε. Παίρνει τη θέση του προσώπου της κάρτας.
+- Billy (17:19): άλλες εννέα, όλοι με τρισδιάστατο πρόσωπο στην κάρτα (όχι σκαναρισμένο): Patrik Schick, Jonathan Burkardt, Thiago Silva, Pedro Gonçalves, Miguel Gutiérrez, Pavel Šulc, Eduardo Quaresma, Exequiel Zeballos, Jamie Gittens.
