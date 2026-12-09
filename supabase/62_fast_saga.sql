@@ -7,7 +7,7 @@
 --   * με περισσότερες από μία προσφορές κερδίζει η υψηλότερη (χωρίς τις 12 ώρες επιλογής του πωλητή),
 --   * στα τελευταία 30 λεπτά η αγορά ελεύθερου και η αποδοχή πρότασης γίνονται αμέσως, χωρίς διεκδίκηση,
 --   * παίκτες στο ρόστερ + συμφωνίες σε εξέλιξη δεν ξεπερνούν το όριο του χτισίματος (25).
--- Στην υπόλοιπη σεζόν δεν αλλάζει τίποτα (48 ώρες, +10%). Κανόνας: καμία DELETE/UPDATE χωρίς WHERE.
+-- Στην υπόλοιπη σεζόν μένουν οι 48 ώρες· αλλάζουν μόνο τα ποσοστά (+35% / +15%). Κανόνας: καμία DELETE/UPDATE χωρίς WHERE.
 insert into config(key, value) values ('saga_step_claim', '35'), ('saga_step_defend', '15'), ('pre_close_lead_min', '30') on conflict (key) do nothing;
 alter table public.transfer_sagas add column if not exists fast boolean not null default false;
 
