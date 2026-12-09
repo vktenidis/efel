@@ -13841,14 +13841,15 @@
     },
     "s174051": {
       "name": "Assan Ouédraogo",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Assan_Ouedraogo_Ecuador_v_Germany_25_June_2026-155_(cropped).jpg?width=320",
+      "path": "assets/players/s174051.webp",
       "commonsFile": "Assan Ouedraogo Ecuador v Germany 25 June 2026-155 (cropped).jpg",
       "author": "Bryan Berlin",
       "license": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Assan_Ouedraogo_Ecuador_v_Germany_25_June_2026-155_(cropped).jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "changes": "Μικρογραφία από Wikimedia Commons. 09/12/2026: κάδρο κεντραρισμένο στο πρόσωπο, 400×400· ο παίκτης κόπηκε από το αρχικό φόντο και μπήκε σε ενιαίο σκούρο μπλε φόντο EFEL.",
       "identity": "Assan Ouédraogo",
-      "wikidata": "Q114825245"
+      "wikidata": "Q114825245",
+      "model3d": true
     },
     "s110555": {
       "name": "Axel Tuanzebe",
@@ -15576,14 +15577,15 @@
     },
     "s100159": {
       "name": "Jamie Vardy",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Jamie_Vardy_2018.jpg?width=320",
+      "path": "assets/players/s100159.webp",
       "commonsFile": "Jamie Vardy 2018.jpg",
       "author": "Кирилл Венедиктов",
       "license": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Jamie_Vardy_2018.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "changes": "Μικρογραφία από Wikimedia Commons. 09/12/2026: κάδρο κεντραρισμένο στο πρόσωπο, 400×400· ο παίκτης κόπηκε από το αρχικό φόντο και μπήκε σε ενιαίο σκούρο μπλε φόντο EFEL.",
       "identity": "Jamie Vardy",
-      "wikidata": "Q6147586"
+      "wikidata": "Q6147586",
+      "model3d": true
     },
     "s138420": {
       "name": "Jan Kuchta",
@@ -16777,14 +16779,15 @@
     },
     "s37140": {
       "name": "Matteo Darmian",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Matteo_Darmian_1.jpg?width=320",
+      "path": "assets/players/s37140.webp",
       "commonsFile": "20150616 - Portugal - Italie - Genève - Matteo Darmian 1.jpg",
       "author": "Clément Bucco-Lechat",
       "license": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:20150616_-_Portugal_-_Italie_-_Gen%C3%A8ve_-_Matteo_Darmian_1.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "changes": "Μικρογραφία από Wikimedia Commons. 09/12/2026: κάδρο κεντραρισμένο στο πρόσωπο, 400×400· ο παίκτης κόπηκε από το αρχικό φόντο και μπήκε σε ενιαίο σκούρο μπλε φόντο EFEL.",
       "identity": "Matteo Darmian",
-      "wikidata": "Q44788"
+      "wikidata": "Q44788",
+      "model3d": true
     },
     "s118092": {
       "name": "Mattéo Tramoni",

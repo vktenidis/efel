@@ -522,7 +522,7 @@ function mediaPath(entry){const path=entry?.path;if(typeof path!=='string')retur
   if(/^assets\/(players|clubs)\/[a-zA-Z0-9_-]+\.(webp|png|jpg|svg)$/.test(path))return path;
   return /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[A-Za-z0-9_.%(),'-]+\?width=[1-9][0-9]{1,3}$/.test(path)?path:null}
 function mediaCredits(entry){if(!entry?.author||!entry?.source||!entry?.license)return '';let source,license;try{source=new URL(entry.source);license=new URL(entry.license)}catch{return ''}if(source.protocol!=='https:'||source.hostname!=='commons.wikimedia.org'||license.protocol!=='https:'||license.hostname!=='creativecommons.org')return '';return `<details class="media-credit"><summary>Πηγή φωτογραφίας</summary><small>Φωτογραφία: ${esc(entry.author)} · <a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Πηγή</a> · <a href="${esc(license.href)}" target="_blank" rel="noopener noreferrer">Άδεια χρήσης</a> · ${esc(entry.changes||'Εικόνα από τη Wikimedia Commons.')}</small></details>`}
-function playerPortrait(p){const discovery=MEDIA.players?.[p.id];if(discovery?.name===p.name&&(discovery.discovery||discovery.author==='Φωτογραφία από τον διοργανωτή')){const photo=mediaPath(discovery);if(photo)return photo}const standard=STANDARD_CARD_DISPLAY[p.id];if(standard)return 'https://efimg.com/efootballhub22/images/player_cards/'+standard.cardId+'_l.png';if(p.img||p.variantFace)return null;const entry=MEDIA.players?.[p.id];/* φωτογραφία Commons μόνο όταν η κάρτα του eFootball δείχνει σιλουέτα· αλλιώς το πρόσωπο της κάρτας */if(entry?.name===p.name&&entry.silhouette)return mediaPath(entry);return EFHUB_IDS.has(p.id)?'https://efimg.com/efootballhub22/images/player_cards/'+p.id.slice(1)+'_l.png':null}
+function playerPortrait(p){const discovery=MEDIA.players?.[p.id];if(discovery?.name===p.name&&(discovery.discovery||discovery.author==='Φωτογραφία από τον διοργανωτή')){const photo=mediaPath(discovery);if(photo)return photo}const standard=STANDARD_CARD_DISPLAY[p.id];if(standard)return 'https://efimg.com/efootballhub22/images/player_cards/'+standard.cardId+'_l.png';if(p.img||p.variantFace)return null;const entry=MEDIA.players?.[p.id];/* φωτογραφία τρίτων μόνο όταν η κάρτα του eFootball δείχνει σιλουέτα (silhouette) ή «γενικό» τρισδιάστατο πρόσωπο που σημείωσε ο διοργανωτής (model3d)· αλλιώς το πρόσωπο της κάρτας */if(entry?.name===p.name&&(entry.silhouette||entry.model3d))return mediaPath(entry);return EFHUB_IDS.has(p.id)?'https://efimg.com/efootballhub22/images/player_cards/'+p.id.slice(1)+'_l.png':null}
 function clubPortrait(t){const entry=MEDIA.clubs?.[t.id];if(entry?.name!==t.name)return null;const url=entry.crestUrl;if(typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/luukhopman\/football-logos\/(?:master|[0-9a-f]{40})\/logos\/[A-Za-z0-9_%.-]+\/[A-Za-z0-9_%.-]+\.png$/.test(url))return url;return mediaPath(entry)}
 /* Εικόνες που έχουν ήδη φορτώσει μία φορά: στο επόμενο σχέδιο της σελίδας μπαίνουν αμέσως, χωρίς την εφεδρική από κάτω (αυτή η εναλλαγή έκανε το τρεμόπαιγμα) */
 const IMG_OK=window.__efelImgOk=window.__efelImgOk||new Set();
@@ -4165,7 +4165,7 @@ function paperCrests(h){return h.replace(/(assets\/crests\/[a-z0-9-]+\/[a-z0-9-]
    Οι θέσεις του σχηματισμού (y 15–90) πυκνώνουν στο 10–80% του ύψους, για να μένουν κάρτα και ετικέτα μέσα στο γήπεδο. ---- */
 const pcY=y=>Math.round((10+(y-15)*.93)*10)/10;
 /* πλάτος κάρτας ανά οθόνη: δίνεται στην efelCard (όχι με CSS), ώστε και το sprite του προσώπου να υπολογίζεται στο σωστό μέγεθος */
-function pcW(club){const mq=q=>window.matchMedia?.(q).matches;return club?(mq('(max-width:560px)')?42:mq('(max-width:760px)')?44:65):(mq('(max-width:560px)')?45:54)}
+function pcW(club){const mq=q=>window.matchMedia?.(q).matches;return club?(mq('(max-width:560px)')?58:mq('(max-width:760px)')?60:65):(mq('(max-width:560px)')?58:54)}
 function pitchCard(p,slot,w){const off=slot&&slot!==p.pos;return `<span class="pcx">${efelCard(p.id,w||54)}</span><b class="pc-pos${off?' off':''}" ${off?`title="Παίζει ${esc(slot)}"`:''}>${esc(p.pos)}${off?`<small>→${esc(slot)}</small>`:''}</b>`}
 lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
   return `<div class="pitch faces cards">${slots.map(([pos0,x,y],i)=>{const pos=slotPos(L,i);const p=L.xi[i]?pl(L.xi[i]):null,st=`left:${x}%;top:${pcY(y)}%`;return p?`<button class="pcs" style="${st}" data-act="pinfo" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.pos)}">${pitchCard(p,pos,pcW(false))}</button>`:`<a class="pf e" href="#squad" style="${st}" aria-label="Κενή θέση ${pos}"><i>+</i><span>${pos}</span></a>`}).join('')}</div>`};
@@ -4346,11 +4346,19 @@ boot();
    και, αν δύο θέσεις δεν χωράνε, όλες οι κάρτες του μικραίνουν μαζί (--pcz, CSS zoom) όσο χρειάζεται. */
 function fitPitchCards(){for(const p of document.querySelectorAll('.pitch.cards')){p.style.removeProperty('--pcz');
   const H=p.clientHeight,W=p.clientWidth,bs=[...p.querySelectorAll('.pcs')];if(!H||!W||bs.length<2)continue;
+  for(const b of bs){if(b.dataset.y0==null)b.dataset.y0=parseFloat(b.style.top);else b.style.top=b.dataset.y0+'%'}
   let cw=0,ch=0,lw=0,lh=0;for(const b of bs){const c=b.querySelector('.pcx')?.getBoundingClientRect(),l=b.querySelector('.pc-pos')?.getBoundingClientRect();if(!c||!l)continue;cw=Math.max(cw,c.width);ch=Math.max(ch,c.height);lw=Math.max(lw,l.width);lh=Math.max(lh,l.bottom-c.bottom)}
-  if(!cw||!ch)continue;const bw=Math.max(cw,lw)+6,bh=ch+lh+6,pts=bs.map(b=>[parseFloat(b.style.left)/100*W,parseFloat(b.style.top)/100*H]);
-  let z=1;for(let i=0;i<pts.length;i++){z=Math.min(z,pts[i][1]/(ch/2+2),(H-pts[i][1])/(ch/2+lh+2));
-    for(let j=i+1;j<pts.length;j++)z=Math.min(z,Math.max(Math.abs(pts[i][0]-pts[j][0])/bw,Math.abs(pts[i][1]-pts[j][1])/bh))}
-  if(z<.995)p.style.setProperty('--pcz',Math.max(.55,z).toFixed(3))}}
+  if(!cw||!ch)continue;const bw=Math.max(cw,lw)+6,bh=ch+lh+6,xs=bs.map(b=>parseFloat(b.style.left)/100*W);
+  const zoom=ys=>{let z=1;for(let i=0;i<ys.length;i++){z=Math.min(z,ys[i]/(ch/2+2),(H-ys[i])/(ch/2+lh+2));
+    for(let j=i+1;j<ys.length;j++)z=Math.min(z,Math.max(Math.abs(xs[i]-xs[j])/bw,Math.abs(ys[i]-ys[j])/bh))}return z};
+  let ys=bs.map(b=>+b.dataset.y0/100*H),z=zoom(ys);
+  if(z<.995){/* δεν χωράνε: άπλωσε τις γραμμές σε όλο το ύψος του γηπέδου και ψάξε το μεγαλύτερο μέγεθος που χωράει, πριν μικρύνεις τις κάρτες */
+    const lo=Math.min(...ys),hi=Math.max(...ys);let best=z,bestY=null;
+    if(hi-lo>1)for(let k=1;k>=.5;k-=.05){const a=(ch/2+4)*k,b=(ch/2+lh+4)*k;if(H-a-b<=0)continue;const y2=ys.map(y=>a+(y-lo)/(hi-lo)*(H-a-b));const z2=Math.min(k,zoom(y2.map(y=>y)));
+      const fit=(()=>{let zz=1;for(let i=0;i<y2.length;i++){zz=Math.min(zz,y2[i]/((ch/2+2)*1),(H-y2[i])/(ch/2+lh+2));for(let j=i+1;j<y2.length;j++)zz=Math.min(zz,Math.max(Math.abs(xs[i]-xs[j])/bw,Math.abs(y2[i]-y2[j])/bh))}return zz})();
+      if(fit>best+.005){best=fit;bestY=y2}}
+    if(bestY){bestY.forEach((y,i)=>bs[i].style.top=(y/H*100).toFixed(2)+'%');z=best}
+    if(z<.995)p.style.setProperty('--pcz',Math.max(.55,z).toFixed(3))}}}
 {let q=0;const run=()=>{q=0;try{fitPitchCards()}catch(e){}},ask=()=>{if(!q)q=requestAnimationFrame(run)};
  /* κάθε αλλαγή στη σελίδα (όποια συνάρτηση κι αν σχεδίασε το γήπεδο) ξαναμετρά· το fit αλλάζει μόνο style, άρα δεν ξαναπυροδοτείται */
  const watch=()=>{for(const id of ['view','ov']){const el=document.getElementById(id);if(el&&!el._pcz){el._pcz=1;new MutationObserver(ask).observe(el,{childList:true,subtree:true})}}ask()};
