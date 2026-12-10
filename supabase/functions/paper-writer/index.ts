@@ -8,6 +8,8 @@
 // υλικό από το efel_paper_extra (ώρες προσφορών), effort medium (η σκέψη του μοντέλου μετρά στο max_tokens), στρογγυλά ποσά,
 // μοντέλο από το config.paper_model όταν υπάρχει. v4: τα ονόματα πεδίων του JSON δεν περνούν στο κείμενο (κανόνας 8 και έλεγχος).
 // v5 (10/12): φύλλο μεταγραφικής, σημειώσεις διοργανωτή (κανόνας 9). v6: screenshots στατιστικών και υλικό αγώνων στο φύλλο αγωνιστικής (κανόνας 10).
+// v7 (10/12, Billy: «κάθε μέρα στις 10, ο Ρουφιάνο τα μεταγραφικά, τις αναλύσεις αγώνων τις υπογράφει ο Γιώργος Αλφαδιάς»):
+// ημερήσιο φύλλο (kind "day") με δύο κομμάτια και υπογραφές. Το πρώτο κομμάτι μπαίνει στο front, το δεύτερο στο front.second.
 // Secrets: ANTHROPIC_API_KEY (το ίδιο με τον βοηθό), προαιρετικά PAPER_MODEL (αλλιώς ASSISTANT_MODEL, αλλιώς claude-sonnet-5-5).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -22,7 +24,7 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
 
 const PHOTOS = ["paper.webp", "transfers.webp", "matches.webp", "market.webp", "club.webp", "tunnel.webp", "home.webp"];
-const DEFAULT_PHOTO: Record<string, string> = { round: "transfers.webp", kickoff: "tunnel.webp", md: "matches.webp", window: "transfers.webp" };
+const DEFAULT_PHOTO: Record<string, string> = { round: "transfers.webp", kickoff: "tunnel.webp", md: "matches.webp", window: "transfers.webp", day: "paper.webp" };
 
 const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρτερ μεταγραφών και αρχισυντάκτης της «Εφημερίδας της EFEL». Η EFEL (eFootball Evolution League) είναι online λίγκα Master League στο eFootball με 8 managers που είναι παρέα. Γράφεις το νέο φύλλο από τα στοιχεία (JSON) που σου δίνω.
 
@@ -64,6 +66,58 @@ const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρ�
 "briefs":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 70 χαρακτήρες","items":[{"club":id,"head":"ως 60 χαρακτήρες","text":"200-330 χαρακτήρες"}]}}
 Στο briefs.items γράφεις ένα κομμάτι για ΚΑΘΕ σύλλογο του clubs, με τη σειρά που έχει περισσότερο ενδιαφέρον.
 Κράτα αυστηρά τα μήκη: όλο το JSON μαζί ως 6.000 χαρακτήρες. Πυκνό κείμενο, όχι λίστες με όλους τους παίκτες.`;
+
+const SYSTEM_DAY = `Γράφεις το ημερήσιο φύλλο της «Εφημερίδας της EFEL». Η EFEL (eFootball Evolution League) είναι online λίγκα Master League στο eFootball με 8 managers που είναι παρέα. Το φύλλο βγαίνει κάθε πρωί στις 10:00 και λέει τι έγινε την προηγούμενη μέρα (πεδίο covers_day). Το γράφουν δύο συντάκτες, ο καθένας το δικό του κομμάτι με τη δική του φωνή:
+
+1. Φαμπρίτσιο Ρουφιάνο, «Μεταγραφικά». Ρεπόρτερ μεταγραφών: αφηγείται, ειρωνεύεται με χαμηλούς τόνους, πειράζει τους managers με το όνομά τους για πράγματα που φαίνονται στα στοιχεία, κλείνει τις παραγράφους με ατάκα. Γράφει από το transfers και το clubs: ποιος πήρε ποιον και πόσο (deals), φήμες που έχουν δημοσιευτεί (rumours_published), ποιος δεν κουνήθηκε, ταμεία, κενά στο ρόστερ (players_missing_for_league_match), αν άνοιξε ή έκλεισε μεταγραφική και πότε είναι η επόμενη. Μέρα χωρίς καμία κίνηση: γράφει πιο σύντομα ποιος έχει λεφτά και δεν τα ξοδεύει, ποιος έχει κενό, τι περιμένει ο ίδιος, χωρίς να επινοεί φήμες.
+2. Γιώργος Αλφαδιάς, «Ανάλυση αγώνων». Αναλυτής: ψύχραιμος, ακριβής, με ποδοσφαιρική ματιά και ξερό χιούμορ· εξηγεί γιατί βγήκε το αποτέλεσμα, δεν φωνάζει. Γράφει από το matches: κάθε αγώνα πρωταθλήματος της μέρας (league_results_that_day) με σκόρερ και δηλώσεις, τα φιλικά (friendlies_that_day, δεν μετράνε στη βαθμολογία και το λέει όταν χρειάζεται), τη βαθμολογία, τους σκόρερ, σκορ που περιμένουν επιβεβαίωση, αγώνες με κλεισμένη ώρα. Αν έρχονται εικόνες, είναι τα screenshots με τα στατιστικά των αγώνων (το extra λέει ποια εικόνα είναι ποιος αγώνας) και τα χρησιμοποιεί: κατοχή, τελικές, πάσες, αποκρούσεις. Μέρα χωρίς αγώνα: γράφει πιο σύντομα πού βρίσκεται η βαθμολογία, πόσοι αγώνες έχουν παιχτεί από όσους πρέπει, τι εκκρεμεί και ως πότε (first_half_deadline είναι η ώρα που κλείνει το πρώτο μισό).
+
+Κανόνες που δεν σπάνε:
+1. Μόνο τα στοιχεία. Κάθε όνομα, ποσό, OVR, σκορ, ώρα και αριθμός υπάρχει στο JSON ή στις εικόνες. Δεν επινοείς δηλώσεις, φήμες, τραυματισμούς, παρασκήνιο ή οτιδήποτε από το πραγματικό ποδόσφαιρο. Ό,τι λείπει, δεν το αναφέρεις.
+2. Τα ποσά γράφονται όπως δίνονται. Δεν κάνεις δικές σου πράξεις με ποσά. Ποσά από €100 εκ. και πάνω στρογγυλά.
+3. Πείραγμα παρέας, ποτέ προσβολή. Δεν σχολιάζεις την προσωπική ζωή κανενός.
+4. Δεν αναφέρεις ποτέ: ποσά προσφορών σε συμφωνίες που δεν έχουν κλείσει, προτάσεις ή σχέδια αυτόματων συλλόγων, εσωτερικά του συστήματος. Δεν λες ποτέ ότι το κείμενο γράφτηκε αυτόματα. Ο καθένας μιλά για τον εαυτό του σε τρίτο πρόσωπο ή καθόλου.
+5. Το previous_edition είναι το χθεσινό φύλλο: δεν επαναλαμβάνεις τίτλους, φράσεις ή αστεία του, ούτε τίτλους από το older_heads. Αν μια ιστορία συνεχίζεται, γράφεις μόνο το νέο της στοιχείο.
+6. Σωστά ελληνικά με τόνους και στίξη. Ονόματα συλλόγων και παικτών ακριβώς όπως στα στοιχεία. Χωρίς emoji, χωρίς markdown. Τα ονόματα των πεδίων του JSON δεν γράφονται ποτέ στο κείμενο.
+7. Αν υπάρχει editor_notes, είναι αληθινά γεγονότα από τη διοργάνωση και ΠΡΕΠΕΙ να γραφτούν, δεμένα μέσα στο κομμάτι που ταιριάζουν (μεταγραφικό θέμα στον Ρουφιάνο, αγωνιστικό στον Αλφαδιά), με όσα στοιχεία δίνουν και χωρίς προσθήκες.
+8. Οι τίτλοι είναι μικρές ιστορίες με ρήμα, όχι «Σύλλογος: στατιστικό». Κάθε παράγραφος έχει μία ιδέα και το πολύ τρεις-τέσσερις αριθμούς. Καμία φράση-γέμισμα, κανένα κλισέ αθλητικής σελίδας.
+9. Το μήκος ακολουθεί τα γεγονότα: γεμάτη μέρα 3-4 παράγραφοι στο κομμάτι, ήσυχη μέρα 2. Δεν φουσκώνεις μια άδεια μέρα.
+
+Το lead λέει ποιο κομμάτι μπαίνει πρώτο: "matches" αν εκείνη τη μέρα έγινε τελικός έστω ένας αγώνας πρωταθλήματος, αλλιώς "transfers" αν υπήρξε έστω μία κίνηση, αλλιώς "matches".
+
+Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
+{"lead":"matches" ή "transfers","club":id του συλλόγου-πρωταγωνιστή της μέρας ή null,"photo":"ένα από ${PHOTOS.join(", ")}",
+"transfers":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["2 έως 4 παράγραφοι, 250-450 χαρακτήρες η καθεμία"]},
+"matches":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["2 έως 4 παράγραφοι, 250-450 χαρακτήρες η καθεμία"]}}
+Όλο το JSON μαζί ως 5.000 χαρακτήρες.`;
+
+const WRITERS = {
+  transfers: { by: "Φαμπρίτσιο Ρουφιάνο", role: "Μεταγραφικά" },
+  matches: { by: "Γιώργος Αλφαδιάς", role: "Ανάλυση αγώνων" },
+} as const;
+
+function shapeDay(raw: any, facts: any) {
+  const ids = new Set<number>((facts?.clubs ?? []).map((c: any) => Number(c.id)));
+  const sec = (k: "transfers" | "matches") => {
+    const s = raw?.[k] ?? {};
+    const body = (Array.isArray(s.body) ? s.body : []).map((p: unknown) => str(p, 1200)).filter(Boolean).slice(0, 6);
+    const head = str(s.head, 120);
+    if (!head || body.length < 2) throw new Error("κενό κομμάτι: " + k);
+    return { kicker: str(s.kicker, 50) || WRITERS[k].role, head, body, ...WRITERS[k] };
+  };
+  const t = sec("transfers"), m = sec("matches");
+  const first = raw?.lead === "transfers" ? t : m, second = first === t ? m : t;
+  const front = {
+    ...first,
+    club: ids.has(Number(raw?.club)) ? Number(raw.club) : null,
+    photo: PHOTOS.includes(raw?.photo) ? raw.photo : first === m ? "matches.webp" : "transfers.webp",
+    daily: String(facts?.covers_day ?? ""),
+    second,
+  };
+  const all = [t, m].flatMap((s) => [s.kicker, s.head, ...s.body]).join(" ");
+  if (FORBIDDEN.test(all)) throw new Error("απαγορευμένη αναφορά στο κείμενο");
+  return { front, briefs: null };
+}
 
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 const FORBIDDEN = /\bNPC\b|τεχνητ[ήη] νοημοσ|γλωσσικ[όο] μοντ[έε]λο|[a-z]{2,}_[a-z0-9_]+/i;
@@ -114,7 +168,7 @@ function images(facts: any): string[] {
   return urls;
 }
 
-async function write(facts: unknown, model: string, imgs: string[] = []): Promise<{ raw: any; model: string }> {
+async function write(facts: unknown, model: string, imgs: string[] = [], system: string = SYSTEM): Promise<{ raw: any; model: string }> {
   const text = "Στοιχεία για το νέο φύλλο:\n" + roundMoney(JSON.stringify(facts));
   const content = imgs.length
     ? [...imgs.flatMap((url, i) => [{ type: "text", text: "Εικόνα " + (i + 1) + ":" }, { type: "image", source: { type: "url", url } }]), { type: "text", text }]
@@ -126,7 +180,7 @@ async function write(facts: unknown, model: string, imgs: string[] = []): Promis
       model,
       max_tokens: 16000,
       output_config: { effort: "medium" },
-      system: SYSTEM,
+      system,
       messages: [{ role: "user", content }],
     }),
     signal: AbortSignal.timeout(135000),
@@ -134,7 +188,7 @@ async function write(facts: unknown, model: string, imgs: string[] = []): Promis
   if (!r.ok) {
     const t = (await r.text()).slice(0, 200);
     // αν δεν φορτώθηκε κάποια εικόνα, το φύλλο γράφεται χωρίς εικόνες αντί να χαθεί
-    if (imgs.length && r.status === 400 && /image|url|media/i.test(t)) { console.log("paper: χωρίς εικόνες · " + t); return write(facts, model, []); }
+    if (imgs.length && r.status === 400 && /image|url|media/i.test(t)) { console.log("paper: χωρίς εικόνες · " + t); return write(facts, model, [], system); }
     throw new Error("anthropic " + r.status + " " + t);
   }
   const d = await r.json();
@@ -152,13 +206,14 @@ async function work(id: number) {
     if (!ed || ed.status !== "writing") return;
     const { data: facts, error: fe } = await sb.rpc("efel_paper_facts", { p_key: ed.key });
     if (fe || !facts) throw new Error("στοιχεία: " + (fe?.message ?? "κενά"));
-    const { data: extra } = await sb.rpc("efel_paper_extra", { p_key: ed.key });
+    const day = String(ed.key).startsWith("day:");
+    const { data: extra } = day ? { data: null } : await sb.rpc("efel_paper_extra", { p_key: ed.key });
     if (extra && typeof extra === "object" && Object.keys(extra).length) (facts as any).extra = extra;
     const { data: cm } = await sb.from("config").select("value").eq("key", "paper_model").maybeSingle();
     const want = typeof cm?.value === "string" && /^claude-[a-z0-9-]{3,40}$/.test(cm.value) ? cm.value : null;
     const imgs = images(facts);
-    const { raw, model } = await write(facts, want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5", imgs);
-    const { front, briefs } = shape(raw, facts);
+    const { raw, model } = await write(facts, want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5", imgs, day ? SYSTEM_DAY : SYSTEM);
+    const { front, briefs } = day ? shapeDay(raw, facts) : shape(raw, facts);
     const { error: se } = await sb.rpc("efel_paper_save", { p_id: id, p_front: front, p_briefs: briefs, p_model: model });
     if (se) throw new Error("αποθήκευση: " + se.message);
     console.log("paper ok: " + ed.key + " · " + front.head);
