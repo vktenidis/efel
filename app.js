@@ -4228,7 +4228,8 @@ A.paperDraft=function(id){const d=(S.paperDrafts||[]).find(x=>String(x.id)===Str
    Οι θέσεις του σχηματισμού (y 15–90) πυκνώνουν στο 10–80% του ύψους, για να μένουν κάρτα και ετικέτα μέσα στο γήπεδο. ---- */
 const pcY=y=>Math.round((10+(y-15)*.93)*10)/10;
 /* πλάτος κάρτας ανά οθόνη: δίνεται στην efelCard (όχι με CSS), ώστε και το sprite του προσώπου να υπολογίζεται στο σωστό μέγεθος */
-function pcW(club){const mq=q=>window.matchMedia?.(q).matches;return club?(mq('(max-width:560px)')?78:mq('(max-width:760px)')?78:65):(mq('(max-width:560px)')?78:54)}
+/* efel-prod267 (Billy 10/12): στον υπολογιστή οι κάρτες του γηπέδου ξεκινούν μεγαλύτερες (84 αντί για 65 στην «Ομάδα μου» και αντί για 54 στην αρχική)· αν ένα σύστημα δεν τις χωράει, τις μικραίνει το fitPitchCards */
+function pcW(club){const mq=q=>window.matchMedia?.(q).matches;return club?(mq('(max-width:760px)')?78:84):(mq('(max-width:560px)')?78:mq('(max-width:760px)')?72:84)}
 function pitchCard(p,slot,w){const off=slot&&slot!==p.pos;return `<span class="pcx">${efelCard(p.id,w||54)}</span><b class="pc-pos${off?' off':''}" ${off?`title="Παίζει ${esc(slot)}"`:''}>${esc(p.pos)}${off?`<small>→${esc(slot)}</small>`:''}</b>`}
 lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
   return `<div class="pitch faces cards">${slots.map(([pos0,x,y],i)=>{const pos=slotPos(L,i);const p=L.xi[i]?pl(L.xi[i]):null,st=`left:${x}%;top:${pcY(y)}%`;return p?`<button class="pcs" style="${st}" data-act="pinfo" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.pos)}">${pitchCard(p,pos,pcW(false))}</button>`:`<a class="pf e" href="#squad" style="${st}" aria-label="Κενή θέση ${pos}"><i>+</i><span>${pos}</span></a>`}).join('')}</div>`};
