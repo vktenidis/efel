@@ -2358,3 +2358,6 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .nc-m.rs-fr .rs-k{background:#3b3210;color:#ffe08a;border-color:#a8862a}
 .nc-m.rs-cup .rs-k{background:#3d1f47;color:#f0c8ff;border-color:#9a56b0}
 @media (max-width:560px){.nc-m.rs .rs-t>span:not(.media-wrap){display:none}.nc-m.rs{padding:30px 10px 22px}}
+
+/* efel-prod271: προειδοποίηση 23άδας στην κάρτα αγώνα */
+.sq-warn{flex:1 1 100%;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#4a1f1f;border:1px solid #c0564f;color:#ffe3df;font-size:.9rem;line-height:1.4;text-align:left}.sq-warn a{color:#ffd76a;font-weight:700;white-space:nowrap}
