@@ -2378,5 +2378,11 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .mtab-note b{text-transform:uppercase;letter-spacing:.6px;font-size:.8rem}
 .mtab-note-league{background:#10273f;border-color:#7fc4ff;color:#d5e9ff}.mtab-note-friendly{background:#2e2710;border-color:#f6c445;color:#ffeeba}.mtab-note-cup{background:#2c1a36;border-color:#d9a3f0;color:#f3dcff}
 .mtabs[data-mtab=league]>.frs,.mtabs[data-mtab=league]>#cupSec{display:none}
-.mtabs[data-mtab=friendly]>:not(.mtabbar):not(.mtab-note):not(.frs){display:none}
-.mtabs[data-mtab=cup]>:not(.mtabbar):not(.mtab-note):not(#cupSec){display:none}
+.mtabs[data-mtab=friendly]>:not(.mtabbar):not(.mtab-note):not(.mtab-live):not(.frs){display:none}
+.mtabs[data-mtab=cup]>:not(.mtabbar):not(.mtab-note):not(.mtab-live):not(#cupSec){display:none}
+
+/* efel-prod276: ιστορικό μεταδόσεων */
+.mtab-live{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+.live-log{max-width:640px}.lv-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14}
+.lv-when{font-size:.8rem;font-weight:700;color:#cfe0f5;min-width:64px}.lv-when small,.lv-what small{display:block;font-weight:400;color:#8fa6bf;font-size:.76rem}
+.lv-what{min-width:0}.lv-what b{display:block;font-size:.92rem}.lv-sc{color:#ffd76a;padding:0 2px}.lv-now{color:#ff8f9b;font-weight:800}.lv-ch{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
