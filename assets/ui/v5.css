@@ -2361,3 +2361,9 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 
 /* efel-prod271: προειδοποίηση 23άδας στην κάρτα αγώνα */
 .sq-warn{flex:1 1 100%;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#4a1f1f;border:1px solid #c0564f;color:#ffe3df;font-size:.9rem;line-height:1.4;text-align:left}.sq-warn a{color:#ffd76a;font-weight:700;white-space:nowrap}
+
+/* efel-prod273: υπογραφές και δεύτερο κομμάτι στο ημερήσιο φύλλο */
+.pbyline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0 10px;padding:6px 0;border-top:1px solid currentColor;border-bottom:1px solid currentColor;font-size:.85rem;opacity:.9}
+.pbyline b{font-weight:800;letter-spacing:.2px}.pbyline span{text-transform:uppercase;font-size:.72rem;letter-spacing:.8px;font-weight:700}.pbyline small{margin-left:auto;opacity:.75}
+.psecond{margin-top:22px;padding-top:16px;border-top:3px double currentColor}
+.psecond .headline.h2{font-size:clamp(1.25rem,4.6vw,1.8rem);line-height:1.15;margin:4px 0 0}
