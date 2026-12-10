@@ -2351,10 +2351,10 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .nc-m.rs{grid-template-columns:1fr auto 1fr;gap:8px;padding:26px 12px 8px}
 .nc-photo .nc-m.rs{background:linear-gradient(180deg,#07111fcc,#07111f99)!important}
 .nc-m.rs .rs-t{display:grid;justify-items:center;gap:4px;min-width:0}
-.nc-m.rs .rs-t span{font-weight:700;font-size:12px;color:#dfe9f7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-m.rs .rs-t>span:not(.media-wrap){font-weight:700;font-size:12px;color:#dfe9f7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nc-m.rs b{font-size:clamp(44px,13vw,72px);text-shadow:0 4px 14px #000a}
 .nc-m.rs .rs-k{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;background:#12345c;color:#cfe4ff;border:1px solid #3d6ea8}
 .nc-m.rs .rs-k i{font-style:normal;font-size:14px}
 .nc-m.rs-fr .rs-k{background:#3b3210;color:#ffe08a;border-color:#a8862a}
 .nc-m.rs-cup .rs-k{background:#3d1f47;color:#f0c8ff;border-color:#9a56b0}
-@media (max-width:560px){.nc-m.rs .rs-t span{display:none}.nc-m.rs{padding:30px 10px 22px}}
+@media (max-width:560px){.nc-m.rs .rs-t>span:not(.media-wrap){display:none}.nc-m.rs{padding:30px 10px 22px}}
