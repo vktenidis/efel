@@ -7,6 +7,7 @@
 // 9/12 (v3, Billy: «πιο εύγλωττος, πιο κοντά στο ύφος μας»): οδηγίες γραφής και δείγμα από φύλλο γραμμένο με το χέρι, επιπλέον
 // υλικό από το efel_paper_extra (ώρες προσφορών), effort medium (η σκέψη του μοντέλου μετρά στο max_tokens), στρογγυλά ποσά,
 // μοντέλο από το config.paper_model όταν υπάρχει. v4: τα ονόματα πεδίων του JSON δεν περνούν στο κείμενο (κανόνας 8 και έλεγχος).
+// v5 (10/12): φύλλο μεταγραφικής, σημειώσεις διοργανωτή (κανόνας 9). v6: screenshots στατιστικών και υλικό αγώνων στο φύλλο αγωνιστικής (κανόνας 10).
 // Secrets: ANTHROPIC_API_KEY (το ίδιο με τον βοηθό), προαιρετικά PAPER_MODEL (αλλιώς ASSISTANT_MODEL, αλλιώς claude-sonnet-5-5).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -34,6 +35,7 @@ const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρ�
 6. Το previous_edition είναι το προηγούμενο φύλλο. Μην επαναλάβεις τίτλους ή φράσεις του, ούτε τίτλους από το older_heads. Αν έχει αστείο που συνεχίζεται (ένα μοτίβο που γύρισε ξανά στα νέα στοιχεία), πιάσ' το ως συνέχεια, με το νέο στοιχείο.
 7. Σωστά ελληνικά με τόνους και στίξη. Ονόματα συλλόγων και παικτών ακριβώς όπως στα στοιχεία. Χωρίς emoji, χωρίς markdown.
 8. Τα ονόματα των πεδίων του JSON δεν γράφονται ποτέ στο κείμενο: λες «μέσος όρος ενδεκάδας», «αμυντικοί, μέσοι, επιθετικοί», «ταμείο», όχι τα αγγλικά κλειδιά.
+10. Αν μαζί με τα στοιχεία έρχονται εικόνες, είναι τα screenshots με τα στατιστικά των αγώνων από το παιχνίδι (στο matches_in_depth κάθε αγώνας λέει ποια εικόνα είναι η δική του). Μετράνε κι αυτά ως στοιχεία: κατοχή, τελικές, τελικές στην εστία, xG, πάσες, φάουλ, ό,τι διαβάζεται καθαρά. Γράφεις μόνο αριθμούς που διαβάζεις με βεβαιότητα· ό,τι δεν διαβάζεται, το αφήνεις. Από εκεί βγαίνουν οι καλύτερες ιστορίες: ποιος κυριάρχησε και έχασε, ποιος κέρδισε με ένα σουτ, ποιος είχε την μπάλα και δεν ήξερε τι να την κάνει.
 9. Αν υπάρχει editor_notes, είναι αληθινά γεγονότα από τη διοργάνωση και ΠΡΕΠΕΙ να μπουν στο πρωτοσέλιδο, δεμένα με την υπόλοιπη ιστορία (μία δική τους παράγραφος ή σκηνή, όχι κολλημένα στο τέλος). Γράφονται με τη φωνή του Ρουφιάνο, με όσα ονόματα, ποσά και ώρες δίνουν. Για αυτά ισχύουν μόνο οι κανόνες 1–3 και 6–8: ό,τι λένε για αυτόματο σύλλογο γράφεται. Όταν μια σημείωση σού ζητά ρητά να πλάσεις κάτι με χιούμορ, εκεί μόνο επιτρέπεται να επινοήσεις αστεία εκδοχή, αρκεί να φαίνεται καθαρά ότι είναι πλάκα· τα γεγονότα, οι ώρες και τα ποσά μένουν ακριβή.
 
 Πώς γράφει ο Ρουφιάνο (αυτό είναι το πιο σημαντικό):
@@ -55,7 +57,7 @@ const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρ�
 - "round": κλείσιμο γύρου κρυφών προσφορών στο χτίσιμο. Κεντρικό θέμα το πιο δυνατό γεγονός του γύρου (round.won, round.battles, round.by_club), μετά ο απολογισμός και τι μένει για τον επόμενο γύρο.
 - "kickoff": τελείωσε το χτίσιμο και ξεκινά η σεζόν. Πανηγυρικό φύλλο: ο τελευταίος γύρος (round), ο απολογισμός όλου του χτισίματος (kickoff.build_totals, most_expensive, biggest_battle, best_discovery, extra.whole_build_bids_by_club), ποιοι μπαίνουν φαβορί και ποιοι αουτσάιντερ, το πρόγραμμα της 1ης αγωνιστικής (kickoff.matchday_1) και ότι η μεταγραφική είναι ανοιχτή ως το kickoff.transfer_window_open_until.
 - "window": έκλεισε μεταγραφική της σεζόν. Κεντρικό θέμα η κίνηση που άλλαξε περισσότερο τον χάρτη ή η πιο τρελή ιστορία του παραθύρου (window.deals, window.battles_for_free_players, editor_notes), μετά ποιος ενισχύθηκε και ποιος έμεινε ακίνητος (window.clubs_that_did_nothing, clubs: new_since_last_edition, budget_left), και τι έρχεται: η αγωνιστική (window.first_matchday) και η επόμενη μεταγραφική (window.next_window).
-- "md": ολοκληρώθηκε αγωνιστική. Κεντρικό θέμα το αποτέλεσμα ή η ανατροπή της αγωνιστικής (matchday.results, scorers), μετά η βαθμολογία (matchday.table), οι σκόρερ και τι έρχεται (matchday.next_matchday).
+- "md": ολοκληρώθηκε αγωνιστική. Κεντρικό θέμα το αποτέλεσμα ή η ανατροπή της αγωνιστικής (matchday.results, scorers), μετά η βαθμολογία (matchday.table), οι σκόρερ και τι έρχεται (matchday.next_matchday). Το extra.matches_in_depth δίνει ανά αγώνα το υλικό για αφήγηση: τα στατιστικά της εικόνας του, τις δηλώσεις των managers (manager_statements, μπορείς να τις παραθέσεις αυτούσιες σε εισαγωγικά), το ιστορικό τους (head_to_head_before), τους παίκτες που διεκδίκησαν και οι δύο στο χτίσιμο (build_battles_between_them: «ο παίκτης που του έφυγε για €100.000 τον σημάδεψε»), παίκτες απέναντι στην ομάδα που τους πούλησε (players_facing_former_club) και ανακαλύψεις στην ενδεκάδα. Επίσης extra.players_in_form και extra.friendlies_since_last_matchday. Διάλεξε ό,τι κάνει την καλύτερη ιστορία· δεν χρειάζεται να μπουν όλα.
 
 Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
 {"front":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["4 έως 5 παράγραφοι, 300-480 χαρακτήρες η καθεμία"],"club":id του συλλόγου-πρωταγωνιστή ή null,"photo":"ένα από ${PHOTOS.join(", ")}"},
@@ -100,7 +102,23 @@ const roundMoney = (t: string) =>
     return "€" + r + " εκ.";
   });
 
-async function write(facts: unknown, model: string): Promise<{ raw: any; model: string }> {
+// 77 (10/12): στο φύλλο αγωνιστικής πηγαίνουν και τα screenshots των στατιστικών (έως 4)· η διεύθυνση φεύγει από το JSON
+function images(facts: any): string[] {
+  const list = facts?.extra?.matches_in_depth;
+  if (!Array.isArray(list)) return [];
+  const urls: string[] = [];
+  for (const m of list) {
+    const u = typeof m?.stats_screenshot === "string" && /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\//.test(m.stats_screenshot) ? m.stats_screenshot : null;
+    if (u && urls.length < 4) { urls.push(u); m.stats_screenshot = "εικόνα " + urls.length; } else if (m) m.stats_screenshot = null;
+  }
+  return urls;
+}
+
+async function write(facts: unknown, model: string, imgs: string[] = []): Promise<{ raw: any; model: string }> {
+  const text = "Στοιχεία για το νέο φύλλο:\n" + roundMoney(JSON.stringify(facts));
+  const content = imgs.length
+    ? [...imgs.flatMap((url, i) => [{ type: "text", text: "Εικόνα " + (i + 1) + ":" }, { type: "image", source: { type: "url", url } }]), { type: "text", text }]
+    : text;
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -109,16 +127,21 @@ async function write(facts: unknown, model: string): Promise<{ raw: any; model: 
       max_tokens: 16000,
       output_config: { effort: "medium" },
       system: SYSTEM,
-      messages: [{ role: "user", content: "Στοιχεία για το νέο φύλλο:\n" + roundMoney(JSON.stringify(facts)) }],
+      messages: [{ role: "user", content }],
     }),
     signal: AbortSignal.timeout(135000),
   });
-  if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 160));
+  if (!r.ok) {
+    const t = (await r.text()).slice(0, 200);
+    // αν δεν φορτώθηκε κάποια εικόνα, το φύλλο γράφεται χωρίς εικόνες αντί να χαθεί
+    if (imgs.length && r.status === 400 && /image|url|media/i.test(t)) { console.log("paper: χωρίς εικόνες · " + t); return write(facts, model, []); }
+    throw new Error("anthropic " + r.status + " " + t);
+  }
   const d = await r.json();
   console.log("paper usage: " + JSON.stringify(d.usage ?? {}));
   if (d.stop_reason && d.stop_reason !== "end_turn") throw new Error("το κείμενο κόπηκε (" + d.stop_reason + ")");
-  const text = (d.content ?? []).filter((c: any) => c?.type === "text").map((c: any) => c.text).join("");
-  const m = text.match(/\{[\s\S]*\}/);
+  const out = (d.content ?? []).filter((c: any) => c?.type === "text").map((c: any) => c.text).join("");
+  const m = out.match(/\{[\s\S]*\}/);
   if (!m) throw new Error("η απάντηση δεν είχε JSON");
   return { raw: JSON.parse(m[0]), model };
 }
@@ -133,7 +156,8 @@ async function work(id: number) {
     if (extra && typeof extra === "object" && Object.keys(extra).length) (facts as any).extra = extra;
     const { data: cm } = await sb.from("config").select("value").eq("key", "paper_model").maybeSingle();
     const want = typeof cm?.value === "string" && /^claude-[a-z0-9-]{3,40}$/.test(cm.value) ? cm.value : null;
-    const { raw, model } = await write(facts, want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5");
+    const imgs = images(facts);
+    const { raw, model } = await write(facts, want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5", imgs);
     const { front, briefs } = shape(raw, facts);
     const { error: se } = await sb.rpc("efel_paper_save", { p_id: id, p_front: front, p_briefs: briefs, p_model: model });
     if (se) throw new Error("αποθήκευση: " + se.message);
