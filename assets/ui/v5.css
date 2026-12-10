@@ -2389,3 +2389,19 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 
 /* efel-prod277: link βίντεο στο ιστορικό μεταδόσεων */
 .lv-act{display:grid;gap:6px;justify-items:stretch;text-align:center}.lv-act .lnk{font-size:.78rem;min-height:0;padding:2px 0}.btnlike.ghost{background:none;border:1px solid #3d5a80;color:#cfe0f5;box-shadow:none}
+
+/* efel-prod278: τακτική γραμμή «Παίζεται τώρα» και λίστα αγώνων σε εξέλιξη */
+.league-notices{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px}
+.league-notices .ln-note{text-align:center;font-size:.85rem}
+.league-notices .ln-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;max-width:720px;margin:0 auto;padding:8px 12px;min-height:40px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff1f;box-shadow:none;text-align:left;font-size:.92rem}
+.league-notices .ln-btn.on{background:#4a1820;border-color:#e0485a;box-shadow:none}
+.league-notices .ln-dot{font-size:.72rem;font-weight:800;letter-spacing:.4px;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#ffffff1a;color:#dfe9f7}
+.league-notices .ln-btn.on .ln-dot{background:#e0485a;color:#fff}
+.league-notices .ln-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.league-notices .ln-go{margin:0;font-weight:800;color:#ffd76a;white-space:nowrap}
+.live-list{max-width:560px}
+.ll-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#0d1b2b;border:1px solid #2b4466;color:inherit;text-align:left;box-shadow:none;cursor:pointer}
+.ll-row.on{border-color:#e0485a;background:#2a1218}
+.ll-b{font-size:.7rem;font-weight:800;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#ffffff1a;color:#cfe0f5}.ll-row.on .ll-b{background:#e0485a;color:#fff}
+.ll-t{min-width:0}.ll-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}.ll-t small{display:block;color:#8fa6bf;font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ll-go{font-weight:800;color:#ffd76a;font-size:1.2rem}
