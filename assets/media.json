@@ -7943,14 +7943,11 @@
     },
     "s173781": {
       "name": "Ibrahim Maza",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Ibrahim_Maza_27_mars_2026.png?width=320",
-      "commonsFile": "Ibrahim Maza 27 mars 2026.png",
-      "author": "Shawarmael7alouin",
-      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "source": "https://commons.wikimedia.org/wiki/File:Ibrahim_Maza_27_mars_2026.png",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
+      "path": "assets/players/s173781-v1.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (10/12/2026): κάδρο προσώπου, 400×400 WebP, ο παίκτης σε διάφανο φόντο· το χρώμα το βάζει η σελίδα.",
       "identity": "Ibrahim Maza",
-      "wikidata": "Q118118504"
+      "restrictions": ""
     },
     "s112458": {
       "name": "Igor Zubeldia",
@@ -39343,13 +39340,11 @@
     },
     "s46498": {
       "name": "Djibril Sidibé",
-      "path": "https://commons.wikimedia.org/wiki/Special:FilePath/Djibril_Sidib%C3%A9_World_Cup_Trophy.jpg?width=320",
-      "commonsFile": "Djibril Sidibé World Cup Trophy.jpg",
-      "author": "Антон Зайцев",
-      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "source": "https://commons.wikimedia.org/wiki/File:Djibril_Sidib%C3%A9_World_Cup_Trophy.jpg",
-      "changes": "Μικρογραφία από Wikimedia Commons.",
-      "reviewStatus": "commons_football_context_match"
+      "path": "assets/players/s46498-v1.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (10/12/2026): κάδρο προσώπου, 400×400 WebP, ο παίκτης σε διάφανο φόντο· το χρώμα το βάζει η σελίδα.",
+      "identity": "Djibril Sidibé",
+      "restrictions": ""
     },
     "s120050": {
       "name": "Jeisson Palacios",
