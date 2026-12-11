@@ -2418,3 +2418,16 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 
 /* efel-prod289: επιλογή καναλιού στο «Παίζω live» */
 .live-pick{display:grid;gap:10px;margin:10px 0}.live-pick button{display:block;text-align:left;padding:12px 14px;min-height:56px}.live-pick button b{display:block;font-size:1.05rem}.live-pick button small{display:block;font-weight:400;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* efel-prod291 (Billy 11/12): Μεταδόσεις με σήματα ομάδων, σκορ και καθαρή ένδειξη Φιλικό / Πρωτάθλημα */
+.lv-row.lv2{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px 0}
+.lv2 .lv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lv-tag{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:3px 9px;border-radius:999px;color:#fff}
+.lv-tag.lg{background:#1f5fd0}.lv-tag.fr{background:#1f8a4c}
+.lv2 .lv-date{font-size:.74rem;color:#8fa6bf;font-weight:600}
+.lv-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-bottom:6px}
+.lv-tm{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.lv-tm i{font-style:normal;font-weight:700;font-size:.78rem;line-height:1.15;color:#e8f0fb;overflow-wrap:anywhere}
+.lv-score{font-size:1.5rem;font-weight:900;color:#ffd76a;align-self:center;white-space:nowrap;padding:0 4px;display:block}
+.lv-score.none{color:#6f84a0}
+.lv2 .lv-what small{text-align:center}
