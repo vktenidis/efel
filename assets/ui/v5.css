@@ -2407,4 +2407,4 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 .ll-go{font-weight:800;color:#ffd76a;font-size:1.2rem}
 
 /* efel-prod287: στις Μεταδόσεις ο αγώνας πατιέται και ανοίγει την καρτέλα του */
-button.lv-what{background:none;border:0;box-shadow:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:0;cursor:pointer;display:block;width:100%}button.lv-what:hover b,button.lv-what:focus-visible b{text-decoration:underline}
+button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anywhere;background:none;border:0;box-shadow:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:0;cursor:pointer;display:block;width:100%}button.lv-what:hover b,button.lv-what:focus-visible b{text-decoration:underline}
