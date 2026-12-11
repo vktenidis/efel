@@ -2408,3 +2408,10 @@ button.pace-club:hover{opacity:1;border-color:#ffd56a}
 
 /* efel-prod287: στις Μεταδόσεις ο αγώνας πατιέται και ανοίγει την καρτέλα του */
 button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anywhere;background:none;border:0;box-shadow:none;color:inherit;font:inherit;text-align:left;padding:0;min-height:0;cursor:pointer;display:block;width:100%}button.lv-what:hover b,button.lv-what:focus-visible b{text-decoration:underline}
+
+/* efel-prod288: Highlights — λεπτή γραμμή στην αρχική, κουμπί στην καρτέλα αγώνα */
+.hl-row{display:flex;gap:8px;align-items:stretch;margin:0 0 12px}.hl-btn{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 12px;min-height:44px;border-radius:12px;background:linear-gradient(90deg,#1b2f52,#14233d);border:1px solid #f6b81f55;color:#fff;text-align:left;box-shadow:none;cursor:pointer;font:inherit}
+.hl-btn:hover,.hl-btn:focus-visible{border-color:#f6b81f}.hl-ic{font-size:1.15rem}.hl-tx{min-width:0;display:block}.hl-tx small{display:block;font-size:.62rem;letter-spacing:.14em;color:#f6b81f;font-weight:800}.hl-tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+.hl-go{background:#f6b81f;color:#101a2c;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font-size:.8rem;font-weight:900}
+.hl-all{min-height:44px;padding:0 12px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff26;color:#cfe0f5;font-weight:800;box-shadow:none}
+.hl-title{margin:6px 0 4px;font-size:1.05rem}.hl-play{background:#f6b81f;color:#101a2c;font-weight:800}.mtab-live{gap:8px}
