@@ -2470,3 +2470,6 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .bgi-row b{display:block;font-size:.98rem}.bgi-row p{margin:3px 0 0;font-size:.84rem;line-height:1.35;color:#b9c9dd}
 .bgi-now{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:#ff8a1a2e;color:#ffb866;font-size:.74rem;font-weight:800}
 .fdisc.bg-plain{display:inline-block;flex:none}
+
+/* efel-prod298: το παράθυρο «Φόντα παίκτη» χωρίς πρόσωπο στην κορυφή */
+.bgi-top{grid-template-columns:minmax(0,1fr) auto}
