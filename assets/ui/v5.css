@@ -2415,3 +2415,6 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .hl-go{background:#f6b81f;color:#101a2c;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;font-size:.8rem;font-weight:900}
 .hl-all{min-height:44px;padding:0 12px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff26;color:#cfe0f5;font-weight:800;box-shadow:none}
 .hl-title{margin:6px 0 4px;font-size:1.05rem}.hl-play{background:#f6b81f;color:#101a2c;font-weight:800}.mtab-live{gap:8px}
+
+/* efel-prod289: επιλογή καναλιού στο «Παίζω live» */
+.live-pick{display:grid;gap:10px;margin:10px 0}.live-pick button{display:block;text-align:left;padding:12px 14px;min-height:56px}.live-pick button b{display:block;font-size:1.05rem}.live-pick button small{display:block;font-weight:400;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
