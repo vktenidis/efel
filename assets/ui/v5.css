@@ -2513,3 +2513,9 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 /* efel-prod303: λίστα highlights όπως οι Μεταδόσεις */
 .lv-tag.hlv{background:#8a5cf0}.hl-solo{display:block;text-align:center;margin:4px 0 6px;font-size:1rem}
 .lv2 .lv-act button.btnlike.sm{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;padding:6px 8px;line-height:1.15;font-size:.86rem;white-space:normal;text-align:center;box-sizing:border-box}
+
+/* efel-prod304: αποτελέσματα αρχικής σε μία σειρά, με σύντομο όνομα όταν δεν χωράει */
+.pres.pres2{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden}
+.pres2 .pres-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.pres2>b{flex:0 0 auto}.pres2 img,.pres2 .crest{flex:0 0 auto}
+.pres2 .pn-s{display:none}.pres2.short .pn-f{display:none}.pres2.short .pn-s{display:inline}
