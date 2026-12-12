@@ -2519,3 +2519,18 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .pres2 .pres-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 .pres2>b{flex:0 0 auto}.pres2 img,.pres2 .crest{flex:0 0 auto}
 .pres2 .pn-s{display:none}.pres2.short .pn-f{display:none}.pres2.short .pn-s{display:inline}
+
+/* efel-prod306 (Billy 13/12): νέα φόντα διακρίσεων (σετ εικόνων του Billy). Φόρμα + διάκριση: πραγματικές φλόγες (flames.webp, διάφανο) πάνω από το φόντο, όχι γραμμές */
+.e5d-face.bgk-golden_ball,.fdisc.bgk-golden_ball{background:#10141f url(bg/golden_ball.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-boot,.fdisc.bgk-boot{background:#10141f url(bg/boot.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-glove,.fdisc.bgk-glove{background:#10141f url(bg/glove.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-maestro,.fdisc.bgk-maestro{background:#10141f url(bg/maestro.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-wall,.fdisc.bgk-wall{background:#10141f url(bg/wall.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-transfer,.fdisc.bgk-transfer{background:#10141f url(bg/transfer.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-legend,.fdisc.bgk-legend{background:#10141f url(bg/legend.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-disc,.fdisc.bgk-disc{background:#10141f url(bg/disc.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-xi_half,.fdisc.bgk-xi_half{background:#10141f url(bg/xi.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-xi_season,.fdisc.bgk-xi_season{background:#10141f url(bg/xi.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-form,.fdisc.bgk-form{background:#10141f url(bg/form.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-formdisc,.fdisc.bgk-formdisc{background:url(bg/flames.webp) center/cover,url(bg/disc.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.hotfx::before,.fdisc.hotfx::before{background:url(bg/flames.webp) center/cover !important;opacity:.95;box-shadow:none !important}
