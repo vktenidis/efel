@@ -2499,3 +2499,10 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .bx-stat{font-size:.7rem}
 
 .bx-pitch::before,.bx-pitch::after{display:none!important}
+
+/* efel-prod301 (Billy 13/12): «▶ Ολόκληρος ο αγώνας» στις Μεταδόσεις, όλα τα κουμπιά της στήλης ίδιο πλάτος */
+.lv-row.lv2{grid-template-columns:minmax(0,1fr) 116px}
+.lv2 .lv-act{width:116px}
+.lv2 .lv-act .btnlike.sm{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;padding:6px 8px;line-height:1.15;font-size:.86rem;white-space:normal;text-align:center;box-sizing:border-box}
+.lv2 .lv-act .lv-ic{font-size:.8rem;flex:none}
+@media (max-width:380px){.lv-row.lv2{grid-template-columns:minmax(0,1fr) 104px}.lv2 .lv-act{width:104px}.lv2 .lv-act .btnlike.sm{font-size:.8rem}}
