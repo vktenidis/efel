@@ -724,7 +724,7 @@ function playerHTML(pid){const p=pl(pid),d=DET[p.name+'|'+p.ovr],o=ownerOf(pid),
   <div class="kv"><div>Ομάδα<b>${o?tlink(o.id)+(o.is_auto?' (αυτόματη)':''):'Ελεύθερος'}</b></div>${pxNatRow(pid)}${r&&r.activation!=='active'?`<div>Κατάσταση<b>${actLabel(r)}</b></div>`:''}${r?`<div>Κόστος απόκτησης<b>${exactMoney(r.paid)}</b></div><div>Συμβόλαιο<b>ως σεζόν ${r.cu??'—'}${contractEnds(r)?' · λήγει':''}</b></div>`:''}${d?`<div>Ύψος<b>${esc(d.h)} cm</b></div><div>Πόδι<b>${esc(d.f)}</b></div><div>Ηλικία<b>${d.a}</b></div><div>Weak foot<b>${esc(d.wf)}</b></div><div>Form<b>${esc(d.fm)}</b></div>`:''}</div>
   ${d?'':pxSkillsRow(pid)}
   ${d?d.st.map(([k,v])=>`<div class="sbar"><span>${SN[k]||k}</span><div class="bar"><i style="width:${Math.min(100,v)}%;background:${v>=85?'var(--ok)':v>=75?'var(--sky)':'#9aa7b8'}"></i></div><b>${v}</b></div>`).join('')+`<div class="sks">${d.sk.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:'<p class="muted small">Δεν υπάρχουν αναλυτικά στοιχεία για αυτόν τον παίκτη.</p>'}
-  <div class="row" style="margin-top:12px">${starBtn(pid,true)}<button class="ghost" data-act="cmp" data-id="${esc(pid)}">${S.cmpA===pid?'Ακύρωση σύγκρισης':S.cmpA?'Σύγκριση με '+esc(pl(S.cmpA).name):'⇄ Σύγκριση'}</button>${o?`<button class="ghost" data-act="tinfo" data-id="${esc(o.id)}">${crest(o,18)} ${esc(o.name)}</button>`:''}</div><div class="row" style="margin-top:12px;justify-content:space-between"><a href="https://www.google.com/search?q=${encodeURIComponent('site:efootbase.com '+p.name)}" target="_blank" rel="noopener">Αναζήτηση στο eFootBase μέσω Google ↗</a>${act}</div></div>`}
+  <div class="row" style="margin-top:12px"><button class="ghost" data-act="pstats" data-id="${esc(pid)}">📊 Στατιστικά</button>${starBtn(pid,true)}<button class="ghost" data-act="cmp" data-id="${esc(pid)}">${S.cmpA===pid?'Ακύρωση σύγκρισης':S.cmpA?'Σύγκριση με '+esc(pl(S.cmpA).name):'⇄ Σύγκριση'}</button>${o?`<button class="ghost" data-act="tinfo" data-id="${esc(o.id)}">${crest(o,18)} ${esc(o.name)}</button>`:''}</div><div class="row" style="margin-top:12px;justify-content:space-between"><a href="https://www.google.com/search?q=${encodeURIComponent('site:efootbase.com '+p.name)}" target="_blank" rel="noopener">Αναζήτηση στο eFootBase μέσω Google ↗</a>${act}</div></div>`}
 const FORM={'4-4-2':[['GK',50,90],['LB',16,70],['CB',38,74],['CB',61,74],['RB',83,70],['LMF',16,39],['CMF',38,48],['CMF',61,48],['RMF',83,39],['CF',38,16],['CF',61,16]],
  '4-3-3':[['GK',50,90],['LB',16,70],['CB',38,74],['CB',61,74],['RB',83,70],['CMF',27,50],['DMF',50,56],['CMF',72,50],['LWF',20,20],['CF',50,16],['RWF',80,20]],
  '4-3-2-1':[['GK',50,90],['LB',16,70],['CB',38,74],['CB',61,74],['RB',83,70],['CMF',27,50],['DMF',50,56],['CMF',72,50],['AMF',36,32],['AMF',64,32],['CF',50,16]],
@@ -4675,6 +4675,47 @@ function tshort(n){n=String(n||'');const w=n.split(/\s+/);if(w.length<2)return n
 function tlinkS(id){const t=team(id);if(!t)return '—';const f=tname(id),sh=tshort(t.name);return `<button class="lnk pres-n" data-act="tinfo" data-id="${esc(id)}" title="${esc(t.name)}"><span class="pn-f">${f}</span><span class="pn-s">${esc(sh)}</span></button>`}
 function fitPres(){document.querySelectorAll('.pres2').forEach(r=>{r.classList.remove('short');if(r.scrollWidth>r.clientWidth+1||[...r.querySelectorAll('.pres-n')].some(n=>n.scrollWidth>n.clientWidth+1))r.classList.add('short')})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{fitPres()}catch(e){}})};try{new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.pres2')||n.querySelector?.('.pres2')))))go()}).observe(document.body,{childList:true,subtree:true})}catch(e){}addEventListener('resize',go)}
+
+/* efel-prod313 (Αντώνης/Billy 13/12): «📊 Στατιστικά» στην καρτέλα παίκτη (efel_player_stats, 90) και καρτέλα «Παίκτες» στη Βαθμολογία
+   με πρώτους σκόρερ, μέσους, αμυντικούς και τερματοφύλακες (efel_player_leaders, 90· ίδιοι πόντοι με την Ομάδα της Σεζόν). */
+const PL_CATS=[
+ {k:'FWD',ic:'⚽',t:'Σκόρερ',sub:'Γκολ στο πρωτάθλημα',val:r=>r.goals,unit:r=>r.goals===1?'γκολ':'γκολ',ok:r=>r.goals>0,ord:(a,b)=>b.goals-a.goals||a.starts-b.starts,chips:r=>[`${r.starts} βασικός`]},
+ {k:'MID',ic:'🎼',t:'Μέσοι',sub:'Πόντοι κέντρου: νίκες, δουλειά στον ρόλο, γκολ',val:r=>+r.score,unit:()=>'πόντοι',ok:r=>r.zone==='MID'&&+r.score>0,ord:(a,b)=>b.score-a.score||b.goals-a.goals||b.starts-a.starts,chips:r=>[`${r.wins} νίκες`,`${r.goals} γκολ`,`${r.starts} βασικός`]},
+ {k:'DEF',ic:'🧱',t:'Αμυντικοί',sub:'Πόντοι άμυνας: clean sheets, λίγα γκολ παθητικά, νίκες, γκολ',val:r=>+r.score,unit:()=>'πόντοι',ok:r=>r.zone==='DEF'&&+r.score>0,ord:(a,b)=>b.score-a.score||b.cs-a.cs||b.starts-a.starts,chips:r=>[`${r.cs} clean sheets`,`${r.wins} νίκες`,`${r.starts} βασικός`]},
+ {k:'GK',ic:'🧤',t:'Τερματοφύλακες',sub:'Clean sheets και νίκες',val:r=>r.cs,unit:r=>'clean sheets',ok:r=>r.zone==='GK'&&r.starts>0,ord:(a,b)=>b.cs-a.cs||b.wins-a.wins||b.starts-a.starts,chips:r=>[`${r.wins} νίκες`,`${r.starts} βασικός`]}];
+async function loadLeaders(force){if(!force&&S.leaders&&Date.now()-S.leadersAt<120000)return S.leaders;
+  try{S.leaders=await rpc('efel_player_leaders',{});S.leadersAt=Date.now()}catch(e){S.leaders=S.leaders||[]}return S.leaders}
+function plRank(L,c){const R=L.filter(c.ok).sort(c.ord);let last=null,rk=0;return R.map((r,i)=>{const v=c.val(r);if(v!==last){rk=i+1;last=v}return {...r,rk}})}
+function leadersHTML(){const L=S.leaders;if(!L)return '<p class="small muted">Φορτώνει…</p>';
+  const cat=c=>{const R=plRank(L,c).slice(0,5);if(!R.length)return '';const top=R[0],tp=pl(spid(top.player_id));
+    const row=r=>{const p=pl(spid(r.player_id));if(!p)return '';return `<button type="button" class="ldr-row" data-act="pinfo" data-id="${esc(p.id)}"><span class="ldr-rk">${r.rk}</span>${faceDisc(p,40)}<span class="ldr-nm"><b>${esc(p.name)}</b><small>${crest(team(sid(r.club_id)),14)} ${esc(tname(sid(r.club_id)))}</small></span><span class="ldr-v"><b>${fmtNum(c.val(r))}</b><small>${esc(c.unit(r))}</small></span></button>`};
+    return `<section class="ldr-cat ldr-${c.k}"><div class="ldr-h"><span class="ldr-ic">${c.ic}</span><div><b>${c.t}</b><small>${esc(c.sub)}</small></div></div>
+     ${tp?`<button type="button" class="ldr-top" data-act="pinfo" data-id="${esc(tp.id)}"><span class="ldr-crown">1</span>${faceDisc(tp,78)}<span class="ldr-nm"><b>${esc(tp.name)}</b><small>${crest(team(sid(top.club_id)),16)} ${esc(tname(sid(top.club_id)))} · ${esc(tp.pos)}</small><span class="ldr-chips">${c.chips(top).map(x=>`<i>${esc(x)}</i>`).join('')}</span></span><span class="ldr-v big"><b>${fmtNum(c.val(top))}</b><small>${esc(c.unit(top))}</small></span></button>`:''}
+     ${R.slice(1).map(row).join('')}</section>`};
+  const body=PL_CATS.map(cat).join('');
+  return body?`<div class="ldr-grid">${body}</div><p class="small muted">Μετράνε μόνο επιβεβαιωμένοι αγώνες πρωταθλήματος της σεζόν. Πάτα έναν παίκτη για την καρτέλα του.</p>`:'<p class="small muted">Δεν υπάρχουν ακόμα στατιστικά για τη σεζόν.</p>'}
+function fmtNum(v){v=+v;return Number.isInteger(v)?String(v):v.toFixed(1).replace('.',',')}
+{const base=vTable;vTable=function(){const tab=S.tblTab||'teams';
+  const tabs=`<div class="seg tbl-tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab==='teams'}" class="${tab==='teams'?'on':''}" data-act="tblTab" data-id="teams">Ομάδες</button><button type="button" role="tab" aria-selected="${tab==='players'}" class="${tab==='players'?'on':''}" data-act="tblTab" data-id="players">Παίκτες</button></div>`;
+  if(tab!=='players')return base.apply(this,arguments).replace('<section class="card"><h2>Βαθμολογία</h2>','<section class="card"><h2>Βαθμολογία</h2>'+tabs);
+  if(!S.leaders)loadLeaders().then(()=>{if((S.tblTab||'teams')==='players')render(true)});
+  return leagueBar()+`<section class="card"><h2>Βαθμολογία</h2>${tabs}${leadersHTML()}</section>`}}
+Object.assign(A,{tblTab(k){S.tblTab=k==='players'?'players':'teams';if(S.tblTab==='players')loadLeaders().then(()=>render(true));render(true)},
+ async pstats(pid){const p=pl(pid);if(!p)return;const id=String(pid).replace(/^s/,'');let d;
+  try{[d]=await Promise.all([rpc('efel_player_stats',{p_player:+id}),loadLeaders()])}catch(e){return toast('Δεν φόρτωσαν τα στατιστικά.')}
+  const c=d.cur||{},k=d.career||{},o=ownerOf(pid),f=formOf(pid),z=grp(p.pos);
+  const tile=(v,l,cls='')=>`<div class="pst-t ${cls}"><b>${v}</b><small>${l}</small></div>`;
+  const ranks=PL_CATS.map(cat=>{const R=plRank(S.leaders||[],cat),r=R.find(x=>String(x.player_id)===id);return r&&r.rk<=10?`<span class="pst-rk">${cat.ic} ${r.rk}ος ${cat.k==='FWD'?'σκόρερ':cat.k==='MID'?'μέσος':cat.k==='DEF'?'αμυντικός':'τερματοφύλακας'}</span>`:''}).filter(Boolean).join('');
+  const res=x=>x.gf>x.ga?'w':x.gf<x.ga?'l':'d';
+  const log=(d.log||[]).slice(0,12).map(x=>`<button type="button" class="pst-m" data-act="mcard" data-id="${esc(x.m)}"><span class="pst-md">${esc(x.md)}η</span><span class="pst-res ${res(x)}">${res(x)==='w'?'Ν':res(x)==='l'?'Η':'Ι'}</span><span class="pst-op">${crest(team(sid(x.opp)),18)} ${x.h?'':'@ '}${esc(tname(sid(x.opp)))}</span><span class="pst-sc">${x.gf}-${x.ga}</span><span class="pst-k">${x.k==='xi'?'Βασικός':'Πάγκος'}${x.g?` · ${'⚽'.repeat(Math.min(x.g,4))}`:''}</span></button>`).join('');
+  openM(`<div class="box pst"><div class="bh">Στατιστικά<small>${esc(p.name)}</small></div>
+   <div class="pst-head">${faceDisc(p,64)}<div><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${o?crest(o,14)+' '+esc(o.name):'Ελεύθερος'}</small>${ranks?`<div class="pst-rks">${ranks}</div>`:''}</div></div>
+   <h4 class="pst-sub">Σεζόν ${esc(d.season)} · πρωτάθλημα</h4>
+   <div class="pst-grid">${tile(c.starts||0,'Βασικός')}${tile(c.g||0,'Γκολ','gold')}${tile(`${c.w||0}-${c.d||0}-${c.l||0}`,'Ν-Ι-Η ως βασικός')}${z==='GK'||z==='DEF'?tile(c.cs||0,'Clean sheets'):tile(c.bench||0,'Στον πάγκο')}${f?tile('+'+f.pct+'%','Φόρμα','hot'):tile('—','Φόρμα')}${z==='GK'||z==='DEF'?tile(c.bench||0,'Στον πάγκο'):tile(c.starts?fmtNum((c.g||0)/c.starts):'0','Γκολ / αγώνα')}</div>
+   ${(k.seasons||0)>1?`<h4 class="pst-sub">Καριέρα στην EFEL · ${k.seasons} σεζόν</h4><div class="pst-grid">${tile(k.starts,'Βασικός')}${tile(k.g,'Γκολ','gold')}${tile(`${k.w}-${k.d}-${k.l}`,'Ν-Ι-Η')}</div>`:''}
+   <h4 class="pst-sub">Αγώνες</h4>${log||'<p class="small muted">Δεν έχει αγωνιστεί ακόμα σε επιβεβαιωμένο αγώνα πρωταθλήματος.</p>'}
+   <p class="small muted">Μετράνε οι αγώνες πρωταθλήματος με επιβεβαιωμένο σκορ. «Πάγκος» σημαίνει ότι δηλώθηκε στους αναπληρωματικούς.</p>
+   <div class="row" style="justify-content:flex-end"><button data-act="backM">Πίσω</button></div></div>`)}});
 
 boot();
 }
