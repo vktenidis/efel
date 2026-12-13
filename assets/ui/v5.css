@@ -2536,3 +2536,8 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 
 /* efel-prod310 (Billy 13/12): πίσω στη φόρμα με τις λεπτές λωρίδες φωτιάς (prod305) πάνω από τα νέα φόντα· ανακάλυψη σε φόρμα με το νέο ολογραφικό */
 .e5d-face.bgk-formdisc,.fdisc.bgk-formdisc{background:repeating-linear-gradient(118deg,transparent 0 12%,rgba(255,224,120,.9) 12% 12.6%,rgba(255,150,24,.92) 12.6% 13.6%,rgba(240,70,16,.92) 13.6% 14.6%,rgba(150,28,8,.8) 14.6% 15.1%,transparent 15.1% 30%),radial-gradient(circle at 50% 105%,rgba(255,130,20,.35) 0,rgba(255,90,20,.1) 34%,transparent 55%),#3b1a7a url(bg/disc.webp) center/cover !important;box-shadow:inset 0 0 0 2px rgba(255,150,40,.9),inset 0 0 14px rgba(255,110,20,.55) !important}
+
+/* efel-prod311 (Billy 13/12): φόρμα = δακτύλιος φωτιάς στα όρια του κύκλου, κομμένος στο πάνω μέρος (εκεί που είναι τα μαλλιά/το κεφάλι) */
+.e5d-face.hotfx::before,.fdisc.hotfx::before{background:url(bg/flames.webp) center/100% 100% no-repeat !important;opacity:1 !important;box-shadow:none !important}
+.e5d-face.bgk-form,.fdisc.bgk-form{background:url(bg/flames.webp) center/100% 100% no-repeat,radial-gradient(circle at 50% 40%,#2a1a14 0,#120c0a 70%) !important;box-shadow:none !important}
+.e5d-face.bgk-formdisc,.fdisc.bgk-formdisc{background:url(bg/flames.webp) center/100% 100% no-repeat,#3b1a7a url(bg/disc.webp) center/cover !important;box-shadow:none !important}
