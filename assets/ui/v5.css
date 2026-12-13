@@ -2603,3 +2603,9 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 @media (max-width:420px){ .avt .who-club { flex-wrap:wrap; } .avt .who-time { flex:1 0 100%; padding-left:46px; text-align:left; } }
 .mtab-live.home-media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.home-media>button{width:100%;min-width:0;min-height:40px;padding:6px 8px;white-space:normal;line-height:1.15;text-align:center;justify-content:center}
 @media (max-width:420px){.home-media>button{font-size:12px;padding:6px 4px}}
+
+/* efel-prod320: Έλεγχος ομάδας · διακόπτης eFootball / EFEL */
+.tc-mode{position:absolute;right:10px;top:10px;z-index:6;display:flex;padding:3px;border-radius:999px;background:rgba(8,16,28,.82);border:1px solid rgba(255,255,255,.22)}
+.tc-mode button{min-height:0!important;padding:6px 12px!important;border-radius:999px!important;border:0!important;background:none!important;color:#cfe0f5!important;font:800 12px "Fira Sans",sans-serif!important;box-shadow:none!important}
+.tc-mode button.on{background:#ffd34b!important;color:#13233a!important}
+.tc-sub.efel{line-height:normal}
