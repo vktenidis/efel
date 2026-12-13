@@ -2609,3 +2609,5 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .tc-mode button{min-height:0!important;padding:6px 12px!important;border-radius:999px!important;border:0!important;background:none!important;color:#cfe0f5!important;font:800 12px "Fira Sans",sans-serif!important;box-shadow:none!important}
 .tc-mode button.on{background:#ffd34b!important;color:#13233a!important}
 .tc-sub.efel{line-height:normal}
+/* efel-prod323: δεύτερη μετάδοση του ίδιου αγώνα, διακριτικά */
+.lv-act .lv-alt{font-size:.74rem;color:#9fb6d3;text-decoration:underline;text-underline-offset:2px;line-height:1.2}
