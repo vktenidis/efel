@@ -2570,3 +2570,19 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .pst-sc{grid-area:sc;font-weight:900}.pst-k{grid-area:k;font-size:12px;color:#9fb0c6}
 .pst-res{grid-area:res;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
 .pst-res.w{background:#1f9d55}.pst-res.d{background:#6b7a90}.pst-res.l{background:#c0392b}
+
+/* efel-prod314: κατηγορίες παικτών σαν κατάταξη */
+.ldr-t{width:100%;border-collapse:collapse;font-size:14px}
+.ldr-t th{font-size:11px;font-weight:700;color:#9fb0c6;text-align:left;padding:4px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
+.ldr-t th.num,.ldr-t td.num{text-align:center;width:34px;padding:0 2px}
+.ldr-t td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.ldr-t tr[data-act]{cursor:pointer}.ldr-t tbody tr:hover td{background:rgba(255,255,255,.04)}
+.ldr-t td.rk{width:26px;text-align:center;font-weight:800;color:#9fb0c6}
+.ldr-t .who div{display:flex;align-items:center;gap:8px;min-width:0}.ldr-t .who span{min-width:0}
+.ldr-t .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ldr-t .who small{display:flex;gap:4px;align-items:center;color:#9fb0c6;font-size:11px;white-space:nowrap;overflow:hidden;max-width:150px}
+.ldr-t td.main,.ldr-t th.main{font-weight:900;color:#fff}.ldr-t td.main{font-size:17px}
+.ldr-t tr.lead td{background:rgba(246,184,28,.14);border-top:1px solid rgba(246,184,28,.4);border-bottom:1px solid rgba(246,184,28,.4)}
+.ldr-t tr.lead td:first-child{border-radius:12px 0 0 12px}.ldr-t tr.lead td:last-child{border-radius:0 12px 12px 0}
+.ldr-t tr.lead td.rk span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f6b81c;color:#13233a}
+.ldr-t tr.lead td.main{color:#ffd34b;font-size:22px}.ldr-t tr.lead .who b{font-size:16px}
