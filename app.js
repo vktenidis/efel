@@ -569,7 +569,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod317').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod318').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -604,8 +604,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod317').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod317').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod318').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod318').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});loadPX();
   }
   return cataloguePromise;
@@ -2449,7 +2449,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod317')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod318')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -3402,6 +3402,45 @@ function athAt(day,hh=0,mm=0){const [y,m,d]=day.split('-').map(Number),want=Date
   for(let i=0;i<3;i++){const p=athParts(g),shown=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);if(shown===want)break;g+=want-shown}return g}
 const athDayLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const dtLocalValue=ms=>{const d=new Date(ms);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+/* efel-prod318 (Billy 13/12): «θα είμαι διαθέσιμος σήμερα 21:00–23:00 και αύριο» → μέρες και ώρες για δήλωση διαθεσιμότητας.
+   Καθαρή συνάρτηση. t: το κείμενο σε λατινικά χωρίς τόνους (ASTX.T). Μέρες σε ώρα Ελλάδας.
+   Ώρα 1–11 χωρίς «πρωί» = απόγευμα/βράδυ (όπως παντού στον βοηθό). Τέλος πριν από την αρχή = μετά τα μεσάνυχτα. */
+const AVD_DAYS=[['kiriaki','kyriaki'],['deftera','devtera'],['triti'],['tetarti'],['pempti','pebti'],['paraskevi'],['savvato','sabbato','savato']];
+function availDeclareParse(t,now){
+  t=String(t||'');const w=t.split(' ').filter(Boolean),today=athDay(now),dow=new Date(today+'T12:00:00Z').getUTCDay(),days=[];
+  const add=d=>{if(!days.includes(d))days.push(d)};
+  for(const x of w){
+    if(['simera','apopse','today','tonight'].includes(x))add(today);
+    else if(['avrio','tomorrow'].includes(x))add(athAddDay(today,1));
+    else if(x==='methavrio')add(athAddDay(today,2));
+    else{const i=AVD_DAYS.findIndex(a=>a.some(k=>x.startsWith(k)));if(i>=0)add(athAddDay(today,(i-dow+7)%7))}
+    const m=x.match(/^(\d{1,2})\/(\d{1,2})$/);
+    if(m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){const y=+today.slice(0,4),d=`${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;add(d<today?`${y+1}${d.slice(4)}`:d)}
+  }
+  const am=/(^| )(proi|am)( |$)/.test(t),H='(\\d{1,2})(?:[:.](\\d{2}))?',ART='(?:(?:tis|tin|ta|stis|sti) )?';
+  const hm=(h,m)=>{h=+h;m=+(m||0);return h>24||m>59||h===24&&m?null:[h,m]};
+  let from=null,to=null,r;
+  const PD='(?: to (?:proi|vradi|apogevma))?';
+  if((r=t.match(new RegExp('(?:^| )(?:apo )?'+ART+H+PD+'(?: ?- ?| (?:eos|os|mehri|me|until|till|to) '+ART+'| )'+H+'(?= |$)')))&&(r[2]||r[4]||/-| (eos|os|mehri|me|until|till|to) /.test(r[0]))){from=hm(r[1],r[2]);to=hm(r[3],r[4])}
+  else if((r=t.match(new RegExp('(?:^| )(?:apo|meta|after|from) '+ART+H+'(?= |$)'))))from=hm(r[1],r[2]);
+  else if((r=t.match(new RegExp('(?:^| )(?:eos|os|mehri|until|till|prin) '+ART+H+'(?= |$)'))))to=hm(r[1],r[2]);
+  else if((r=t.match(/(?:^| )(?:(?:stis|at) )?(\d{1,2})[:.](\d{2})(?= |$)/)))from=hm(r[1],r[2]);
+  if(from&&from[0]===24)from=null;
+  if(from&&!am&&from[0]>=1&&from[0]<=11)from[0]+=12;
+  let next=false;
+  if(to){if(to[0]===24){to=[0,0];next=true}
+    else if(from){const a=from[0]*60+from[1];let b=to[0]*60+to[1];if(b<=a&&to[0]<=12&&b+720>a){if(to[0]===12){to=[0,0];next=true}else{to[0]+=12;b+=720}}if(b<=a)next=true}
+    else if(!am&&to[0]>=1&&to[0]<=11)to[0]+=12}
+  return {days,from,to,next};
+}
+/* από το αποτέλεσμα του availDeclareParse (ή του έξυπνου βοηθού) → διαστήματα [a,b] σε ms, χωρίς ό,τι έχει περάσει */
+function availDeclareSlots(list,now){
+  const out=[],soon=Math.ceil((now+60e3)/3e5)*3e5;
+  for(const x of list){let a=athAt(x.day,x.from[0],x.from[1]);const b=athAt(x.next?athAddDay(x.day,1):x.day,x.to[0],x.to[1]);
+    if(b<=a||b-a>864e5||b<=soon+15*6e4){out.push({...x,a,b,past:b<=soon+15*6e4,bad:b<=a||b-a>864e5});continue}
+    if(a<soon)a=soon;out.push({...x,a,b})}
+  return out;
+}
 /* Καθαρή συνάρτηση: από τις γραμμές διαθεσιμότητας → λίστες σήμερα/αύριο χωρίς τον δικό μου σύλλογο */
 function whoPlaysLists(rows,now,myId){
   const today=athDay(now),tomorrow=athAddDay(today,1),mine={today:false,tomorrow:false};
@@ -3742,6 +3781,48 @@ const ASTX=(()=>{
     }else if(mt&&!days.some(d=>R.mine[d]))B.push(['Δήλωσε τη διαθεσιμότητά σου',()=>A.whoDeclare(R[days[0]]),1]);
     if(!c)B.push(['Ημερολόγιο',()=>go('calendar')]);
     return say(text,B)}
+  /* efel-prod318 (Billy 13/12): «θα είμαι διαθέσιμος σήμερα 21:00–23:00 και αύριο» → δήλωση διαθεσιμότητας.
+     Ο Μάκης δείχνει τι κατάλαβε και καταχωρεί μόνο μετά από «Ναι». Στη δοκιμή του διαχειριστή δεν καταχωρεί τίποτα. */
+  const AVD_SELF=new Set(K('ειμαι','θα','ειμαστε','μπορω','μπορουμε','δηλωσε','δηλωσεις','δηλωσετε','δηλωσε με','καταχωρησε','γραψε','βαλε','eimai','eimaste','available','free'));
+  const AVD_NOT=K('χρηματα','λεφτα','ταμειο','budget','μπατζετ','παικτ','παιχτ','θεση','ενδεκαδ','καρτα','αγορα','πως','γιατι','τι ειναι');
+  function isAvailDeclare(t){const ws=words(t);
+    if(ws.some(w=>AVAIL_WHO.includes(w))||AVD_NOT.some(n=>n.includes(' ')?(' '+t+' ').includes(' '+n+' '):ws.some(w=>w.startsWith(n))))return false;
+    const av=ws.some(w=>/^(diathesim|elevther)/.test(w)&&!['diathesima','elevthera'].includes(w))||/(^| )(boro|borume) (na )?(pexo|pexume|paizo|paizume)( |$)/.test(t);
+    if(!av)return false;const p=availDeclareParse(t,Date.now());
+    return ws.some(w=>AVD_SELF.has(w))&&(p.days.length>0||!!p.from||!!p.to)||!!(p.from&&p.to)}
+  const avdLabel=(x,today)=>{const tm=athTime(x.a),end=x.b===athAt(athAddDay(x.day,1))?'24:00':athTime(x.b),day=x.day===today?'Σήμερα':x.day===athAddDay(today,1)?'Αύριο':athDayLabel(x.day);
+    return `${day}${x.day===today||x.day===athAddDay(today,1)?' ('+athDayLabel(x.day)+')':''} <b>${tm}–${end}</b>${end!=='24:00'&&athDay(x.b)>x.day?' (μετά τα μεσάνυχτα)':''}`};
+  /* list: [{day:'YYYY-MM-DD', from:[h,m], to:[h,m], next}] */
+  async function declareQ(list,{guessedEnd=false}={}){const mt=myTeam();if(!mt)return say('Χρειάζεσαι σύλλογο για να δηλώσεις διαθεσιμότητα.');
+    const now=Date.now(),today=athDay(now),S0=availDeclareSlots(list,now),ok=S0.filter(x=>!x.past&&!x.bad),past=S0.filter(x=>x.past);
+    if(!ok.length)return say(past.length?`Αυτή η ώρα έχει ήδη περάσει, ${nm()}. Πες μου άλλη, π.χ. «αύριο 21:00–23:00».`:`Δεν κατάλαβα το διάστημα, ${nm()}. Γράψε π.χ. «σήμερα 21:00–23:00».`,[['Ημερολόγιο',()=>go('calendar')]]);
+    // ό,τι έχει ήδη δηλωθεί και καλύπτει το ίδιο διάστημα δεν ξαναμπαίνει
+    let mine=[];try{const {data}=await sb.from('manager_availability').select('club_id,starts_at,ends_at').eq('club_id',+mt.id).gt('ends_at',new Date(now).toISOString());mine=(data||[]).filter(r=>String(r.club_id)===String(mt.id)).map(r=>[Date.parse(r.starts_at),Date.parse(r.ends_at)])}catch{}
+    const covered=x=>mine.some(([a,b])=>a<=x.a&&b>=x.b),todo=ok.filter(x=>!covered(x)),dup=ok.filter(covered);
+    const L=x=>'• '+avdLabel(x,today);
+    if(!todo.length)return say(`Είσαι ήδη δηλωμένος, ${nm()}:<br>${dup.map(L).join('<br>')}`,[['Ημερολόγιο',()=>go('calendar')]]);
+    const doYes=async()=>{M.pending=null;
+      if(astTest())return say(`Δοκιμή: δεν καταχωρήθηκε τίποτα. Στον manager ${todo.length>1?'τα διαστήματα θα είχαν':'το διάστημα θα είχε'} δηλωθεί τώρα.`);
+      const done=[],fail=[];
+      for(const x of todo){const a=Math.max(x.a,Math.ceil((Date.now()+60e3)/3e5)*3e5);if(x.b-a<15*6e4){fail.push([x,'η ώρα πέρασε']);continue}
+        const {error}=await sb.from('manager_availability').insert({club_id:+mt.id,starts_at:new Date(a).toISOString(),ends_at:new Date(x.b).toISOString()});
+        if(error&&error.code!=='23505')fail.push([x,error.message]);else done.push({...x,a})}
+      monthAvailability=null;whoPlaysCache=null;if($('#who-plays'))fillWhoPlays();
+      const txt=(done.length?`Έγινε, ${nm()}! Σε δήλωσα διαθέσιμο:<br>${done.map(L).join('<br>')}<br>Οι άλλοι managers σε βλέπουν στο «Ποιος παίζει» και μπορούν να σου στείλουν πρόσκληση.`:'')
+        +(fail.length?`${done.length?'<br>':''}Δεν δηλώθηκε: ${fail.map(([x,e])=>avdLabel(x,today)+' ('+esc(e)+')').join(', ')}.`:'');
+      return say(txt,[['Ημερολόγιο',()=>go('calendar')]])};
+    const doNo=()=>{M.pending=null;return say('Εντάξει, δεν δηλώνω τίποτα.')};
+    M.pending={yes:doYes,no:doNo};
+    const yes=async()=>{S.ast.log.push(await doYes());astOpen(true)},no=()=>{S.ast.log.push(doNo());astOpen(true)};
+    const extra=(guessedEnd?`<br><small class="muted">Δεν μου είπες ώρα λήξης· έβαλα δύο ώρες. Αν θες άλλη, γράψ' την.</small>`:'')+(dup.length?`<br><small class="muted">Ήδη δηλωμένο: ${dup.map(x=>avdLabel(x,today)).join(', ')}.</small>`:'')+(past.length?`<br><small class="muted">Παραλείπω ό,τι έχει περάσει.</small>`:'');
+    return say(`Να σε δηλώσω διαθέσιμο, ${nm()};<br>${todo.map(L).join('<br>')}${extra}`,[['Ναι, δήλωσέ το',yes,1,'m'],['Άλλη ώρα',()=>{M.pending=null;A.whoDeclare(todo[0].day)}],['Όχι',no,0,'m']])}
+  function declareFromText(t){const now=Date.now(),p=availDeclareParse(t,now);let days=p.days;
+    if(!days.length&&M.avail&&M.avail.until>now)days=M.avail.days;
+    if(!p.from){M.avail={days:days.length?days:[athDay(now)],until:now+10*6e4};remember('avail');
+      return say(`Τι ώρες, ${nm()}; Γράψε π.χ. «${days.length&&days[0]!==athDay(now)?'21:00–23:00':'σήμερα 21:00–23:00'}».`,[['Δήλωση στο Ημερολόγιο',()=>A.whoDeclare(days[0]||athDay(now))]])}
+    let to=p.to,next=p.next,guessedEnd=false;if(!to){const e=p.from[0]*60+p.from[1]+120;to=[Math.floor(e/60)%24,e%60];next=e>=1440;guessedEnd=true}
+    if(!days.length){const today=athDay(now),end=athAt(next?athAddDay(today,1):today,to[0],to[1]);days=[end>now+15*6e4?today:athAddDay(today,1)]}
+    M.avail=null;return declareQ(days.map(day=>({day,from:p.from,to,next})),{guessedEnd})}
   function ensureLU(mt){if(!S.lu||S.lu.t!==mt.id){S.lu={...getLU(mt),t:mt.id,dirty:0};S.sel=null}if(!S.lu.bench)S.lu.bench=benchInit(mt);return S.lu}
   function lineup({player,pos}){const mt=myTeam();if(!mt)return say('Δεν έχεις σύλλογο ακόμα.');if(!player)return say('Ποιον παίκτη να βάλω; Γράψε το όνομά του όπως φαίνεται στο ρόστερ.');
     if(!(mt.roster||[]).some(r=>r.pid===player.id))return say(`Ο ${esc(player.name)} δεν είναι στο ρόστερ σου.`,[['Κάρτα παίκτη',()=>A.pinfo(player.id),0,'m']]);
@@ -3764,7 +3845,7 @@ const ASTX=(()=>{
   const words=t=>t.split(' ').filter(Boolean);
   // ανεκτικό στα ορθογραφικά: ακριβές κομμάτι ή λέξη ≥6 γραμμάτων με ομοιότητα ≥ .8
   const hasF=(t,ws)=>{if(has(t,ws))return true;const tw=words(t).filter(w=>w.length>=5);return ws.some(w=>w.length>=6&&tw.some(x=>dice(x,w)>=.8||x.length>=6&&w.startsWith(x.slice(0,6))&&dice(x,w)>=.7))};
-  const M={intent:null,club:null,player:null,when:null,pending:null};   // μνήμη συζήτησης για «και με την Arsenal;», «βάλ' τον αριστερά»
+  const M={intent:null,club:null,player:null,when:null,pending:null,avail:null};   // μνήμη συζήτησης για «και με την Arsenal;», «βάλ' τον αριστερά»
   const remember=(intent,o={})=>{M.intent=intent;if(o.club!==undefined)M.club=o.club;if(o.player!==undefined)M.player=o.player;if(o.when!==undefined)M.when=o.when};
   function rankPlayers(ws,pool){return pool.map(p=>({p,s:scoreName(p.name,ws)+(p.ovr||0)/10000})).sort((a,b)=>b.s-a.s)}
   // αν δύο παίκτες ταιριάζουν σχεδόν το ίδιο, ρωτά με κουμπιά αντί να μαντέψει ή να καλέσει το API
@@ -3831,6 +3912,8 @@ const ASTX=(()=>{
     if(M.pending){const p=M.pending;M.pending=null;if(n<=3&&has(t,K('ναι','ναι στειλε','στειλε','οκ','ok','yes','βεβαιως','φυσικα','nai')))return await p.yes();if(n<=3&&has(t,K('οχι','οχι ευχαριστω','ασ το','no','ohi')))return p.no()}
     const learned=LS.get('ast_learn',{})[t];if(learned)return fromIntent(learned);
     if(/^(help|voithia|ti mporis|ti kanis|\?)/.test(t)||has(t,K('βοηθεια','τι μπορεις','τι ξερεις')))return HELP;
+    if(isAvailDeclare(t))return declareFromText(t);
+    if(M.intent==='avail'&&M.avail?.until>Date.now()){const p=availDeclareParse(t,Date.now());if(p.from&&n<=8)return declareFromText(t)}
     {const ex=explainQ(t);if(ex?.remote)return null;if(ex)return ex}
     for(const [ws,f] of SMALL)if(n<=4&&ws.some(w=>(' '+t+' ').includes(' '+w+' ')||t===w))return f();
     if(isAvailQ(t))return availQ(t);
@@ -3861,7 +3944,7 @@ const ASTX=(()=>{
     if(hasF(t,K('ρυθμος λιγκας','ψηφοφορια','ποσοι πατησαν','pace')))return paceQ();
     if(hasF(t,K('μεταγραφικ','παραθυρο','window','metagrafik'))&&hasF(t,K('ανοιχτ','ανοιγει','κλεινει','ποτε','ειναι','open','πότε')))return windowQ();
     const sq=squadQ(t);if(sq)return sq;
-    if(hasF(t,K('χρημα','λεφτα','ταμειο','μπατζετ','budget','διαθεσιμ','xrimata','lefta','money','κεφαλαιο','προυπολογισμ')))return money();
+    if(hasF(t,K('χρημα','λεφτα','ταμειο','μπατζετ','budget','xrimata','lefta','money','κεφαλαιο','προυπολογισμ'))||words(t).includes('diathesima'))return money();
     if(has(t,K('ποτε','pote','when'))&&has(t,K('παιζουμε','παιζω','παιξουμε','παιξω','αγων','ματς','paizoume','paizo','mats'))&&!hasF(t,K('φιλικ'))){const c=findClub(t,{exclude:mt?.id});if(c)return matchWith(c)}
     if(has(t,K('επομεν','ποτε παιζουμε','ποιον παιζουμε','ποιον παιζω','next','epomen'))&&has(t,K('αγων','ματς','αντιπαλ','παιζουμε','παιζω','match','agon','mats')))return nextMatch();
     if(hasF(t,K('πρωτος','πρωτη','κορυφη','ποιος ηγειται','leader','protos'))&&!hasF(t,K('σκορερ')))return leaderQ(t);
@@ -3933,6 +4016,11 @@ const ASTX=(()=>{
       case 'friendly':{let date=null;if(i.date&&/^\d{4}-\d{2}-\d{2}$/.test(i.date)){const [y,m,d]=i.date.split('-').map(Number);date=new Date(y,m-1,d)}const tm=/^(\d{1,2}):(\d{2})$/.exec(i.time||'');return friendly({club:club&&club.id!==mt?.id?club:null,date,hh:tm?+tm[1]:null,mm:tm?+tm[2]:0})}
       case 'lineup':{const p=i.player?findPlayer(T(i.player).split(' '),rosterPlayers(mt),.72):null;return lineup({player:p,pos:CODES.includes(i.position)?i.position:null})}
       case 'formation':return formation(String(i.formation||''));
+      case 'availability':{const hm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m&&+m[1]<=24&&+m[2]<=59?[+m[1],+m[2]]:null};
+        const L=(Array.isArray(i.slots)?i.slots:[]).map(x=>{const f=hm(x.from),to=hm(x.to);if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||!f||!to)return null;
+          const next=to[0]===24||to[0]*60+to[1]<=f[0]*60+f[1];return {day:x.date,from:f,to:to[0]===24?[0,0]:to,next}}).filter(Boolean);
+        if(!L.length){M.avail={days:[],until:Date.now()+10*6e4};remember('avail');return say(`Τι μέρα και τι ώρες, ${nm()}; Γράψε π.χ. «σήμερα 21:00–23:00».`,[['Ημερολόγιο',()=>go('calendar')]])}
+        return declareQ(L)}
       case 'money':return money();case 'next_match':return nextMatch();case 'standings':return table();
       case 'player':return playerInfo(i.player?await anyPlayer(T(i.player).split(' ')):null);
       case 'club':return clubInfo(club);
@@ -4068,7 +4156,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod317" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod318" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -4083,7 +4171,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod317" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod317" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod318" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod318" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);
@@ -4306,7 +4394,7 @@ const LINE_ADJ={GK:'ασφαλή εστία',DEF:'ισχυρή άμυνα',MID:'
 const NAT_CODE={"Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az","Bangladesh":"bd","Belgium":"be","Benin":"bj","Bolivia":"bo","Bosnia and Herzegovina":"ba","Brazil":"br","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cabo Verde":"cv","Cameroon":"cm","Canada":"ca","Central African Rep.":"cf","Chile":"cl","China PR":"cn","Colombia":"co","Comoros":"km","Congo":"cg","Congo DR":"cd","Costa Rica":"cr","Croatia":"hr","Curaçao":"cw","Cyprus":"cy","Czechia":"cz","Côte d'Ivoire":"ci","Denmark":"dk","Dominican Republic":"do","Ecuador":"ec","Egypt":"eg","El Salvador":"sv","England":"gb-eng","Equatorial Guinea":"gq","Estonia":"ee","Faroe Islands":"fo","Finland":"fi","France":"fr","Gabon":"ga","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr","Guatemala":"gt","Guinea":"gn","Guinea-Bissau":"gw","Guyana":"gy","Haiti":"ht","Honduras":"hn","Hong Kong, China":"hk","Hungary":"hu","IR Iran":"ir","Iceland":"is","India":"in","Indonesia":"id","Iraq":"iq","Israel":"il","Italy":"it","Jamaica":"jm","Japan":"jp","Jordan":"jo","Kenya":"ke","Korea Republic":"kr","Korea DPR":"kp","Kosovo":"xk","Latvia":"lv","Liberia":"lr","Lithuania":"lt","Luxembourg":"lu","Madagascar":"mg","Malaysia":"my","Mali":"ml","Malta":"mt","Mauritania":"mr","Mexico":"mx","Moldova":"md","Montenegro":"me","Morocco":"ma","Mozambique":"mz","Netherlands":"nl","New Zealand":"nz","Niger":"ne","Nigeria":"ng","North Macedonia":"mk","Northern Ireland":"gb-nir","Norway":"no","Palestine":"ps","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa","Republic of Ireland":"ie","Romania":"ro","Russia":"ru","Saint Lucia":"lc","Saudi Arabia":"sa","Scotland":"gb-sct","Senegal":"sn","Serbia":"rs","Sierra Leone":"sl","Slovakia":"sk","Slovenia":"si","South Africa":"za","Spain":"es","St Kitts and Nevis":"kn","Suriname":"sr","Sweden":"se","Switzerland":"ch","Syria":"sy","Tanzania":"tz","Thailand":"th","The Gambia":"gm","Togo":"tg","Trinidad and Tobago":"tt","Tunisia":"tn","Turkmenistan":"tm","Türkiye":"tr","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United States":"us","Uruguay":"uy","Uzbekistan":"uz","Venezuela":"ve","Vietnam":"vn","Wales":"gb-wls","Zambia":"zm","Zimbabwe":"zw"};
 function natFlagImg(n,cls){const c=n&&NAT_CODE[n];return c?`<img class="${cls}" src="assets/flags/${c}.webp" alt="${esc(n)}" title="${esc(n)}" loading="lazy" decoding="async">`:''}
 function natFlag(pid){const n=loadPX()[pid]?.n;const f=natFlagImg(n,'');return f?`<span class="e5d-flag">${f}</span>`:''}
-let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod317').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
+let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod318').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
 let PXN=null,PXS=null;
 /* efel-prod257 (Billy 8/12): εθνικότητα και skills στην κάρτα παίκτη, από το player-extra.json (pesdb). Χωρίς δεδομένα δεν εμφανίζεται τίποτα. */
 function pxNatRow(pid){const x=loadPX()[pid];return x&&x.n?`<div>Εθνικότητα<b class="nat-b">${natFlagImg(x.n,'nat-flag')}${esc(x.n)}</b></div>`:''}
@@ -4644,8 +4732,24 @@ Object.assign(A,{bestXI(k){const x=bxSets().find(s=>s.k===k)||bxSets()[0];if(!x)
 
 /* efel-prod302 (Billy 13/12): στην Αρχική, διακριτικά δίπλα δίπλα, τα κουμπιά «Μεταδόσεις» και «Highlights», όπως στους Αγώνες */
 function homeMediaBtns(){const nl=(S.lives||[]).length,nh=(S.hls||[]).length;
-  return `<div class="mtab-live home-media"><button type="button" class="ghost sm" data-act="liveLog">📺 Μεταδόσεις${nl?' · '+nl:''}</button><button type="button" class="ghost sm" data-act="hlList">🎬 Highlights${nh?' · '+nh:''}</button></div>`}
-{const base=kickoffBanner;kickoffBanner=function(){return homeMediaBtns()+base.apply(this,arguments)}}
+  return `<div class="mtab-live home-media"><button type="button" class="ghost sm" data-act="liveLog">📺 Μεταδόσεις${nl?' · '+nl:''}</button><button type="button" class="ghost sm" data-act="hlList">🎬 Highlights${nh?' · '+nh:''}</button>${S.me?`<button type="button" class="ghost sm av-today" data-act="availToday">🟢 Διαθέσιμοι σήμερα<span class="av-n"></span></button>`:''}</div>`}
+{const base=kickoffBanner;kickoffBanner=function(){if(S.me)queueMicrotask(availTodayCount);return homeMediaBtns()+base.apply(this,arguments)}}
+/* efel-prod318 (Billy 13/12): κουμπί «Διαθέσιμοι σήμερα» δίπλα στις Μεταδόσεις και τα Highlights· ανοίγει καρτέλα με τις διαθεσιμότητες
+   σήμερα και αύριο (ίδια δεδομένα με το «Ποιος παίζει»). Πάτημα σε σύλλογο → φιλικό, αγώνας ή μήνυμα. */
+async function availTodayCount(){const L=document.querySelectorAll('.av-today .av-n');if(!L.length)return;
+  let R;try{R=await whoPlaysData()}catch{return}const n=R.lists.today.length+(R.mine.today?1:0);L.forEach(x=>{x.textContent=n?' · '+n:''})}
+async function availTodayFill(){const box=$('#avt-body');if(!box)return;
+  let R;try{R=await whoPlaysData(true)}catch(e){if(box.isConnected)box.innerHTML=`<p class="who-empty">${esc(e?.message||'Η φόρτωση απέτυχε.')}</p>`;return}
+  if(!box.isConnected)return;const mt=myTeam();
+  const own=w=>R.mine[w]?`<p class="small muted avt-own">✔ Έχεις δηλώσει για ${w==='today'?'σήμερα':'αύριο'}.</p>`:'';
+  box.innerHTML=whoListHTML(R,'today')+own('today')+whoListHTML(R,'tomorrow')+own('tomorrow')
+    +(mt?`<div class="row avt-act">${!R.mine.today?`<button class="pbtn" data-act="whoDeclare" data-id="${R.today}">Δήλωσε ότι είσαι διαθέσιμος σήμερα</button>`:''}${!R.mine.tomorrow?`<button class="ghost" data-act="whoDeclare" data-id="${R.tomorrow}">Δήλωση για αύριο</button>`:''}</div>
+      <p class="small muted">Πάτα έναν σύλλογο για πρόσκληση σε φιλικό ή για να κανονίσετε τον αγώνα σας. Ή γράψε στον βοηθό: «θα είμαι διαθέσιμος σήμερα 21:00–23:00».</p>`:'')}
+Object.assign(A,{availToday(){
+  openM(`<div class="box who-plays avt"><div class="bh">🟢 Διαθέσιμοι<small>ώρα Ελλάδας</small></div><div class="who-body" id="avt-body" aria-live="polite"><p class="who-empty">Φόρτωση…</p></div>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="calendarGo">Ημερολόγιο</button><button data-act="closeM">Κλείσιμο</button></div></div>`);
+  availTodayFill()},
+  calendarGo(){closeM();goHash('#calendar')}});
 
 /* efel-prod303 (Billy 13/12): μετάδοση από κανάλι YouTube → «Ολόκληρος ο αγώνας» συμπληρώνεται μόνο του. Όσο η μετάδοση είναι φρέσκια,
    η σελίδα ανοίγει αθόρυβα έναν κρυφό player του καναλιού, διαβάζει τον κωδικό του βίντεο που μεταδίδεται και τον στέλνει
