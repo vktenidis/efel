@@ -2531,6 +2531,11 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .e5d-face.bgk-disc,.fdisc.bgk-disc{background:#10141f url(bg/disc.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.bgk-xi_half,.fdisc.bgk-xi_half{background:#10141f url(bg/xi_half.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.bgk-xi_season,.fdisc.bgk-xi_season{background:#10141f url(bg/xi_season.webp) center/cover !important;box-shadow:none !important}
-.e5d-face.bgk-form,.fdisc.bgk-form{background:#10141f url(bg/form.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-form,.fdisc.bgk-form{background:#10141f url(bg/flames.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.bgk-formdisc,.fdisc.bgk-formdisc{background:url(bg/flames.webp) center/cover,url(bg/disc.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.hotfx::before,.fdisc.hotfx::before{background:url(bg/flames.webp) center/cover !important;opacity:.95;box-shadow:none !important}
+
+/* efel-prod309 (Billy 13/12): φόρμα = δακτύλιος φωτιάς (επιλογή 5) που εφάπτεται στα όρια του κύκλου, πάνω από το φόντο της διάκρισης */
+.e5d-face.hotfx::before,.fdisc.hotfx::before{background:url(bg/flames.webp) center/120% 120% no-repeat !important;opacity:1 !important;mix-blend-mode:normal !important}
+.e5d-face.bgk-form,.fdisc.bgk-form{background:url(bg/flames.webp) center/120% 120% no-repeat,radial-gradient(circle at 50% 40%,#2a1a14 0,#120c0a 70%) !important;box-shadow:none !important}
+.e5d-face.bgk-formdisc,.fdisc.bgk-formdisc{background:url(bg/flames.webp) center/120% 120% no-repeat,url(bg/disc.webp) center/cover !important;box-shadow:none !important}
