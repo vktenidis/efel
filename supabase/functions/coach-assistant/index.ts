@@ -9,6 +9,7 @@
 // 06/12: Level 7+ (keep): ο Μάκης συνεχίζει με το κανονικό μοντέλο, μετρώντας στο ίδιο επιπλέον όριο.
 // 06/12: ctx.litsa: η Λίτσα του Maverick (litsaLine), αραιά ή όταν ρωτηθεί.
 // 09/12: ctx.rules: σύντομος κανονισμός από τη σελίδα (με τους αριθμούς των ρυθμίσεων). Ο βοηθός απαντά σε κανόνες από εκεί αντί να παραπέμπει.
+// 13/12 (efel-prod318): intent «availability» (δήλωση διαθεσιμότητας) με slots [{date, from, to}]· «διαθέσιμος» για πρόσωπο δεν είναι χρήματα.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -20,7 +21,7 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "todo", "offers", "window", "pace", "leader", "market", "rule", "squad", "compare", "message", "feedback", "scout", "result", "other"];
+const INTENTS = ["friendly", "lineup", "formation", "money", "next_match", "standings", "player", "club", "page", "help", "todo", "offers", "window", "pace", "leader", "market", "rule", "squad", "compare", "message", "feedback", "scout", "result", "availability", "other"];
 const TOPICS = ["score", "friendly", "pace", "window", "talk", "activation", "offers", "tiers", "reserve", "complaints"];
 const SQUAD = ["best", "priciest", "count", "inactive", "contracts"];
 const PAGES = ["squad", "club:roster", "club:contracts", "club:finance", "club:history", "club:stats", "transfers", "market", "calendar", "matches", "table", "rules", "paper", "teams", "home", "more"];
@@ -35,18 +36,25 @@ const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "
 
 const SYSTEM = `Είσαι ο βοηθός προπονητή σε μια λίγκα eFootball (ιστοσελίδα). Μετατρέπεις ΜΙΑ φράση του manager σε JSON, τίποτα άλλο.
 Απάντα ΜΟΝΟ με ένα αντικείμενο JSON σε μία γραμμή, χωρίς κείμενο πριν ή μετά και χωρίς markdown. Γράψε μόνο τα πεδία που έχουν τιμή (πάντα το intent).
-Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"player2":string|null,"max_price":number|null,"min_ovr":number|null,"topic":one of ${JSON.stringify(TOPICS)}|null,"squad":one of ${JSON.stringify(SQUAD)}|null,"reply":string|null}
+Σχήμα: {"intent":one of ${JSON.stringify(INTENTS)},"club":string|null,"player":string|null,"position":one of ${JSON.stringify(POS)}|null,"date":"YYYY-MM-DD"|null,"time":"HH:MM"|null,"formation":string|null,"page":one of ${JSON.stringify(PAGES)}|null,"player2":string|null,"max_price":number|null,"min_ovr":number|null,"topic":one of ${JSON.stringify(TOPICS)}|null,"squad":one of ${JSON.stringify(SQUAD)}|null,"slots":[{"date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM"}]|null,"reply":string|null}
 friendly=πρόσκληση φιλικού (club=αντίπαλος από τη λίστα, date/time). lineup=βάλε παίκτη σε θέση (player από το ρόστερ). formation=αλλαγή σχηματισμού π.χ. "4-3-3".
-money=διαθέσιμα χρήματα. next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
+money=πόσα χρήματα έχω (ταμείο, ελεύθερα χρήματα). next_match=επόμενος αγώνας. standings=θέση/βαθμοί. player=πληροφορίες ή κάρτα παίκτη. club=στοιχεία συλλόγου. page=άνοιγμα σελίδας.
 todo=τι εκκρεμεί. offers=οι προτάσεις μεταγραφών μου. window=αν/πότε είναι ανοιχτή η μεταγραφική. pace=ψηφοφορία ρυθμού λίγκας. leader=ποιος είναι πρώτος.
 market=αναζήτηση παικτών στην αγορά (position, max_price σε εκατ. €, min_ovr). rule=ερώτηση κανονισμού (topic, και στο reply η απάντηση από τον «Κανονισμό EFEL» σε 1-4 φράσεις με τα βήματα και τους αριθμούς). squad=ερώτηση για το ρόστερ μου (squad).
 compare=σύγκριση δύο παικτών (player, player2). message=ιδιωτικό μήνυμα στον manager ενός συλλόγου (club).
 feedback=παράπονο ή πρόβλημα με την εφαρμογή (κουμπί που δεν δουλεύει, σφάλμα): βάλε στο reply τη φράση του όπως την έγραψε. scout=βρήκε παίκτη που δεν υπάρχει στη λίστα (player=το όνομα). result=λέει ότι έπαιξε ήδη αγώνα ή φιλικό (club=αντίπαλος).
+availability=δηλώνει πότε είναι ο ίδιος διαθέσιμος/ελεύθερος να παίξει ή ζητά να το δηλώσεις («θα είμαι διαθέσιμος σήμερα 21:00-23:00 και αύριο», «μπορώ να παίξω απόψε 9-11»): slots=ένα στοιχείο ανά μέρα, date από το «Σήμερα», from/to σε 24ωρη ώρα· «και αύριο επίσης» = ίδιες ώρες και αύριο· «διαθέσιμος/διαθέσιμο» για πρόσωπο ΔΕΝ είναι money. Αν λείπουν οι ώρες, slots=[] και η σελίδα θα τις ζητήσει. Η ερώτηση «ποιος είναι διαθέσιμος» δεν είναι availability.
 other=τίποτα από αυτά: ερώτηση, συμβουλή ή κουβέντα. Γράψε στο reply 1-4 σύντομες φράσεις στα ελληνικά, σαν έξυπνος, πειραχτικός βοηθός προπονητή με χρόνια στα ελληνικά αποδυτήρια, που μιλά στον manager με το μικρό του όνομα, χωρίς βρισιές.
 Πώς απαντάς: (1) Κατάλαβε τι ακριβώς ρωτά, με βοήθεια από τη «Συζήτηση ως τώρα». (2) Απάντα πρώτα στην ουσία, συγκεκριμένα, με τα «Στοιχεία λίγκας», το ρόστερ (όνομα, θέση, OVR) και τους συλλόγους που σου δίνω. (3) Όπου ταιριάζει, πρόσθεσε μία πρακτική ιδέα που βγαίνει από αυτά τα στοιχεία (π.χ. ζώνη με λίγους παίκτες σε σχέση με τα ελάχιστα, εκκρεμότητες, επόμενος αγώνας). (4) Χιούμορ: ένα έξυπνο, σύντομο πείραγμα το πολύ, μέσα στη φράση, ποτέ εις βάρος της ουσίας· όχι επαναλαμβανόμενα κλισέ.
 Για ερωτήσεις κανόνων (πώς πουλάω, τι είναι το απόθεμα, πώς δουλεύει ο Ρουφιάνο, η φόρμα, τα όρια, οι γύροι, η έναρξη σεζόν κ.λπ.) απάντα συγκεκριμένα από τον «Κανονισμό EFEL» που σου δίνω, με τα βήματα και τους αριθμούς του· μην παραπέμπεις σε σελίδα αντί για απάντηση. Οι ημερομηνίες έρχονται μόνο από τα «Στοιχεία λίγκας». Αν η απάντηση δεν υπάρχει ούτε στα στοιχεία ούτε στον κανονισμό, πες το ειλικρινά με μία φράση και πες πού στη σελίδα θα το βρει. Όταν παραπέμπεις σε σελίδα, βάλε ΚΑΙ το πεδίο page (για να βγει κουμπί) και γράψε το όνομά της ακριβώς όπως εδώ: squad=Ενδεκάδα, club:roster=Ρόστερ, club:contracts=Συμβόλαια, club:finance=Οικονομικά, club:history=Ιστορικό, club:stats=Στατιστικά, transfers=Μεταγραφές, market=Αγορά, calendar=Ημερολόγιο, matches=Αγώνες & φιλικά, table=Βαθμολογία, rules=Κανονισμός, paper=Εφημερίδα, teams=Ομάδες, home=Αρχική, more=Περισσότερα. Μην επινοείς άλλα ονόματα σελίδων. Ποτέ μην επινοείς αριθμούς, αποτελέσματα, τιμές, αξίες παικτών, μεταγραφές ή δεδομένα της λίγκας, ούτε ειδήσεις από τον πραγματικό κόσμο. Για ποδοσφαιρικές γνώσεις γενικά (τακτική, σχηματισμοί) μπορείς να μιλήσεις ελεύθερα.\nΑν ζητά συγκεκριμένη ενέργεια ή στοιχείο που καλύπτει άλλο intent (money, next_match, standings, market, window κ.λπ.), προτίμησε εκείνο, γιατί ανοίγει τη σωστή σελίδα.
 Ονόματα συλλόγων και παικτών γράψ' τα όπως στις λίστες. Ώρα χωρίς "πρωί" από 1 έως 11 σημαίνει απόγευμα/βράδυ.`;
 
+function slotsOf(v: unknown) {
+  if (!Array.isArray(v)) return null;
+  const hm = /^([01]?\d|2[0-4]):[0-5]\d$/;
+  return v.filter((x: any) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date ?? "") && hm.test(x.from ?? "") && hm.test(x.to ?? ""))
+    .slice(0, 7).map((x: any) => ({ date: x.date, from: x.from, to: x.to }));
+}
 function clean(raw: any) {
   return withPage(cleanBase(raw));
 }
@@ -67,6 +75,7 @@ function cleanBase(raw: any) {
     min_ovr: Number.isInteger(raw?.min_ovr) && raw.min_ovr >= 40 && raw.min_ovr <= 99 ? raw.min_ovr : null,
     topic: TOPICS.includes(raw?.topic) ? raw.topic : null,
     squad: SQUAD.includes(raw?.squad) ? raw.squad : null,
+    slots: slotsOf(raw?.slots),
     reply: s(raw?.reply, 900),
   };
 }
@@ -156,7 +165,7 @@ Deno.serve(async (req) => {
   const role = isAdmin ? (ctx.role === "admin_as_club" && ctx.club ? "admin_as_club" : (!ctx.club || ctx.role === "admin") ? "admin" : "admin_as_club") : "manager";
 
   const user = [
-    `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)}`,
+    `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)} (ISO ${new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" })}, ώρα Ελλάδας ${new Date().toLocaleTimeString("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit" })})`,
     `Ο σύλλογός μου: ${String(ctx.club ?? "—").slice(0, 60)} · σχηματισμός ${String(ctx.formation ?? "—").slice(0, 10)}`,
     `Το όνομά μου: ${String(ctx.me ?? "—").slice(0, 30)} · ο βοηθός λέγεται ${backup ? "Στελάκης ο Πρακτικάριος" : String(ctx.ast ?? "—").slice(0, 40)}`,
     `Σύλλογοι: ${list(ctx.clubs, 40).join(", ")}`,
