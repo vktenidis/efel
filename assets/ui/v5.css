@@ -2616,3 +2616,12 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .qhelp:hover{background:rgba(255,255,255,.08)}
 .midprem-bar{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(242,184,36,.12);border:1px solid rgba(242,184,36,.35);font-size:.86rem}
 .npc-ask{margin:6px 0}
+/* efel-prod327: ασημένια (…2) και χάλκινα (…3) φόντα */
+.e5d-face.bgk-boot2,.fdisc.bgk-boot2{background:#10141f url(bg/boot2.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-boot3,.fdisc.bgk-boot3{background:#10141f url(bg/boot3.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-glove2,.fdisc.bgk-glove2{background:#10141f url(bg/glove2.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-glove3,.fdisc.bgk-glove3{background:#10141f url(bg/glove3.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-wall2,.fdisc.bgk-wall2{background:#10141f url(bg/wall2.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-wall3,.fdisc.bgk-wall3{background:#10141f url(bg/wall3.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-maestro2,.fdisc.bgk-maestro2{background:#10141f url(bg/maestro2.webp) center/cover !important;box-shadow:none !important}
+.e5d-face.bgk-maestro3,.fdisc.bgk-maestro3{background:#10141f url(bg/maestro3.webp) center/cover !important;box-shadow:none !important}
