@@ -2654,3 +2654,14 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .cupdraw-card.cd-home .cupdraw-v{max-width:220px}
 .cupdraw-row .hl-btn{border-color:rgba(247,201,72,.55)}
 .cup .cupdraw-row{margin:8px 0 10px}
+/* prod332: pop-up τέλους Α΄ γύρου */
+.bxpop{position:relative}
+.bxpop-fx{position:absolute;inset:-20px 0 0;pointer-events:none;overflow:hidden;z-index:3}
+.bxpop-fx i{position:absolute;top:-24px;left:var(--x);width:9px;height:14px;border-radius:2px;background:linear-gradient(135deg,#fff4c2,#f2c84b 45%,#a8730f);opacity:0;transform:rotate(var(--r)) scale(var(--s));animation:bxconf 3.2s cubic-bezier(.3,.6,.5,1) var(--d) 1 forwards}
+.bxpop-fx i:nth-child(3n){background:linear-gradient(135deg,#dfe9ff,#7aa2ff);width:7px;height:7px;border-radius:50%}
+@keyframes bxconf{0%{opacity:0;transform:translateY(0) rotate(var(--r)) scale(var(--s))}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(560px) rotate(calc(var(--r) + 540deg)) scale(var(--s))}}
+.bxpop-rib{position:relative;margin:0 0 10px;padding:12px 56px;border-radius:14px;text-align:center;background:linear-gradient(100deg,#7a4b00,#f2c84b 35%,#fff1b8 50%,#e0a11b 65%,#7a4b00);background-size:220% 100%;animation:bxsheen 3.5s ease-in-out infinite;box-shadow:0 8px 30px rgba(242,200,75,.35)}
+.bxpop-rib small{display:block;font-size:.66rem;letter-spacing:.2em;font-weight:900;color:#3a2400}
+.bxpop-rib b{display:block;font:900 italic 1.45rem/1.1 "Fira Sans Condensed","Fira Sans",sans-serif;text-transform:uppercase;color:#1a1000;letter-spacing:.02em}
+@keyframes bxsheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.bxpop-fx{display:none}.bxpop-rib{animation:none}}
