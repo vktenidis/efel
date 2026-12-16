@@ -2674,3 +2674,11 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .e5d-face[class*=" bg2-"].hotfx::before,.fdisc[class*=" bg2-"].hotfx::before{z-index:1}
 .e5d-face[class*=" bg2-"]>*,.fdisc[class*=" bg2-"]>*{position:relative;z-index:2}
 .emc-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.emc-p{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04)}.emc-p span{display:flex;flex-direction:column;line-height:1.2}
+/* prod337: λίστα πώλησης */
+.slist-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(247,201,72,.3);background:rgba(247,201,72,.06)}
+.slist-ctl.on{border-color:rgba(247,201,72,.6);background:rgba(247,201,72,.12)}
+.slist .sl-club h3{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:1rem}
+.slist .sl-p{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:6px}
+.slist .sl-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer}
+.slist .sl-who span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.slist .sl-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slist .sl-who small{color:#9fb3d9}
+.slist .sl-v{font-style:normal;font-weight:800;color:var(--gold2);font-size:.9em}
