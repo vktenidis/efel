@@ -4516,9 +4516,9 @@ function cupHTML(){if(!S.cupOK||!S.cup.length)return '';const mt=myTeam(),k=S.cu
    ${[1,2,3].map(r=>`<div class="cup-round"><h3>${CUP_RN[r]}</h3>${S.cup.filter(t=>t.round===r).map(t=>cupTieRow(t,mt)).join('')}</div>`).join('')}</section>`}
 {const base=vMatches;vMatches=function(){const h=base.apply(this,arguments),c=cupHTML();if(!c)return h;const at='<section class="pnl frs">';return h.includes(at)?h.replace(at,c+at):h+c}}
 {const base=myTodoItems;myTodoItems=function(mt){const L=base.apply(this,arguments),id=mt?.id;if(!id)return L;
-  for(const t of S.cup||[]){if(!t.home||!t.away||(t.home!==id&&t.away!==id))continue;const op=team(t.home===id?t.away:t.home)?.name||'';
+  for(const t of cupLegsCur()){if(!t.home||!t.away||(t.home!==id&&t.away!==id))continue;const op=team(t.home===id?t.away:t.home)?.name||'';
     if(t.status==='reported'&&t.reported_by!==id)L.push({t:`Επιβεβαίωσε το σκορ Κυπέλλου ${t.hg}-${t.ag}`,s:`${esc(team(t.home)?.name||'')} - ${esc(team(t.away)?.name||'')}`,a:'#matches',row:`<div><span>Επιβεβαίωσε το σκορ Κυπέλλου <b>${tname(t.home)} ${t.hg}-${t.ag} ${tname(t.away)}</b></span><button style="min-height:34px;padding:0 10px" data-act="cupConfirm" data-id="${t.id}">Σωστό</button></div>`});
-    else if(t.status==='open'||t.status==='disputed')L.push({t:`Κύπελλο EFEL: ${CUP_R1[t.round]} με ${op}`,s:t.status==='disputed'?'Διαφωνία στο σκορ: δηλώστε το ξανά':'Κανονίστε ώρα, παίξτε και δηλώστε το σκορ',a:'#matches'})}
+    else if(t.status==='open'||t.status==='disputed')L.push({t:`Κύπελλο EFEL: ${cupLegLabel(t)} με ${op}`,s:t.status==='disputed'?'Διαφωνία στο σκορ: δηλώστε το ξανά':'Κανονίστε ώρα, παίξτε και δηλώστε το σκορ',a:'#matches'})}
   return L}}
 function cupAdminHTML(){if(!S.cupOK)return '';const n=r=>S.cup.filter(t=>t.round===r),d=r=>n(r).filter(t=>t.status==='final').length;
   return `<section class="card" id="cupAdmin"><h2>Κύπελλο EFEL</h2>${S.cup.length?`<p class="small">Προημιτελικοί ${d(1)}/4 · Ημιτελικοί ${d(2)}/2 · Τελικός ${d(3)}/1</p><p class="small muted">Τα ζευγάρια και τα σκορ είναι στους Αγώνες. Εκεί ορίζεις σκορ για αγώνα που δεν παίχτηκε ή ξανανοίγεις αγώνα που έκλεισε λάθος.</p><button class="ghost" data-act="cupGo">Στους αγώνες του Κυπέλλου</button>`:`<p class="small">Η κλήρωση βγάζει τυχαία 4 προημιτελικούς με τους 8 συλλόγους της λίγκας και στέλνει ειδοποίηση σε όλους. Γίνεται μία φορά τη σεζόν.</p><button data-act="cupDraw">Κλήρωση Κυπέλλου</button>`}</section>`}
@@ -4622,11 +4622,11 @@ function squadWarn(mt){const t=squadWarnText(mt);return t?`<b>Δεν μπορε�
   const hasCup=h.includes('id="cupSec"'),mt=myTeam(),hl=S.leagues.find(l=>l.kind==='human')?.id;let tab=['league','friendly','cup'].includes(S.mtab)?S.mtab:'league';if(tab==='cup'&&!hasCup)tab='league';
   const n={league:mt?S.allMatches.filter(m=>m.league_id===hl&&(m.home===mt.id||m.away===mt.id)&&m.status==='reported'&&m.by!==mt.id).length:0,
     friendly:mt?(S.friendlies||[]).filter(f=>(f.home===mt.id||f.away===mt.id)&&((f.status==='proposed'&&f.proposed_by!==mt.id)||(f.status==='reported'&&f.reported_by!==mt.id))).length:0,
-    cup:mt&&hasCup?(S.cup||[]).filter(t=>(t.home===mt.id||t.away===mt.id)&&t.status==='reported'&&t.reported_by!==mt.id).length:0};
+    cup:mt&&hasCup?cupLegsCur().filter(t=>(t.home===mt.id||t.away===mt.id)&&t.status==='reported'&&t.reported_by!==mt.id).length:0};
   const T=[['league','⚽','Πρωτάθλημα'],['friendly','🤝','Φιλικά']].concat(hasCup?[['cup','🏆','Κύπελλο']]:[]),
     note={league:['Αγώνες πρωταθλήματος','Εδώ δηλώνεις μόνο αγώνες του προγράμματος. Μετράνε στη βαθμολογία, στους σκόρερ και στη φόρμα.'],
       friendly:['Φιλικά','Εδώ δηλώνεις μόνο φιλικά. Θέλουν πρόσκληση που έχει γίνει δεκτή. Δεν μετράνε στη βαθμολογία ούτε στους σκόρερ.'],
-      cup:['Κύπελλο EFEL','Εδώ δηλώνεις μόνο αγώνες Κυπέλλου. Νοκ άουτ χωρίς προθεσμία: στην ισοπαλία παράταση και πέναλτι μέσα στο παιχνίδι. Οι σκόρερ μετράνε στη δική τους κατάταξη.']}[tab];
+      cup:['Κύπελλο EFEL','Εδώ δηλώνεις μόνο αγώνες Κυπέλλου. Μέσα-έξω με σύνολο, χρυσό γκολ στο ισόπαλο σύνολο, τελικός μονός· χωρίς προθεσμίες. Οι σκόρερ μετράνε στη δική τους κατάταξη.']}[tab];
   return `<div class="mtabs" data-mtab="${tab}"><div class="mtabbar" role="tablist" aria-label="Είδος αγώνα">${T.map(([k,ic,lab])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="mtab mtab-${k}${k===tab?' on':''}" data-act="mtab" data-id="${k}"><i aria-hidden="true">${ic}</i>${lab}${n[k]?`<b class="mtab-n" title="Περιμένουν εσένα">${n[k]}</b>`:''}</button>`).join('')}</div>
    <div class="mtab-note mtab-note-${tab}"><b>${note[0]}</b><span>${note[1]}</span></div><div class="mtab-live"><button type="button" class="ghost sm" data-act="liveLog">📺 Μεταδόσεις${liveGroups().length?' · '+liveGroups().length:''}</button></div>${h}</div>`}}
 Object.assign(A,{mtab(v){S.mtab=v;render(true)}});
@@ -4915,51 +4915,115 @@ A.reject=async function(id){const o=(S.offers||[]).find(x=>x.id===id),mine=o&&o.
   if(!ok)return;
   toastAct(mine?'Η πρόταση αποσύρθηκε':'Η πρόταση απορρίφθηκε','Αναίρεση',()=>w(()=>rpc('efel_offer_undo',{p_offer:+id}),'Η πρόταση άνοιξε ξανά, όπως ήταν'));
   clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),30000)};
-/* efel-prod330 (Billy 16/12): Κύπελλο EFEL. Χωρίς προθεσμίες, σκόρερ με δική τους κατάταξη, φόντο «Σκόρερ Κυπέλλου» (βάση: 100). */
-S.cscor=[];S.cscorOK=false;
+/* efel-prod330 (Billy 16/12): Κύπελλο EFEL μέσα-έξω (βάση: 100).
+   Προημιτελικοί και ημιτελικοί σε δύο αγώνες με σύνολο· ισόπαλο σύνολο → αγώνας χρυσού γκολ· τελικός μονός.
+   Χωρίς προθεσμίες. Σκόρερ ανά αγώνα με δική τους κατάταξη και φόντο «Σκόρερ Κυπέλλου». Κάρτα κλήρωσης με βίντεο για 24 ώρες. */
+S.cupLegs=[];S.cscor=[];S.cscorOK=false;
+const CUP_LEG={1:'Α΄ αγώνας',2:'Β΄ αγώνας',3:'Αγώνας χρυσού γκολ'},CUP_VIDEO='assets/video/efel-cup-draw-s1.mp4',CUP_POSTER='assets/video/efel-cup-draw-s1.jpg';
 {const base=loadCup;loadCup=async function(){
-  if(sb)try{const {data,error}=await sb.from('cup_scorers').select('tie_id,club_id,player_id,goals').limit(3000);S.cscorOK=!error;S.cscor=error?[]:(data||[]).map(x=>({...x,club_id:sid(x.club_id)}))}catch(e){S.cscorOK=false;S.cscor=[]}
+  if(sb){try{const {data,error}=await sb.from('cup_legs').select('*').order('id');if(error)throw error;S.cupLegs=(data||[]).map(x=>({...x,home:sid(x.home),away:sid(x.away),pens:sid(x.pens),reported_by:sid(x.reported_by)}))}catch(e){S.cupLegs=[]}
+    try{const {data,error}=await sb.from('cup_scorers').select('leg_id,club_id,player_id,goals').limit(3000);S.cscorOK=!error;S.cscor=error?[]:(data||[]).map(x=>({...x,club_id:sid(x.club_id)}))}catch(e){S.cscorOK=false;S.cscor=[]}}
   return base.apply(this,arguments)}}
-function cupScorTop(){const fin=new Set((S.cup||[]).filter(t=>t.status==='final').map(t=>t.id)),m={};
-  for(const s of S.cscor||[])if(fin.has(s.tie_id)){const k=spid(s.player_id);(m[k]=m[k]||{pid:k,club:s.club_id,g:0}).g+=s.goals}
+function cupLegsCur(){const sn=S.cup[0]?.season_no;return (S.cupLegs||[]).filter(l=>l.season_no===sn).map(l=>({...l,round:(S.cupAll||[]).find(x=>x.id===l.tie_id)?.round||1}))}
+function cupLegLabel(l){return l.round===3?'Τελικός':`${CUP_R1[l.round]} · ${CUP_LEG[l.leg]}`}
+function cupLegById(id){return cupLegsCur().find(x=>String(x.id)===String(id))}
+function cupLegDec(l){return l.leg===3||l.round===3}
+function cupLegRow(l,t,mt){const id=mt?.id,mine=id&&(l.home===id||l.away===id),dec=l.leg===3||t.round===3;let act='';
+  const sc=l.hg!=null?`<b>${l.hg} - ${l.ag}</b>`:'<span class="muted">vs</span>';
+  const through=l.hg!=null&&l.hg===l.ag&&l.pens?`<span class="small muted">Στα πέναλτι πέρασε η ${tname(l.pens)}</span>`:'';
+  if(mine){
+    if(l.status==='open'||l.status==='disputed')act=`${l.status==='disputed'?'<span class="tag n">Διαφωνία</span> ':''}${stepper('ch_'+l.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('ca_'+l.id,'Γκολ φιλοξενούμενου')}${dec?`<select id="cw_${l.id}" class="cup-pens" aria-label="Ποια ομάδα πέρασε, αν ο αγώνας κρίθηκε στα πέναλτι"><option value="">Αν πήγε στα πέναλτι: ποιος πέρασε;</option><option value="${esc(l.home)}">${tname(l.home)}</option><option value="${esc(l.away)}">${tname(l.away)}</option></select>`:''}<label class="proofbtn"><input type="file" id="cp_${l.id}" accept="image/png,image/jpeg,image/webp" hidden><span>📷 Screenshot <b>*</b></span></label><button data-act="cupReport" data-id="${l.id}">Δήλωση σκορ</button>`;
+    else if(l.status==='reported')act=l.reported_by!==id?`<span class="small muted">Το δήλωσε η ${tname(l.reported_by)}. Είναι σωστό;</span><button data-act="cupConfirm" data-id="${l.id}">Επιβεβαίωση</button><button class="ghost" data-act="cupDispute" data-id="${l.id}">Λάθος</button>`:'<span class="small muted">Περιμένει επιβεβαίωση από τον αντίπαλο</span>';
+    if(['reported','final'].includes(l.status)&&+(l.home===id?l.hg:l.ag)>0&&l.season_no===S.cup[0]?.season_no){const n=(S.cscor||[]).filter(s=>s.leg_id===l.id&&s.club_id===id).reduce((a,s)=>a+s.goals,0);act+=`<button class="ghost sm" data-act="cupScor" data-id="${l.id}">⚽ Σκόρερ${n?` (${n})`:''}</button>`}}
+  if(S.owner){
+    if(l.status==='reported')act+=`<button class="ghost" data-act="cupConfirm" data-id="${l.id}">Επικύρωση (admin)</button>`;
+    if(['open','reported','disputed'].includes(l.status))act+=`<button class="ghost" data-act="cupAdmin" data-id="${l.id}">Ορισμός σκορ (admin)</button>`;
+    if(l.status==='final')act+=`<button class="ghost" data-act="cupReopen" data-id="${l.id}">Άνοιγμα ξανά (admin)</button>`}
+  if(l.proof_url&&httpsURL(l.proof_url))act+=`<a class="small" href="${esc(httpsURL(l.proof_url))}" target="_blank" rel="noopener">📷</a>`;
+  const lab={open:'Προς διεξαγωγή',reported:'Σκορ προς επιβεβαίωση',disputed:'Διαφωνία',final:l.by_admin?'Απόφαση διοργάνωσης':'Ολοκληρώθηκε'}[l.status];
+  return `<div class="match fr cup-tie${l.status==='final'?' done':''}"><div class="h">${cupSide(l.home,true)}</div><div class="score">${sc}</div><div class="a">${cupSide(l.away,false)}</div><div class="mact"><span class="tag">${lab}</span>${through}${act}</div></div>`}
+function cupTieCard(t,mt){
+  if(!t.home||!t.away)return `<div class="cup-tie-card pending"><div class="match fr cup-tie"><div class="h">${cupSide(t.home,true)}</div><div class="score"><span class="muted">vs</span></div><div class="a">${cupSide(t.away,false)}</div><div class="mact"><span class="tag">Περιμένει ομάδες</span></div></div></div>`;
+  const L=(S.cupLegs||[]).filter(l=>l.tie_id===t.id).sort((a,b)=>a.leg-b.leg);
+  const agg=t.round<3&&t.hg!=null?`<span class="ctc-agg">Σύνολο <b>${t.hg} - ${t.ag}</b></span>`:'';
+  const myPay=mt&&(t.paid||{})[mt.id];
+  const res=t.status==='final'?`<div class="ctc-res">${t.round===3?'🏆 Κυπελλούχος η':'✔ Προκρίθηκε η'} ${tlink(t.winner)}${t.round<3&&t.hg===t.ag?' στον αγώνα χρυσού γκολ':''}${myPay?` · Έσοδα <b>+${exactMoney(myPay)}</b>`:''}</div>`:'';
+  const next=t.round<3&&t.status!=='final'&&L.length===1?`<div class="small muted ctc-next">Β΄ αγώνας: ${tname(t.away)} – ${tname(t.home)}. Ανοίγει μόλις κλείσει ο Α΄.</div>`:'';
+  return `<div class="cup-tie-card${t.status==='final'?' done':''}"><div class="ctc-top"><span class="ctc-h">${tname(t.home)} <span class="muted">–</span> ${tname(t.away)}</span>${agg}</div>
+    ${L.map(l=>`<div class="ctc-leg${l.leg===3?' gg':''}"><div class="ctc-lab">${l.leg===3?'⚡ ':''}${t.round===3?'Μονός αγώνας':CUP_LEG[l.leg]}${l.leg===3?' <small class="muted">· περνά όποιος σκοράρει πρώτος</small>':''}</div>${cupLegRow(l,t,mt)}</div>`).join('')}${next}${res}</div>`}
+function cupScorTop(){const fin=new Set(cupLegsCur().filter(l=>l.status==='final').map(l=>l.id)),m={};
+  for(const s of S.cscor||[])if(fin.has(s.leg_id)){const k=spid(s.player_id);(m[k]=m[k]||{pid:k,club:s.club_id,g:0}).g+=s.goals}
   return Object.values(m).sort((a,b)=>b.g-a.g)}
-{const base=cupHTML;cupHTML=function(){const h=base.apply(this,arguments);if(!h||!S.cscorOK)return h;const L=cupScorTop().slice(0,8);
-  const rk=g=>1+L.filter(x=>x.g>g).length,top=L.length?L[0].g:0;
-  const blk=`<div class="cup-round cup-scor"><h3>⚽ Σκόρερ Κυπέλλου</h3>${L.length?L.map(x=>`<div class="cs-row${x.g===top?' lead':''}"><span class="cs-n">${rk(x.g)}</span><span class="cs-p">${plink(x.pid)}<small class="muted">${tname(x.club)}</small></span><b>${x.g}</b></div>`).join(''):'<p class="small muted">Κανένα γκολ ακόμα. Ο πρώτος σκόρερ παίρνει το φόντο «Σκόρερ Κυπέλλου».</p>'}</div>`;
-  const i=h.lastIndexOf('</section>');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)}}
-{const base=cupTieRow;cupTieRow=function(t,mt){const h=base.apply(this,arguments),id=mt?.id;
-  if(!id||!t.home||!t.away||(t.home!==id&&t.away!==id)||!['reported','final'].includes(t.status)||t.hg==null)return h;
-  if(!(+(t.home===id?t.hg:t.ag)>0)||t.season_no!==(+S.cupCfg?.season_no||t.season_no))return h;
-  const n=(S.cscor||[]).filter(s=>s.tie_id===t.id&&s.club_id===id).reduce((a,s)=>a+s.goals,0);
-  const b=`<button class="ghost sm" data-act="cupScor" data-id="${t.id}">⚽ Σκόρερ${n?` (${n})`:''}</button>`;
-  return h.endsWith('</div></div>')?h.slice(0,-12)+b+'</div></div>':h}}
-function cupScorAsk(id){const t=(S.cup||[]).find(x=>String(x.id)===String(id)),mt=myTeam();if(!t||!mt||![t.home,t.away].includes(mt.id)||t.hg==null)return;
-  const goals=Math.min(15,+(t.home===mt.id?t.hg:t.ag)||0);if(!goals)return toast('Η ομάδα σου δεν σκόραρε σε αυτόν τον αγώνα.');
-  const prev=(S.cscor||[]).filter(s=>s.tie_id===t.id&&s.club_id===mt.id),flat=prev.flatMap(x=>Array(x.goals).fill(spid(x.player_id)));
+function cupScorBlock(){if(!S.cscorOK)return '';const L=cupScorTop().slice(0,8),rk=g=>1+L.filter(x=>x.g>g).length,top=L.length?L[0].g:0;
+  return `<div class="cup-round cup-scor"><h3>⚽ Σκόρερ Κυπέλλου</h3>${L.length?L.map(x=>`<div class="cs-row${x.g===top?' lead':''}"><span class="cs-n">${rk(x.g)}</span><span class="cs-p">${plink(x.pid)}<small class="muted">${tname(x.club)}</small></span><b>${x.g}</b></div>`).join(''):'<p class="small muted">Κανένα γκολ ακόμα. Ο πρώτος σκόρερ παίρνει το φόντο «Σκόρερ Κυπέλλου».</p>'}</div>`}
+function cupRulesHTML(){const k=S.cupCfg||{};return `<p class="small muted"><b>Μέσα-έξω:</b> προημιτελικοί και ημιτελικοί παίζονται σε δύο αγώνες και μετράει το σύνολο των γκολ. Τον Α΄ αγώνα τον φιλοξενεί ο πρώτος της κλήρωσης και ο Β΄ ανοίγει μόλις κλείσει ο Α΄. Αν το σύνολο έρθει ισόπαλο, παίζεται <b>αγώνας χρυσού γκολ</b>: περνά όποιος σκοράρει πρώτος· αν δεν μπει γκολ, παράταση και πέναλτι μέσα στο παιχνίδι.</p>
+  <p class="small muted"><b>Ο τελικός είναι μονός αγώνας</b>· στην ισοπαλία παράταση και πέναλτι μέσα στο παιχνίδι.</p>
+  <p class="small muted"><b>Χωρίς προθεσμίες:</b> κάθε αγώνας παίζεται όποτε τον κανονίσουν οι δύο. Το επόμενο ζευγάρι ανοίγει μόλις βγουν και οι δύο αντίπαλοί του· ο γύρος κλείνει όταν παιχτούν όλοι οι αγώνες του.</p>
+  <p class="small muted">Κάθε αγώνας δηλώνεται με screenshot και τον επιβεβαιώνει ο αντίπαλος, όπως στο πρωτάθλημα. Κάθε πρόκριση δίνει <b>${exactMoney(+k.cup_win_bonus||0)}</b>, ο κυπελλούχος παίρνει επιπλέον <b>${exactMoney(+k.cup_prize_winner||0)}</b> και ο φιναλίστ <b>${exactMoney(+k.cup_prize_finalist||0)}</b>. Το Κύπελλο δεν μετρά στη βαθμολογία.</p>
+  <p class="small muted"><b>Σκόρερ:</b> μετά από κάθε αγώνα ο κάθε προπονητής δηλώνει τους δικούς του (κανονικός χρόνος, παράταση και χρυσό γκολ· όχι τα πέναλτι της διαδικασίας). Έχουν δική τους κατάταξη, δεν μετράνε στο πρωτάθλημα ούτε στη φόρμα, και ο πρώτος σκόρερ παίρνει το φόντο «Σκόρερ Κυπέλλου».</p>`}
+function cupDrawTs(){const r1=(S.cup||[]).filter(t=>t.round===1).map(t=>Date.parse(t.created_at)).filter(x=>x>0);return r1.length?Math.min(...r1):0}
+function cupDrawCard(where){const ts=cupDrawTs();if(!ts||!S.cup.length)return '';const fresh=Date.now()-ts<24*3600e3,mt=myTeam();
+  if(!fresh)return where==='cup'?`<div class="cupdraw-link"><button class="ghost sm" data-act="cupVideo">▶ Δες την κλήρωση</button></div>`:'';
+  const my=mt&&(S.cup||[]).find(t=>t.round===1&&(t.home===mt.id||t.away===mt.id));
+  const opp=my&&(my.home===mt.id?my.away:my.home);
+  return `<section class="pnl cupdraw-card cd-${where}"><div class="ph">🏆 <b>Κλήρωση Κυπέλλου EFEL</b><span class="small muted">Σεζόν ${S.cup[0].season_no}</span></div>
+    <video class="cupdraw-v" src="${CUP_VIDEO}" poster="${CUP_POSTER}" controls playsinline preload="none"></video>
+    ${my?`<div class="cupdraw-my"><span>Ο αντίπαλός σου στους προημιτελικούς</span><b>${crest(team(opp),34)} ${tname(opp)}</b><small class="muted">Α΄ αγώνας στην έδρα ${my.home===mt.id?'σου':'της '+esc(team(opp)?.name||'')}· μετράει το σύνολο, χωρίς προθεσμία.</small>${where==='home'?'<button class="sm" data-act="cupGo">Στο Κύπελλο</button>':''}</div>`:''}</section>`}
+cupHTML=function(){if(!S.cupOK||!S.cup.length)return '';const mt=myTeam(),fin=S.cup.find(t=>t.round===3),champ=fin&&fin.status==='final'?fin.winner:null;
+  return `<section class="pnl cup" id="cupSec"><div class="ph">${ico('star','gold')}<b>Κύπελλο EFEL</b><span class="small muted cup-season">Σεζόν ${S.cup[0].season_no}</span></div>
+   <div class="friendly-help">${helpBubble('Πώς λειτουργεί το Κύπελλο;',cupRulesHTML())}</div>${cupDrawCard('cup')}
+   ${champ?`<div class="cup-champ">🏆 Κυπελλούχος: ${tlink(champ)}</div>`:''}
+   ${[1,2,3].map(r=>`<div class="cup-round"><h3>${CUP_RN[r]} <small class="muted">· ${r<3?'μέσα-έξω':'μονός αγώνας'}</small></h3>${S.cup.filter(t=>t.round===r).map(t=>cupTieCard(t,mt)).join('')}</div>`).join('')}${cupScorBlock()}</section>`};
+{const base=vHome;vHome=function(){const h=base.apply(this,arguments),c=cupDrawCard('home');return c?c+h:h}}
+function cupScorAsk(id){const l=cupLegById(id),mt=myTeam();if(!l||!mt||![l.home,l.away].includes(mt.id)||l.hg==null)return;
+  const goals=Math.min(15,+(l.home===mt.id?l.hg:l.ag)||0);if(!goals)return toast('Η ομάδα σου δεν σκόραρε σε αυτόν τον αγώνα.');
+  const prev=(S.cscor||[]).filter(s=>s.leg_id===l.id&&s.club_id===mt.id),flat=prev.flatMap(x=>Array(x.goals).fill(spid(x.player_id)));
   const R=(mt.roster||[]).map(r=>pl(r.pid)).sort((a,b)=>({FWD:0,MID:1,DEF:2,GK:3}[grp(a.pos)]-{FWD:0,MID:1,DEF:2,GK:3}[grp(b.pos)])||b.ovr-a.ovr);
-  const sel=i=>`<label class="small">${i+1}ο γκολ<select id="cs_${t.id}_${i}"><option value="">—</option>${R.map(p=>`<option value="${esc(p.id)}" ${flat[i]===p.id?'selected':''}>${esc(p.name)} · ${esc(p.pos)}</option>`).join('')}</select></label>`;
-  openM(`<div class="box post-match"><div class="bh">Σκόρερ Κυπέλλου<small>${esc(tname(t.home))} ${t.hg}-${t.ag} ${esc(tname(t.away))}</small></div>
-   <p class="small muted">Γκολ κανονικού χρόνου και παράτασης· τα πέναλτι της διαδικασίας δεν μετράνε. Τα γκολ μπαίνουν στην κατάταξη σκόρερ του Κυπέλλου μόλις το σκορ γίνει τελικό. Δεν μετράνε στο πρωτάθλημα.</p>
+  const sel=i=>`<label class="small">${i+1}ο γκολ<select id="cs_${l.id}_${i}"><option value="">—</option>${R.map(p=>`<option value="${esc(p.id)}" ${flat[i]===p.id?'selected':''}>${esc(p.name)} · ${esc(p.pos)}</option>`).join('')}</select></label>`;
+  openM(`<div class="box post-match"><div class="bh">Σκόρερ Κυπέλλου<small>${esc(cupLegLabel(l))} · ${esc(tname(l.home))} ${l.hg}-${l.ag} ${esc(tname(l.away))}</small></div>
+   <p class="small muted">Γκολ κανονικού χρόνου, παράτασης και χρυσού γκολ· τα πέναλτι της διαδικασίας δεν μετράνε. Μπαίνουν στην κατάταξη σκόρερ του Κυπέλλου μόλις το σκορ γίνει τελικό. Δεν μετράνε στο πρωτάθλημα.</p>
    <div class="fgrid">${Array.from({length:goals},(_,i)=>sel(i)).join('')}</div>
-   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" data-act="closeM">Όχι τώρα</button><button data-act="cupScorSend" data-id="${t.id}|${goals}">Καταχώριση</button></div></div>`)}
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" data-act="closeM">Όχι τώρα</button><button data-act="cupScorSend" data-id="${l.id}|${goals}">Καταχώριση</button></div></div>`)}
 Object.assign(A,{
+  async cupReport(id){const hs=$('#ch_'+id)?.value,as=$('#ca_'+id)?.value;if(hs===''||as===''||hs==null||as==null)return toast('Συμπλήρωσε και τα δύο σκορ');
+    const l=cupLegById(id);if(!l)return;const dec=cupLegDec(l),pw=$('#cw_'+id)?.value||'';
+    if(dec&&+hs===+as&&!pw)return toast('Ισόπαλο σκορ: διάλεξε ποια ομάδα πέρασε στα πέναλτι.');
+    const file=$('#cp_'+id)?.files?.[0];if(!file&&!l.proof_url)return toast('Ανέβασε πρώτα το screenshot του τελικού σκορ (📷). Χωρίς αυτό η δήλωση δεν γίνεται δεκτή.');
+    const ok=await w(async()=>{const proof=await uploadProof(file,'c'+id);await rpc('efel_cup_report',{p_leg:+id,p_hg:+hs,p_ag:+as,p_pens:dec&&+hs===+as?+pw:null,p_proof:proof})},'Το σκορ και το screenshot στάλθηκαν στον αντίπαλο');
+    if(ok)await cupAfter(id)},
+  async cupConfirm(id){if(await w(()=>rpc('efel_cup_confirm',{p_leg:+id}),'Ο αγώνας Κυπέλλου επιβεβαιώθηκε'))await cupAfter(id)},
+  async cupDispute(id){await w(()=>rpc('efel_cup_dispute',{p_leg:+id}),'Καταγράφηκε η διαφωνία. Δηλώστε ξανά το σωστό σκορ');await loadCup()},
+  cupAdmin(id){const l=cupLegById(id);if(!l)return;const dec=cupLegDec(l);
+    openM(`<div class="box"><div class="bh">Ορισμός σκορ<small>${esc(cupLegLabel(l))}</small></div><p class="small">${tname(l.home)} – ${tname(l.away)}. Το σκορ μπαίνει ως απόφαση διοργάνωσης.</p>
+      <div class="row" style="align-items:center;gap:8px">${stepper('cah_'+l.id,'Γκολ γηπεδούχου')}<span class="sep">-</span>${stepper('caa_'+l.id,'Γκολ φιλοξενούμενου')}</div>
+      ${dec?`<select id="caw_${l.id}" class="cup-pens" style="margin-top:10px" aria-label="Ποια ομάδα πέρασε, αν ο αγώνας κρίθηκε στα πέναλτι"><option value="">Αν πήγε στα πέναλτι: ποιος πέρασε;</option><option value="${esc(l.home)}">${tname(l.home)}</option><option value="${esc(l.away)}">${tname(l.away)}</option></select>`:''}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" data-act="closeM">Άκυρο</button><button data-act="cupAdminGo" data-id="${l.id}">Καταχώριση</button></div></div>`)},
+  async cupAdminGo(id){const h=$('#cah_'+id)?.value,a=$('#caa_'+id)?.value,pw=$('#caw_'+id)?.value||'',l=cupLegById(id),dec=l&&cupLegDec(l);if(h===''||a===''||h==null||a==null)return toast('Συμπλήρωσε και τα δύο σκορ');
+    if(dec&&+h===+a&&!pw)return toast('Ισόπαλο σκορ: διάλεξε ποια ομάδα πέρασε στα πέναλτι.');
+    if(await w(()=>rpc('efel_admin_cup_set',{p_leg:+id,p_hg:+h,p_ag:+a,p_pens:dec&&+h===+a?+pw:null}),'Καταχωρήθηκε')){closeM();await loadCup()}},
+  async cupReopen(id){if(!confirm('Ο αγώνας ανοίγει ξανά. Οι επόμενοι αγώνες του ζευγαριού σβήνονται και, αν το ζευγάρι είχε κριθεί, τα πριμ επιστρέφουν και ο νικητής βγαίνει από τον επόμενο γύρο. Συνέχεια;'))return;
+    if(await w(()=>rpc('efel_admin_cup_reopen',{p_leg:+id}),'Ο αγώνας άνοιξε ξανά'))await loadCup()},
   cupScor(id){cupScorAsk(id)},
   async cupScorSend(v){const [id,goals]=String(v).split('|'),picks=[];for(let i=0;i<(+goals||0);i++){const x=$(`#cs_${id}_${i}`)?.value;if(x)picks.push(x)}
     if(!picks.length)return toast('Διάλεξε τουλάχιστον έναν σκόρερ ή πάτα «Όχι τώρα»');
     const c={};for(const x of picks)c[x]=(c[x]||0)+1;
-    try{await rpc('efel_cup_scorers',{p_tie:+id,p_items:Object.entries(c).map(([p,g])=>({player:+String(p).replace(/^s/,''),goals:g}))});closeM();toast('Οι σκόρερ του Κυπέλλου καταχωρήθηκαν');await loadCup()}
-    catch(e){toast(e?.message||'Κάτι πήγε στραβά, δοκίμασε ξανά.')}}});
-for(const k of ['cupReport','cupConfirm']){const base=A[k];A[k]=async function(id){await base.apply(this,arguments);await loadCup();
-  const t=(S.cup||[]).find(x=>String(x.id)===String(id)),mt=myTeam();
-  if(t&&mt&&['reported','final'].includes(t.status)&&+(t.home===mt.id?t.hg:t.ag)>0&&!(S.cscor||[]).some(s=>s.tie_id===t.id&&s.club_id===mt.id))cupScorAsk(id)}}
+    try{await rpc('efel_cup_scorers',{p_leg:+id,p_items:Object.entries(c).map(([p,g])=>({player:+String(p).replace(/^s/,''),goals:g}))});closeM();toast('Οι σκόρερ του Κυπέλλου καταχωρήθηκαν');await loadCup()}
+    catch(e){toast(e?.message||'Κάτι πήγε στραβά, δοκίμασε ξανά.')}},
+  cupVideo(){openM(`<div class="box"><div class="bh">Κλήρωση Κυπέλλου EFEL<small>Σεζόν ${S.cup[0]?.season_no||''}</small></div><video class="cupdraw-v" src="${CUP_VIDEO}" poster="${CUP_POSTER}" controls playsinline autoplay></video></div>`)}});
+async function cupAfter(id){await loadCup();const l=cupLegById(id),mt=myTeam();
+  if(l&&mt&&['reported','final'].includes(l.status)&&+(l.home===mt.id?l.hg:l.ag)>0&&!(S.cscor||[]).some(s=>s.leg_id===l.id&&s.club_id===mt.id))cupScorAsk(id)}
 {const at=FACE_BADGES.findIndex(x=>x[0]==='transfer')+1;FACE_BADGES.splice(at>0?at:FACE_BADGES.length,0,['cupboot','Σκόρερ Κυπέλλου: ο πρώτος σκόρερ του Κυπέλλου EFEL']);
   BG_INFO.cupboot=['Σκόρερ Κυπέλλου','Πρώτος σκόρερ του Κυπέλλου EFEL αυτή τη σεζόν. Όσοι ισοβαθμούν μοιράζονται το φόντο.']}
-{const base=vRules;vRules=function(){const h=base.apply(this,arguments),k=S.cupCfg||{},at='<section class="card"><h2>9. Κόσμος EFEL</h2>';if(!h.includes(at))return h;
-  const c=`<section class="card"><h2>Κύπελλο EFEL</h2><ul><li>Παίζουν οι 8 σύλλογοι των managers, νοκ άουτ με μονό αγώνα: προημιτελικοί, ημιτελικοί, τελικός. Η κλήρωση γίνεται μία φορά τη σεζόν και ορίζει όλο τον πίνακα.</li>
-   <li><b>Χωρίς προθεσμίες:</b> κάθε ζευγάρι παίζεται όποτε το κανονίσουν οι δύο. Ο επόμενος αγώνας ανοίγει μόλις βγουν και οι δύο αντίπαλοί του· ο γύρος κλείνει όταν παιχτούν όλοι οι αγώνες του.</li>
-   <li>Ισοπαλία: παράταση και πέναλτι μέσα στο παιχνίδι. Δηλώνεται το τελικό σκορ και, αν κρίθηκε στα πέναλτι, ποια ομάδα πέρασε. Screenshot και επιβεβαίωση από τον αντίπαλο, όπως στο πρωτάθλημα.</li>
-   <li>Έπαθλα: <b>${exactMoney(+k.cup_win_bonus||10000)}</b> για κάθε πρόκριση, ο κυπελλούχος επιπλέον <b>${exactMoney(+k.cup_prize_winner||60000)}</b>, ο φιναλίστ <b>${exactMoney(+k.cup_prize_finalist||30000)}</b>. Το Κύπελλο δεν μετρά στη βαθμολογία.</li>
-   <li><b>Σκόρερ Κυπέλλου:</b> κάθε προπονητής δηλώνει τους δικούς του (κανονικός χρόνος και παράταση, όχι τα πέναλτι της διαδικασίας). Δική τους κατάταξη, δεν μετράνε στο πρωτάθλημα ούτε στη φόρμα. Ο πρώτος σκόρερ παίρνει το φόντο «Σκόρερ Κυπέλλου».</li></ul></section>`;
+{const base=vRules;vRules=function(){const h=base.apply(this,arguments),at='<section class="card"><h2>9. Κόσμος EFEL</h2>';if(!h.includes(at))return h;
+  const k=S.cupCfg||{},c=`<section class="card"><h2>Κύπελλο EFEL</h2><ul>
+   <li>Παίζουν οι 8 σύλλογοι των managers, νοκ άουτ. Η κλήρωση γίνεται μία φορά τη σεζόν και ορίζει όλο τον πίνακα.</li>
+   <li><b>Προημιτελικοί και ημιτελικοί μέσα-έξω:</b> δύο αγώνες, μετράει το σύνολο των γκολ. Τον Α΄ αγώνα τον φιλοξενεί ο πρώτος της κλήρωσης· ο Β΄ ανοίγει μόλις κλείσει ο Α΄.</li>
+   <li><b>Ισόπαλο σύνολο:</b> τρίτος αγώνας χρυσού γκολ (έδρα όπως ο Β΄). Περνά όποιος σκοράρει πρώτος· αν δεν μπει γκολ, παράταση και πέναλτι μέσα στο παιχνίδι.</li>
+   <li><b>Τελικός:</b> μονός αγώνας, στην ισοπαλία παράταση και πέναλτι μέσα στο παιχνίδι.</li>
+   <li><b>Χωρίς προθεσμίες:</b> κάθε αγώνας παίζεται όποτε τον κανονίσουν οι δύο. Το επόμενο ζευγάρι ανοίγει μόλις βγουν και οι δύο αντίπαλοί του.</li>
+   <li>Κάθε αγώνας δηλώνεται με screenshot και τον επιβεβαιώνει ο αντίπαλος, όπως στο πρωτάθλημα. Το Κύπελλο δεν μετρά στη βαθμολογία.</li>
+   <li>Έπαθλα: <b>${exactMoney(+k.cup_win_bonus||10000)}</b> για κάθε πρόκριση, ο κυπελλούχος επιπλέον <b>${exactMoney(+k.cup_prize_winner||60000)}</b>, ο φιναλίστ <b>${exactMoney(+k.cup_prize_finalist||30000)}</b>.</li>
+   <li><b>Σκόρερ Κυπέλλου:</b> κάθε προπονητής δηλώνει τους δικούς του σε κάθε αγώνα (κανονικός χρόνος, παράταση, χρυσό γκολ· όχι τα πέναλτι της διαδικασίας). Δική τους κατάταξη, δεν μετράνε στο πρωτάθλημα ούτε στη φόρμα. Ο πρώτος σκόρερ παίρνει το φόντο «Σκόρερ Κυπέλλου».</li></ul></section>`;
   return h.replace(at,c+at)}}
 boot();
 }

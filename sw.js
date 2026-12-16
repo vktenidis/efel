@@ -16,6 +16,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(ROOT)) return;
+  // prod330: τα βίντεο πάνε κατευθείαν στο δίκτυο (αιτήματα Range, μεγάλα αρχεία)
+  if (/\.mp4$/i.test(url.pathname)) return;
   // Player photos and card sprite sheets survive app releases. Only public static assets are stored here.
   const playerMedia = /\/(?:assets\/players|sp)\/[a-zA-Z0-9_-]+\.(?:webp|jpg|png)$/i.test(url.pathname);
   if (playerMedia) {

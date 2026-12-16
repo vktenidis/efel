@@ -2637,3 +2637,18 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .cup-scor .cs-n{width:22px;text-align:center;font-weight:700;color:var(--gold2)}
 .cup-scor .cs-p{flex:1;display:flex;flex-direction:column;line-height:1.2}
 .cup-scor .cs-row b{font-size:1.1em}
+/* prod330: Κύπελλο μέσα-έξω και κάρτα κλήρωσης */
+.cup-tie-card{border:1px solid rgba(247,201,72,.22);border-radius:16px;padding:10px 10px 6px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+.cup-tie-card.done{border-color:rgba(31,157,85,.45)}
+.cup-tie-card .ctc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 6px;font-weight:700}
+.cup-tie-card .ctc-agg{font-size:.9em;color:var(--gold2)}
+.cup-tie-card .ctc-lab{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#9fb3d9;margin:6px 4px 2px}
+.cup-tie-card .ctc-leg.gg .ctc-lab{color:var(--gold2)}
+.cup-tie-card .ctc-next{margin:4px 6px 6px}
+.cup-tie-card .ctc-res{margin:6px 4px 4px;font-weight:700;color:#7ee2a8}
+.cupdraw-card{overflow:hidden}
+.cupdraw-v{display:block;width:100%;max-width:300px;margin:8px auto;border-radius:14px;background:#000;aspect-ratio:9/16;max-height:70vh}
+.cupdraw-my{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:6px 8px 10px}
+.cupdraw-my b{display:flex;align-items:center;gap:8px;font-size:1.15em}
+.cupdraw-link{display:flex;justify-content:center;margin:6px 0}
+.cupdraw-card.cd-home .cupdraw-v{max-width:220px}
