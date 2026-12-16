@@ -1,9 +1,9 @@
-const CACHE = 'efel-prod329';
+const CACHE = 'efel-prod330';
 const MEDIA_CACHE = 'efel-media-v1';
 const MEDIA_LIMIT = 200;
 const ROOT = new URL(self.registration.scope).pathname;
 const CORE = ['./', 'index.html', 'config.js', 'logo.jpg', 'icon-192.png',
-  'app.js?v=efel-prod329', 'assets/ui/economy-model.js?v=efel-prod329', 'assets/ui/league.css?v=efel-prod329', 'assets/ui/v5.css?v=efel-prod329', 'assets/ui/home-dashboard.css?v=efel-prod329'];
+  'app.js?v=efel-prod330', 'assets/ui/economy-model.js?v=efel-prod330', 'assets/ui/league.css?v=efel-prod330', 'assets/ui/v5.css?v=efel-prod330', 'assets/ui/home-dashboard.css?v=efel-prod330'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -16,6 +16,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(ROOT)) return;
+  // prod330: τα βίντεο πάνε κατευθείαν στο δίκτυο (αιτήματα Range, μεγάλα αρχεία)
+  if (/\.mp4$/i.test(url.pathname)) return;
   // Player photos and card sprite sheets survive app releases. Only public static assets are stored here.
   const playerMedia = /\/(?:assets\/players|sp)\/[a-zA-Z0-9_-]+\.(?:webp|jpg|png)$/i.test(url.pathname);
   if (playerMedia) {
