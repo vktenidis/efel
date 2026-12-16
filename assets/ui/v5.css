@@ -2666,3 +2666,10 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 @keyframes bxsheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.bxpop-fx{display:none}.bxpop-rib{animation:none}}
 .precancel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(229,72,77,.45);background:rgba(229,72,77,.06)}
+/* prod335: δεύτερο φόντο μοιρασμένο διαγώνια */
+.e5d-face[class*=" bg2-"],.fdisc[class*=" bg2-"]{position:relative;overflow:hidden}
+.e5d-face[class*=" bg2-"]::after,.fdisc[class*=" bg2-"]::after{content:"";position:absolute;inset:0;z-index:0;border-radius:50%;pointer-events:none;clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)}
+.e5d-face.bg2-xi_half::after,.fdisc.bg2-xi_half::after{background:linear-gradient(103.5deg,transparent 0 49%,rgba(255,255,255,.95) 49% 51.6%,transparent 51.6%),url(bg/xi_half.webp) center/cover}
+.e5d-face.bg2-xi_season::after,.fdisc.bg2-xi_season::after{background:linear-gradient(103.5deg,transparent 0 49%,rgba(255,255,255,.95) 49% 51.6%,transparent 51.6%),url(bg/xi_season.webp) center/cover}
+.e5d-face[class*=" bg2-"].hotfx::before,.fdisc[class*=" bg2-"].hotfx::before{z-index:1}
+.e5d-face[class*=" bg2-"]>*,.fdisc[class*=" bg2-"]>*{position:relative;z-index:2}
