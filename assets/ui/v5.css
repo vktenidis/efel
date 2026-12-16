@@ -2652,3 +2652,5 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .cupdraw-my b{display:flex;align-items:center;gap:8px;font-size:1.15em}
 .cupdraw-link{display:flex;justify-content:center;margin:6px 0}
 .cupdraw-card.cd-home .cupdraw-v{max-width:220px}
+.cupdraw-row .hl-btn{border-color:rgba(247,201,72,.55)}
+.cup .cupdraw-row{margin:8px 0 10px}
