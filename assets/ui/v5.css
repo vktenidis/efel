@@ -2682,3 +2682,18 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .slist .sl-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer}
 .slist .sl-who span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.slist .sl-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slist .sl-who small{color:#9fb3d9}
 .slist .sl-v{font-style:normal;font-weight:800;color:var(--gold2);font-size:.9em}
+/* efel-prod339: αιώνιοι αντίπαλοι και σχέσεις συλλόγων */
+.derby.riv{background:linear-gradient(90deg,#8b0f1a,#d4a017);box-shadow:0 0 0 1px #ffd76a55 inset}
+.rival-chip{display:flex;align-items:center;gap:8px;margin:.6rem 0 .2rem;padding:7px 12px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(100deg,#3a0b12,#1b1530 60%,#3b2a07);border:1px solid #d4a01766;color:#fff}
+.rival-chip .rc-k{font:800 11px "Fira Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffd76a}
+.rival-chip b{font-size:14px}
+.rel-sec.rel-riv{border-color:#d4a01788!important;background:linear-gradient(120deg,#2c0b12,#0f2038 70%)!important}
+.rel-sec.rel-lv{border-color:#3fbf8f66!important}
+.rivpop .rp-lead{margin:.4rem 0 .8rem;font-size:14px;line-height:1.4;text-align:center}
+.rivpop .rp-row{margin:.5rem 0;padding:10px 12px;border-radius:14px;background:linear-gradient(100deg,#2a0a11,#121a33 55%,#2b2008);border:1px solid #d4a01744}
+.rivpop .rp-row.me{border-color:#ffd76a;box-shadow:0 0 14px #ffd76a44}
+.rivpop .rp-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.rivpop .rp-vs span{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px}
+.rivpop .rp-vs i{font-style:normal;font-size:22px;color:#ffd76a;text-shadow:0 0 10px #ff6a3d}
+.rivpop .rp-row p{margin:6px 0 0;font-size:12.5px;color:#d7e2f5;text-align:center;line-height:1.35}
