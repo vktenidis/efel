@@ -2625,3 +2625,7 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .e5d-face.bgk-wall3,.fdisc.bgk-wall3{background:#10141f url(bg/wall3.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.bgk-maestro2,.fdisc.bgk-maestro2{background:#10141f url(bg/maestro2.webp) center/cover !important;box-shadow:none !important}
 .e5d-face.bgk-maestro3,.fdisc.bgk-maestro3{background:#10141f url(bg/maestro3.webp) center/cover !important;box-shadow:none !important}
+
+/* prod329: τελική πρόταση */
+.tag.tag-final{background:#c0392b;color:#fff;font-weight:700}
+.final-note{margin:6px 0 2px;padding:6px 10px;border-left:3px solid #c0392b;background:rgba(192,57,43,.12);border-radius:6px;font-size:.85em;color:#ffd9d4}
