@@ -10,6 +10,9 @@
 // 06/12: ctx.litsa: η Λίτσα του Maverick (litsaLine), αραιά ή όταν ρωτηθεί.
 // 09/12: ctx.rules: σύντομος κανονισμός από τη σελίδα (με τους αριθμούς των ρυθμίσεων). Ο βοηθός απαντά σε κανόνες από εκεί αντί να παραπέμπει.
 // 13/12 (efel-prod318): intent «availability» (δήλωση διαθεσιμότητας) με slots [{date, from, to}]· «διαθέσιμος» για πρόσωπο δεν είναι χρήματα.
+// 17/12 (efel-prod344, Billy): «πανέξυπνος Μάκης». Νέα λειτουργία mode:"chat": πραγματική συζήτηση με ιστορικό, μοντέλο Opus
+//        (ASSISTANT_CHAT_MODEL, αλλιώς claude-opus-5-5· ο Στελάκης μένει στο φθηνό), και εργαλεία ανάγνωσης της βάσης (efel_ast_tool, βάση 113).
+//        Οι κινήσεις (αγορά, πρόταση, φιλικό, ενδεκάδα…) γυρίζουν ως προτάσεις-κουμπιά· τις εκτελεί η σελίδα μόνο αν τις πατήσει ο manager.
 // Secrets (Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY (ή OPENAI_API_KEY), προαιρετικά ASSISTANT_MODEL.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -133,6 +136,116 @@ function litsaLine(text: string) {
   return base + " Σε αυτή την απάντηση ΜΗΝ αναφέρεις τη Λίτσα, εκτός αν την έφερε ο ίδιος στη «Συζήτηση ως τώρα» και η φράση του συνεχίζει εκείνη την κουβέντα.";
 }
 
+// ---------- 17/12: λειτουργία συζήτησης ----------
+const ACTION_TYPES = ["open_player", "buy_free", "make_offer", "friendly", "open_page", "lineup", "formation", "message_manager", "compare"];
+const CHAT_TOOLS = [
+  { name: "my_club", description: "Ο σύλλογος του manager: ρόστερ (id, θέση, OVR, αξία σε εκ. €, φόρμα %, συμμετοχές, γκολ, διακρίσεις, συμβόλαιο), ταμείο και ελεύθερα χρήματα, ζώνες σε σχέση με ελάχιστα/μέγιστα, κανόνας αποστολής, τελευταία αποτελέσματα, επόμενοι αγώνες, οι προτάσεις του, οι συμφωνίες του σε εξέλιξη, η λίστα πώλησής του.", input_schema: { type: "object", properties: {} } },
+  { name: "club", description: "Άλλος σύλλογος της λίγκας managers: ρόστερ με OVR/φόρμα/αξία, ταμείο, αποτελέσματα, επόμενοι αγώνες, λίστα πώλησης. Δεν δείχνει προτάσεις ή συμφωνίες τους.", input_schema: { type: "object", properties: { name: { type: "string", description: "όνομα συλλόγου, π.χ. Barcelona" } }, required: ["name"] } },
+  { name: "table", description: "Βαθμολογία της λίγκας (με manager κάθε συλλόγου) και οι 10 πρώτοι σκόρερ.", input_schema: { type: "object", properties: {} } },
+  { name: "market", description: "Ελεύθεροι παίκτες στην αγορά με την τιμή που κοστίζουν τώρα (με την προσαύξηση μεταγραφικής). Ταξινόμηση κατά OVR.", input_schema: { type: "object", properties: {
+      zone: { type: "string", enum: ["GK", "DEF", "MID", "FWD"] }, pos: { type: "string", description: "συγκεκριμένη θέση, π.χ. CB, LB, DMF, AMF, CF" },
+      max_price_m: { type: "number", description: "ανώτατη τιμή σε εκ. €" }, min_ovr: { type: "integer" }, max_ovr: { type: "integer" },
+      name: { type: "string" }, limit: { type: "integer", description: "ως 30, προεπιλογή 15" } } } },
+  { name: "player", description: "Αναζήτηση παίκτη με όνομα (οποιουδήποτε συλλόγου ή ελεύθερου): θέση, OVR, αξία, σύλλογος, φόρμα, γκολ σεζόν, διακρίσεις, τιμή αν είναι ελεύθερος, αν τρέχει συμφωνία.", input_schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } },
+  { name: "calendar", description: "Μεταγραφική (ανοιχτή ή όχι, πότε κλείνει, προσαύξηση), φάση, επόμενη αγωνιστική, Κύπελλο.", input_schema: { type: "object", properties: {} } },
+  { name: "suggest_action", description: "Βάζει ΚΟΥΜΠΙ κάτω από την απάντησή σου για μια κίνηση που ο manager θέλει ή που τον βοηθά. ΔΕΝ εκτελεί τίποτα: η κίνηση γίνεται μόνο αν πατήσει το κουμπί και επιβεβαιώσει. Το πολύ 3 ανά απάντηση. Για παίκτες δώσε player_id από τα εργαλεία.", input_schema: { type: "object", properties: {
+      type: { type: "string", enum: ACTION_TYPES, description: "open_player=κάρτα παίκτη · buy_free=αγορά ελεύθερου · make_offer=πρόταση για παίκτη άλλου συλλόγου (amount_m) · friendly=πρόσκληση φιλικού (club, date, time) · open_page=σελίδα (page) · lineup=παίκτης σε θέση (player, position) · formation=σχηματισμός · message_manager=μήνυμα στον manager (club) · compare=σύγκριση (player, player2)" },
+      label: { type: "string", description: "κείμενο κουμπιού, ως 40 χαρακτήρες, π.χ. «Πρόταση 25 εκ. για Maddison»" },
+      player_id: { type: "integer" }, player: { type: "string" }, player2: { type: "string" }, club: { type: "string" },
+      amount_m: { type: "number" }, date: { type: "string", description: "YYYY-MM-DD" }, time: { type: "string", description: "HH:MM" },
+      page: { type: "string", enum: PAGES }, position: { type: "string", enum: POS }, formation: { type: "string" } }, required: ["type", "label"] } },
+];
+
+function chatSystem(backup: boolean) {
+  return `Είσαι ο ${backup ? "Στελάκης ο Πρακτικάριος, ασκούμενος βοηθός (ο Μάκης έφτασε το όριό του για σήμερα)" : "Μάκης"}, βοηθός προπονητή στην EFEL, μια online λίγκα Master League του eFootball με 8 managers. Μιλάς ελληνικά, σαν έμπειρος άνθρωπος των αποδυτηρίων: ζεστός, πειραχτικός με μέτρο, πρακτικός. Λες τον manager με το μικρό του όνομα.
+Στόχος σου είναι να τον βοηθάς ΠΡΑΓΜΑΤΙΚΑ: να καταλαβαίνει τους κανόνες, να αποφασίζει μεταγραφές, να στήνει ενδεκάδα, να σχεδιάζει τα χρήματά του, να διαβάζει τους αντιπάλους.
+Πώς δουλεύεις:
+- Πριν πεις οποιοδήποτε στοιχείο της λίγκας (ρόστερ, χρήματα, τιμές, βαθμολογία, φόρμα, αγορά), φέρ' το με τα εργαλεία. Ποτέ μην επινοείς αριθμούς, παίκτες, τιμές ή αποτελέσματα. Αν κάτι δεν υπάρχει στα εργαλεία ή στον κανονισμό, πες το ειλικρινά.
+- Οι κανόνες βγαίνουν μόνο από τον «Κανονισμό EFEL» που σου δίνεται· μην τους παραφράζεις ελεύθερα.
+- Ποσά πάντα σε εκ. € (π.χ. «€32 εκ.»). Τα εργαλεία δίνουν ποσά σε εκ. € (πεδία *_m).
+- Για τους άλλους συλλόγους ξέρεις ρόστερ, φόρμα, αποτελέσματα και ταμείο. Δεν ξέρεις τις προτάσεις, τις κρυφές προσφορές ή τις συμφωνίες τους: μην υποθέτεις.
+- Όταν συμβουλεύεις, σκέψου σαν προπονητής και σαν οικονομικός διευθυντής: ελάχιστα ανά θέση, ελεύθερα χρήματα (όχι μόνο ταμείο), φόρμα, OVR ανά θέση, πρόγραμμα, κόστος/αξία. Δώσε συγκεκριμένα ονόματα και αριθμούς.
+- Αν θέλει να κάνει κίνηση ή η συμβουλή σου καταλήγει σε κίνηση, βάλε κουμπί με suggest_action. Ποτέ μη λες ότι έγινε κάτι: γίνεται μόνο αν πατήσει το κουμπί.
+- Κάνε ερώτηση πίσω μόνο όταν πραγματικά χρειάζεσαι κάτι για να βοηθήσεις.
+- Μορφή: σύντομα και καθαρά, για κινητό. Συνήθως 2–6 προτάσεις· λίστα με «- » μόνο για επιλογές/συγκρίσεις (ως 5 γραμμές). Έντονο με **…** μόνο για το κύριο συμπέρασμα. Όχι επικεφαλίδες, όχι πίνακες, όχι emoji.
+- Χιούμορ: το πολύ ένα έξυπνο πείραγμα, ποτέ εις βάρος της ουσίας, ποτέ προσβλητικό για άλλους managers.`;
+}
+
+async function runChat(sb: any, body: any, ctx: any, backup: boolean, role: string, left: unknown) {
+  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!key) return json({ error: "Ο έξυπνος βοηθός δεν έχει ρυθμιστεί ακόμα." }, 503);
+  const model = backup ? Deno.env.get("ASSISTANT_BACKUP_MODEL") || "claude-haiku-5-5" : Deno.env.get("ASSISTANT_CHAT_MODEL") || "claude-opus-5-5";
+  const asClub = role === "admin_as_club" && Number.isInteger(ctx.as_club) ? ctx.as_club : null;
+  const text = String(body?.text ?? "").trim().slice(0, 1200);
+  const convo = (Array.isArray(body?.convo) ? body.convo : [])
+    .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
+    .slice(-14).map((m: any) => ({ role: m.role, content: m.text.slice(0, 1500) }));
+  // τα μηνύματα πρέπει να εναλλάσσονται και να ξεκινούν από user
+  const msgs: any[] = [];
+  for (const m of convo) { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += "\n" + m.content; else msgs.push({ ...m }); }
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (msgs.length && msgs[msgs.length - 1].role === "user") msgs.pop();
+  const head = [
+    `Σήμερα: ${new Date().toLocaleDateString("el-GR", { timeZone: "Europe/Athens", weekday: "long", day: "numeric", month: "long", year: "numeric" })}, ώρα Ελλάδας ${new Date().toLocaleTimeString("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit" })}.`,
+    `Manager: ${String(ctx.me ?? "—").slice(0, 30)} · σύλλογος: ${String(ctx.club ?? "—").slice(0, 60)}.`,
+    role === "admin" ? "Μιλάς με τον διοργανωτή της λίγκας (δεν έχει σύλλογο): απάντα για τη λίγκα συνολικά." : role === "admin_as_club" ? "Ο διοργανωτής σε δοκιμάζει σαν τον manager αυτού του συλλόγου: απάντα όπως σε εκείνον." : "",
+    ctx.style === "funny" ? "Ύφος για αυτόν: πιο αστείο, με χιούμορ Θεσσαλονίκης, χωρίς βρισιές· τα στοιχεία πάντα ακριβή." : "",
+    ctx.litsa ? litsaLine(text) : "",
+    `Σύντομα στοιχεία από τη σελίδα:\n${String(ctx.facts ?? "—").slice(0, 2400)}`,
+    `Κανονισμός EFEL:\n${String(ctx.rules ?? "—").slice(0, 4000)}`,
+  ].filter(Boolean).join("\n");
+  msgs.push({ role: "user", content: head + "\n\nΜήνυμα manager: " + text });
+  const actions: any[] = [];
+  let reply = "", usage = { in: 0, out: 0, cache: 0 };
+  for (let step = 0; step < 7; step++) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model, max_tokens: 1400,
+        system: [{ type: "text", text: chatSystem(backup), cache_control: { type: "ephemeral" } }],
+        tools: CHAT_TOOLS.map((t, i) => i === CHAT_TOOLS.length - 1 ? { ...t, cache_control: { type: "ephemeral" } } : t),
+        messages: msgs,
+      }),
+    });
+    if (!r.ok) throw new Error("anthropic " + r.status + " " + (await r.text()).slice(0, 300));
+    const d = await r.json();
+    usage.in += d.usage?.input_tokens ?? 0; usage.out += d.usage?.output_tokens ?? 0; usage.cache += d.usage?.cache_read_input_tokens ?? 0;
+    const content = d.content ?? [];
+    msgs.push({ role: "assistant", content });
+    const calls = content.filter((c: any) => c?.type === "tool_use");
+    reply = content.filter((c: any) => c?.type === "text").map((c: any) => c.text).join("\n").trim() || reply;
+    if (!calls.length || d.stop_reason !== "tool_use") break;
+    const results: any[] = [];
+    for (const c of calls) {
+      let out: unknown;
+      try {
+        if (c.name === "suggest_action") {
+          const a = c.input ?? {};
+          if (ACTION_TYPES.includes(a.type) && actions.length < 3) {
+            actions.push({ type: a.type, label: String(a.label ?? "").slice(0, 48), player_id: Number.isInteger(a.player_id) ? a.player_id : null,
+              player: a.player ? String(a.player).slice(0, 60) : null, player2: a.player2 ? String(a.player2).slice(0, 60) : null, club: a.club ? String(a.club).slice(0, 60) : null,
+              amount_m: typeof a.amount_m === "number" && a.amount_m > 0 && a.amount_m < 1000 ? a.amount_m : null,
+              date: /^\d{4}-\d{2}-\d{2}$/.test(a.date ?? "") ? a.date : null, time: /^\d{1,2}:\d{2}$/.test(a.time ?? "") ? a.time : null,
+              page: PAGES.includes(a.page) ? a.page : null, position: POS.includes(a.position) ? a.position : null,
+              formation: /^\d(-\d){2,3}$/.test(a.formation ?? "") ? a.formation : null });
+            out = { ok: true, note: "Το κουμπί θα εμφανιστεί. Η κίνηση γίνεται μόνο αν το πατήσει ο manager." };
+          } else out = { ok: false, note: "Δεν μπαίνει άλλο κουμπί." };
+        } else {
+          const tool = c.name === "my_club" ? "me" : c.name;
+          const { data, error } = await sb.rpc("efel_ast_tool", { p_tool: tool, p_args: c.input ?? {}, p_as_club: asClub });
+          out = error ? { error: error.message } : data;
+        }
+      } catch (e) { out = { error: String(e).slice(0, 200) }; }
+      results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify(out).slice(0, 14000) });
+    }
+    msgs.push({ role: "user", content: results });
+  }
+  console.log(`chat ${model} in=${usage.in} cache=${usage.cache} out=${usage.out} actions=${actions.length}`);
+  if (!reply) reply = "Κόλλησα λίγο εδώ. Πες μου το πάλι με άλλα λόγια;";
+  return json({ chat: { reply: reply.slice(0, 3000), actions }, left, ...(backup ? { tier: "backup" } : {}) });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Μόνο POST." }, 405);
@@ -141,7 +254,7 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Άκυρο αίτημα." }, 400); }
-  const text = String(body?.text ?? "").trim().slice(0, 300);
+  const text = String(body?.text ?? "").trim().slice(0, body?.mode === "chat" ? 1200 : 300);
   if (!text) return json({ error: "Κενό μήνυμα." }, 400);
   const ctx = body?.ctx ?? {};
   const list = (v: unknown, n: number) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, n).map((x) => x.slice(0, 60)) : []);
@@ -163,6 +276,14 @@ Deno.serve(async (req) => {
   // 06/12: ο ρόλος βγαίνει από τη βάση (όχι μόνο από τη σελίδα, που μπορεί να είναι παλιά έκδοση από cache)
   const { data: isAdmin } = await sb.rpc("efel_is_admin");
   const role = isAdmin ? (ctx.role === "admin_as_club" && ctx.club ? "admin_as_club" : (!ctx.club || ctx.role === "admin") ? "admin" : "admin_as_club") : "manager";
+
+  if (body?.mode === "chat") {
+    try { return await runChat(sb, body, ctx, backup, role, left); }
+    catch (e) {
+      console.error("chat: " + String(e));
+      return json({ error: "Ο Μάκης δεν απάντησε αυτή τη φορά. Ξαναδοκίμασε σε λίγο.", left, ...(backup ? { tier: "backup" } : {}) }, 502);
+    }
+  }
 
   const user = [
     `Σήμερα: ${String(ctx.today ?? "").slice(0, 60)} (ISO ${new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" })}, ώρα Ελλάδας ${new Date().toLocaleTimeString("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit" })})`,

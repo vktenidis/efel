@@ -2708,3 +2708,6 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 #maint-ov small{color:#9fb3d9;letter-spacing:.08em}
 #maint-bar{position:fixed;left:0;right:0;bottom:0;z-index:99998;padding:8px 12px;text-align:center;font:700 13px "Fira Sans",sans-serif;
   background:#b8860b;color:#111}
+/* efel-prod344: λίστα στις απαντήσεις συζήτησης του Μάκη */
+.ast-msg .ast-ul{margin:4px 0 2px;padding-left:18px}
+.ast-msg .ast-ul li{margin:2px 0}
