@@ -2697,3 +2697,14 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .rivpop .rp-vs span{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px}
 .rivpop .rp-vs i{font-style:normal;font-size:22px;color:#ffd76a;text-shadow:0 0 10px #ff6a3d}
 .rivpop .rp-row p{margin:6px 0 0;font-size:12.5px;color:#d7e2f5;text-align:center;line-height:1.35}
+/* efel-prod341: συντήρηση */
+#maint-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 35%,#16295a 0,#0a1430 60%,#040814 100%);color:#fff;text-align:center}
+#maint-ov .mt-box{max-width:420px}
+#maint-ov img{width:200px;display:block;margin:0 auto 10px}
+#maint-ov .mt-ic{font-size:54px;line-height:1}
+#maint-ov h1{margin:10px 0 6px;font:900 italic 34px "Fira Sans",sans-serif;color:#f7c948}
+#maint-ov p{margin:0 0 14px;font-size:16px;line-height:1.45;color:#dfe7f7}
+#maint-ov small{color:#9fb3d9;letter-spacing:.08em}
+#maint-bar{position:fixed;left:0;right:0;bottom:0;z-index:99998;padding:8px 12px;text-align:center;font:700 13px "Fira Sans",sans-serif;
+  background:#b8860b;color:#111}
