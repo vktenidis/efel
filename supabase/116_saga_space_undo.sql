@@ -47,7 +47,7 @@ end $do$;
 -- 2) δωρεάν ακύρωση στα πρώτα 10 λεπτά
 do $do$ declare src text;
   a text := $a$  fee := efel_saga_cancel_fee(b.amount);$a$;
-  b text := $b$  fee := case when b.created_at > now() - make_interval(mins => coalesce(cfg_int('saga_cancel_free_min'), 10)) then 0 else efel_saga_cancel_fee(b.amount) end;$b$;
+  b text := $b$  fee := case when b.created_at > now() - make_interval(mins => coalesce(cfg_int('saga_cancel_free_min'), 10)::int) then 0 else efel_saga_cancel_fee(b.amount) end;$b$;
 begin
   select pg_get_functiondef('public.efel_saga_cancel_lead'::regproc) into src;
   if position('saga_cancel_free_min' in src) > 0 then return; end if;
