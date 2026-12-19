@@ -2711,3 +2711,12 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 /* efel-prod344: λίστα στις απαντήσεις συζήτησης του Μάκη */
 .ast-msg .ast-ul{margin:4px 0 2px;padding-left:18px}
 .ast-msg .ast-ul li{margin:2px 0}
+
+/* efel-prod352: μπάρα χρόνου μεταγραφικής */
+.win-clock{margin:0 0 10px;padding:8px 10px;border:1px solid #405970;border-radius:9px;background:#13273c;color:#eaf4ff}
+.win-clock .wc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.win-clock .wc-top small{color:#c2d4e3;white-space:nowrap}
+.win-clock .wc-bar{height:8px;margin-top:6px;border-radius:5px;background:#0b1826;overflow:hidden}
+.win-clock .wc-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2bb5a8,#e3b341);transition:width .8s ease}
+.win-clock.hot{border-color:#c9563c}
+.win-clock.hot .wc-bar i{background:linear-gradient(90deg,#e3b341,#e2553b)}
