@@ -2,6 +2,13 @@
 
 Τρέχον ημερολόγιο. Όταν ξεπεράσει τις ~40 KB, οι παλιές ενότητες πάνε στο `docs/archive/` (όλο το ιστορικό 25/11–05/12/2026: [`docs/archive/WORKLOG_2026-11-25_to_2026-12-05.md`](docs/archive/WORKLOG_2026-11-25_to_2026-12-05.md), 1.290 γραμμές). Κάθε αλλαγή = μία ενότητα: τι άλλαξε, πού, τι ελέγχθηκε. Το τι ισχύει *σήμερα* δεν είναι εδώ: είναι στο [`docs/STATE.md`](docs/STATE.md).
 
+## All-Stars: ρόστερ και εξαίρεση από την αγορά των αυτόματων · βάση 119 · 20 December 2026 (Athens)
+
+- Ο Billy άλλαξε τη βάση απευθείας με SQL στις 20/12 ~00:50. Αθόρυβα με δική του απόφαση: χωρίς είδηση, ειδοποίηση ή άρθρο.
+- `119_guest_club_market_exclude.sql` καταγράφει τους τρέχοντες ορισμούς των `efel_auto_market`, `efel_pre_window_npc_offers`, `efel_discovery_offers`, `efel_list_market` (md5 ίδιο με τη βάση). Σε κάθε `not c.is_auto` / `not cl.is_auto` μπήκε `and c.id is distinct from cfg_int('guest_club')`. Παλιοί ορισμοί: `efel_backup.fn_defs_20261220`. **Κάθε μελλοντική αλλαγή σε αυτές τις 4 κρατά την εξαίρεση.**
+- Ρόστερ EFEL All-Stars (25): 27 παίκτες με paid 0, via 'transfer', contract_until 2, triggers κλειστοί (χωρίς XP). Ο Geertruida ήρθε από τη Celtic, που πήρε τον Raoul Bellanova (119151, RB 77, paid 47000, via 'auto'). Ο Karetsas μένει στην Omonoia. Το 117 έγραφε «χωρίς ρόστερ»: δεν ισχύει πια.
+- Τα 115 (npc boost) και 118 (έκτακτος για ανταλλαγή GK) είναι live αλλά τα αρχεία τους είναι ακόμα σε ανοιχτά PR (#248, #253).
+
 ## Σύλλογος της διοργάνωσης για φιλικά · efel-prod349 · 18 December 2026 (Athens)
 
 - Βάση `117_guest_club.sql` (live 18/12 ~13:40): λίγκα kind 'guest' «Φιλικά διοργάνωσης», σύλλογος 25 «EFEL All-Stars» με manager τον Billy (`config.guest_club`). Χωρίς ρόστερ, βαθμολογία, πρόγραμμα, έκτακτους, οικονομικά, βραβεία, κλείσιμο σεζόν (`efel_guest_club`, φύλακες σε `efel_squad_short`, `efel_finance_reports`, `efel_season_awards`, `efel_end_season_core`). Τα φιλικά πληρώνονται κανονικά (`efel_friendly_pay` αμετάβλητο).
