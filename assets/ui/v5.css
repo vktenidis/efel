@@ -2720,3 +2720,5 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .win-clock .wc-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2bb5a8,#e3b341);transition:width .8s ease}
 .win-clock.hot{border-color:#c9563c}
 .win-clock.hot .wc-bar i{background:linear-gradient(90deg,#e3b341,#e2553b)}
+/* efel-prod355: φόντο EFEL All-Stars (σύλλογος της διοργάνωσης) */
+.e5d-face.bgk-allstars,.fdisc.bgk-allstars{background:#2a0b4f url(bg/allstars.webp) center/cover !important;box-shadow:none !important}
