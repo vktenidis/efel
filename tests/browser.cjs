@@ -49,7 +49,7 @@ const client = (data, role) => {
         window.qaRequests.push([name,args]);
         if(name==='efel_save_squad'&&window.qaDelaySave)await new Promise(r=>setTimeout(r,window.qaDelaySave));
         if(name==='efel_save_squad'&&window.qaFailSave)return {data:null,error:{message:'QA αποτυχία'}};
-        if(name==='efel_save_squad'){const c=data.clubs.find(c=>c.id===1);c.lineup={f:args.p_f,xi:args.p_xi,bench:args.p_bench}}
+        if(name==='efel_save_squad'){const c=data.clubs.find(c=>c.id===1);c.lineup={f:args.p_f,xi:args.p_xi,bench:args.p_bench,...(Array.isArray(args.p_pos)?{pos:args.p_pos}:{})}}
         return {data:name==='efel_finance'?(data.qaFinance??{free:600000}):name==='efel_window_dates'?[]:null,error:null};
       },
       channel() { return {on(){return this},subscribe(){return this}} },
