@@ -2722,3 +2722,5 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .win-clock.hot .wc-bar i{background:linear-gradient(90deg,#e3b341,#e2553b)}
 /* efel-prod355: φόντο EFEL All-Stars (σύλλογος της διοργάνωσης) */
 .e5d-face.bgk-allstars,.fdisc.bgk-allstars{background:#2a0b4f url(bg/allstars.webp) center/cover !important;box-shadow:none !important}
+/* efel-prod356 (Billy 20/12): οι κάρτες στο γήπεδο δεν γλιστράνε όταν αλλάζει το μέγεθός τους (transition του button στο translate) */
+.pitch.cards button.pcs,.pitch.cards .slot.e,.pitch.cards .pf.e{transition:none!important}
