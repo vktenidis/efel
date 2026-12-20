@@ -1,9 +1,9 @@
-const CACHE = 'efel-prod357';
+const CACHE = 'efel-prod358';
 const MEDIA_CACHE = 'efel-media-v1';
 const MEDIA_LIMIT = 200;
 const ROOT = new URL(self.registration.scope).pathname;
 const CORE = ['./', 'index.html', 'config.js', 'logo.jpg', 'icon-192.png',
-  'app.js?v=efel-prod357', 'assets/ui/economy-model.js?v=efel-prod357', 'assets/ui/league.css?v=efel-prod357', 'assets/ui/v5.css?v=efel-prod357', 'assets/ui/home-dashboard.css?v=efel-prod357'];
+  'app.js?v=efel-prod358', 'assets/ui/economy-model.js?v=efel-prod358', 'assets/ui/league.css?v=efel-prod358', 'assets/ui/v5.css?v=efel-prod358', 'assets/ui/home-dashboard.css?v=efel-prod358'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -63,15 +63,29 @@ self.addEventListener('push', event => {
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { title: 'EFEL', body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(d.title || 'EFEL', {
     body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'efel', renotify: true,
-    data: { url: d.url || '#home' }
+    data: { url: d.url || '#home', id: d.id || null }
   }));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const hash = String(event.notification.data && event.notification.data.url || '#home');
+  // efel-prod358: ανοίγει ό,τι αφορά η ειδοποίηση (#n:<id>)· αν η εφαρμογή είναι ανοιχτή, χωρίς επαναφόρτωση
+  const nd = event.notification.data || {};
+  const hash = nd.id ? '#n:' + nd.id : String(nd.url || '#home');
   const target = new URL(ROOT + (hash.startsWith('#') ? hash : '#home'), self.location.origin).href;
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) if (c.url.startsWith(self.location.origin + ROOT) && 'focus' in c) { c.navigate(target).catch(() => {}); return c.focus(); }
+  const tell = c => new Promise(resolve => {
+    try {
+      const ch = new MessageChannel();
+      const t = setTimeout(() => resolve(false), 900);
+      ch.port1.onmessage = () => { clearTimeout(t); resolve(true); };
+      c.postMessage({ type: 'efel-open', hash }, [ch.port2]);
+    } catch (e) { resolve(false); }
+  });
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async list => {
+    for (const c of list) if (c.url.startsWith(self.location.origin + ROOT) && 'focus' in c) {
+      await c.focus().catch(() => {});
+      if (!(await tell(c))) await c.navigate(target).catch(() => {});
+      return;
+    }
     return self.clients.openWindow(target);
   }));
 });
