@@ -39896,6 +39896,24 @@
       "identity": "Camilo Durán",
       "restrictions": "",
       "silhouette": true
+    },
+    "s177782": {
+      "name": "C. Kostoulas",
+      "path": "assets/players/s177782-v1.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (21/12/2026): κάδρο προσώπου, 400×400 WebP, ο παίκτης κομμένος σε διάφανο φόντο· το χρώμα το βάζει η σελίδα.",
+      "identity": "C. Kostoulas",
+      "restrictions": "",
+      "silhouette": true
+    },
+    "s141882": {
+      "name": "G. Konstantelias",
+      "path": "assets/players/s141882-v1.webp",
+      "author": "Φωτογραφία από τον διοργανωτή",
+      "changes": "Αποθηκεύτηκε στην EFEL από τον διοργανωτή (21/12/2026): κάδρο προσώπου, 400×400 WebP, ο παίκτης κομμένος σε διάφανο φόντο· το χρώμα το βάζει η σελίδα.",
+      "identity": "G. Konstantelias",
+      "restrictions": "",
+      "silhouette": true
     }
   },
   "clubs": {
