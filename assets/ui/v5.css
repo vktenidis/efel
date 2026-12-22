@@ -2725,7 +2725,6 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 /* efel-prod356 (Billy 20/12): οι κάρτες στο γήπεδο δεν γλιστράνε όταν αλλάζει το μέγεθός τους (transition του button στο translate) */
 .pitch.cards button.pcs,.pitch.cards .slot.e,.pitch.cards .pf.e{transition:none!important}
 /* efel-prod362 (Billy 22/12): η εφημερίδα διαβάζεται χωρίς zoom· τίποτα δεν βγαίνει έξω από την οθόνη */
-html{overflow-x:clip}
 #view[data-route="paper"] .paper{overflow-wrap:anywhere}
 #view[data-route="paper"] .paper .particle p,#view[data-route="paper"] .paper .pcols p{font-size:calc(17px*var(--pz,1));line-height:1.6}
 #view[data-route="paper"] .paper .particle p.lead,#view[data-route="paper"] .paper p.lead{font-size:calc(19px*var(--pz,1));line-height:1.5}
@@ -2736,3 +2735,10 @@ html{overflow-x:clip}
 #view[data-route="paper"] .pzoom{position:absolute;top:10px;left:12px;z-index:2;display:flex;gap:6px}
 #view[data-route="paper"] .pzoom button{min-height:44px;min-width:46px;padding:0 8px;font:800 15px "Fira Sans",sans-serif;color:#2c261d;background:#e7ddc9;border:1px solid #ab997b;border-radius:6px;cursor:pointer}
 @media(max-width:600px){#view[data-route="paper"] .pzoom{top:8px;left:8px}}
+/* efel-prod363 (Billy 22/12): οι τίτλοι στα «Προηγούμενα φύλλα» ήταν σε μία γραμμή (nowrap του button) και φάρδαιναν όλη την εφημερίδα στα ~730px */
+#view[data-route="paper"]{grid-template-columns:minmax(0,1fr)}
+.parch-item{white-space:normal;overflow-wrap:anywhere;height:auto;min-width:0;line-height:1.3}
+#view[data-route="paper"] .paper-tabs button{white-space:normal;line-height:1.2;padding-left:8px;padding-right:8px}
+#view[data-route="paper"] .paper .parch-item b{color:#f3ead6}
+#view[data-route="paper"] .paper .parch-item span{color:#b9c6d6}
+@media(max-width:640px){#view[data-route="paper"] .paper .pheadrow>:not(.headline){display:none!important}}
