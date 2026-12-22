@@ -569,7 +569,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod362').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod363').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -604,8 +604,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod362').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod362').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod363').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod363').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});loadPX();
   }
   return cataloguePromise;
@@ -955,7 +955,7 @@ async function loadAll(){if(!sb||!S.me)return;if(loading)return loading.catch(()
   const ros={};for(const r of ro.data||[])(ros[r.club_id]=ros[r.club_id]||[]).push({pid:spid(r.player_id),paid:r.paid,activation:r.activation,deadline:r.activation_deadline,via:r.via,at:Date.parse(r.acquired_at),cu:r.contract_until});
   S.all=(cl.data||[]).map(c=>({id:sid(c.id),name:c.name,abbr:c.abbr,color:c.color,crestFile:c.crest||null,slug:c.catalogue_slug||null,budget:+c.budget,earned:+c.earned,is_auto:c.is_auto,status:c.status,
     league_id:sid(c.league_id),guest:S.guestLg.has(sid(c.league_id)),order:c.id,manager:mg[c.id]||null,roster:ros[c.id]||[],shortSince:c.squad_short_since||null,
-    lineup:c.lineup?{f:c.lineup.f,xi:(c.lineup.xi||[]).map(x=>x?spid(x):null),bench:(c.lineup.bench||[]).map(x=>spid(x)),pos:Array.isArray(c.lineup.pos)?c.lineup.pos:null}:null}));/* efel-prod362: κρατάμε και τις θέσεις (pos), αλλιώς χάνονταν μετά από κάθε φόρτωση */
+    lineup:c.lineup?{f:c.lineup.f,xi:(c.lineup.xi||[]).map(x=>x?spid(x):null),bench:(c.lineup.bench||[]).map(x=>spid(x)),pos:Array.isArray(c.lineup.pos)?c.lineup.pos:null}:null}));/* efel-prod363: κρατάμε και τις θέσεις (pos), αλλιώς χάνονταν μετά από κάθε φόρτωση */
   rosterOwners=new Map(S.all.flatMap(t=>t.roster.map(r=>[r.pid,t])));
   S.allMatches=(ma.data||[]).filter(m=>m.season_no===seasonNo).map(m=>({id:sid(m.id),league_id:sid(m.league_id),md:m.md,home:sid(m.home),away:sid(m.away),
     hs:m.hg,as:m.ag,status:m.status,by:sid(m.reported_by),tprop:m.time_proposed,tpropBy:sid(m.time_proposed_by),tagreed:m.time_agreed,sim:m.simulated,up:m.updated_at,proof:httpsURL(m.proof_url),slots:m.time_slots||(m.time_proposed?[m.time_proposed]:[]),decided:m.decided}));
@@ -1862,7 +1862,7 @@ function paperFrontHTML(f){const t=f.club!=null?team(sid(f.club)):null,ph=/^[a-z
   return `${paperFlashHTML(f.flash)}<img class="paper-photo" src="assets/ui/${ph}" alt="Φωτογραφία πρωτοσέλιδου"><div class="pkicker">${esc(f.kicker||'Αποκλειστικό')}</div><div class="pheadrow">${t?crest(t,46):''}<h1 class="headline">${esc(f.head)}</h1>${t?crest(t,46):''}</div>${paperBy(f)}<div class="particle">${(Array.isArray(f.body)?f.body:[]).map((x,i)=>`<p${i?'':' class="lead"'}>${esc(x)}</p>`).join('')}</div>${paperSecond(f.second)}`}
 /* efel-prod286 (Billy 10/12): ημερήσιο φύλλο με δύο υπογραφές. front.by/role = ποιος γράφει το πρώτο κομμάτι, front.second = το δεύτερο κομμάτι
    {by, role, kicker, head, body[]}, front.daily = η μέρα που καλύπτει το φύλλο. Τα παλιά φύλλα δεν έχουν αυτά τα πεδία και δείχνουν όπως πριν. */
-/* efel-prod362 (Billy 22/12): μεγαλύτερα γράμματα στην εφημερίδα και κουμπιά Α−/Α+ (μένει η επιλογή), ώστε να διαβάζεται χωρίς zoom με τα δάχτυλα */
+/* efel-prod363 (Billy 22/12): μεγαλύτερα γράμματα στην εφημερίδα και κουμπιά Α−/Α+ (μένει η επιλογή), ώστε να διαβάζεται χωρίς zoom με τα δάχτυλα */
 function paperZ(){if(S.pz==null){let v=1.1;try{v=+localStorage.getItem('efel_pz')||1.1}catch(e){}S.pz=Math.min(1.6,Math.max(.9,v))}return S.pz}
 function paperZoomHTML(){return `<div class="pzoom" role="group" aria-label="Μέγεθος γραμμάτων"><button type="button" data-act="paperZoom" data-id="-1" aria-label="Μικρότερα γράμματα">Α−</button><button type="button" data-act="paperZoom" data-id="1" aria-label="Μεγαλύτερα γράμματα">Α+</button></div>`}
 function paperBy(f){if(!f||!f.by)return '';return `<div class="pbyline"><b>${esc(f.by)}</b>${f.role?`<span>${esc(f.role)}</span>`:''}${f.daily?`<small>Καλύπτει: ${esc(f.daily)}</small>`:''}</div>`}
@@ -2471,7 +2471,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod362')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod363')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -2573,7 +2573,7 @@ async function loadSagas(){if(!sb||!S.me)return;try{const {data,error}=await sb.
 function sagaOf(pid){return (S.sagas||[]).find(x=>x.pid===pid&&['open','deciding'].includes(x.status))}
 function sagaLeft(t){const ms=Date.parse(t)-Date.now();if(ms<=0)return 'τώρα';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?`${h} ώρ. ${m}′`:`${m}′`}
 /* «Γρήγορος Ρουφιάνο»: στη 24ωρη μεταγραφική της έναρξης οι συμφωνίες κλείνουν λίγο πριν το τέλος της, με τα ίδια ποσοστά */
-/* efel-prod362: πότε κλείνει μια συμφωνία· με έναν ενδιαφερόμενο στο τέλος του 24ώρου, μετά τη λήξη «σε λίγα λεπτά» (επόμενος έλεγχος) */
+/* efel-prod363: πότε κλείνει μια συμφωνία· με έναν ενδιαφερόμενο στο τέλος του 24ώρου, μετά τη λήξη «σε λίγα λεπτά» (επόμενος έλεγχος) */
 function sagaWhen(x){const end=(x.bidders||0)>1?x.closes_at:(Date.parse(x.rival_until)<Date.parse(x.closes_at)?x.rival_until:x.closes_at);return Date.parse(end)>Date.now()?'Κλείνει σε '+sagaLeft(end):'Ολοκληρώνεται σε λίγα λεπτά'}
 function sagaFast(x){return Date.parse(x.closes_at)-Date.parse(x.started_at)<40*36e5}
 /* Ο πρώτος αγοραστής αμύνεται με +15%, κάθε άλλος διεκδικεί ή επιμένει με +35% */
@@ -2585,7 +2585,7 @@ function sagaLine(x){const mt=myTeam(),me=mt?.id,p=pl(x.pid),seller=x.seller?'α
   if(x.status==='deciding'){st=`Ο πωλητής διαλέγει · ${sagaLeft(x.decide_until)}`;
     if(me&&x.seller===me)act=(S.sagaBids[x.id]||[]).filter(b=>b.status==='active').sort((a,b)=>b.amount-a.amount).map(b=>`<button class="sm" data-act="sagaChoose" data-id="${x.id}|${b.club}">${esc(team(b.club)?.abbr||team(b.club)?.name||'')} · ${exactMoney(b.amount)}</button>`).join('');}
   else{/* efel-prod346: με έναν ενδιαφερόμενο κλείνει στο τέλος του 24ώρου (βάση 111) */
-    /* efel-prod362 (Billy 19/12): μετά τη λήξη και ως τον επόμενο έλεγχο (κάθε 15′) δεν δείχνουμε λάθος χρόνο */
+    /* efel-prod363 (Billy 19/12): μετά τη λήξη και ως τον επόμενο έλεγχο (κάθε 15′) δεν δείχνουμε λάθος χρόνο */
     const soon='ολοκληρώνεται σε λίγα λεπτά',closed=Date.parse(x.closes_at)<=Date.now();
     st=x.bidders>1?(closed?`Μάχη ${x.bidders} συλλόγων · ${soon}`:`Μάχη ${x.bidders} συλλόγων · κλείνει σε ${sagaLeft(x.closes_at)}${rival?` · διεκδικήσεις ως ${sagaLeft(x.rival_until)}`:''}`)
       :(rival?`Ένας ενδιαφερόμενος · κλείνει σε ${sagaLeft(x.rival_until)}, αν δεν μπει άλλος`:`Ένας ενδιαφερόμενος · ${soon}`);
@@ -4215,7 +4215,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod362" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod363" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -4230,7 +4230,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod362" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod362" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod363" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod363" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);
@@ -4427,7 +4427,7 @@ const pcY=y=>Math.round((10+(y-15)*.93)*10)/10;
 /* πλάτος κάρτας ανά οθόνη: δίνεται στην efelCard (όχι με CSS), ώστε και το sprite του προσώπου να υπολογίζεται στο σωστό μέγεθος */
 /* efel-prod286 (Billy 10/12): στον υπολογιστή οι κάρτες του γηπέδου ξεκινούν μεγαλύτερες (84 αντί για 65 στην «Ομάδα μου» και αντί για 54 στην αρχική)· αν ένα σύστημα δεν τις χωράει, τις μικραίνει το fitPitchCards */
 function pcW(club){const mq=q=>window.matchMedia?.(q).matches;return club?(mq('(max-width:760px)')?78:84):(mq('(max-width:560px)')?78:mq('(max-width:760px)')?72:84)}
-/* efel-prod362 (Billy 20/12): το ταμπελάκι δείχνει μόνο τη θέση που παίζει (π.χ. LMF), όχι «CMF→LMF»· κόκκινο μόνο αν παίζει εκτός γραμμής (π.χ. CB στη μεσαία) */
+/* efel-prod363 (Billy 20/12): το ταμπελάκι δείχνει μόνο τη θέση που παίζει (π.χ. LMF), όχι «CMF→LMF»· κόκκινο μόνο αν παίζει εκτός γραμμής (π.χ. CB στη μεσαία) */
 function pitchCard(p,slot,w){const s=slot||p.pos,off=s!==p.pos,bad=off&&grp(s)!==grp(p.pos);return `<span class="pcx">${efelCard(p.id,w||54)}</span><b class="pc-pos${bad?' off':''}" ${off?`title="Φυσική θέση ${esc(p.pos)} · παίζει ${esc(s)}"`:''}>${esc(s)}</b>`}
 lineup=function(mt){const L=getLU(mt),slots=FORM[L.f];
   return `<div class="pitch faces cards">${slots.map(([pos0,x,y],i)=>{const pos=slotPos(L,i);const p=L.xi[i]?pl(L.xi[i]):null,st=`left:${x}%;top:${pcY(y)}%`;return p?`<button class="pcs" style="${st}" data-act="pinfo" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.pos)}">${pitchCard(p,pos,pcW(false))}</button>`:`<a class="pf e" href="#squad" style="${st}" aria-label="Κενή θέση ${pos}"><i>+</i><span>${pos}</span></a>`}).join('')}</div>`};
@@ -4472,7 +4472,7 @@ const LINE_ADJ={GK:'ασφαλή εστία',DEF:'ισχυρή άμυνα',MID:'
 const NAT_CODE={"Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az","Bangladesh":"bd","Belgium":"be","Benin":"bj","Bolivia":"bo","Bosnia and Herzegovina":"ba","Brazil":"br","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cabo Verde":"cv","Cameroon":"cm","Canada":"ca","Central African Rep.":"cf","Chile":"cl","China PR":"cn","Colombia":"co","Comoros":"km","Congo":"cg","Congo DR":"cd","Costa Rica":"cr","Croatia":"hr","Curaçao":"cw","Cyprus":"cy","Czechia":"cz","Côte d'Ivoire":"ci","Denmark":"dk","Dominican Republic":"do","Ecuador":"ec","Egypt":"eg","El Salvador":"sv","England":"gb-eng","Equatorial Guinea":"gq","Estonia":"ee","Faroe Islands":"fo","Finland":"fi","France":"fr","Gabon":"ga","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr","Guatemala":"gt","Guinea":"gn","Guinea-Bissau":"gw","Guyana":"gy","Haiti":"ht","Honduras":"hn","Hong Kong, China":"hk","Hungary":"hu","IR Iran":"ir","Iceland":"is","India":"in","Indonesia":"id","Iraq":"iq","Israel":"il","Italy":"it","Jamaica":"jm","Japan":"jp","Jordan":"jo","Kenya":"ke","Korea Republic":"kr","Korea DPR":"kp","Kosovo":"xk","Latvia":"lv","Liberia":"lr","Lithuania":"lt","Luxembourg":"lu","Madagascar":"mg","Malaysia":"my","Mali":"ml","Malta":"mt","Mauritania":"mr","Mexico":"mx","Moldova":"md","Montenegro":"me","Morocco":"ma","Mozambique":"mz","Netherlands":"nl","New Zealand":"nz","Niger":"ne","Nigeria":"ng","North Macedonia":"mk","Northern Ireland":"gb-nir","Norway":"no","Palestine":"ps","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa","Republic of Ireland":"ie","Romania":"ro","Russia":"ru","Saint Lucia":"lc","Saudi Arabia":"sa","Scotland":"gb-sct","Senegal":"sn","Serbia":"rs","Sierra Leone":"sl","Slovakia":"sk","Slovenia":"si","South Africa":"za","Spain":"es","St Kitts and Nevis":"kn","Suriname":"sr","Sweden":"se","Switzerland":"ch","Syria":"sy","Tanzania":"tz","Thailand":"th","The Gambia":"gm","Togo":"tg","Trinidad and Tobago":"tt","Tunisia":"tn","Turkmenistan":"tm","Türkiye":"tr","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United States":"us","Uruguay":"uy","Uzbekistan":"uz","Venezuela":"ve","Vietnam":"vn","Wales":"gb-wls","Zambia":"zm","Zimbabwe":"zw"};
 function natFlagImg(n,cls){const c=n&&NAT_CODE[n];return c?`<img class="${cls}" src="assets/flags/${c}.webp" alt="${esc(n)}" title="${esc(n)}" loading="lazy" decoding="async">`:''}
 function natFlag(pid){const n=loadPX()[pid]?.n;const f=natFlagImg(n,'');return f?`<span class="e5d-flag">${f}</span>`:''}
-let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod362').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
+let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod363').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
 let PXN=null,PXS=null;
 /* efel-prod257 (Billy 8/12): εθνικότητα και skills στην κάρτα παίκτη, από το player-extra.json (pesdb). Χωρίς δεδομένα δεν εμφανίζεται τίποτα. */
 function pxNatRow(pid){const x=loadPX()[pid];return x&&x.n?`<div>Εθνικότητα<b class="nat-b">${natFlagImg(x.n,'nat-flag')}${esc(x.n)}</b></div>`:''}
@@ -4540,7 +4540,7 @@ Object.assign(A,{
 });
 {const base=A.slot;A.slot=function(i){const k=+i,pid=S.lu?.xi[k];if(pid&&!S.sel)return slotMenu(k);return base.call(this,i)}}
 /* efel-prod257: ομαλές μεταβάσεις στο γήπεδο (FLIP): όταν αλλάζει σχηματισμός ή θέσεις, οι κάρτες γλιστρούν στη νέα τους θέση */
-/* efel-prod362 (Billy 20/12): σε σειρά σχεδιάσεων μέσα στο ίδιο καρέ (αυτόματη αποθήκευση, φόρτωση) κρατιέται η θέση που φάνηκε τελευταία στην οθόνη,
+/* efel-prod363 (Billy 20/12): σε σειρά σχεδιάσεων μέσα στο ίδιο καρέ (αυτόματη αποθήκευση, φόρτωση) κρατιέται η θέση που φάνηκε τελευταία στην οθόνη,
    και οι κάρτες τακτοποιούνται (fitPitchCards) πριν μετρηθούν· αλλιώς όλες «τινάζονταν» σε κάθε αποθήκευση */
 {const base=render;let pend=null;render=function(force){if(!pend&&(S.route==='squad'||/^#(squad|club)/.test(location.hash))){const snap=new Map();for(const el of document.querySelectorAll('#view .pitch [data-drag-pid],#view .pes [data-drag-pid]')){const r=el.getBoundingClientRect();snap.set(el.dataset.dragPid,[r.left+r.width/2,r.top+r.height/2])}
     if(snap.size){pend=snap;requestAnimationFrame(()=>{const sn=pend;pend=null;if(!sn||matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{fitPitchCards()}catch{}
@@ -4790,7 +4790,7 @@ const BX_T={half:'Ομάδα του Α΄ γύρου',season:'Ομάδα της �
 function bxSets(){const m={};(S.bxi||[]).forEach(r=>{const k=r.kind+'|'+r.season_no;(m[k]=m[k]||[]).push(r)});return Object.entries(m).map(([k,L])=>({k,kind:L[0].kind,season:L[0].season_no,at:L[0].created_at,L})).sort((a,b)=>b.season-a.season||(a.kind==='season'?-1:1))}
 function bxStat(r){const st=r.stats||{},g=+st.goals||0,cs=+st.cs||0,w=+st.wins||0;
   return r.zone==='GK'?`🧤 ${cs}`:r.zone==='FWD'?`⚽ ${g}`:r.zone==='DEF'?(g?`🧤 ${cs} · ⚽ ${g}`:`🧤 ${cs}`):(g?`🏆 ${w} · ⚽ ${g}`:`🏆 ${w}`)}
-/* efel-prod362 (Billy 21/12): η Ομάδα του Α΄ γύρου φεύγει από την Αρχική· μένει στο Hall of Fame («⭐ Ενδεκάδες»). Στην Αρχική μόνο η Ομάδα της Σεζόν, για 10 μέρες */
+/* efel-prod363 (Billy 21/12): η Ομάδα του Α΄ γύρου φεύγει από την Αρχική· μένει στο Hall of Fame («⭐ Ενδεκάδες»). Στην Αρχική μόνο η Ομάδα της Σεζόν, για 10 μέρες */
 function bxRow(){const x=bxSets().find(s=>s.kind==='season'&&Date.now()-Date.parse(s.at)<10*864e5);if(!x)return '';
   return `<div class="hl-row bx-row"><button type="button" class="hl-btn" data-act="bestXI" data-id="${esc(x.k)}"><span class="hl-ic">⭐</span><span class="hl-tx"><small>${x.kind==='half'?'ΜΟΛΙΣ ΒΓΗΚΕ':'ΤΕΛΟΣ ΣΕΖΟΝ'}</small><b>${BX_T[x.kind]} · σεζόν ${esc(x.season)}</b></span><span class="hl-go">▶</span></button></div>`}
 {const base=kickoffBanner;kickoffBanner=function(){return base.apply(this,arguments)+bxRow()}}
@@ -5115,7 +5115,7 @@ Object.assign(A,{async preCancel(id){const o=(S.offers||[]).find(x=>String(x.id)
   const id=String(p.id).replace(/^s/,''),cid=o?String(o.id).replace(/^s/,''):null,mine=(S.badges||[]).filter(x=>String(x.player_id)===id&&(!cid||String(x.club_id)===cid));
   const k2=['xi_season','xi_half'].find(k=>k!==b.k&&mine.some(x=>x.badge===k));if(!k2||b.k==='form')return b;
   return {...b,k2,t:`${b.t} · ${(BG_INFO[k2]||[k2])[0]}`}}}
-/* efel-prod362 (Billy 20/12): οι παίκτες του συλλόγου της διοργάνωσης (EFEL All-Stars) έχουν δικό τους φόντο, μωβ κοσμικό με 11 αστέρια */
+/* efel-prod363 (Billy 20/12): οι παίκτες του συλλόγου της διοργάνωσης (EFEL All-Stars) έχουν δικό τους φόντο, μωβ κοσμικό με 11 αστέρια */
 BG_INFO.allstars=['EFEL All-Stars','Παίκτης του συλλόγου της διοργάνωσης.'];
 {const base=faceBadge;faceBadge=function(p,o){const b=base.apply(this,arguments);return p&&o?.guest?{k:'allstars',t:BG_INFO.allstars[0],hot:!!b?.hot}:b}}
 {const base=playerBgs;playerBgs=function(p,o){const r=base.apply(this,arguments);return o?.guest?{...r,L:['allstars',...r.L.filter(k=>k!=='allstars')]}:r}}
@@ -5268,7 +5268,7 @@ function offerUndoBox(o){const mt=myTeam();if(!mt||!o)return '';const mins=+(S.C
   if(!mine||end<=Date.now()||/ποινή/.test(o.note||''))return '';
   return `<div class="precancel"><span class="small muted">Την έκλεισες κατά λάθος; Ανοίγει ξανά όπως ήταν, ως τις ${esc(new Date(end).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}))}.</span><button class="ghost sm" data-act="offerUndo" data-id="${esc(o.id)}">Αναίρεση</button></div>`}
 Object.assign(A,{async offerUndo(id){await w(()=>rpc('efel_offer_undo',{p_offer:+String(id).replace(/^\D+/,'')}),'Η πρόταση άνοιξε ξανά, όπως ήταν')}});
-/* efel-prod362 (Billy 20/12): η ειδοποίηση ανοίγει ό,τι αφορά, μέσα στην εφαρμογή ή από το κινητό (push).
+/* efel-prod363 (Billy 20/12): η ειδοποίηση ανοίγει ό,τι αφορά, μέσα στην εφαρμογή ή από το κινητό (push).
    Σύνδεσμοι: #n:<id ειδοποίησης> · #fr:<φιλικό> (παράθυρο φιλικού: ώρα, σκορ, επιβεβαίωση) · #md:<αγώνας> · #offer:<πρόταση>
    · #p:<παίκτης> · #live:f64 / #live:m12 (μετάδοση) · #hl:<highlight>. Οι νέες ειδοποιήσεις της βάσης (121) έχουν ήδη τέτοιο url·
    για τις παλιές βρίσκουμε τον στόχο από το ref ή από τα ονόματα στον τίτλο. */
@@ -5291,7 +5291,7 @@ function noteDeep(n){const u=String(n?.url||''),r=String(n?.ref||''),t=`${n?.tit
   return u.startsWith('#')?u:'#home'}
 /* ανοίγοντας από push με κλειστή εφαρμογή, τα φιλικά/προτάσεις μπορεί να φορτώνουν ακόμα: περιμένουμε λίγο (ως ~5″) */
 async function deepWait(k,v){const ok=()=>k==='fr'||k==='live'&&v[0]==='f'?(S.friendlies||[]).some(f=>String(f.id)===String(v).replace(/^f/,'')):k==='md'||k==='live'?S.allMatches.some(x=>String(x.id)===String(v).replace(/^m/,'')):k==='offer'?(S.offers||[]).some(o=>String(o.id)===String(v)):k==='hl'?(S.hls||[]).some(h=>String(h.id)===String(v)):true;
-  /* efel-prod362: η πρόσκληση μόλις στάλθηκε και δεν έχει φορτωθεί ακόμα (Billy 20/12, φιλικό 68): ξαναφορτώνουμε πριν την ψάξουμε */
+  /* efel-prod363: η πρόσκληση μόλις στάλθηκε και δεν έχει φορτωθεί ακόμα (Billy 20/12, φιλικό 68): ξαναφορτώνουμε πριν την ψάξουμε */
   if(!ok()){try{await loadAll()}catch(e){}}
   for(let i=0;i<15&&!ok();i++)await new Promise(r=>setTimeout(r,400))}
 async function deepOpen(k,v){try{if(k!=='n'&&k!=='p')await deepWait(k,v);
@@ -5320,7 +5320,7 @@ function fitPitchCards(){for(const p of document.querySelectorAll('.pitch.cards'
   const H=p.clientHeight,W=p.clientWidth,bs=[...p.querySelectorAll('.pcs,.pf.e,.slot.e')];if(!H||!W||bs.length<2)continue;
   /* efel-prod258 (Billy 9/12): και οι κενές θέσεις (+) μετακινούνται μαζί με τις κάρτες, αλλιώς ο κενός GK έμενε ανάμεσα στους στόπερ */
   for(const b of bs){if(b.dataset.y0==null){b.dataset.y0=parseFloat(b.style.top);b.dataset.x0=parseFloat(b.style.left)}else{b.style.top=b.dataset.y0+'%';b.style.left=b.dataset.x0+'%'}}
-  let cw=0,ch=0,lh=0;const ws=[];for(const b of bs){if(!b.classList.contains('pcs')){ws.push(b.getBoundingClientRect().width);continue}/* efel-prod362 (Billy 20/12): μέτρηση χωρίς transform (hover/πάτημα/μεγέθυνση στόχου), αλλιώς κάθε σχεδίαση έβγαζε άλλο μέγεθος και οι κάρτες «τινάζονταν» */
+  let cw=0,ch=0,lh=0;const ws=[];for(const b of bs){if(!b.classList.contains('pcs')){ws.push(b.getBoundingClientRect().width);continue}/* efel-prod363 (Billy 20/12): μέτρηση χωρίς transform (hover/πάτημα/μεγέθυνση στόχου), αλλιώς κάθε σχεδίαση έβγαζε άλλο μέγεθος και οι κάρτες «τινάζονταν» */
   const ce=b.querySelector('.pcx'),le=b.querySelector('.pc-pos');if(!ce||!le){ws.push(0);continue}const c={width:ce.offsetWidth,height:ce.offsetHeight,bottom:ce.offsetTop+ce.offsetHeight},l={width:le.offsetWidth,bottom:le.offsetTop+le.offsetHeight};cw=Math.max(cw,c.width);ch=Math.max(ch,c.height);lh=Math.max(lh,l.bottom-c.bottom);ws.push(Math.max(c.width,l.width))}
   if(!cw||!ch)continue;const n=bs.length,X0=bs.map(b=>+b.dataset.x0/100*W),Y0=bs.map(b=>+b.dataset.y0/100*H),G=6;
   /* 1) όπως είναι: αν χωράνε, δεν αλλάζει τίποτα */

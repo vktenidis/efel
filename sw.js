@@ -1,9 +1,9 @@
-const CACHE = 'efel-prod362';
+const CACHE = 'efel-prod363';
 const MEDIA_CACHE = 'efel-media-v1';
 const MEDIA_LIMIT = 200;
 const ROOT = new URL(self.registration.scope).pathname;
 const CORE = ['./', 'index.html', 'config.js', 'logo.jpg', 'icon-192.png',
-  'app.js?v=efel-prod362', 'assets/ui/economy-model.js?v=efel-prod362', 'assets/ui/league.css?v=efel-prod362', 'assets/ui/v5.css?v=efel-prod362', 'assets/ui/home-dashboard.css?v=efel-prod362'];
+  'app.js?v=efel-prod363', 'assets/ui/economy-model.js?v=efel-prod363', 'assets/ui/league.css?v=efel-prod363', 'assets/ui/v5.css?v=efel-prod363', 'assets/ui/home-dashboard.css?v=efel-prod363'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -68,7 +68,7 @@ self.addEventListener('push', event => {
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  // efel-prod362: ανοίγει ό,τι αφορά η ειδοποίηση (#n:<id>)· αν η εφαρμογή είναι ανοιχτή, χωρίς επαναφόρτωση
+  // efel-prod363: ανοίγει ό,τι αφορά η ειδοποίηση (#n:<id>)· αν η εφαρμογή είναι ανοιχτή, χωρίς επαναφόρτωση
   const nd = event.notification.data || {};
   const hash = nd.id ? '#n:' + nd.id : String(nd.url || '#home');
   const target = new URL(ROOT + (hash.startsWith('#') ? hash : '#home'), self.location.origin).href;
