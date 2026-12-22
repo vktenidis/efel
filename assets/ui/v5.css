@@ -2724,3 +2724,15 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .e5d-face.bgk-allstars,.fdisc.bgk-allstars{background:#2a0b4f url(bg/allstars.webp) center/cover !important;box-shadow:none !important}
 /* efel-prod356 (Billy 20/12): οι κάρτες στο γήπεδο δεν γλιστράνε όταν αλλάζει το μέγεθός τους (transition του button στο translate) */
 .pitch.cards button.pcs,.pitch.cards .slot.e,.pitch.cards .pf.e{transition:none!important}
+/* efel-prod362 (Billy 22/12): η εφημερίδα διαβάζεται χωρίς zoom· τίποτα δεν βγαίνει έξω από την οθόνη */
+html{overflow-x:clip}
+#view[data-route="paper"] .paper{overflow-wrap:anywhere}
+#view[data-route="paper"] .paper .particle p,#view[data-route="paper"] .paper .pcols p{font-size:calc(17px*var(--pz,1));line-height:1.6}
+#view[data-route="paper"] .paper .particle p.lead,#view[data-route="paper"] .paper p.lead{font-size:calc(19px*var(--pz,1));line-height:1.5}
+#view[data-route="paper"] .paper .pcols,#view[data-route="paper"] .paper .pres,#view[data-route="paper"] .paper .psum{font-size:calc(16px*var(--pz,1))}
+#view[data-route="paper"] .paper .pbyline small{font-size:calc(12px*var(--pz,1))}
+#view[data-route="paper"] .paper .pcols>*,#view[data-route="paper"] .paper .pheadrow>*{min-width:0}
+#view[data-route="paper"] .paper img{max-width:100%}
+#view[data-route="paper"] .pzoom{position:absolute;top:10px;left:12px;z-index:2;display:flex;gap:6px}
+#view[data-route="paper"] .pzoom button{min-height:44px;min-width:46px;padding:0 8px;font:800 15px "Fira Sans",sans-serif;color:#2c261d;background:#e7ddc9;border:1px solid #ab997b;border-radius:6px;cursor:pointer}
+@media(max-width:600px){#view[data-route="paper"] .pzoom{top:8px;left:8px}}
