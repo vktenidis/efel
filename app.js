@@ -1195,7 +1195,7 @@ function render(force){
   /* efel-prod278 (Billy 10/12: «γίνεται ένας χαμός και χωρίς τάξη»): μία τακτική γραμμή. Ένας αγώνας = μία σειρά με αποσιωπητικά·
      δύο και πάνω = μία σύνοψη που ανοίγει λίστα (A.liveList). Μετάδοση μετρά ως live για 3 ώρες από την έναρξή της. */
   const LN=liveNowItems(),notices=[];
-  if(LN.length===1){const x=LN[0];notices.push(`<button type="button" class="ln-btn${x.on?' on':''}" data-act="liveNow" data-id="${esc(x.id)}"><span class="ln-dot">${x.on?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${x.fr?'Φιλικό · ':''}${esc(x.h)} – ${esc(x.a)}</span><span class="ln-go">›</span></button>`)}
+  if(LN.length===1){const x=LN[0];notices.push(`<button type="button" class="ln-btn${x.on?' on':''}" data-act="liveNow" data-id="${esc(x.id)}"><span class="ln-dot">${x.on?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${x.cup?'Κύπελλο · ':x.fr?'Φιλικό · ':''}${esc(x.h)} – ${esc(x.a)}</span><span class="ln-go">›</span></button>`)}
   else if(LN.length>1){const n=LN.filter(x=>x.on).length;notices.push(`<button type="button" class="ln-btn${n?' on':''}" data-act="liveList"><span class="ln-dot">${n?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${LN.length} αγώνες τώρα${n?` · ${n} live`:''}</span><span class="ln-go">Δες ›</span></button>`)}
   if(cfg().windowOpen&&windowToday?.to===today)notices.unshift('<span class="ln-note">Η μεταγραφική κλείνει σήμερα</span>');
   const noticeBar=$('#tick');
