@@ -1,9 +1,9 @@
-const CACHE = 'efel-prod366';
+const CACHE = 'efel-prod367';
 const MEDIA_CACHE = 'efel-media-v1';
 const MEDIA_LIMIT = 200;
 const ROOT = new URL(self.registration.scope).pathname;
 const CORE = ['./', 'index.html', 'config.js', 'logo.jpg', 'icon-192.png',
-  'app.js?v=efel-prod366', 'assets/ui/economy-model.js?v=efel-prod366', 'assets/ui/league.css?v=efel-prod366', 'assets/ui/v5.css?v=efel-prod366', 'assets/ui/home-dashboard.css?v=efel-prod366'];
+  'app.js?v=efel-prod367', 'assets/ui/economy-model.js?v=efel-prod367', 'assets/ui/league.css?v=efel-prod367', 'assets/ui/v5.css?v=efel-prod367', 'assets/ui/home-dashboard.css?v=efel-prod367'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

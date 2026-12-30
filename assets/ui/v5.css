@@ -2836,3 +2836,8 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .mbad-i b,.mbad-i small{display:block}
 .mbad-i small{color:#cfe0f5}
 @media(prefers-reduced-motion:reduce){.pita-svg .pita-mine,.pita-svg .pita-coin{animation-duration:.01s!important;animation-delay:0s!important}}
+/* efel-prod367: στήλη «Στο μπιχτό» */
+.paper .pmpixto{border:2px solid #7d2018;border-radius:8px;padding:0 14px 6px;background:rgba(150,44,30,.07);margin-top:34px}
+.paper .pmpixto .mp-mast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-18px 0 14px}
+.paper .pmpixto .mp-mast span{background:#8f2318;color:#fff6e4;font:900 26px/1 "Fira Sans Condensed",sans-serif;padding:8px 14px 9px;transform:rotate(-2deg);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.paper .pmpixto .mp-mast small{margin-top:16px;font-weight:700;color:#4a2a1c}
