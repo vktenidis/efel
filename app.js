@@ -569,7 +569,7 @@ async function fetchJson(path){
 }
 function loadCatalogue(){
   if(!cataloguePromise){
-    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod367').catch(()=>({}))]).then(([data,ratings,efhub])=>{
+    cataloguePromise=Promise.all([fetchJson('standard.json'),fetchJson('assets/verified-ratings.json?v=efel-prod30').catch(()=>({})),fetchJson('assets/efhub-base-ovr.json?v=efel-prod368').catch(()=>({}))]).then(([data,ratings,efhub])=>{
       S.cat=data.map(([id,name,pos,ovr,img])=>({id,name,search:searchName(name),pos,ovr,img,price:MINP}));
       // The low 24 bits identify the footballer. Require an exact name match as well.
       const identity=p=>Number(p.id.slice(1))%16777216+'|'+p.name;
@@ -604,8 +604,8 @@ function loadCatalogue(){
   }
   if(!supportingMediaStarted){
     supportingMediaStarted=true;
-    fetchJson('assets/media.json?v=efel-prod367').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
-    fetchJson('assets/efhub-card-ids.json?v=efel-prod367').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/media.json?v=efel-prod368').then(data=>{MEDIA=data;if(S.loaded)render()}).catch(()=>{});
+    fetchJson('assets/efhub-card-ids.json?v=efel-prod368').then(ids=>{EFHUB_IDS=new Set(ids.filter(id=>/^s[0-9]+$/.test(id)));if(S.loaded)render()}).catch(()=>{});
     fetchJson('details.json').then(data=>{DET=data||{}}).catch(()=>{});loadPX();
   }
   return cataloguePromise;
@@ -1072,7 +1072,7 @@ function adminIdentity(){const autos=S.all.filter(t=>t.is_auto).length;
   return `<section class="card"><h2>Ομάδες και σήματα</h2><p class="small muted">Οι νέοι managers διαλέγουν Πρωτάθλημα → Ομάδα. Οι αυτόματοι σύλλογοι (${autos}) μπορούν να πάρουν τυχαία ονόματα και σήματα από όσες ομάδες δεν διαλέχτηκαν. Κάνε το όταν έχουν διαλέξει όλοι οι managers.</p>
    <div class="row"><button class="ghost" data-act="autoIdentities">Τυχαία ταυτότητα στους αυτόματους</button>${myTeam()?`<button class="ghost" data-act="pickTeam" data-id="${esc(myTeam().id)}">Σήμα για τη ${esc(myTeam().name)}</button>`:''}</div></section>`}
 function adminLives(){const L=(S.lives||[]).slice(0,15);if(!L.length)return '';
-  return `<details class="card"><summary><b>Live μεταδόσεις (έλεγχος)</b> <span class="tag n">${L.length}</span></summary><p class="small muted">Πριμ μπαίνει όταν ο αγώνας γίνει τελικός. Αν μια μετάδοση δεν έγινε, άνοιξε το κανάλι (βίντεο της ημέρας) και χρησιμοποίησε τις κυρώσεις.</p>${L.map(x=>`<div class="req-row"><div>${tlink(sid(x.club_id))} · ${x.match_id?'αγώνας':'φιλικό'} · <span class="muted small">${esc(fmtDT(x.started_at))}</span></div><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace(/^https:\/\//,'').slice(0,40))}</a></div>`).join('')}</details>`}
+  return `<details class="card"><summary><b>Live μεταδόσεις (έλεγχος)</b> <span class="tag n">${L.length}</span></summary><p class="small muted">Πριμ μπαίνει όταν ο αγώνας γίνει τελικός. Αν μια μετάδοση δεν έγινε, άνοιξε το κανάλι (βίντεο της ημέρας) και χρησιμοποίησε τις κυρώσεις.</p>${L.map(x=>`<div class="req-row"><div>${tlink(sid(x.club_id))} · ${x.match_id?'αγώνας':x.cup_leg_id?'Κύπελλο':'φιλικό'} · <span class="muted small">${esc(fmtDT(x.started_at))}</span></div><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace(/^https:\/\//,'').slice(0,40))}</a></div>`).join('')}</details>`}
 function adminRequests(){const R=S.reqs||[];if(!R.length)return '';
   return `<section class="card"><h2>Αιτήματα για ομάδες <span class="tag n">${R.length}</span></h2>${R.map(r=>`<div class="req-row"><div><b>${esc(S.names[r.user_id]||'Χρήστης')}</b> ζητά την ${r.pick?`<img class="pick-mini" src="${esc(r.pick.crest)}" alt="" width="20" height="20"> <b>${esc(r.pick.name)}</b> (στη θέση ${tlink(r.club)})`:tlink(r.club)} · <span class="muted small">${ago(Date.parse(r.created_at))}</span>${r.note?`<p class="small">«${esc(r.note)}»</p>`:''}${S.prof?.[r.user_id]?.efootball_name?`<p class="small muted">eFootball: ${esc(S.prof[r.user_id].efootball_name)}${S.prof[r.user_id].platform?' · '+esc(S.prof[r.user_id].platform):''}</p>`:''}</div>
    <div class="row"><button data-act="reqDecide" data-id="${r.id}|1">Έγκριση</button><input id="rq_reason_${r.id}" maxlength="300" placeholder="Λόγος απόρριψης (προαιρετικά)"><button class="ghost" data-act="reqDecide" data-id="${r.id}|0">Απόρριψη</button></div></div>`).join('')}</section>`}
@@ -1195,7 +1195,7 @@ function render(force){
   /* efel-prod278 (Billy 10/12: «γίνεται ένας χαμός και χωρίς τάξη»): μία τακτική γραμμή. Ένας αγώνας = μία σειρά με αποσιωπητικά·
      δύο και πάνω = μία σύνοψη που ανοίγει λίστα (A.liveList). Μετάδοση μετρά ως live για 3 ώρες από την έναρξή της. */
   const LN=liveNowItems(),notices=[];
-  if(LN.length===1){const x=LN[0];notices.push(`<button type="button" class="ln-btn${x.on?' on':''}" data-act="liveNow" data-id="${esc(x.id)}"><span class="ln-dot">${x.on?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${x.fr?'Φιλικό · ':''}${esc(x.h)} – ${esc(x.a)}</span><span class="ln-go">›</span></button>`)}
+  if(LN.length===1){const x=LN[0];notices.push(`<button type="button" class="ln-btn${x.on?' on':''}" data-act="liveNow" data-id="${esc(x.id)}"><span class="ln-dot">${x.on?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${x.cup?'Κύπελλο · ':x.fr?'Φιλικό · ':''}${esc(x.h)} – ${esc(x.a)}</span><span class="ln-go">›</span></button>`)}
   else if(LN.length>1){const n=LN.filter(x=>x.on).length;notices.push(`<button type="button" class="ln-btn${n?' on':''}" data-act="liveList"><span class="ln-dot">${n?'🔴 LIVE':'Τώρα'}</span><span class="ln-tx">${LN.length} αγώνες τώρα${n?` · ${n} live`:''}</span><span class="ln-go">Δες ›</span></button>`)}
   if(cfg().windowOpen&&windowToday?.to===today)notices.unshift('<span class="ln-note">Η μεταγραφική κλείνει σήμερα</span>');
   const noticeBar=$('#tick');
@@ -1580,7 +1580,7 @@ const A={
        <div class="live-pick">${[[u1,1],[u2,2]].map(([u,n])=>`<button type="button" data-act="goLive" data-id="${esc(k+'|'+id+'|'+n)}"><b>${esc(nm(u))}</b><small>${esc(sh(u))}</small></button>`).join('')}</div>
        <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="closeM">Άκυρο</button></div></div>`)}
     const n=+String(id).replace(/^s/,''),which=pick==='2'||(!u1&&u2)?2:1;if(pick)closeM();
-    await w(()=>rpc('efel_go_live2',{p_match:k==='f'?null:n,p_friendly:k==='f'?n:null,p_which:which}),'🔴 Είσαι live· οι υπόλοιποι το βλέπουν στον αγώνα')},
+    await w(()=>k==='c'?rpc('efel_go_live_cup',{p_leg:n,p_which:which}):rpc('efel_go_live2',{p_match:k==='f'?null:n,p_friendly:k==='f'?n:null,p_which:which}),'🔴 Είσαι live· οι υπόλοιποι το βλέπουν στον αγώνα')},
   watch(v){const [k,id,c]=String(v).split('|'),x=liveOf(k,id).find(y=>String(y.club_id)===String(c));if(!x)return;const e=liveEmbed(x.url);
     openM(`<div class="box live-view"><div class="bh">🔴 Live · ${esc(tname(sid(x.club_id)))}<small>από ${esc(fmtDT(x.started_at))}</small></div>${e?`<div class="live-frame"><iframe src="${esc(e)}" allow="autoplay; fullscreen" allowfullscreen title="Live μετάδοση"></iframe></div>`:'<p class="small muted">Αυτό το κανάλι δεν παίζει μέσα στην εφαρμογή.</p>'}<div class="row" style="justify-content:flex-end"><a class="btnlike" href="${esc(x.url)}" target="_blank" rel="noopener">Άνοιγμα στο κανάλι</a><button class="ghost" data-act="closeM">Κλείσιμο</button></div></div>`)},
   accept(id){const of=S.offers.find(o=>o.id===id);if(!of)return;const mt=myTeam();if(of.from===mt.id){const f=S.fin||{};
@@ -2298,11 +2298,12 @@ S.mscor=[];S.top=[];S.awards=[];S.legends=[];S.lives=[];S.form=[];
 /* efel-prod323 (Billy 14/12): ίδιος αγώνας με δύο μεταδόσεις = μία καταχώριση· μπροστά το YouTube */
 const isYT=u=>/(^|\.)(youtube\.com|youtu\.be)$/i.test((()=>{try{return new URL(u).hostname}catch{return ''}})());
 function livePrimary(L){return [...L].sort((a,b)=>(isYT(b.video_url||'')-isYT(a.video_url||''))||(isYT(b.url)-isYT(a.url))||(!!b.video_url-!!a.video_url)||Date.parse(a.started_at)-Date.parse(b.started_at))[0]||null}
-function liveGroups(){const G=new Map();for(const x of S.lives||[]){const k=x.friendly_id!=null?'f'+x.friendly_id:x.match_id!=null?'m'+x.match_id:'x'+x.id;if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
+/* efel-prod368 (Billy 30/12): live και στο Κύπελλο. Είδη μετάδοσης: m = πρωτάθλημα, f = φιλικό, c = αγώνας Κυπέλλου (live_streams.cup_leg_id, βάση 125) */
+function liveGroups(){const G=new Map();for(const x of S.lives||[]){const k=x.cup_leg_id!=null?'c'+x.cup_leg_id:x.friendly_id!=null?'f'+x.friendly_id:x.match_id!=null?'m'+x.match_id:'x'+x.id;if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
   return [...G.values()].map(L=>({x:livePrimary(L),L})).sort((a,b)=>Math.max(...b.L.map(y=>Date.parse(y.started_at)))-Math.max(...a.L.map(y=>Date.parse(y.started_at))))}
 const liveCh=u=>{try{const y=new URL(u);return y.hostname.replace(/^www\.|^m\./,'')+y.pathname.replace(/\/$/,'')}catch{return ''}};
 const liveSrc=u=>isYT(u)?'YouTube':/twitch\.tv/i.test(u)?'Twitch':/kick\.com/i.test(u)?'Kick':'Κανάλι';
-function liveOf(kind,id){return (S.lives||[]).filter(x=>String(kind==='f'?x.friendly_id:x.match_id)===String(id).replace(/^s/,''))}
+function liveOf(kind,id){return (S.lives||[]).filter(x=>String(kind==='c'?x.cup_leg_id:kind==='f'?x.friendly_id:x.match_id)===String(id).replace(/^s/,''))}
 function liveEmbed(url){try{const u=new URL(url),h=u.hostname.replace(/^www\.|^m\./,''),parts=u.pathname.split('/').filter(Boolean),host=location.hostname||'localhost';
   if(h==='twitch.tv'&&parts[0])return `https://player.twitch.tv/?channel=${encodeURIComponent(parts[0])}&parent=${encodeURIComponent(host)}&autoplay=true`;
   if(h==='kick.com'&&parts[0])return `https://player.kick.com/${encodeURIComponent(parts[0])}`;
@@ -2477,7 +2478,7 @@ function newsCard(){const hum=id=>id&&team(id)&&!team(id).is_auto,
 /* prod100: λειτουργία θεατή — όποιος δεν έχει σύλλογο βλέπει τη λίγκα, δεν παίρνει μέρος, ως να εγκριθεί το αίτημά του */
 /* prod122: Πρωτάθλημα → Ομάδα από τον κατάλογο σημάτων (assets/crests/clubs.json) */
 let CLUBCAT=null;
-async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod367')}catch(e){CLUBCAT=[]}return CLUBCAT}
+async function loadClubCat(){if(CLUBCAT)return CLUBCAT;try{CLUBCAT=await fetchJson('assets/crests/clubs.json?v=efel-prod368')}catch(e){CLUBCAT=[]}return CLUBCAT}
 const catAbbr=n=>{const w=String(n).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['FC','CF','AC','SC','SV','SS','AFC','SSC','US','RC','CD','UD','RCD','VFL','VFB','TSG','FK','NFC'].includes(x));
   return (w.length>=3?w.map(x=>x[0]).join('').slice(0,3):(w.sort((a,b)=>b.length-a.length)[0]||'CLB').slice(0,3))||'CLB'};
 const catPick=c=>({slug:c.slug,name:c.name,abbr:/^[A-Z0-9]{2,4}$/.test(c.abbr||'')?c.abbr:catAbbr(c.name),color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#888888',crest:c.file});
@@ -4221,7 +4222,7 @@ const PERS={limit:30,
     return {text:`<div class="ast-letter memo"><b>Ο Μάκης επέστρεψε</b><br>Νέα μέρα, νέο όριο. Ο Στελάκης γύρισε στα χαρτιά του.</div>${esc(PERS.pick(['Ξεκουράστηκα. Τι θέλεις πάλι;','Γύρισα. Ελπίζω ο μικρός να μη σου τα έκανε μαντάρα.','Ήρθα. Μην αρχίσεις πάλι τα πολλά, ε;']))}<br><small class="muted">— ${esc(PERS.aname())}</small>`,btns:[],system:1}},
   internFail(){return {text:esc(PERS.pick(['Φίλε, για σήμερα έφτασα κι εγώ το όριό μου. Τα απλά τα κάνω άνετα, π.χ. «επόμενος αγώνας». Αύριο γυρνάει ο Μάκης.','Τέλος οι δύσκολες για σήμερα, φίλε. Ρώτα με κάτι σαν «πόσα χρήματα έχω;» και σε καλύπτω. Αύριο ο Μάκης.'])),btns:[]}}};
 function stkShow(){if($('#stkOv'))return;const d=document.createElement('div');d.id='stkOv';d.className='stk-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','stk_t');
-  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod367" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
+  d.innerHTML=`<div class="stk-card"><img src="assets/ui/stelakis-takeover.webp?v=efel-prod368" width="1000" height="316" alt="Ο Μάκης αποχωρεί προσωρινά. Αναλαμβάνει ο Στελάκης ο Πρακτικάριος!"><div class="stk-box"><h3 id="stk_t"><span aria-hidden="true">⚠️</span> Υπερβολική χρήση του Έξυπνου Βοηθού</h3><p>Έχεις φτάσει το όριο χρήσης του Μάκη για σήμερα. Στη θέση του έρχεται ο Στελάκης ο Πρακτικάριος, ο εναλλακτικός βοηθός του EFEL.</p></div><button type="button" class="pbtn stk-ok" data-act="stkOk">OK</button></div>`;
   document.body.appendChild(d);d.querySelector('.stk-ok').focus()}
 const FACE={
   mitsos(m){const brow=m==='angry'?'M27 34l12 4M73 34l-12 4':m==='bored'?'M27 37h12M61 37h12':'M27 35q6-4 12 0M61 35q6-4 12 0';
@@ -4236,7 +4237,7 @@ const FACE={
 function astPersonaHead(){const w=PERS.who(),m=PERS.mood(),s=PERS.st();
   const line=w==='stelakis'?`${PERS.iname()} · αντικαθιστά τον Μάκη ως τα μεσάνυχτα`:`${PERS.aname()} · Βοηθός προπονητή`;
   const tip=w==='mitsos'?'Γράψε «σε λένε …» για άλλο όνομα':'';
-  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod367" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod367" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
+  return `<div class="hub-top ast-head ${w} ${m}"${tip?` title="${tip}"`:''}>${w==='stelakis'?`<img class="ast-face ast-photo" src="assets/ui/stelakis.webp?v=efel-prod368" width="64" height="64" alt="${esc(PERS.iname())}">`:`<img class="ast-face ast-photo" src="assets/ui/makis.webp?v=efel-prod368" width="64" height="64" alt="${esc(PERS.aname())}${m==='angry'?', αγανακτισμένος':m==='bored'?', βαριεστημένος':''}">`}<div><b>${esc(line.split(' · ')[0])}</b><small>${esc(line.split(' · ')[1])}</small></div>${S.owner?astAsHTML():''}</div>`}
 function astAsHTML(){const L=[...S.all].filter(t=>!t.is_auto).sort((a,b)=>(!!b.manager-!!a.manager)||a.name.localeCompare(b.name));
   return `<select id="astAs" class="ast-as" aria-label="Δοκιμή του βοηθού σαν σύλλογος" title="Δοκιμή σαν σύλλογος"><option value="">Ως διαχειριστής</option>${L.map(t=>`<option value="${esc(t.id)}" ${String(S.astAs)===String(t.id)?'selected':''}>${esc(t.name)}${t.manager?' · '+esc(S.names[t.manager]||'manager'):''}</option>`).join('')}</select>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='astAs'||!S.owner)return;await vaSet(e.target.value||null);
@@ -4478,7 +4479,7 @@ const LINE_ADJ={GK:'ασφαλή εστία',DEF:'ισχυρή άμυνα',MID:'
 const NAT_CODE={"Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az","Bangladesh":"bd","Belgium":"be","Benin":"bj","Bolivia":"bo","Bosnia and Herzegovina":"ba","Brazil":"br","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cabo Verde":"cv","Cameroon":"cm","Canada":"ca","Central African Rep.":"cf","Chile":"cl","China PR":"cn","Colombia":"co","Comoros":"km","Congo":"cg","Congo DR":"cd","Costa Rica":"cr","Croatia":"hr","Curaçao":"cw","Cyprus":"cy","Czechia":"cz","Côte d'Ivoire":"ci","Denmark":"dk","Dominican Republic":"do","Ecuador":"ec","Egypt":"eg","El Salvador":"sv","England":"gb-eng","Equatorial Guinea":"gq","Estonia":"ee","Faroe Islands":"fo","Finland":"fi","France":"fr","Gabon":"ga","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr","Guatemala":"gt","Guinea":"gn","Guinea-Bissau":"gw","Guyana":"gy","Haiti":"ht","Honduras":"hn","Hong Kong, China":"hk","Hungary":"hu","IR Iran":"ir","Iceland":"is","India":"in","Indonesia":"id","Iraq":"iq","Israel":"il","Italy":"it","Jamaica":"jm","Japan":"jp","Jordan":"jo","Kenya":"ke","Korea Republic":"kr","Korea DPR":"kp","Kosovo":"xk","Latvia":"lv","Liberia":"lr","Lithuania":"lt","Luxembourg":"lu","Madagascar":"mg","Malaysia":"my","Mali":"ml","Malta":"mt","Mauritania":"mr","Mexico":"mx","Moldova":"md","Montenegro":"me","Morocco":"ma","Mozambique":"mz","Netherlands":"nl","New Zealand":"nz","Niger":"ne","Nigeria":"ng","North Macedonia":"mk","Northern Ireland":"gb-nir","Norway":"no","Palestine":"ps","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa","Republic of Ireland":"ie","Romania":"ro","Russia":"ru","Saint Lucia":"lc","Saudi Arabia":"sa","Scotland":"gb-sct","Senegal":"sn","Serbia":"rs","Sierra Leone":"sl","Slovakia":"sk","Slovenia":"si","South Africa":"za","Spain":"es","St Kitts and Nevis":"kn","Suriname":"sr","Sweden":"se","Switzerland":"ch","Syria":"sy","Tanzania":"tz","Thailand":"th","The Gambia":"gm","Togo":"tg","Trinidad and Tobago":"tt","Tunisia":"tn","Turkmenistan":"tm","Türkiye":"tr","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United States":"us","Uruguay":"uy","Uzbekistan":"uz","Venezuela":"ve","Vietnam":"vn","Wales":"gb-wls","Zambia":"zm","Zimbabwe":"zw"};
 function natFlagImg(n,cls){const c=n&&NAT_CODE[n];return c?`<img class="${cls}" src="assets/flags/${c}.webp" alt="${esc(n)}" title="${esc(n)}" loading="lazy" decoding="async">`:''}
 function natFlag(pid){const n=loadPX()[pid]?.n;const f=natFlagImg(n,'');return f?`<span class="e5d-flag">${f}</span>`:''}
-let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod367').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
+let PX=null;function loadPX(){if(!PX){PX={};fetchJson('assets/player-extra.json?v=efel-prod368').then(d=>{PX=d||{};PXN=PXS=null;if(Object.keys(PX).length&&(location.hash.startsWith('#market')||document.querySelector('.nc-fd')))render(true)}).catch(()=>{})}return PX}
 let PXN=null,PXS=null;
 /* efel-prod257 (Billy 8/12): εθνικότητα και skills στην κάρτα παίκτη, από το player-extra.json (pesdb). Χωρίς δεδομένα δεν εμφανίζεται τίποτα. */
 function pxNatRow(pid){const x=loadPX()[pid];return x&&x.n?`<div>Εθνικότητα<b class="nat-b">${natFlagImg(x.n,'nat-flag')}${esc(x.n)}</b></div>`:''}
@@ -4647,8 +4648,8 @@ function fameCupHTML(){const W=(S.cupAll||[]).filter(t=>t.round===3&&t.status===
 {const base=vFame;vFame=function(){const h=base.apply(this,arguments),x=fameCupHTML();if(!x)return h;const at='<section class="card fame-sec"><h2>⚽ Χρυσές Μπάλες</h2>';return h.includes(at)?h.replace(at,x+at):h+x}}
 /* efel-prod286 (Billy 10/12): η γραμμή «Παίζεται τώρα» πατιέται και ανοίγει παράθυρο με τον αγώνα: μετάδοση αν υπάρχει,
    οι δύο ομάδες με τους managers και την ενδεκάδα τους, «Έλεγχος ομάδας» και καρτέλα αγώνα. */
-Object.assign(A,{liveNow(v){const [raw,pick]=String(v).split('|'),fr=raw[0]==='f',id=fr?raw.slice(1):raw,m=fr?(S.friendlies||[]).find(x=>String(x.id)===id):S.allMatches.find(x=>String(x.id)===id);if(!m)return;
-  const L=liveOf(fr?'f':'m',m.id),x=L.find(y=>String(y.club_id)===String(pick))||livePrimary(L),e=x?liveEmbed(x.url):null;
+Object.assign(A,{liveNow(v){const [raw,pick]=String(v).split('|'),fr=raw[0]==='f',cu=raw[0]==='c',id=fr||cu?raw.slice(1):raw,m=cu?cupLegById(id):fr?(S.friendlies||[]).find(x=>String(x.id)===id):S.allMatches.find(x=>String(x.id)===id);if(!m)return;
+  const L=liveOf(cu?'c':fr?'f':'m',m.id),x=L.find(y=>String(y.club_id)===String(pick))||livePrimary(L),e=x?liveEmbed(x.url):null;
   const side=cid=>{const t=team(cid);if(!t)return '';const G=getLU(t),xi=G.xi.filter(Boolean).map(pl).sort((a,b)=>ZORD(b.pos)-ZORD(a.pos)||b.ovr-a.ovr),mg=t.manager?(S.names?.[t.manager]||''):'';
     return `<div class="ln-team"><div class="ln-th">${crest(t,40)}<div><b>${tlink(cid)}</b><small>${mg?esc(mg)+' · ':''}${esc(G.f)}${xi.length?' · Μ.Ο. '+xiAvg(t):''}</small></div></div>
      ${xi.length?`<ol class="ln-xi">${xi.map(p=>`<li><span class="ln-pos">${esc(p.pos)}</span><button class="lnk" data-act="pinfo" data-id="${esc(p.id)}">${esc(p.name)}</button><b>${p.ovr}</b></li>`).join('')}</ol>`:'<p class="small muted">Δεν έχει δηλωμένη ενδεκάδα.</p>'}
@@ -4656,17 +4657,17 @@ Object.assign(A,{liveNow(v){const [raw,pick]=String(v).split('|'),fr=raw[0]==='f
   const stream=x?`${e?`<div class="live-frame"><iframe src="${esc(e)}" allow="autoplay; fullscreen" allowfullscreen title="Live μετάδοση"></iframe></div>`:'<p class="small muted">Αυτό το κανάλι δεν παίζει μέσα στην εφαρμογή. Άνοιξέ το με το κουμπί.</p>'}
      <div class="row ln-src">${L.length>1?L.map(y=>`<button class="${y===x?'':'ghost '}sm" data-act="liveNow" data-id="${esc(raw+'|'+y.club_id)}">Μετάδοση · ${esc(tname(sid(y.club_id)))}</button>`).join(''):`<small class="muted">Μετάδοση από ${esc(tname(sid(x.club_id)))}</small>`}${httpsURL(x.url)?`<a class="btnlike sm" href="${esc(httpsURL(x.url))}" target="_blank" rel="noopener">Άνοιγμα στο κανάλι</a>`:''}</div>`
     :'<p class="small muted ln-none">Δεν υπάρχει live μετάδοση για αυτόν τον αγώνα.</p>';
-  openM(`<div class="box live-view live-now"><div class="bh">${m.status==='final'?`Τελικό ${fr?m.hg+'-'+m.ag:m.hs+'-'+m.as}`:['open','scheduled'].includes(m.status)&&L.some(y=>Date.now()-Date.parse(y.started_at)<30*6e4)?'🔴 Παίζεται τώρα':'Αγώνας'}<small>${fr?'Φιλικό':esc(leagueName(m.league_id))+' · '+m.md+'η αγωνιστική'}</small></div>
+  openM(`<div class="box live-view live-now"><div class="bh">${m.status==='final'?`Τελικό ${fr||cu?m.hg+'-'+m.ag:m.hs+'-'+m.as}`:['open','scheduled'].includes(m.status)&&L.some(y=>Date.now()-Date.parse(y.started_at)<30*6e4)?'🔴 Παίζεται τώρα':'Αγώνας'}<small>${fr?'Φιλικό':cu?'Κύπελλο EFEL · '+esc(cupLegLabel(m)):esc(leagueName(m.league_id))+' · '+m.md+'η αγωνιστική'}</small></div>
    ${stream}<div class="ln-teams">${side(m.home)}<div class="ln-vs">VS</div>${side(m.away)}</div>
-   <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="liveLog">Όλες οι μεταδόσεις</button>${fr?'':`<button class="ghost" data-act="mcard" data-id="${esc(m.id)}">Καρτέλα αγώνα</button>`}<button data-act="closeM">Κλείσιμο</button></div></div>`)},
+   <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="liveLog">Όλες οι μεταδόσεις</button>${fr||cu?'':`<button class="ghost" data-act="mcard" data-id="${esc(m.id)}">Καρτέλα αγώνα</button>`}<button data-act="closeM">Κλείσιμο</button></div></div>`)},
  /* efel-prod286 (Billy 10/12): ιστορικό μεταδόσεων με σύνδεσμο. Μία γραμμή ανά μετάδοση, οι πιο πρόσφατες πρώτα. */
- liveLog(){const mt=myTeam(),rows=liveGroups().map(({x,L})=>{const fr=x.friendly_id!=null,g=fr?(S.friendlies||[]).find(f=>String(f.id)===String(x.friendly_id)):S.allMatches.find(m=>String(m.id)===String(x.match_id));
+ liveLog(){const mt=myTeam(),rows=liveGroups().map(({x,L})=>{const cu=x.cup_leg_id!=null,fr=x.friendly_id!=null||cu,g=cu?cupLegById(x.cup_leg_id):fr?(S.friendlies||[]).find(f=>String(f.id)===String(x.friendly_id)):S.allMatches.find(m=>String(m.id)===String(x.match_id));
     const h=g?team(g.home):null,a=g?team(g.away):null,sc=g&&g.status==='final'?(fr?`${g.hg}-${g.ag}`:`${g.hs}-${g.as}`):'',now=g&&['open','scheduled'].includes(g.status)&&Date.now()-Date.parse(x.started_at)<30*6e4,u=httpsURL(x.url),vx=[x,...L].find(y=>isYT(y.video_url||''))||[x,...L].find(y=>y.video_url),v=httpsURL(vx?.video_url||''),me=mt&&L.find(y=>String(y.club_id)===String(mt.id)),ed=me||(S.owner?vx||x:null),ch=liveCh(x.url),oth=L.filter(y=>y!==x);
     const tm=(t)=>`<span class="lv-tm">${crest(t,36)}<i>${esc(t.name)}</i></span>`,when=`${esc(fmtD(new Date(x.started_at)))} · ${esc(new Date(x.started_at).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}))}`;
-    return `<div class="lv-row lv2"><${g?`button type="button" data-act="${fr?'liveNow':'mcard'}" data-id="${esc(fr?'f'+g.id:g.id)}" title="${fr?'Άνοιγμα φιλικού':'Καρτέλα αγώνα'}"`:'div'} class="lv-what">
-      <span class="lv-top"><span class="lv-tag ${fr?'fr':'lg'}">${fr?'ΦΙΛΙΚΟ':g?`ΠΡΩΤΑΘΛΗΜΑ · ${g.md}η`:'ΑΓΩΝΑΣ'}</span>${now?'<span class="lv-now">🔴 τώρα</span>':''}<span class="lv-date">${when}</span></span>
+    return `<div class="lv-row lv2"><${g?`button type="button" data-act="${fr?'liveNow':'mcard'}" data-id="${esc(cu?'c'+g.id:fr?'f'+g.id:g.id)}" title="${cu?'Άνοιγμα αγώνα Κυπέλλου':fr?'Άνοιγμα φιλικού':'Καρτέλα αγώνα'}"`:'div'} class="lv-what">
+      <span class="lv-top"><span class="lv-tag ${cu?'cu':fr?'fr':'lg'}">${cu?'ΚΥΠΕΛΛΟ':fr?'ΦΙΛΙΚΟ':g?`ΠΡΩΤΑΘΛΗΜΑ · ${g.md}η`:'ΑΓΩΝΑΣ'}</span>${now?'<span class="lv-now">🔴 τώρα</span>':''}<span class="lv-date">${when}</span></span>
       ${h&&a?`<span class="lv-match">${tm(h)}<b class="lv-score${sc?'':' none'}">${sc?esc(sc):'–'}</b>${tm(a)}</span>`:'<b>Αγώνας που δεν υπάρχει πια</b>'}
-      <small>${g&&!fr?esc(leagueName(g.league_id))+' · ':''}μετάδοση από ${[x,...oth].map(y=>esc(tname(sid(y.club_id)))).join(' και ')}</small>${ch?`<small class="lv-ch">${esc(ch)}</small>`:''}</${g?'button':'div'}>
+      <small>${g&&cu?esc(cupLegLabel(g))+' · ':g&&!fr?esc(leagueName(g.league_id))+' · ':''}μετάδοση από ${[x,...oth].map(y=>esc(tname(sid(y.club_id)))).join(' και ')}</small>${ch?`<small class="lv-ch">${esc(ch)}</small>`:''}</${g?'button':'div'}>
      <div class="lv-act">${v?`<a class="btnlike sm" href="${esc(v)}" target="_blank" rel="noopener"><span class="lv-ic">▶</span><span>Ολόκληρος<br>ο αγώνας</span></a>`:''}${u?`<a class="${v?'btnlike ghost':'btnlike'} sm" href="${esc(u)}" target="_blank" rel="noopener">Κανάλι</a>`:''}${oth.map(y=>httpsURL(y.url)?`<a class="lv-alt" href="${esc(httpsURL(y.url))}" target="_blank" rel="noopener" title="${esc(liveCh(y.url))}">και στο ${liveSrc(y.url)}</a>`:'').join('')}${ed&&ed.id!=null?`<button class="lnk sm" data-act="liveVideo" data-id="${esc(ed.id)}">${ed.video_url?'Αλλαγή link':'+ Link αγώνα'}</button>`:''}</div></div>`}).join('');
   openM(`<div class="box live-log"><div class="bh">📺 Μεταδόσεις<small>${liveGroups().length} συνολικά</small></div>
    <p class="small muted">Πάτα πάνω στον αγώνα για να ανοίξει η καρτέλα του. «Κανάλι» ανοίγει το κανάλι του manager. Αν έχει βάλει και link για το συγκεκριμένο βίντεο, φαίνεται το «▶ Ολόκληρος ο αγώνας». Το link το βάζει όποιος έκανε τη μετάδοση, όποτε θέλει.</p>
@@ -4708,8 +4709,9 @@ function liveNowItems(){const now=Date.now(),fresh=(k,id)=>liveOf(k,id).some(x=>
     at=t=>t&&now>Date.parse(t)-5*6e4&&now<Date.parse(t)+30*6e4;
   const M=S.allMatches.filter(m=>m.status==='open'&&(fresh('m',m.id)||at(m.tagreed))).map(m=>({id:String(m.id),fr:false,on:fresh('m',m.id),c:[String(m.home),String(m.away)],t:Math.max(Date.parse(m.tagreed)||0,...liveOf('m',m.id).map(x=>Date.parse(x.started_at))),h:nm(m.home),a:nm(m.away),sub:`${leagueName(m.league_id)} · ${m.md}η αγωνιστική`}));
   const F=(S.friendlies||[]).filter(f=>['scheduled','reported','disputed'].includes(f.status)&&fresh('f',f.id)).map(f=>({id:'f'+f.id,fr:true,on:true,c:[String(f.home),String(f.away)],t:Math.max(0,...liveOf('f',f.id).map(x=>Date.parse(x.started_at))),h:nm(f.home),a:nm(f.away),sub:'Φιλικό'}));
+  const C=(S.cup?.length?cupLegsCur():[]).filter(l=>['open','reported','disputed'].includes(l.status)&&fresh('c',l.id)).map(l=>({id:'c'+l.id,fr:true,cup:true,on:true,c:[String(l.home),String(l.away)],t:Math.max(0,...liveOf('c',l.id).map(x=>Date.parse(x.started_at))),h:nm(l.home),a:nm(l.away),sub:`Κύπελλο · ${cupLegLabel(l)}`}));
   /* ένας σύλλογος δεν παίζει δύο αγώνες μαζί: κρατάμε τον αγώνα με μετάδοση, αλλιώς αυτόν που ξεκίνησε πιο πρόσφατα (Billy 11/12 00:08) */
-  const busy=new Set();return M.concat(F).sort((x,y)=>y.on-x.on||y.t-x.t).filter(x=>{if(x.c.some(c=>busy.has(c)))return false;x.c.forEach(c=>busy.add(c));return true})}
+  const busy=new Set();return M.concat(F,C).sort((x,y)=>y.on-x.on||y.t-x.t).filter(x=>{if(x.c.some(c=>busy.has(c)))return false;x.c.forEach(c=>busy.add(c));return true})}
 Object.assign(A,{liveList(){const L=liveNowItems();
   openM(`<div class="box live-list"><div class="bh">Παίζονται τώρα<small>${L.length} ${L.length===1?'αγώνας':'αγώνες'}</small></div>
    ${L.map(x=>`<button type="button" class="ll-row${x.on?' on':''}" data-act="liveNow" data-id="${esc(x.id)}"><span class="ll-b">${x.on?'🔴 LIVE':'Σε εξέλιξη'}</span><span class="ll-t"><b>${esc(x.h)} – ${esc(x.a)}</b><small>${esc(x.sub)}</small></span><span class="ll-go">›</span></button>`).join('')||'<p class="small muted">Δεν παίζεται κάτι αυτή τη στιγμή.</p>'}
@@ -5013,6 +5015,7 @@ function cupLegRow(l,t,mt){const id=mt?.id,mine=id&&(l.home===id||l.away===id),d
     if(l.status==='reported')act+=`<button class="ghost" data-act="cupConfirm" data-id="${l.id}">Επικύρωση (admin)</button>`;
     if(['open','reported','disputed'].includes(l.status))act+=`<button class="ghost" data-act="cupAdmin" data-id="${l.id}">Ορισμός σκορ (admin)</button>`;
     if(l.status==='final')act+=`<button class="ghost" data-act="cupReopen" data-id="${l.id}">Άνοιγμα ξανά (admin)</button>`}
+  act+=liveBox('c',l.id,l.status==='final',mine);
   if(l.proof_url&&httpsURL(l.proof_url))act+=`<a class="small" href="${esc(httpsURL(l.proof_url))}" target="_blank" rel="noopener">📷</a>`;
   const lab={open:'Προς διεξαγωγή',reported:'Σκορ προς επιβεβαίωση',disputed:'Διαφωνία',final:l.by_admin?'Απόφαση διοργάνωσης':'Ολοκληρώθηκε'}[l.status];
   return `<div class="match fr cup-tie${l.status==='final'?' done':''}"><div class="h">${cupSide(l.home,true)}</div><div class="score">${sc}</div><div class="a">${cupSide(l.away,false)}</div><div class="mact"><span class="tag">${lab}</span>${through}${act}</div></div>`}
@@ -5283,7 +5286,7 @@ Object.assign(A,{async offerUndo(id){await w(()=>rpc('efel_offer_undo',{p_offer:
 const DEEP_RE=/^(n|fr|md|offer|p|live|hl):(.+)$/,DEEP_PAGE={fr:'#matches',md:'#matches',live:'#matches',offer:'#transfers',hl:'#home'};
 function noteDeep(n){const u=String(n?.url||''),r=String(n?.ref||''),t=`${n?.title||''} ${n?.body||''}`,mt=myTeam();let m;
   if(/^#(fr|md|offer|p|live|hl):/.test(u))return u;
-  if((m=r.match(/^live:([fm]\d+)/)))return '#live:'+m[1];
+  if((m=r.match(/^live:([fmc]\d+)/)))return '#live:'+m[1];
   if((m=r.match(/^hl:(\d+)/)))return '#hl:'+m[1];
   const nm=id=>(team(id)?.name||'').trim(),has=id=>{const x=nm(id);return x&&t.includes(x)},ts=x=>Date.parse(x.updated_at||x.created_at||0)||0;
   if(mt&&(n.kind==='friendly'||(n.kind==='live'||/live/i.test(n.title||''))&&/φιλικ/i.test(t))){
@@ -5298,25 +5301,34 @@ function noteDeep(n){const u=String(n?.url||''),r=String(n?.ref||''),t=`${n?.tit
     if(o)return '#offer:'+o.id}
   return u.startsWith('#')?u:'#home'}
 /* ανοίγοντας από push με κλειστή εφαρμογή, τα φιλικά/προτάσεις μπορεί να φορτώνουν ακόμα: περιμένουμε λίγο (ως ~5″) */
-async function deepWait(k,v){const ok=()=>k==='fr'||k==='live'&&v[0]==='f'?(S.friendlies||[]).some(f=>String(f.id)===String(v).replace(/^f/,'')):k==='md'||k==='live'?S.allMatches.some(x=>String(x.id)===String(v).replace(/^m/,'')):k==='offer'?(S.offers||[]).some(o=>String(o.id)===String(v)):k==='hl'?(S.hls||[]).some(h=>String(h.id)===String(v)):true;
+async function deepWait(k,v){const ok=()=>k==='fr'||k==='live'&&v[0]==='f'?(S.friendlies||[]).some(f=>String(f.id)===String(v).replace(/^f/,'')):k==='live'&&v[0]==='c'?!!cupLegById(v.slice(1)):k==='md'||k==='live'?S.allMatches.some(x=>String(x.id)===String(v).replace(/^m/,'')):k==='offer'?(S.offers||[]).some(o=>String(o.id)===String(v)):k==='hl'?(S.hls||[]).some(h=>String(h.id)===String(v)):true;
   /* efel-prod363: η πρόσκληση μόλις στάλθηκε και δεν έχει φορτωθεί ακόμα (Billy 20/12, φιλικό 68): ξαναφορτώνουμε πριν την ψάξουμε */
   if(!ok()){try{await loadAll()}catch(e){}}
   for(let i=0;i<15&&!ok();i++)await new Promise(r=>setTimeout(r,400))}
 async function deepOpen(k,v){try{if(k!=='n'&&k!=='p')await deepWait(k,v);
   if(k==='n'){let n=(S.notes||[]).find(x=>String(x.id)===String(v));
     if(!n||n.ref===undefined){try{const {data}=await sb.from('notifications').select('id,kind,title,body,url,ref,created_at,read_at').eq('id',+v).maybeSingle();if(data)n=data}catch(e){}}
+    if(n&&/^popup:/.test(n.ref||''))return notePopup(n);
     if(!n)return;if(!n.read_at){rpc('efel_notifications_read',{p_id:n.id}).then(()=>{n.read_at=new Date().toISOString();S.notes=(S.notes||[]).map(x=>x.id===n.id?{...x,read_at:n.read_at}:x);updateBell()}).catch(()=>{})}
     for(let i=0;i<12&&(n.kind==='friendly'||n.kind==='live')&&!Array.isArray(S.friendlies);i++)await new Promise(r=>setTimeout(r,400));const to=noteDeep(n);return goHash(to.startsWith('#n:')?'#home':to)}
   if(k==='fr')return A.frGo(v);
   if(k==='md'){const m=S.allMatches.find(x=>String(x.id)===String(v));return m?A.gomd(m.id):goHash('#matches')}
   if(k==='offer'){const o=(S.offers||[]).find(x=>String(x.id)===String(v));return A.goOffer(o?o.id:'turn')}
   if(k==='p')return A.pinfo(v);
-  if(k==='live'){S.mtab=v[0]==='f'?'friendly':'league';return A.liveNow(v)}
+  if(k==='live'){S.mtab=v[0]==='c'?'cup':v[0]==='f'?'friendly':'league';return A.liveNow(String(v).replace(/^m/,''))}
   if(k==='hl')return A.hlPlay(v)}catch(e){console.warn('deep link',e)}}
 {const base=render;render=function(){const m=route().match(DEEP_RE);
-  if(m&&S.loaded&&S.me){const [,k,v]=m;try{history.replaceState(history.state,'',DEEP_PAGE[k]||'#home')}catch(e){}if(k==='fr'||k==='live')S.mtab='friendly';
+  if(m&&S.loaded&&S.me){const [,k,v]=m;try{history.replaceState(history.state,'',DEEP_PAGE[k]||'#home')}catch(e){}if(k==='live')S.mtab=v[0]==='c'?'cup':v[0]==='m'?'league':'friendly';else if(k==='fr')S.mtab='friendly';
     const out=base.apply(this,arguments);setTimeout(()=>deepOpen(k,v),0);return out}
   return base.apply(this,arguments)}}
+/* efel-prod368 (Billy 30/12: «στείλε του παραθυράκι»): προσωπικό μήνυμα της διοργάνωσης σε παράθυρο. Είναι ειδοποίηση με ref «popup:…»·
+   ανοίγει μία φορά, μόλις μπει ο manager, και μένει στο καμπανάκι. */
+const POPUPS=new Set();
+function notePopup(n){if(!n||POPUPS.has(n.id))return;POPUPS.add(n.id);
+  openM(`<div class="box pita note-pop"><div class="np-ic" aria-hidden="true">🎄</div><div class="pita-k">Από τη διοργάνωση</div><h2>${esc(n.title)}</h2><p>${esc(n.body||'')}</p><button class="pita-go" data-act="closeM">Κλείσιμο</button></div>`);
+  if(!n.read_at)rpc('efel_notifications_read',{p_id:n.id}).then(()=>{const t=new Date().toISOString();S.notes=(S.notes||[]).map(x=>x.id===n.id?{...x,read_at:t}:x);updateBell()}).catch(()=>{})}
+function popupCheck(){if(!S.loaded||!S.me||!$('#ov').hidden)return;const n=(S.notes||[]).find(x=>!x.read_at&&/^popup:/.test(x.ref||'')&&!POPUPS.has(x.id));if(n)notePopup(n)}
+{const base=render;render=function(){const out=base.apply(this,arguments);setTimeout(popupCheck,600);return out}}
 /* από το push: ο service worker στέλνει τον σύνδεσμο στην ανοιχτή εφαρμογή (χωρίς να την ξαναφορτώσει) */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='efel-open'||typeof d.hash!=='string'||!/^#[\w:.-]+$/.test(d.hash))return;
   try{e.ports?.[0]?.postMessage('ok')}catch(x){}closeM();goHash(d.hash)});
