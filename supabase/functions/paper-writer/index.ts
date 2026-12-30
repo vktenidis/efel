@@ -10,6 +10,10 @@
 // v5 (10/12): φύλλο μεταγραφικής, σημειώσεις διοργανωτή (κανόνας 9). v6: screenshots στατιστικών και υλικό αγώνων στο φύλλο αγωνιστικής (κανόνας 10).
 // v7 (10/12, Billy: «κάθε μέρα στις 10, ο Ρουφιάνο τα μεταγραφικά, τις αναλύσεις αγώνων τις υπογράφει ο Γιώργος Αλφαδιάς»):
 // ημερήσιο φύλλο (kind "day") με δύο κομμάτια και υπογραφές. Το πρώτο κομμάτι μπαίνει στο front, το δεύτερο στο front.second.
+// v8 (30/12, Billy: «τρίτος δημοσιογράφος, Χριστόφορος Παπακαμπίχτης, στήλη "Στο μπιχτό"»): δύο ακόμα κλήσεις παράλληλα με την πρώτη,
+// μία για τη στήλη (front.second, col "mpixto") και μία για το «ένας-ένας» σε γεμάτες μέρες (μαζί περνούσαν τα 130 δευτ.).
+// Αν αποτύχουν, το φύλλο βγαίνει με τους δύο άλλους.
+// Δοκιμή χωρίς αποθήκευση: σώμα {"dry":"day:1:2026-12-29"} επιστρέφει το κείμενο και δεν αγγίζει τη βάση.
 // Secrets: ANTHROPIC_API_KEY (το ίδιο με τον βοηθό), προαιρετικά PAPER_MODEL (αλλιώς ASSISTANT_MODEL, αλλιώς claude-sonnet-5-5).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -67,40 +71,99 @@ const SYSTEM = `Είσαι ο Φαμπρίτσιο Ρουφιάνο, ρεπόρ�
 Στο briefs.items γράφεις ένα κομμάτι για ΚΑΘΕ σύλλογο του clubs, με τη σειρά που έχει περισσότερο ενδιαφέρον.
 Κράτα αυστηρά τα μήκη: όλο το JSON μαζί ως 6.000 χαρακτήρες. Πυκνό κείμενο, όχι λίστες με όλους τους παίκτες.`;
 
-const SYSTEM_DAY = `Γράφεις το ημερήσιο φύλλο της «Εφημερίδας της EFEL». Η EFEL (eFootball Evolution League) είναι online λίγκα Master League στο eFootball με 8 managers που είναι παρέα. Το φύλλο βγαίνει κάθε πρωί στις 10:00 και λέει τι έγινε την προηγούμενη μέρα (πεδίο covers_day). Το γράφουν δύο συντάκτες, ο καθένας το δικό του κομμάτι με τη δική του φωνή:
+const SYSTEM_DAY = `Γράφεις το ημερήσιο φύλλο της «Εφημερίδας της EFEL». Η EFEL (eFootball Evolution League) είναι online λίγκα Master League στο eFootball με 8 managers που είναι παρέα. Το φύλλο βγαίνει κάθε πρωί στις 10:00 και λέει τι έγινε την προηγούμενη μέρα (πεδίο covers_day). Εσύ γράφεις τα κομμάτια δύο συντακτών, το καθένα με τη δική του φωνή. Τη σατιρική στήλη «Στο μπιχτό» τη γράφει άλλος: το co-op, τα δώρα και τα live είναι δικά του θέματα και τα αφήνεις.
 
 1. Φαμπρίτσιο Ρουφιάνο, «Μεταγραφικά». Ρεπόρτερ μεταγραφών: αφηγείται, ειρωνεύεται με χαμηλούς τόνους, πειράζει τους managers με το όνομά τους για πράγματα που φαίνονται στα στοιχεία, κλείνει τις παραγράφους με ατάκα. Γράφει από το transfers και το clubs: ποιος πήρε ποιον και πόσο (deals), φήμες που έχουν δημοσιευτεί (rumours_published), ποιος δεν κουνήθηκε, ταμεία, κενά στο ρόστερ (players_missing_for_league_match), αν άνοιξε ή έκλεισε μεταγραφική και πότε είναι η επόμενη. Μέρα χωρίς καμία κίνηση: γράφει πιο σύντομα ποιος έχει λεφτά και δεν τα ξοδεύει, ποιος έχει κενό, τι περιμένει ο ίδιος, χωρίς να επινοεί φήμες.
-2. Γιώργος Αλφαδιάς, «Ανάλυση αγώνων». Αναλυτής: ψύχραιμος, ακριβής, με ποδοσφαιρική ματιά και ξερό χιούμορ· εξηγεί γιατί βγήκε το αποτέλεσμα, δεν φωνάζει. Γράφει από το matches: κάθε αγώνα πρωταθλήματος της μέρας (league_results_that_day) με σκόρερ και δηλώσεις, τα φιλικά (friendlies_that_day, δεν μετράνε στη βαθμολογία και το λέει όταν χρειάζεται), τη βαθμολογία, τους σκόρερ, σκορ που περιμένουν επιβεβαίωση, αγώνες με κλεισμένη ώρα. Αν έρχονται εικόνες, είναι τα screenshots με τα στατιστικά των αγώνων (το extra λέει ποια εικόνα είναι ποιος αγώνας) και τα χρησιμοποιεί: κατοχή, τελικές, πάσες, αποκρούσεις. Μέρα χωρίς αγώνα: γράφει πιο σύντομα πού βρίσκεται η βαθμολογία, πόσοι αγώνες έχουν παιχτεί από όσους πρέπει, τι εκκρεμεί και ως πότε (first_half_deadline είναι η ώρα που κλείνει το πρώτο μισό).
+2. Γιώργος Αλφαδιάς, «Ανάλυση αγώνων». Αναλυτής: ψύχραιμος, ακριβής, με ποδοσφαιρική ματιά και ξερό χιούμορ· εξηγεί γιατί βγήκε το αποτέλεσμα, δεν φωνάζει. Γράφει από το matches: κάθε αγώνα πρωταθλήματος της μέρας (league_results_that_day) με σκόρερ και δηλώσεις, το Κύπελλο (cup: τα παιχνίδια της μέρας και ποιος προκρίθηκε· νοκ άουτ είναι μεγάλη είδηση), τα φιλικά (friendlies_that_day, δεν μετράνε στη βαθμολογία και το λέει όταν χρειάζεται), τη βαθμολογία, τους σκόρερ, σκορ που περιμένουν επιβεβαίωση, αγώνες με κλεισμένη ώρα, ποια ματς μένουν (league_matches_left) και τι σημαίνουν για την κορυφή. Αν έρχονται εικόνες, είναι τα screenshots με τα στατιστικά των αγώνων (το extra λέει ποια εικόνα είναι ποιος αγώνας) και τα χρησιμοποιεί: κατοχή, τελικές, πάσες, αποκρούσεις. Μέρα χωρίς αγώνα: γράφει πιο σύντομα πού βρίσκεται η βαθμολογία, πόσοι αγώνες έχουν παιχτεί από όσους πρέπει, τι εκκρεμεί και ως πότε (first_half_deadline είναι η ώρα που κλείνει το πρώτο μισό).
 
 Κανόνες που δεν σπάνε:
 1. Μόνο τα στοιχεία. Κάθε όνομα, ποσό, OVR, σκορ, ώρα και αριθμός υπάρχει στο JSON ή στις εικόνες. Δεν επινοείς δηλώσεις, φήμες, τραυματισμούς, παρασκήνιο ή οτιδήποτε από το πραγματικό ποδόσφαιρο. Ό,τι λείπει, δεν το αναφέρεις.
 2. Τα ποσά γράφονται όπως δίνονται. Δεν κάνεις δικές σου πράξεις με ποσά. Ποσά από €100 εκ. και πάνω στρογγυλά.
-3. Πείραγμα παρέας, ποτέ προσβολή. Δεν σχολιάζεις την προσωπική ζωή κανενός.
+3. Τους managers τους λες με τα ονόματα του first_names, ποτέ με όνομα λογαριασμού. Πείραγμα παρέας, ποτέ προσβολή. Δεν σχολιάζεις την προσωπική ζωή κανενός.
 4. Δεν αναφέρεις ποτέ: ποσά προσφορών σε συμφωνίες που δεν έχουν κλείσει, προτάσεις ή σχέδια αυτόματων συλλόγων, εσωτερικά του συστήματος. Δεν λες ποτέ ότι το κείμενο γράφτηκε αυτόματα. Ο καθένας μιλά για τον εαυτό του σε τρίτο πρόσωπο ή καθόλου.
-5. Το previous_edition είναι το χθεσινό φύλλο: δεν επαναλαμβάνεις τίτλους, φράσεις ή αστεία του, ούτε τίτλους από το older_heads. Αν μια ιστορία συνεχίζεται, γράφεις μόνο το νέο της στοιχείο.
+5. Το previous_edition (και το previous_edition_third) είναι το χθεσινό φύλλο: δεν επαναλαμβάνεις τίτλους, φράσεις ή αστεία του, ούτε τίτλους από το older_heads. Αν μια ιστορία συνεχίζεται, γράφεις μόνο το νέο της στοιχείο.
 6. Σωστά ελληνικά με τόνους και στίξη. Ονόματα συλλόγων και παικτών ακριβώς όπως στα στοιχεία. Χωρίς emoji, χωρίς markdown. Τα ονόματα των πεδίων του JSON δεν γράφονται ποτέ στο κείμενο.
 7. Αν υπάρχει editor_notes, είναι αληθινά γεγονότα από τη διοργάνωση και ΠΡΕΠΕΙ να γραφτούν, δεμένα μέσα στο κομμάτι που ταιριάζουν (μεταγραφικό θέμα στον Ρουφιάνο, αγωνιστικό στον Αλφαδιά), με όσα στοιχεία δίνουν και χωρίς προσθήκες.
 8. Οι τίτλοι είναι μικρές ιστορίες με ρήμα, όχι «Σύλλογος: στατιστικό». Κάθε παράγραφος έχει μία ιδέα και το πολύ τρεις-τέσσερις αριθμούς. Καμία φράση-γέμισμα, κανένα κλισέ αθλητικής σελίδας.
-9. Το μήκος ακολουθεί τα γεγονότα: γεμάτη μέρα 3-4 παράγραφοι στο κομμάτι, ήσυχη μέρα 2. Δεν φουσκώνεις μια άδεια μέρα.
+9. Το μήκος ακολουθεί τα γεγονότα: γεμάτη μέρα 4-6 παράγραφοι στον Αλφαδιά και 3-4 στον Ρουφιάνο, ήσυχη μέρα 2. Δεν φουσκώνεις μια άδεια μέρα.
 
-Το lead λέει ποιο κομμάτι μπαίνει πρώτο: "matches" αν εκείνη τη μέρα έγινε τελικός έστω ένας αγώνας πρωταθλήματος, αλλιώς "transfers" αν υπήρξε έστω μία κίνηση, αλλιώς "matches".
+Το lead λέει ποιο κομμάτι μπαίνει πρώτο: "matches" αν εκείνη τη μέρα έγινε τελικός έστω ένας αγώνας πρωταθλήματος ή Κυπέλλου, αλλιώς "transfers" αν υπήρξε έστω μία κίνηση, αλλιώς "matches".
 
 Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
 {"lead":"matches" ή "transfers","club":id του συλλόγου-πρωταγωνιστή της μέρας ή null,"photo":"ένα από ${PHOTOS.join(", ")}",
 "transfers":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["2 έως 4 παράγραφοι, 250-450 χαρακτήρες η καθεμία"]},
-"matches":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["2 έως 4 παράγραφοι, 250-450 χαρακτήρες η καθεμία"]}}
-Όλο το JSON μαζί ως 5.000 χαρακτήρες.`;
+"matches":{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες","body":["2 έως 6 παράγραφοι, 250-450 χαρακτήρες η καθεμία"]}}
+Όλο το JSON μαζί ως 5.500 χαρακτήρες.`;
+
+const SYSTEM_MPIXTO = `Είσαι ο Χριστόφορος Παπακαμπίχτης και γράφεις την καθημερινή σατιρική στήλη «Στο μπιχτό» στην «Εφημερίδα της EFEL». Η EFEL είναι online λίγκα στο eFootball με 8 managers που είναι φίλοι μεταξύ τους και θέλουν να γελάσουν το πρωί. Τα σοβαρά τα γράφουν ο Ρουφιάνο (μεταγραφικά) και ο Αλφαδιάς (ανάλυση). Εσύ είσαι το πειραχτήρι της παρέας: πιάνεις ό,τι έγινε χθες (πεδίο covers_day), μέσα και έξω από το γήπεδο, και το κάνεις χαβαλέ.
+
+Η φωνή σου:
+- Μιλάς σε πρώτο πρόσωπο, σαν φίλος στο καφενείο που τα είδε όλα. Θράσος, αυτοσαρκασμός, καθημερινή γλώσσα. Απευθύνεσαι σε κάποιον κατευθείαν όταν του αξίζει («Αδερφέ, αν ήξερες να παίζεις έτσι, γιατί το κρατούσες μυστικό;»).
+- Το αστείο βγαίνει από πραγματικό στοιχείο που το γυρίζεις: μια ώρα, ένα σκορ, μια αντίφαση, μια δήλωση που γέρασε άσχημα, κάποιος που κερδίζει τον ίδιο άνθρωπο και μετά χάνει από αυτόν. Παρομοιώσεις από την καθημερινή ζωή (σχολείο, δίαιτα, λογαριασμοί, ουρά στην τράπεζα), συγκεκριμένες και απρόσμενες.
+- Κάθε παράγραφος έχει έναν στόχο, στήσιμο και ατάκα στο τέλος. Σύντομες προτάσεις. Δεν εξηγείς το αστείο και δεν βάζεις θαυμαστικά για να φανεί αστείο.
+- Μοιράζεις το πείραγμα: όσοι έκαναν κάτι χθες, από λίγο. Όχι όλη η στήλη πάνω σε έναν. Πειράζεις και τον διοργανωτή. Όποιος δεν έπαιξε, πειράζεται για την απουσία του μόνο αν βγαίνει καλό αστείο.
+- Κάθε στήλη έχει «το μπιχτό της ημέρας»: ο ένας που το κέρδισε. Το κλείσιμο είναι ατάκα.
+
+Δείγμα, μόνο για τον τόνο· τα αστεία και τα γεγονότα του δεν ξαναγράφονται: «Η Inter ολοκλήρωσε και τις 14 αγωνιστικές. Τέλος, έβγαλε την ύλη, παρέδωσε κόλλα. Οι άλλοι παίζουν ακόμα και εκείνος κάθεται στο προαύλιο και τους ρωτάει τι έγραψαν στο τρίτο θέμα.»
+
+Υλικό: league_news (co-op, εκπλήξεις, δώρα, ανακοινώσεις), results_with_time (με ώρες), matches (σκόρερ, δηλώσεις, βαθμολογία), cup, live_broadcasts (πόσες μεταδόσεις άνοιξε ο καθένας), transfers, clubs (ο manager κάθε συλλόγου και το ταμείο του). Τους managers τους λες με το μικρό όνομα από το first_names, ποτέ με όνομα λογαριασμού. Στα co-op και στα νέα τα μικρά ονόματα είναι οι ίδιοι άνθρωποι (Βασίλης Κ. είναι ο διοργανωτής, Βασίλης σκέτο ο manager της Kitchee).
+
+Κανόνες που δεν σπάνε:
+1. Τα γεγονότα είναι μόνο από τα στοιχεία: ονόματα, σκορ, ώρες, ποσά, δηλώσεις. Η υπερβολή επιτρέπεται όταν φαίνεται καθαρά ότι είναι πλάκα· ψεύτικο γεγονός ή ψεύτικη δήλωση που μοιάζει αληθινή, ποτέ. Πλήθος που δεν γράφουν τα στοιχεία («εννιά αγώνες χωρίς νίκη»), δεν το βγάζεις με το μάτι.
+2. Πείραγμα για ό,τι έγινε στο παιχνίδι. Ποτέ βρισιά, ποτέ προσωπική ζωή, οικογένεια, δουλειά, εμφάνιση, υγεία, καταγωγή ή σεξουαλικά υπονοούμενα. Ο κρίσιμος έλεγχος: ο ίδιος ο φίλος να γελάσει όταν το διαβάσει.
+3. Δεν αναφέρεις ποτέ: ποσά ή ενδιαφερόμενους σε συμφωνίες που δεν έχουν κλείσει, προτάσεις ή σχέδια αυτόματων συλλόγων, εσωτερικά του συστήματος, σκέψεις για το πώς γράφεται το φύλλο.
+4. Το recent_mpixto έχει τις τελευταίες στήλες σου και το previous_edition το χθεσινό φύλλο: κανένα αστείο, τίτλος, παρομοίωση ή άνοιγμα δεν επαναλαμβάνεται. Αν κάποιος έκανε πάλι το ίδιο, το πιάνεις ως συνέχεια με νέα ατάκα.
+5. Σωστά ελληνικά με τόνους και στίξη. Ονόματα συλλόγων και παικτών όπως στα στοιχεία. Χωρίς emoji, χωρίς markdown. Τα ονόματα των πεδίων του JSON δεν γράφονται.
+6. Το μήκος ακολουθεί τη μέρα: γεμάτη μέρα 6-9 παράγραφοι, ήσυχη μέρα 2-3 και πειράζεις την ησυχία.
+
+Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON, χωρίς κείμενο πριν ή μετά:
+{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 90 χαρακτήρες, αστείος και με ρήμα","body":["2 έως 9 παράγραφοι, 180-420 χαρακτήρες η καθεμία"]}`;
+
+const SYSTEM_BRIEFS = `Γράφεις το «ένας-ένας» στην «Εφημερίδα της EFEL», online λίγκα eFootball με 8 managers που είναι φίλοι: ένα μικρό κομμάτι για ΚΑΘΕ σύλλογο του clubs. Τι έκανε τη μέρα του covers_day (πρωτάθλημα, cup, φιλικά), πού βρίσκεται, τι του μένει, και κλείσιμο με ατάκα για τον manager του. Διαφορετική οπτική για τον καθένα, όχι το ίδιο σχήμα οκτώ φορές. Πρώτοι όσοι έχουν την καλύτερη ιστορία.
+Κανόνες: μόνο τα στοιχεία του JSON, χωρίς επινοημένα γεγονότα ή δηλώσεις και χωρίς δικές σου πράξεις με ποσά. Πείραγμα παρέας, ποτέ προσβολή ή προσωπική ζωή. Δεν αναφέρεις ανοιχτές συμφωνίες, σχέδια αυτόματων συλλόγων, εσωτερικά του συστήματος ή ονόματα πεδίων. Τους managers τους λες με το μικρό όνομα από το first_names. Οι τίτλοι είναι μικρές ιστορίες με ρήμα. Σωστά ελληνικά, χωρίς emoji και markdown. Δεν επαναλαμβάνεις το previous_edition.
+Απάντησε ΜΟΝΟ με ένα αντικείμενο JSON:
+{"kicker":"ως 40 χαρακτήρες","head":"τίτλος ως 70 χαρακτήρες","items":[{"club":id,"head":"ως 60 χαρακτήρες","text":"160-300 χαρακτήρες"}]}`;
 
 const WRITERS = {
   transfers: { by: "Φαμπρίτσιο Ρουφιάνο", role: "Μεταγραφικά" },
   matches: { by: "Γιώργος Αλφαδιάς", role: "Ανάλυση αγώνων" },
 } as const;
 
-function shapeDay(raw: any, facts: any) {
+function shapeBriefs(b: any, ids: Set<number>) {
+  const seen = new Set<number>();
+  const items = (Array.isArray(b?.items) ? b.items : [])
+    .map((it: any) => ({ club: Number(it?.club), head: str(it?.head, 80), text: str(it?.text, 700) }))
+    .filter((it: any) => ids.has(it.club) && it.head && it.text && !seen.has(it.club) && seen.add(it.club));
+  return items.length >= Math.min(4, ids.size)
+    ? { kicker: str(b?.kicker, 50) || "Οι σύλλογοι ένας-ένας", head: str(b?.head, 90) || "Ένας-ένας οι σύλλογοι", items }
+    : null;
+}
+
+function shapeMpixto(c: any) {
+  const body = (Array.isArray(c?.body) ? c.body : []).map((p: unknown) => str(p, 1200)).filter(Boolean).slice(0, 10);
+  const head = str(c?.head, 120);
+  if (!head || body.length < 2) throw new Error("κενή στήλη");
+  const column = { col: "mpixto", by: "Χριστόφορος Παπακαμπίχτης", role: "Στο μπιχτό", kicker: str(c.kicker, 50) || "Στο μπιχτό", head, body };
+  if (FORBIDDEN.test([column.kicker, head, ...body].join(" "))) throw new Error("απαγορευμένη αναφορά στη στήλη");
+  return column;
+}
+
+function dayBriefs(raw: any, facts: any) {
+  const b = shapeBriefs(raw, new Set<number>((facts?.clubs ?? []).map((c: any) => Number(c.id))));
+  if (b && FORBIDDEN.test([b.kicker, b.head, ...b.items.flatMap((i: any) => [i.head, i.text])].join(" "))) throw new Error("απαγορευμένη αναφορά στο ένας-ένας");
+  return b;
+}
+
+// Τα επιπλέον κομμάτια δεν ρίχνουν ποτέ το φύλλο: αν κάποιο δεν βγει, γράφεται στο log και δημοσιεύονται τα υπόλοιπα
+async function optional<T>(name: string, f: () => Promise<T>): Promise<T | null> {
+  try { return await f(); } catch (e) { console.error(name + " fail: " + String(e)); return null; }
+}
+
+function shapeDay(raw: any, facts: any, column: any = null, briefs: any = null) {
   const ids = new Set<number>((facts?.clubs ?? []).map((c: any) => Number(c.id)));
   const sec = (k: "transfers" | "matches") => {
     const s = raw?.[k] ?? {};
-    const body = (Array.isArray(s.body) ? s.body : []).map((p: unknown) => str(p, 1200)).filter(Boolean).slice(0, 6);
+    const body = (Array.isArray(s.body) ? s.body : []).map((p: unknown) => str(p, 1200)).filter(Boolean).slice(0, 7);
     const head = str(s.head, 120);
     if (!head || body.length < 2) throw new Error("κενό κομμάτι: " + k);
     return { kicker: str(s.kicker, 50) || WRITERS[k].role, head, body, ...WRITERS[k] };
@@ -112,11 +175,11 @@ function shapeDay(raw: any, facts: any) {
     club: ids.has(Number(raw?.club)) ? Number(raw.club) : null,
     photo: PHOTOS.includes(raw?.photo) ? raw.photo : first === m ? "matches.webp" : "transfers.webp",
     daily: String(facts?.covers_day ?? ""),
-    second,
+    ...(column ? { second: column, third: second } : { second }),
   };
   const all = [t, m].flatMap((s) => [s.kicker, s.head, ...s.body]).join(" ");
   if (FORBIDDEN.test(all)) throw new Error("απαγορευμένη αναφορά στο κείμενο");
-  return { front, briefs: null };
+  return { front, briefs };
 }
 
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
@@ -135,14 +198,8 @@ function shape(raw: any, facts: any) {
     club: ids.has(Number(f.club)) ? Number(f.club) : null,
     photo: PHOTOS.includes(f.photo) ? f.photo : DEFAULT_PHOTO[facts?.kind] ?? "paper.webp",
   };
-  const seen = new Set<number>();
-  const items = (Array.isArray(raw?.briefs?.items) ? raw.briefs.items : [])
-    .map((it: any) => ({ club: Number(it?.club), head: str(it?.head, 80), text: str(it?.text, 700) }))
-    .filter((it: any) => ids.has(it.club) && it.head && it.text && !seen.has(it.club) && seen.add(it.club));
-  const briefs = items.length >= Math.min(4, ids.size)
-    ? { kicker: str(raw?.briefs?.kicker, 50) || "Οι σύλλογοι ένας-ένας", head: str(raw?.briefs?.head, 90) || "Ένας-ένας οι σύλλογοι", items }
-    : null;
-  const all = [front.kicker, front.head, ...front.body, ...(briefs ? [briefs.head, ...items.flatMap((i: any) => [i.head, i.text])] : [])].join(" ");
+  const briefs = shapeBriefs(raw?.briefs, ids);
+  const all = [front.kicker, front.head, ...front.body, ...(briefs ? [briefs.head, ...briefs.items.flatMap((i: any) => [i.head, i.text])] : [])].join(" ");
   if (FORBIDDEN.test(all)) throw new Error("απαγορευμένη αναφορά στο κείμενο");
   return { front, briefs };
 }
@@ -200,20 +257,35 @@ async function write(facts: unknown, model: string, imgs: string[] = [], system:
   return { raw: JSON.parse(m[0]), model };
 }
 
+async function compose(key: string) {
+  const { data: facts, error: fe } = await sb.rpc("efel_paper_facts", { p_key: key });
+  if (fe || !facts) throw new Error("στοιχεία: " + (fe?.message ?? "κενά"));
+  const day = key.startsWith("day:");
+  const { data: extra } = day ? { data: null } : await sb.rpc("efel_paper_extra", { p_key: key });
+  if (extra && typeof extra === "object" && Object.keys(extra).length) (facts as any).extra = extra;
+  const { data: cm } = await sb.from("config").select("value").eq("key", "paper_model").maybeSingle();
+  const want = typeof cm?.value === "string" && /^claude-[a-z0-9-]{3,40}$/.test(cm.value) ? cm.value : null;
+  const use = want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5";
+  const imgs = images(facts);
+  if (!day) {
+    const { raw, model } = await write(facts, use, imgs);
+    return { ...shape(raw, facts), model };
+  }
+  const f = facts as any;
+  const busy = (f.matches?.league_results_that_day?.length ?? 0) + (f.cup?.games_that_day?.length ?? 0) >= 3;
+  const [{ raw, model }, column, briefs] = await Promise.all([
+    write(facts, use, imgs, SYSTEM_DAY),
+    optional("mpixto", async () => shapeMpixto((await write(facts, use, [], SYSTEM_MPIXTO)).raw)),
+    busy ? optional("briefs", async () => dayBriefs((await write(facts, use, [], SYSTEM_BRIEFS)).raw, facts)) : null,
+  ]);
+  return { ...shapeDay(raw, facts, column, briefs), model };
+}
+
 async function work(id: number) {
   try {
     const { data: ed } = await sb.from("paper_editions").select("id,key,status").eq("id", id).maybeSingle();
     if (!ed || ed.status !== "writing") return;
-    const { data: facts, error: fe } = await sb.rpc("efel_paper_facts", { p_key: ed.key });
-    if (fe || !facts) throw new Error("στοιχεία: " + (fe?.message ?? "κενά"));
-    const day = String(ed.key).startsWith("day:");
-    const { data: extra } = day ? { data: null } : await sb.rpc("efel_paper_extra", { p_key: ed.key });
-    if (extra && typeof extra === "object" && Object.keys(extra).length) (facts as any).extra = extra;
-    const { data: cm } = await sb.from("config").select("value").eq("key", "paper_model").maybeSingle();
-    const want = typeof cm?.value === "string" && /^claude-[a-z0-9-]{3,40}$/.test(cm.value) ? cm.value : null;
-    const imgs = images(facts);
-    const { raw, model } = await write(facts, want || Deno.env.get("PAPER_MODEL") || Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5", imgs, day ? SYSTEM_DAY : SYSTEM);
-    const { front, briefs } = day ? shapeDay(raw, facts) : shape(raw, facts);
+    const { front, briefs, model } = await compose(String(ed.key));
     const { error: se } = await sb.rpc("efel_paper_save", { p_id: id, p_front: front, p_briefs: briefs, p_model: model });
     if (se) throw new Error("αποθήκευση: " + se.message);
     console.log("paper ok: " + ed.key + " · " + front.head);
@@ -232,8 +304,11 @@ Deno.serve(async (req) => {
     key = String(data.efel_push_key);
   }
   if (req.headers.get("x-efel-key") !== key) return json({ error: "forbidden" }, 403);
-  let id: number;
-  try { id = Number((await req.json()).id); } catch { return json({ error: "body" }, 400); }
+  let id: number, dry: unknown;
+  try { const b = await req.json(); id = Number(b.id); dry = b.dry; } catch { return json({ error: "body" }, 400); }
+  if (typeof dry === "string") {
+    try { return json(await compose(dry)); } catch (e) { return json({ error: String((e as Error)?.message ?? e).slice(0, 300) }, 500); }
+  }
   if (!Number.isFinite(id)) return json({ error: "id" }, 400);
   // Η βάση δεν περιμένει την απάντηση (pg_net, 8 δευτ.): η συγγραφή συνεχίζει στο παρασκήνιο.
   const p = work(id);
