@@ -5308,6 +5308,7 @@ async function deepWait(k,v){const ok=()=>k==='fr'||k==='live'&&v[0]==='f'?(S.fr
 async function deepOpen(k,v){try{if(k!=='n'&&k!=='p')await deepWait(k,v);
   if(k==='n'){let n=(S.notes||[]).find(x=>String(x.id)===String(v));
     if(!n||n.ref===undefined){try{const {data}=await sb.from('notifications').select('id,kind,title,body,url,ref,created_at,read_at').eq('id',+v).maybeSingle();if(data)n=data}catch(e){}}
+    if(n&&/^popup:/.test(n.ref||''))return notePopup(n);
     if(!n)return;if(!n.read_at){rpc('efel_notifications_read',{p_id:n.id}).then(()=>{n.read_at=new Date().toISOString();S.notes=(S.notes||[]).map(x=>x.id===n.id?{...x,read_at:n.read_at}:x);updateBell()}).catch(()=>{})}
     for(let i=0;i<12&&(n.kind==='friendly'||n.kind==='live')&&!Array.isArray(S.friendlies);i++)await new Promise(r=>setTimeout(r,400));const to=noteDeep(n);return goHash(to.startsWith('#n:')?'#home':to)}
   if(k==='fr')return A.frGo(v);
@@ -5320,6 +5321,14 @@ async function deepOpen(k,v){try{if(k!=='n'&&k!=='p')await deepWait(k,v);
   if(m&&S.loaded&&S.me){const [,k,v]=m;try{history.replaceState(history.state,'',DEEP_PAGE[k]||'#home')}catch(e){}if(k==='live')S.mtab=v[0]==='c'?'cup':v[0]==='m'?'league':'friendly';else if(k==='fr')S.mtab='friendly';
     const out=base.apply(this,arguments);setTimeout(()=>deepOpen(k,v),0);return out}
   return base.apply(this,arguments)}}
+/* efel-prod368 (Billy 30/12: «στείλε του παραθυράκι»): προσωπικό μήνυμα της διοργάνωσης σε παράθυρο. Είναι ειδοποίηση με ref «popup:…»·
+   ανοίγει μία φορά, μόλις μπει ο manager, και μένει στο καμπανάκι. */
+const POPUPS=new Set();
+function notePopup(n){if(!n||POPUPS.has(n.id))return;POPUPS.add(n.id);
+  openM(`<div class="box pita note-pop"><div class="np-ic" aria-hidden="true">🎄</div><div class="pita-k">Από τη διοργάνωση</div><h2>${esc(n.title)}</h2><p>${esc(n.body||'')}</p><button class="pita-go" data-act="closeM">Κλείσιμο</button></div>`);
+  if(!n.read_at)rpc('efel_notifications_read',{p_id:n.id}).then(()=>{const t=new Date().toISOString();S.notes=(S.notes||[]).map(x=>x.id===n.id?{...x,read_at:t}:x);updateBell()}).catch(()=>{})}
+function popupCheck(){if(!S.loaded||!S.me||!$('#ov').hidden)return;const n=(S.notes||[]).find(x=>!x.read_at&&/^popup:/.test(x.ref||'')&&!POPUPS.has(x.id));if(n)notePopup(n)}
+{const base=render;render=function(){const out=base.apply(this,arguments);setTimeout(popupCheck,600);return out}}
 /* από το push: ο service worker στέλνει τον σύνδεσμο στην ανοιχτή εφαρμογή (χωρίς να την ξαναφορτώσει) */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='efel-open'||typeof d.hash!=='string'||!/^#[\w:.-]+$/.test(d.hash))return;
   try{e.ports?.[0]?.postMessage('ok')}catch(x){}closeM();goHash(d.hash)});
