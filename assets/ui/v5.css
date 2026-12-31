@@ -2842,3 +2842,38 @@ button.lv-what{white-space:normal;min-width:0;overflow:hidden;overflow-wrap:anyw
 .paper .pmpixto .mp-mast{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-18px 0 14px}
 .paper .pmpixto .mp-mast span{background:#8f2318;color:#fff6e4;font:900 26px/1 "Fira Sans Condensed",sans-serif;padding:8px 14px 9px;transform:rotate(-2deg);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
 .paper .pmpixto .mp-mast small{margin-top:16px;font-weight:700;color:#4a2a1c}
+/* efel-prod369: δέντρο Κυπέλλου */
+.cup-tree{--ct-l:rgba(255,255,255,.22);--ct-w:#d9ae4f;--ct-g:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 14px;padding:0 2px}
+.ct-col{display:flex;flex-direction:column;min-width:0;position:relative}
+.ct-col h4{margin:0 0 6px;font-size:11px;line-height:1.2;text-align:center;color:var(--gold2);font-weight:700}
+.ct-col ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+.ct-li{flex:1;display:flex;align-items:center;position:relative;padding:5px 0;min-width:0}
+.r1 .ct-li,.r2 .ct-li{padding-right:var(--ct-g)}
+.r2 .ct-li,.r3 .ct-li{padding-left:var(--ct-g)}
+.r1 .ct-li::after,.r2 .ct-li::after{content:"";position:absolute;right:0;width:var(--ct-g);height:50%;border-right:2px solid var(--ct-l)}
+.ct-li:nth-child(odd)::after{top:50%;border-top:2px solid var(--ct-l);border-top-right-radius:7px}
+.ct-li:nth-child(even)::after{bottom:50%;border-bottom:2px solid var(--ct-l);border-bottom-right-radius:7px}
+.r2 .ct-li::before,.r3 .ct-li::before{content:"";position:absolute;left:0;top:50%;width:var(--ct-g);border-top:2px solid var(--ct-l)}
+.r1 .ct-li.fin::after,.r2 .ct-li.fin::after{border-color:var(--ct-w);z-index:1}
+.ct-node{display:block;width:100%;min-width:0;min-height:0;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#12203a;color:#e9eef7;text-align:left;overflow:hidden;box-shadow:none;font:inherit}
+.ct-node.fin{border-color:rgba(217,174,79,.55)}
+.ct-node.mine{box-shadow:0 0 0 2px #4c8dff}
+.ct-t{display:flex;align-items:center;gap:5px;padding:5px 7px;min-width:0;font-size:13px;line-height:1.15}
+.ct-t+.ct-t{border-top:1px solid rgba(255,255,255,.09)}
+.ct-t>:first-child{flex:none}
+.ct-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.ct-full{display:none}
+.ct-t b{font-size:15px;font-variant-numeric:tabular-nums}
+.ct-t.win{background:linear-gradient(90deg,rgba(217,174,79,.34),rgba(217,174,79,.08));color:#ffe7ad}
+.ct-t.out{color:#93a3bd}.ct-t.out>:first-child{filter:grayscale(1);opacity:.55}.ct-t.out .ct-n{text-decoration:line-through;text-decoration-thickness:1px}
+.ct-t.tbd{color:#a9b7cf}.ct-t.tbd .ct-n{font-size:11px;font-weight:600;white-space:normal}
+.ct-q{display:grid;place-items:center;width:22px;height:22px;border:1px dashed rgba(255,255,255,.35);border-radius:50%;font-style:normal;font-size:12px}
+.ct-note{display:block;padding:3px 6px 4px;background:rgba(0,0,0,.22);color:#b3c1d8;font-size:10.5px;line-height:1.25;text-align:center;font-weight:500;white-space:normal}
+.ct-live{color:#ff8f8f;font-weight:800}
+.ct-cup{position:absolute;left:var(--ct-g);right:0;top:calc(50% - 120px);display:grid;justify-items:center;gap:3px;text-align:center;font-size:44px;line-height:1}
+.ct-cup>span{filter:grayscale(.75) opacity(.55)}
+.ct-cup.won{top:calc(50% - 165px)}.ct-cup.won>span{filter:none}.ct-cup b{font-size:13px;color:#ffe7ad;line-height:1.15}
+@keyframes ctFlash{0%,60%{box-shadow:0 0 0 3px #ffd56a}100%{box-shadow:0 0 0 3px transparent}}
+.cup-tie-card.ct-flash{animation:ctFlash 1.6s ease-out}
+@media(max-width:375px){.cup-tree{--ct-g:6px;padding:0;margin-inline:-6px}.ct-t{padding:5px;gap:4px;font-size:12px}.ct-t>img,.ct-t>svg,.ct-t>.crest{width:17px!important;height:17px!important}.ct-t b{font-size:14px}.ct-q{display:none}.ct-t.tbd{min-height:28px}.ct-note{font-size:10px;padding-inline:3px}}
+@media(min-width:760px){.cup-tree{--ct-g:22px}.ct-ab{display:none}.ct-full{display:inline}.ct-t{padding:7px 11px;font-size:14px;gap:9px}.ct-t.tbd .ct-n{font-size:13px}.ct-note{font-size:12px}.ct-col h4{font-size:13px}}
