@@ -747,6 +747,11 @@ async function test() {
     await transfer.evaluate(()=>{location.hash='transfers'});
     await transfer.locator('[data-act=counter][data-id="42"]').click();
     assert.equal(await transfer.locator('#cgp').inputValue(),'60000000');
+    // prod370: ίδιο ποσό με το μήνυμα μόνο αλλαγμένο δεν στέλνεται και το παράθυρο μένει ανοιχτό
+    await transfer.locator('#cnote').fill('Τουλάχιστον 65 εκατομμύρια');
+    await transfer.locator('[data-act=sendCounter]').click();
+    assert.equal(await transfer.locator('#cgp').isVisible(),true);
+    assert.equal(await transfer.evaluate(()=>(window.qaRequests||[]).some(([name])=>name==='efel_counter_offer_eur')),false);
     await transfer.locator('#cgp').fill('39000000');
     await transfer.locator('[data-act=sendCounter]').click();
     await transfer.waitForFunction(()=>window.qaRequests?.some(([name,args])=>name==='efel_counter_offer_eur'&&args.p_offer===42&&args.p_eur===39000000));
